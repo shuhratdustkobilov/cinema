@@ -157,7 +157,6 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
         player.setAttribute("titlemode", "fullscreen");
         player.setAttribute("showtitle", "");
         player.setAttribute("objectfit", "contain");
-        player.setAttribute("fallback", "native");
         player.setAttribute("resume", "");
         player.setAttribute("resumekey", `shuhart-${item.id}-${currentSeason ?? 0}-${currentEpisode ?? 0}`);
         player.setAttribute("persist", "speed audiolang");
