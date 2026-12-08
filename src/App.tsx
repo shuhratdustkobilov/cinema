@@ -1,6 +1,5 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { DisclaimerBanner } from "./components/DisclaimerBanner.tsx";
 import { Navbar, type NavCategory } from "./components/Navbar.tsx";
 import { HeroBanner } from "./components/HeroBanner.tsx";
 import { MediaRow } from "./components/MediaRow.tsx";
@@ -520,9 +519,7 @@ export function App() {
       className="min-h-screen text-zinc-100 flex flex-col selection:bg-rose-800 selection:text-white"
       style={{ background: "var(--color-bg)" }}
     >
-      {/* Top Disclaimer Banner */}
-      <DisclaimerBanner />
-
+      
       {/* Main Glass Navbar */}
       <Navbar
         currentCategory={currentCategory}
