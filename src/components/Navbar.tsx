@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  Film,
-  Tv,
-  Sparkles,
-  Search,
-  Play,
-  X,
-  Menu,
-} from "lucide-react";
+import { Search, X, Menu } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 
 export type NavCategory = "all" | MediaType | "watchlist";
@@ -17,7 +9,6 @@ interface NavbarProps {
   onSelectCategory: (cat: NavCategory) => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
-
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -27,157 +18,129 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSearchChange,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchFocused, setSearchFocused] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery));
 
   const categories: {
     id: NavCategory;
     label: string;
     href: string;
-    icon: React.ReactNode;
   }[] = [
-    {
-      id: "all",
-      label: "Home",
-      href: "/",
-      icon: <Play className="w-3.5 h-3.5 fill-current" />,
-    },
-    {
-      id: "movie",
-      label: "Movies",
-      href: "/movies",
-      icon: <Film className="w-3.5 h-3.5" />,
-    },
-    {
-      id: "tv",
-      label: "TV Shows",
-      href: "/tv",
-      icon: <Tv className="w-3.5 h-3.5" />,
-    },
-    {
-      id: "anime",
-      label: "Anime",
-      href: "/anime",
-      icon: <Sparkles className="w-3.5 h-3.5" />,
-    },
+    { id: "all", label: "Home", href: "/" },
+    { id: "movie", label: "Movies", href: "/movies" },
+    { id: "tv", label: "TV Shows", href: "/tv" },
+    { id: "anime", label: "Anime", href: "/anime" },
   ];
 
+  const selectCategory = (cat: NavCategory) => {
+    onSelectCategory(cat);
+    onSearchChange("");
+    setMobileMenuOpen(false);
+  };
+
   return (
-    <header className="sticky top-0 z-40 transition-colors">
-      {/* Glass bar */}
-      <div
-        className="border-b border-white/[0.05]"
-        style={{
-          background: "var(--glass-bg)",
-          backdropFilter: "var(--blur-glass)",
-          WebkitBackdropFilter: "var(--blur-glass)",
-        }}
-      >
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-end gap-4">
-        
-          <div className="flex items-center gap-6">
-  
-            {/* Desktop Category Navigation */}
-            <nav
-              className="hidden md:flex items-center gap-0.5 absolute left-1/2 -translate-x-1/2"
-              aria-label="Main Navigation"
-            >
-              {categories.map((cat) => {
-                const active = currentCategory === cat.id && !searchQuery;
-                return (
-                  <a
-                    key={cat.id}
-                    href={cat.href}
-                    onClick={(e) => {
-                      if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-                        e.preventDefault();
-                        onSelectCategory(cat.id);
-                        onSearchChange("");
-                      }
-                    }}
-                    className={`relative flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer no-underline ${
-                      active
-                        ? "text-white"
-                        : "text-zinc-400 hover:text-zinc-100"
-                    }`}
-                    style={active ? { background: "rgba(225,29,72,0.12)" } : {}}
-                  >
-                    {/* Red underline indicator for active state */}
-                    {active && (
-                      <span
-                        className="absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full"
-                        style={{ background: "var(--color-accent)" }}
-                      />
-                    )}
-                    {cat.icon}
-                    {cat.label}
-                  </a>
-                );
-              })}
-            </nav>
-          </div>
+    <header className="sticky top-0 z-40 h-14 border-b border-white/[0.06] bg-[#080b12]/95 backdrop-blur-xl sm:h-[60px]">
+      <div className="mx-auto flex h-full w-full items-center gap-6 px-4 sm:px-7 lg:px-9">
+        <a
+          href="/"
+          onClick={(event) => {
+            if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+              event.preventDefault();
+              selectCategory("all");
+            }
+          }}
+          className="shrink-0 text-[19px] font-extrabold tracking-[-0.045em] text-white no-underline sm:text-[21px]"
+          aria-label="SHUHART Home"
+        >
+          SHUHART
+        </a>
 
-          {/* Right: Search + Mobile Toggle */}
-          <div className="flex items-center gap-3">
-            {/* Search */}
-            <div
-              className={`relative transition-all duration-300 ${searchFocused ? "w-44 min-[400px]:w-56 sm:w-72" : "w-32 min-[400px]:w-44 sm:w-56"}`}
-            >
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search movies, anime..."
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setSearchFocused(false)}
-                className="w-full text-sm text-zinc-200 placeholder-zinc-500 pl-9 pr-8 py-2 rounded-full border transition-all outline-none"
-                style={{
-                  background: "rgba(15,15,35,0.8)",
-                  backdropFilter: "blur(8px)",
-                  borderColor: searchFocused
-                    ? "var(--color-accent)"
-                    : "rgba(255,255,255,0.08)",
-                  boxShadow: searchFocused
-                    ? "0 0 0 1px var(--color-accent)"
-                    : "none",
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main Navigation">
+          {categories.map((cat) => {
+            const active = currentCategory === cat.id && !searchQuery;
+            return (
+              <a
+                key={cat.id}
+                href={cat.href}
+                onClick={(event) => {
+                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                    event.preventDefault();
+                    selectCategory(cat.id);
+                  }
                 }}
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => onSearchChange("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 p-0.5 cursor-pointer"
-                  title="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+                className={
+                  "rounded-lg px-3.5 py-2 text-[14px] font-semibold no-underline transition-colors lg:px-4 " +
+                  (active
+                    ? "bg-white/[0.13] text-white shadow-inner shadow-white/5"
+                    : "text-zinc-300 hover:bg-white/[0.08] hover:text-white")
+                }
+                aria-current={active ? "page" : undefined}
+              >
+                {cat.label}
+              </a>
+            );
+          })}
+        </nav>
 
-            {/* Mobile hamburger */}
+        <div className="ml-auto flex items-center">
+          {searchOpen ? (
+            <div className="flex w-52 items-center gap-2 border-b border-white/50 py-1.5 sm:w-64 lg:w-72">
+              <Search className="h-4 w-4 shrink-0 text-zinc-300" aria-hidden="true" />
+              <input
+                autoFocus
+                type="search"
+                placeholder="Search movies, shows, anime"
+                value={searchQuery}
+                onChange={(event) => onSearchChange(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    onSearchChange("");
+                    setSearchOpen(false);
+                  }
+                }}
+                className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-500"
+                aria-label="Search movies, shows and anime"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  onSearchChange("");
+                  setSearchOpen(false);
+                }}
+                className="rounded-full p-1 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                aria-label="Close search"
+                title="Close search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-zinc-400 hover:text-white rounded-lg border border-white/[0.06] cursor-pointer transition-colors"
-              style={{ background: "rgba(15,15,35,0.8)" }}
-              aria-label="Toggle menu"
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="rounded-full p-2 text-white transition hover:bg-white/10"
+              aria-label="Open search"
+              title="Search"
             >
-              {mobileMenuOpen ? (
-                <X className="w-4 h-4" />
-              ) : (
-                <Menu className="w-4 h-4" />
-              )}
+              <Search className="h-5 w-5" />
             </button>
-          </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="ml-2 rounded-lg p-2 text-zinc-200 transition hover:bg-white/10 md:hidden"
+            aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Slide-Down Menu */}
       {mobileMenuOpen && (
-        <div
-          className="md:hidden px-4 pt-3 pb-4 border-b border-white/[0.05] space-y-1 animate-slideUp"
-          style={{
-            background: "var(--glass-bg)",
-            backdropFilter: "var(--blur-glass)",
-          }}
+        <nav
+          className="space-y-1 border-b border-white/10 bg-[#080b12] px-4 py-3 shadow-xl md:hidden"
+          aria-label="Mobile Navigation"
         >
           {categories.map((cat) => {
             const active = currentCategory === cat.id && !searchQuery;
@@ -185,32 +148,25 @@ export const Navbar: React.FC<NavbarProps> = ({
               <a
                 key={cat.id}
                 href={cat.href}
-                onClick={(e) => {
-                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-                    e.preventDefault();
-                    onSelectCategory(cat.id);
-                    onSearchChange("");
-                    setMobileMenuOpen(false);
+                onClick={(event) => {
+                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                    event.preventDefault();
+                    selectCategory(cat.id);
                   }
                 }}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer no-underline ${
-                  active ? "text-white" : "text-zinc-400 hover:text-white"
-                }`}
-                style={
-                  active
-                    ? {
-                        background: "rgba(225,29,72,0.15)",
-                        borderLeft: "2px solid var(--color-accent)",
-                      }
-                    : {}
+                className={
+                  "block rounded-lg px-4 py-3 text-sm font-semibold no-underline transition-colors " +
+                  (active
+                    ? "bg-white/10 text-white"
+                    : "text-zinc-300 hover:bg-white/[0.06] hover:text-white")
                 }
+                aria-current={active ? "page" : undefined}
               >
-                {cat.icon}
                 {cat.label}
               </a>
             );
           })}
-        </div>
+        </nav>
       )}
     </header>
   );
