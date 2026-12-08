@@ -8,7 +8,6 @@ import { saveWatchHistory } from "./services/watchHistory.ts";
 import { MediaGrid } from "./components/MediaGrid.tsx";
 import { MediaModal } from "./components/MediaModal.tsx";
 import { VideoPlayerModal } from "./components/VideoPlayerModal.tsx";
-import { Footer } from "./components/Footer.tsx";
 import type { MediaItem, MediaType } from "./types/media.ts";
 import { CURATED_MEDIA } from "./data/curatedMedia.ts";
 import {
@@ -753,7 +752,7 @@ export function App() {
         />
       )}
 
-      <Footer />
+  
     </div>
   );
 }
