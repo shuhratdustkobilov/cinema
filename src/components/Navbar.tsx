@@ -72,48 +72,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           WebkitBackdropFilter: "var(--blur-glass)",
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          {/* Logo */}
+        <className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-end gap-4">
+        
           <div className="flex items-center gap-6">
-            <a
-              href="/"
-              onClick={(e) => {
-                if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-                  e.preventDefault();
-                  onSelectCategory("all");
-                  onSearchChange("");
-                }
-              }}
-              className="flex items-center gap-2.5 group cursor-pointer no-underline text-inherit"
-            >
-              {/* Brand Logo Icon */}
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg transition-all group-hover:scale-105"
-                style={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  border: "1px solid rgba(255, 255, 255, 0.10)",
-                  boxShadow: "0 0 16px var(--color-accent-glow)",
-                }}
-              >
-                <img
-                  src="/favicon-96x96.png"
-                  alt="Vi-Play Logo"
-                  width={26}
-                  height={26}
-                  className="w-6.5 h-6.5 object-contain"
-                  onError={(e) => {
-                    e.currentTarget.src = "/icons/apple-icon.png";
-                  }}
-                />
-              </div>
-             <span className="text-xl font-black tracking-tight text-white">
-  SHUHART
-</span>
-            </a>
-
+  
             {/* Desktop Category Navigation */}
             <nav
-              className="hidden md:flex items-center gap-0.5"
+              className="hidden md:flex items-center gap-0.5 absolute left-1/2 -translate-x-1/2"
               aria-label="Main Navigation"
             >
               {categories.map((cat) => {
