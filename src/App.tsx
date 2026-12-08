@@ -526,7 +526,6 @@ export function App() {
         onSelectCategory={handleSelectCategory}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        watchlistCount={watchlistIds.length}
       />
 
       {/* Main Content */}
