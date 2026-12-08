@@ -9,13 +9,11 @@ import { MediaGrid } from "./components/MediaGrid.tsx";
 import { MediaModal } from "./components/MediaModal.tsx";
 import { VideoPlayerModal } from "./components/VideoPlayerModal.tsx";
 import type { MediaItem, MediaType } from "./types/media.ts";
-import { CURATED_MEDIA } from "./data/curatedMedia.ts";
+import { MEDIA_LIBRARY } from "./data/library.ts";
 import {
   getMediaList,
   getWatchlistIds,
   toggleWatchlist,
-  fetchShelf,
-  fetchMediaDetail,
 } from "./services/tmdbApi.ts";
 import { Film, Tv, Sparkles, Bookmark, Flame, Compass } from "lucide-react";
 import { useSEO } from "./hooks/useSEO.ts";
@@ -43,13 +41,13 @@ function getCategoryPath(cat: NavCategory): string {
 }
 
 // ── Initial curated fallback shelves (shown instantly before live data loads) ──
-const CURATED_TOP10 = [...CURATED_MEDIA]
+const CURATED_TOP10 = [...MEDIA_LIBRARY]
   .sort((a, b) => b.vote_average - a.vote_average)
   .slice(0, 10);
-const CURATED_ANIME = CURATED_MEDIA.filter((m) => m.type === "anime");
-const CURATED_MOVIES = CURATED_MEDIA.filter((m) => m.type === "movie");
-const CURATED_TV = CURATED_MEDIA.filter((m) => m.type === "tv");
-const CURATED_SCIFI = CURATED_MEDIA.filter((m) =>
+const CURATED_ANIME = MEDIA_LIBRARY.filter((m) => m.type === "anime");
+const CURATED_MOVIES = MEDIA_LIBRARY.filter((m) => m.type === "movie");
+const CURATED_TV = MEDIA_LIBRARY.filter((m) => m.type === "tv");
+const CURATED_SCIFI = MEDIA_LIBRARY.filter((m) =>
   m.genres.some(
     (g) =>
       g.toLowerCase().includes("sci-fi") ||
@@ -57,7 +55,14 @@ const CURATED_SCIFI = CURATED_MEDIA.filter((m) =>
       g.toLowerCase().includes("supernatural"),
   ),
 );
-const CURATED_FEATURED = CURATED_MEDIA.filter((m) => m.featured);
+const CURATED_FEATURED = MEDIA_LIBRARY.filter((m) => m.featured);
+
+const top10List = CURATED_TOP10;
+const animeList = CURATED_ANIME;
+const moviesList = CURATED_MOVIES;
+const tvList = CURATED_TV;
+const sciFiList = CURATED_SCIFI;
+const heroItems = CURATED_FEATURED;
 
 export function App() {
   const location = useLocation();
@@ -67,7 +72,7 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
-  const [mediaList, setMediaList] = useState<MediaItem[]>(CURATED_MEDIA);
+  const [mediaList, setMediaList] = useState<MediaItem[]>(MEDIA_LIBRARY);
   const [watchlistIds, setWatchlistIds] = useState<number[]>(getWatchlistIds);
   const [detailModalItem, setDetailModalItem] = useState<MediaItem | null>(
     null,
@@ -76,13 +81,6 @@ export function App() {
     null,
   );
 
-  // Live shelves — start with curated fallback, replace with live data
-  const [top10List, setTop10List] = useState<MediaItem[]>(CURATED_TOP10);
-  const [animeList, setAnimeList] = useState<MediaItem[]>(CURATED_ANIME);
-  const [moviesList, setMoviesList] = useState<MediaItem[]>(CURATED_MOVIES);
-  const [tvList, setTvList] = useState<MediaItem[]>(CURATED_TV);
-  const [sciFiList, setSciFiList] = useState<MediaItem[]>(CURATED_SCIFI);
-  const [heroItems, setHeroItems] = useState<MediaItem[]>(CURATED_FEATURED);
 
   // ── Debounce search input (350ms) to avoid request spam on keystrokes ──────
   useEffect(() => {
@@ -107,57 +105,8 @@ export function App() {
     };
   }, [currentCategory, debouncedQuery, selectedGenre]);
 
-  // ── Load live home shelves in parallel ─────────────────────────────────────
-  useEffect(() => {
-    let isMounted = true;
+  // Home shelves are derived from MEDIA_LIBRARY; no remote catalog is fetched.
 
-    // Fetch all shelves concurrently
-    Promise.allSettled([
-      fetchShelf("trending", "all", 10), // top 10 trending
-      fetchShelf("popular", "anime", 20), // anime
-      fetchShelf("popular", "movie", 20), // movies
-      fetchShelf("popular", "tv", 20), // tv
-    ]).then(([trendingRes, animeRes, movieRes, tvRes]) => {
-      if (!isMounted) return;
-
-      const trending =
-        trendingRes.status === "fulfilled" ? trendingRes.value : [];
-      const anime = animeRes.status === "fulfilled" ? animeRes.value : [];
-      const movies = movieRes.status === "fulfilled" ? movieRes.value : [];
-      const tv = tvRes.status === "fulfilled" ? tvRes.value : [];
-
-      if (trending.length > 0) {
-        setTop10List(trending.slice(0, 10));
-        // Hero = high-rated items with backdrops from trending
-        const heroable = trending.filter(
-          (m) => m.vote_average >= 7.0 && m.backdrop_path,
-        );
-        setHeroItems(
-          heroable.length >= 3 ? heroable.slice(0, 8) : CURATED_FEATURED,
-        );
-      }
-      if (anime.length > 0) setAnimeList(anime);
-      if (movies.length > 0) setMoviesList(movies);
-      if (tv.length > 0) {
-        setTvList(tv);
-        // Sci-Fi shelf: filter live tv for sci-fi genres
-        const sf = [...movies, ...tv].filter((m) =>
-          m.genres.some(
-            (g) =>
-              g.toLowerCase().includes("sci-fi") ||
-              g.toLowerCase().includes("fantasy") ||
-              g.toLowerCase().includes("supernatural") ||
-              g.toLowerCase().includes("science fiction"),
-          ),
-        );
-        if (sf.length > 0) setSciFiList(sf);
-      }
-    });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []); // run once on mount
 
   // ── Update hero when category changes ──────────────────────────────────────
   const categoryHeroItems = useMemo(() => {
@@ -226,10 +175,10 @@ export function App() {
         tvList.find((m) => m.id === id && m.type === type) ||
         sciFiList.find((m) => m.id === id && m.type === type) ||
         heroItems.find((m) => m.id === id && m.type === type) ||
-        CURATED_MEDIA.find((m) => m.id === id && m.type === type)
+        MEDIA_LIBRARY.find((m) => m.id === id && m.type === type)
       );
     },
-    [mediaList, top10List, animeList, moviesList, tvList, sciFiList, heroItems],
+    [mediaList],
   );
 
   // ── URL Synchronization & Deep Linking ─────────────────────────────────────
@@ -274,24 +223,9 @@ export function App() {
       if (known) {
         setActivePlayer({ item: known, season: s, episode: e });
       } else {
-        const queryMediaType = isSeries
-          ? "tv"
-          : type === "movie"
-            ? "movie"
-            : undefined;
-        fetchMediaDetail(id, type, queryMediaType).then((fetched) => {
-          if (fetched && window.location.pathname === path) {
-            const finalIsSeries =
-              fetched.media_type === "tv" ||
-              fetched.type === "tv" ||
-              Boolean(fetched.seasons?.length) ||
-              Boolean(fetched.seasons_count) ||
-              Boolean(rawS && rawE);
-            const finalS = finalIsSeries ? (rawS ?? 1) : undefined;
-            const finalE = finalIsSeries ? (rawE ?? 1) : undefined;
-            setActivePlayer({ item: fetched, season: finalS, episode: finalE });
-          }
-        });
+        // Deep links are valid only for titles explicitly in the SHUHART library.
+        setActivePlayer(null);
+        navigate("/", { replace: true });
       }
       return;
     }
@@ -316,11 +250,8 @@ export function App() {
       if (known) {
         setDetailModalItem(known);
       } else {
-        fetchMediaDetail(id, type).then((fetched) => {
-          if (fetched && window.location.pathname === path) {
-            setDetailModalItem(fetched);
-          }
-        });
+        // Do not silently add titles from external discovery APIs.
+        navigate("/", { replace: true });
       }
       return;
     }
@@ -340,7 +271,7 @@ export function App() {
     } else if (path === "/") {
       setCurrentCategory("all");
     }
-  }, [location.pathname, findKnownItem]);
+  }, [location.pathname, findKnownItem, navigate]);
 
   // ── Dynamic SEO & Rich Snippet Injection ──────────────────────────────────
   const seoConfig = useMemo(() => {
@@ -622,7 +553,7 @@ export function App() {
                 />
 
                 <MediaRow
-                  title="Top 10 on Vi-Play This Week"
+                  title="Top 10 on SHUHART"
                   subtitle="Trending now — updated weekly"
                   icon={<Flame className="w-5 h-5 text-amber-400" />}
                   showRank={true}

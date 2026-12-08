@@ -15,6 +15,12 @@ export interface Season {
   episodes: Episode[];
 }
 
+export interface MediaSubtitle {
+  url: string;
+  label: string;
+  language: string;
+}
+
 export interface MediaItem {
   id: number; // TMDB ID
   title: string;
@@ -34,6 +40,9 @@ export interface MediaItem {
   seasons?: Season[];
   tagline?: string;
   featured?: boolean;
+  /** pCloud Public Folder Direct Link for this title or selected episode. */
+  video_url?: string;
+  subtitles?: MediaSubtitle[];
 }
 
 export interface StreamSource {

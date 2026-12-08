@@ -1,6 +1,10 @@
+/**
+ * SHUHART single source of truth for catalog metadata and playable media.
+ * Add a title here and attach its pCloud Public Folder Direct Link in video_url.
+ */
 import type { MediaItem } from "../types/media.ts";
 
-export const CURATED_MEDIA: MediaItem[] = [
+export const MEDIA_LIBRARY: MediaItem[] = [
   {
     id: 693134,
     title: "Dune: Part Two",
@@ -18,6 +22,7 @@ export const CURATED_MEDIA: MediaItem[] = [
     genres: ["Sci-Fi", "Adventure", "Action"],
     tagline: "Long live the fighters.",
     featured: true,
+    video_url: "https://filedn.eu/lGxlm8dyiEOBTlplyDHTnef/Dune_%20Part%20Two.mp4",
   },
   {
     id: 157336,

@@ -1,6 +1,5 @@
-import { CURATED_MEDIA } from "../data/curatedMedia.ts";
+import { MEDIA_LIBRARY } from "../data/library.ts";
 import type { MediaItem, MediaType, WatchProgress } from "../types/media.ts";
-import { browseTmdb, API_BASE_URL } from "./vylaApi.ts";
 
 const WATCHLIST_KEY = "vplay_watchlist";
 const WATCHLIST_ITEMS_KEY = "vplay_watchlist_items";
@@ -23,42 +22,13 @@ function saveStoredWatchlistItems(items: Record<number, MediaItem>): void {
   }
 }
 
-export async function fetchMediaDetail(
-  id: number,
-  type: "movie" | "tv" | "anime",
-  mediaType?: "movie" | "tv",
-): Promise<MediaItem | null> {
-  try {
-    const base = API_BASE_URL;
-    const qs = new URLSearchParams({
-      id: String(id),
-      type,
-    });
-    if (mediaType) {
-      qs.set("media_type", mediaType);
-    }
-    const res = await fetch(`${base}/api/details?${qs.toString()}`, {
-      signal: AbortSignal.timeout(6000),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data?.result) return null;
-    return {
-      ...data.result,
-      type: type === "anime" ? "anime" : data.result.type,
-      media_type:
-        data.result.media_type ||
-        mediaType ||
-        (data.result.type === "tv" ? "tv" : "movie"),
-    };
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Returns all media items, fetching live from TMDB via the worker.
- * Falls back to CURATED_MEDIA if the worker is unreachable.
+ * Falls back to MEDIA_LIBRARY if the worker is unreachable.
+ */
+/**
+ * Returns only titles explicitly maintained in SHUHART's single library.
+ * Search, categories and watchlist never fetch or inject external TMDB titles.
  */
 export async function getMediaList({
   category = "all",
@@ -69,144 +39,64 @@ export async function getMediaList({
   query?: string;
   genre?: string;
 } = {}): Promise<MediaItem[]> {
-  // ── Watchlist: local curated + persisted / resolved live items ────────────
+  let items = [...MEDIA_LIBRARY];
+
   if (category === "watchlist") {
-    const savedIds = getWatchlistIds();
-    const curatedItems = CURATED_MEDIA.filter((item) =>
-      savedIds.includes(item.id),
-    );
-    const curatedIds = new Set(curatedItems.map((i) => i.id));
-    const missingIds = savedIds.filter((id) => !curatedIds.has(id));
-
-    if (missingIds.length === 0) {
-      return curatedItems;
-    }
-
-    const storedItems = getStoredWatchlistItems();
-    const liveItems: MediaItem[] = [];
-    const stillMissing: number[] = [];
-
-    for (const id of missingIds) {
-      if (storedItems[id]) {
-        liveItems.push(storedItems[id]);
-      } else {
-        stillMissing.push(id);
-      }
-    }
-
-    // Resolve any remaining un-cached live items via worker details endpoint
-    if (stillMissing.length > 0) {
-      const resolved = await Promise.allSettled(
-        stillMissing.map(async (id) => {
-          const movie = await fetchMediaDetail(id, "movie");
-          if (movie) return movie;
-          return await fetchMediaDetail(id, "tv");
-        }),
-      );
-
-      let updated = false;
-      for (const r of resolved) {
-        if (r.status === "fulfilled" && r.value) {
-          liveItems.push(r.value);
-          storedItems[r.value.id] = r.value;
-          updated = true;
-        }
-      }
-      if (updated) {
-        saveStoredWatchlistItems(storedItems);
-      }
-    }
-
-    return [...curatedItems, ...liveItems];
+    const savedIds = new Set(getWatchlistIds());
+    items = items.filter((item) => savedIds.has(item.id));
+  } else if (category !== "all") {
+    items = items.filter((item) => item.type === category);
   }
 
-  // ── Search: ask worker /api/search, fall back to curated filter ──────────
-  if (query.trim()) {
-    const live = await browseTmdb("search", { query: query.trim() });
-    if (live.length > 0) {
-      // Inject any curated matches that TMDB might have missed
-      const liveIds = new Set(live.map((i: any) => i.id));
-      const q = query.toLowerCase();
-      const curatedMatches = CURATED_MEDIA.filter(
-        (m) =>
-          !liveIds.has(m.id) &&
-          (m.title.toLowerCase().includes(q) ||
-            m.original_title?.toLowerCase().includes(q) ||
-            m.overview.toLowerCase().includes(q)),
-      );
-      return [...live, ...curatedMatches] as MediaItem[];
-    }
-    // pure curated fallback
-    const q = query.toLowerCase();
-    return CURATED_MEDIA.filter(
-      (m) =>
-        m.title.toLowerCase().includes(q) ||
-        m.original_title?.toLowerCase().includes(q) ||
-        m.overview.toLowerCase().includes(q) ||
-        m.genres.some((g) => g.toLowerCase().includes(q)),
+  const q = query.trim().toLocaleLowerCase();
+  if (q) {
+    items = items.filter((item) =>
+      [item.title, item.original_title ?? "", item.overview, ...item.genres]
+        .some((value) => value.toLocaleLowerCase().includes(q)),
     );
   }
 
-  // ── Browsing by category: /api/popular?type=... ──────────────────────────
-  const typeParam = category === "all" ? "movie" : category; // 'all' returns movies by default; shelves query individually
-  const live = await browseTmdb("popular", { type: typeParam });
-
-  if (live.length > 0) {
-    // Merge curated items for this category at the front so watchlist / modal details still work
-    const liveIds = new Set(live.map((i: any) => i.id));
-    const curatedForType =
-      category === "all"
-        ? []
-        : CURATED_MEDIA.filter(
-            (m) => m.type === category && !liveIds.has(m.id),
-          );
-
-    let merged = [...curatedForType, ...live] as MediaItem[];
-
-    // Genre filter
-    if (genre && genre !== "All") {
-      const g = genre.toLowerCase();
-      merged = merged.filter((m) =>
-        m.genres.some((mg) => mg.toLowerCase().includes(g)),
-      );
-    }
-
-    return merged;
-  }
-
-  // ── Pure curated fallback ─────────────────────────────────────────────────
-  let list = [...CURATED_MEDIA];
-  if (category !== "all") list = list.filter((m) => m.type === category);
   if (genre && genre !== "All") {
-    list = list.filter((m) =>
-      m.genres.some((g) => g.toLowerCase().includes(genre.toLowerCase())),
+    const selected = genre.toLocaleLowerCase();
+    items = items.filter((item) =>
+      item.genres.some((value) => value.toLocaleLowerCase().includes(selected)),
     );
   }
-  return list;
+
+  return items;
 }
 
 /**
  * Fetch a full shelf of live items from the worker.
- * Returns CURATED_MEDIA filtered by type as fallback.
+ * Returns MEDIA_LIBRARY filtered by type as fallback.
+ */
+/**
+ * Builds home shelves from the local library, never from remote discovery.
  */
 export async function fetchShelf(
   type: "trending" | "popular",
   mediaType: "movie" | "tv" | "anime" | "all",
   limit = 20,
 ): Promise<MediaItem[]> {
-  const live = await browseTmdb(type, { type: mediaType });
-  if (live.length > 0) return live.slice(0, limit) as MediaItem[];
+  let items = [...MEDIA_LIBRARY];
+  if (mediaType !== "all") {
+    items = items.filter((item) => item.type === mediaType);
+  }
 
-  // Curated fallback
-  if (mediaType === "all") return CURATED_MEDIA.slice(0, limit);
-  return CURATED_MEDIA.filter((m) => m.type === mediaType).slice(0, limit);
+  if (type === "trending") {
+    items.sort((a, b) => b.vote_average - a.vote_average);
+  } else {
+    items.sort((a, b) => (b.vote_count ?? 0) - (a.vote_count ?? 0));
+  }
+
+  return items.slice(0, limit);
 }
 
 /**
  * Find media by TMDB ID — check curated first, then live fetch from worker
  */
 export function getMediaById(id: number): MediaItem | undefined {
-  return CURATED_MEDIA.find((m) => m.id === id);
+  return MEDIA_LIBRARY.find((m) => m.id === id);
 }
 
 // ── Watchlist helpers ─────────────────────────────────────────────────────────

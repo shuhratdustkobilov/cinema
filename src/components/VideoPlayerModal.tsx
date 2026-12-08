@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
-import { getPCloudSource } from "../data/pcloudSources.ts";
 
 interface VideoPlayerModalProps {
   item: MediaItem;
@@ -104,14 +103,14 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   const currentSeason = isSeries ? (season ?? 1) : undefined;
   const currentEpisode = isSeries ? (episode ?? 1) : undefined;
 
-  const pcloudSource = useMemo(
-    () => getPCloudSource(item, currentSeason, currentEpisode),
-    [item, currentSeason, currentEpisode],
+  const videoSource = useMemo(
+    () => item.video_url ? { url: item.video_url, subtitles: item.subtitles ?? [] } : null,
+    [item.video_url, item.subtitles],
   );
 
   const playerSource = useMemo(
-    () => (pcloudSource ? toPCloudProxyUrl(pcloudSource.url) : null),
-    [pcloudSource],
+    () => (videoSource ? toPCloudProxyUrl(videoSource.url) : null),
+    [videoSource],
   );
 
   const poster = getPosterUrl(item.backdrop_path || item.poster_path);
@@ -196,7 +195,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
         player.addEventListener("keydown", unlockAudio, { once: true });
 
         // External subtitle URLs can also be stored with each pCloud source.
-        for (const subtitle of pcloudSource?.subtitles ?? []) {
+        for (const subtitle of videoSource?.subtitles ?? []) {
           const track = document.createElement("track");
           track.kind = "subtitles";
           track.label = subtitle.label;
@@ -227,7 +226,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
     };
   }, [
     playerSource,
-    pcloudSource,
+    videoSource,
     item.id,
     item.title,
     poster,
@@ -286,18 +285,18 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       </header>
 
       <main className="relative flex min-h-0 flex-1 items-center justify-center bg-black p-2 sm:p-4">
-        {!pcloudSource && (
+        {!videoSource && (
           <div className="mx-auto max-w-lg px-6 text-center">
             <p className="mb-2 text-lg font-semibold">pCloud source not added</p>
             <p className="text-sm leading-6 text-zinc-400">
               A pCloud Public Folder Direct Link has not been assigned to this
-              title yet. Add its link to <code>src/data/pcloudSources.ts</code>
+              title yet. Add its link to <code>src/data/videoSources.ts</code>
               to make it playable here.
             </p>
           </div>
         )}
 
-        {pcloudSource && playerError && (
+        {videoSource && playerError && (
           <div className="mx-auto max-w-lg px-6 text-center">
             <p className="mb-2 text-lg font-semibold">MoviPlayer unavailable</p>
             <p className="text-sm leading-6 text-zinc-400">{playerError}</p>
@@ -311,7 +310,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
           </div>
         )}
 
-        {pcloudSource && !playerError && (
+        {videoSource && !playerError && (
           <div className="h-full w-full max-w-[1800px] overflow-hidden rounded-xl bg-black">
             {!playerReady && (
               <div className="flex h-full min-h-[240px] items-center justify-center text-sm text-zinc-400">
