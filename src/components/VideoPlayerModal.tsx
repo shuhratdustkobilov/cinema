@@ -157,17 +157,18 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
     setPlayerReady(false);
     playerHostRef.current?.replaceChildren();
 
-    if (!playerSource) return;
+    const proxySource = playerSource;
+    if (!proxySource) return;
 
     const mountPlayer = async () => {
       if (!videoSource) return;
 
-      let resolvedSource = playerSource;
+      let resolvedSource = proxySource;
       try {
         // Verify that the same-origin byte-range proxy can reach pCloud before
         // handing the URL to MoviPlayer. If it cannot, try the original
         // pCloud Direct Link rather than leaving the player on a broken proxy.
-        const probe = await fetch(playerSource, {
+        const probe = await fetch(proxySource, {
           method: "GET",
           headers: { Range: "bytes=0-1" },
           cache: "no-store",
