@@ -446,7 +446,7 @@ export function App() {
 
   return (
     <div
-      className="min-h-screen text-zinc-100 flex flex-col selection:bg-rose-800 selection:text-white"
+      className="min-h-screen text-zinc-100 flex flex-col selection:bg-sky-800 selection:text-white"
       style={{ background: "var(--color-bg)" }}
     >
       
@@ -490,8 +490,8 @@ export function App() {
                 <div
                   className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4"
                   style={{
-                    background: "rgba(225,29,72,0.10)",
-                    border: "1px solid rgba(225,29,72,0.20)",
+                    background: "rgba(0,168,225,0.10)",
+                    border: "1px solid rgba(0,168,225,0.20)",
                   }}
                 >
                   <Bookmark
@@ -571,7 +571,7 @@ export function App() {
                 <MediaRow
                   title="Trending Anime"
                   subtitle="Popular anime series and films"
-                  icon={<Sparkles className="w-5 h-5 text-rose-400" />}
+                  icon={<Sparkles className="w-5 h-5 text-sky-400" />}
                   items={animeList}
                   onPlay={handlePlayMedia}
                   onSelectItem={handleOpenDetails}
@@ -583,7 +583,7 @@ export function App() {
                 <MediaRow
                   title="Popular Movies"
                   subtitle="Blockbusters and acclaimed cinema"
-                  icon={<Film className="w-5 h-5 text-purple-400" />}
+                  icon={<Film className="w-5 h-5 text-sky-400" />}
                   items={moviesList}
                   onPlay={handlePlayMedia}
                   onSelectItem={handleOpenDetails}
@@ -621,7 +621,7 @@ export function App() {
             {currentCategory === "movie" && (
               <MediaGrid
                 title="All Movies"
-                icon={<Film className="w-5 h-5 text-purple-400" />}
+                icon={<Film className="w-5 h-5 text-sky-400" />}
                 items={mediaList}
                 onPlay={handlePlayMedia}
                 onSelectItem={handleOpenDetails}
@@ -649,7 +649,7 @@ export function App() {
             {currentCategory === "anime" && (
               <MediaGrid
                 title="Anime Series & Movies"
-                icon={<Sparkles className="w-5 h-5 text-rose-400" />}
+                icon={<Sparkles className="w-5 h-5 text-sky-400" />}
                 items={mediaList}
                 onPlay={handlePlayMedia}
                 onSelectItem={handleOpenDetails}

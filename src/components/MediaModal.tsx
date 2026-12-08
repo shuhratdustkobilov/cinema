@@ -41,17 +41,17 @@ export const MediaModal: React.FC<MediaModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-zinc-950/80 backdrop-blur-md overflow-y-auto animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-[#101c27]/90 backdrop-blur-md overflow-y-auto animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl bg-zinc-950 rounded-2xl border border-zinc-800 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
+        className="relative w-full max-w-4xl bg-[#101c27] rounded-2xl border border-[#34495a] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-zinc-950/80 hover:bg-zinc-900 text-zinc-300 hover:text-white flex items-center justify-center border border-zinc-700/60 backdrop-blur-md transition-all cursor-pointer"
+          className="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-[#101c27]/90 hover:bg-[#1a2835] text-zinc-300 hover:text-white flex items-center justify-center border border-[#40576a]/70 backdrop-blur-md transition-all cursor-pointer"
           title="Close details"
           aria-label="Close details"
         >
@@ -61,7 +61,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         {/* Modal Scrollable Container */}
         <div className="overflow-y-auto flex-1">
           {/* Header Backdrop */}
-          <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-zinc-900">
+          <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#1a2835]">
             <img
               src={item.backdrop_path || item.poster_path}
               alt={`Backdrop for ${item.title} streaming on Vi-Play`}
@@ -78,7 +78,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-4">
               <div className="space-y-1.5 max-w-xl">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-600/30 text-purple-300 border border-purple-500/40">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-600/30 text-sky-300 border border-sky-500/40">
                     {item.type === "anime"
                       ? item.media_type === "movie"
                         ? "Anime Movie"
@@ -94,7 +94,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                   {item.title}
                 </h1>
                 {item.tagline && (
-                  <p className="text-xs sm:text-sm text-purple-300/80 italic line-clamp-1">
+                  <p className="text-xs sm:text-sm text-sky-300/80 italic line-clamp-1">
                     "{item.tagline}"
                   </p>
                 )}
@@ -105,7 +105,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
           {/* Modal Content Body */}
           <div className="p-6 sm:p-8 space-y-6">
             {/* Quick Actions & Meta */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-800/80">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#34495a]/80">
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => {
@@ -121,7 +121,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                       onPlay(item);
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold shadow-lg shadow-purple-600/30 transition-all cursor-pointer"
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-semibold shadow-lg shadow-sky-600/30 transition-all cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   {isSeries ? "Play S1 E1" : "Play Movie"}
@@ -131,8 +131,8 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                   onClick={() => onToggleWatchlist(item.id, item)}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
                     isWatchlisted
-                      ? "bg-purple-950/60 border-purple-500 text-purple-300"
-                      : "bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-300"
+                      ? "bg-purple-950/60 border-sky-500 text-sky-300"
+                      : "bg-[#1a2835] hover:bg-[#263746] border-[#40576a] text-zinc-300"
                   }`}
                 >
                   {isWatchlisted ? (
@@ -152,7 +152,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                 {item.genres.map((g) => (
                   <span
                     key={g}
-                    className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300"
+                    className="px-2 py-0.5 rounded bg-[#1a2835] border border-[#34495a] text-zinc-300"
                   >
                     {g}
                   </span>
@@ -176,7 +176,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider flex items-center gap-2">
                     {item.type === "anime" ? (
-                      <Sparkles className="w-4 h-4 text-rose-400" />
+                      <Sparkles className="w-4 h-4 text-sky-400" />
                     ) : (
                       <Tv className="w-4 h-4 text-indigo-400" />
                     )}
@@ -195,8 +195,8 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                         }
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                           selectedSeasonNumber === season.season_number
-                            ? "bg-purple-600 text-white shadow-sm"
-                            : "bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+                            ? "bg-sky-600 text-white shadow-sm"
+                            : "bg-[#1a2835] text-zinc-400 hover:text-zinc-200 border border-[#34495a]"
                         }`}
                       >
                         {season.name || `Season ${season.season_number}`}
@@ -217,10 +217,10 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                           ep.episode_number,
                         )
                       }
-                      className="group flex items-center justify-between p-3 rounded-xl bg-zinc-900/60 hover:bg-zinc-800/80 border border-zinc-800/70 hover:border-purple-500/40 transition-all cursor-pointer"
+                      className="group flex items-center justify-between p-3 rounded-xl bg-[#1a2835]/75 hover:bg-[#263746]/90 border border-[#34495a]/80 hover:border-sky-500/40 transition-all cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-zinc-800 group-hover:bg-purple-600/30 text-zinc-400 group-hover:text-purple-300 flex items-center justify-center shrink-0 font-semibold text-xs transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-[#263746] group-hover:bg-sky-600/30 text-zinc-400 group-hover:text-sky-300 flex items-center justify-center shrink-0 font-semibold text-xs transition-colors">
                           <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                         </div>
                         <div className="min-w-0">

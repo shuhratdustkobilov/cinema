@@ -31,9 +31,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             border: "1px solid rgba(6,182,212,0.30)",
           }
         : {
-            background: "rgba(225,29,72,0.20)",
-            color: "#fda4af",
-            border: "1px solid rgba(225,29,72,0.30)",
+            background: "rgba(0,168,225,0.20)",
+            color: "#7dd3fc",
+            border: "1px solid rgba(0,168,225,0.30)",
           };
 
   const typeName =
@@ -77,7 +77,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       {/* Poster */}
       <div
         className="relative aspect-[2/3] w-full overflow-hidden"
-        style={{ background: "#060608" }}
+        style={{ background: "#17232e" }}
       >
         <img
           src={item.poster_path}
@@ -139,16 +139,16 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               e.stopPropagation();
               onToggleWatchlist(item.id, item);
             }}
-            className="w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+            className="w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
             style={{
               background: isWatchlisted
-                ? "rgba(225,29,72,0.20)"
+                ? "rgba(0,168,225,0.20)"
                 : "rgba(0,0,0,0.75)",
               backdropFilter: "blur(6px)",
               borderColor: isWatchlisted
                 ? "var(--color-accent)"
                 : "rgba(255,255,255,0.15)",
-              color: isWatchlisted ? "#fda4af" : "#d4d4d8",
+              color: isWatchlisted ? "#7dd3fc" : "#d4d4d8",
             }}
             title={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"}
             aria-label={
@@ -189,7 +189,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           ) : (
             <span
               className="font-semibold text-[10px] px-1.5 py-0.5 rounded"
-              style={{ background: "rgba(225,29,72,0.12)", color: "#fda4af" }}
+              style={{ background: "rgba(0,168,225,0.12)", color: "#7dd3fc" }}
             >
               HD
             </span>

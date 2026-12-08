@@ -188,11 +188,11 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                     color: "transparent",
                     WebkitTextStroke:
                       index < 3
-                        ? `2px rgba(225,29,72,0.45)` // Top 3 get a hint of red stroke
+                        ? `2px rgba(0,168,225,0.45)` // Top 3 get a hint of red stroke
                         : "1.5px rgba(255,255,255,0.12)",
                     backgroundImage:
                       index < 3
-                        ? "linear-gradient(160deg, rgba(225,29,72,0.30) 0%, rgba(30,27,75,0.25) 60%, rgba(0,0,0,0.10) 100%)"
+                        ? "linear-gradient(160deg, rgba(0,168,225,0.30) 0%, rgba(15,34,50,0.32) 60%, rgba(0,0,0,0.10) 100%)"
                         : "linear-gradient(160deg, rgba(80,80,100,0.28) 0%, rgba(20,20,40,0.18) 60%, rgba(0,0,0,0.10) 100%)",
                     WebkitBackgroundClip: "text",
                     backgroundClip: "text",
