@@ -379,7 +379,7 @@ export function App() {
         };
       default:
         return {
-          title: "Vi-Play — Stream Movies, TV Shows & Anime in HD",
+          title: "SHUHART",
           description:
             "Vi-Play is a modern edge-powered media streaming platform for Movies, TV Shows, and Anime. Stream in high definition with adaptive bitrate and multi-language subtitles.",
           canonicalPath: "/",
