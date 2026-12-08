@@ -15,6 +15,15 @@ const MOVI_SCRIPT_ID = "shuhart-movi-player-v041";
 const MOVI_SCRIPT_URL =
   "https://cdn.jsdelivr.net/npm/movi-player@0.4.1/dist/element.js";
 
+// Public API exposed by the MoviPlayer custom element.
+type MoviPlayerElement = HTMLElement & {
+  muted: boolean;
+  volume: number;
+  play: () => Promise<void>;
+  getAudioLangs?: () => Array<{ lang: string; label?: string; active?: boolean }>;
+  selectAudioLang?: (lang: string) => boolean;
+};
+
 let moviPlayerLoadPromise: Promise<void> | null = null;
 
 function loadMoviPlayer(): Promise<void> {
@@ -139,7 +148,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       .then(() => {
         if (cancelled || !playerHostRef.current) return;
 
-        const player = document.createElement("movi-player");
+        const player = document.createElement("movi-player") as MoviPlayerElement;
         player.setAttribute("src", playerSource);
         player.setAttribute("controls", "");
         player.setAttribute("theme", "dark");
@@ -151,14 +160,41 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
         player.setAttribute("fallback", "native");
         player.setAttribute("resume", "");
         player.setAttribute("resumekey", `shuhart-${item.id}-${currentSeason ?? 0}-${currentEpisode ?? 0}`);
-        player.setAttribute("persist", "volume speed audiolang");
-        player.setAttribute("persistkey", "shuhart-pcloud");
+        player.setAttribute("persist", "speed audiolang");
+        player.setAttribute("persistkey", "shuhart-pcloud-audiofix-v1");
         player.setAttribute("subtitlepicker", "");
         player.setAttribute("ambientmode", "");
         player.setAttribute("fastseek", "");
         player.setAttribute("preload", "metadata");
 
         if (poster) player.setAttribute("poster", poster);
+
+        // Audio fix: clear a muted state, restore a sensible audible level,
+        // and select the active/default audio language once tracks are ready.
+        const prepareAudio = () => {
+          player.muted = false;
+          if (!Number.isFinite(player.volume) || player.volume <= 0.05) {
+            player.volume = 0.85;
+          }
+          const audioLanguages = player.getAudioLangs?.() ?? [];
+          const selectedLanguage =
+            audioLanguages.find((track) => track.active) ?? audioLanguages[0];
+          if (selectedLanguage?.lang) {
+            player.selectAudioLang?.(selectedLanguage.lang);
+          }
+        };
+
+        player.addEventListener("loadeddata", prepareAudio, { once: true });
+        // Browsers may suspend audio until the viewer interacts with the player.
+        const unlockAudio = () => {
+          player.muted = false;
+          if (!Number.isFinite(player.volume) || player.volume <= 0.05) {
+            player.volume = 0.85;
+          }
+          void player.play().catch(() => undefined);
+        };
+        player.addEventListener("pointerdown", unlockAudio, { once: true });
+        player.addEventListener("keydown", unlockAudio, { once: true });
 
         // External subtitle URLs can also be stored with each pCloud source.
         for (const subtitle of pcloudSource?.subtitles ?? []) {
@@ -247,9 +283,6 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
               <ChevronRight className="h-4 w-4" />
             </button>
           )}
-          <span className="rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-violet-200">
-            pCloud · MoviPlayer
-          </span>
         </div>
       </header>
 
