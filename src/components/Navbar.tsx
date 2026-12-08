@@ -38,7 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-white/[0.09] bg-[#111e29]/95 backdrop-blur-xl sm:h-[60px]">
+    <header className="sticky top-0 z-40 h-14 border-b border-white/[0.09] bg-[#00060d]/96 backdrop-blur-xl sm:h-[60px]">
       <div className="mx-auto flex h-full w-full items-center gap-6 px-4 sm:px-7 lg:px-9">
         <a
           href="/"
@@ -139,7 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {mobileMenuOpen && (
         <nav
-          className="space-y-1 border-b border-white/10 bg-[#101c27] px-4 py-3 shadow-xl md:hidden"
+          className="space-y-1 border-b border-white/10 bg-[#00060d] px-4 py-3 shadow-xl md:hidden"
           aria-label="Mobile Navigation"
         >
           {categories.map((cat) => {

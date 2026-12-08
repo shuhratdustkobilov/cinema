@@ -41,17 +41,17 @@ export const MediaModal: React.FC<MediaModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-[#101c27]/90 backdrop-blur-md overflow-y-auto animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-[#00060d]/94 backdrop-blur-md overflow-y-auto animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl bg-[#101c27] rounded-2xl border border-[#34495a] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
+        className="relative w-full max-w-4xl bg-[#07121c] rounded-2xl border border-[#1b2b39] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-[#101c27]/90 hover:bg-[#1a2835] text-zinc-300 hover:text-white flex items-center justify-center border border-[#40576a]/70 backdrop-blur-md transition-all cursor-pointer"
+          className="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-[#00060d]/94 hover:bg-[#0a1722] text-zinc-300 hover:text-white flex items-center justify-center border border-[#263b4b]/70 backdrop-blur-md transition-all cursor-pointer"
           title="Close details"
           aria-label="Close details"
         >
@@ -61,7 +61,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         {/* Modal Scrollable Container */}
         <div className="overflow-y-auto flex-1">
           {/* Header Backdrop */}
-          <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#1a2835]">
+          <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-[#0a1722]">
             <img
               src={item.backdrop_path || item.poster_path}
               alt={`Backdrop for ${item.title} streaming on Vi-Play`}
@@ -105,7 +105,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
           {/* Modal Content Body */}
           <div className="p-6 sm:p-8 space-y-6">
             {/* Quick Actions & Meta */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#34495a]/80">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#1b2b39]/80">
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => {
@@ -132,7 +132,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
                     isWatchlisted
                       ? "bg-purple-950/60 border-sky-500 text-sky-300"
-                      : "bg-[#1a2835] hover:bg-[#263746] border-[#40576a] text-zinc-300"
+                      : "bg-[#0a1722] hover:bg-[#101f2d] border-[#263b4b] text-zinc-300"
                   }`}
                 >
                   {isWatchlisted ? (
@@ -152,7 +152,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                 {item.genres.map((g) => (
                   <span
                     key={g}
-                    className="px-2 py-0.5 rounded bg-[#1a2835] border border-[#34495a] text-zinc-300"
+                    className="px-2 py-0.5 rounded bg-[#0a1722] border border-[#1b2b39] text-zinc-300"
                   >
                     {g}
                   </span>
@@ -196,7 +196,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                           selectedSeasonNumber === season.season_number
                             ? "bg-sky-600 text-white shadow-sm"
-                            : "bg-[#1a2835] text-zinc-400 hover:text-zinc-200 border border-[#34495a]"
+                            : "bg-[#0a1722] text-zinc-400 hover:text-zinc-200 border border-[#1b2b39]"
                         }`}
                       >
                         {season.name || `Season ${season.season_number}`}
@@ -217,10 +217,10 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                           ep.episode_number,
                         )
                       }
-                      className="group flex items-center justify-between p-3 rounded-xl bg-[#1a2835]/75 hover:bg-[#263746]/90 border border-[#34495a]/80 hover:border-sky-500/40 transition-all cursor-pointer"
+                      className="group flex items-center justify-between p-3 rounded-xl bg-[#0a1722]/75 hover:bg-[#101f2d]/90 border border-[#1b2b39]/80 hover:border-sky-500/40 transition-all cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#263746] group-hover:bg-sky-600/30 text-zinc-400 group-hover:text-sky-300 flex items-center justify-center shrink-0 font-semibold text-xs transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-[#101f2d] group-hover:bg-sky-600/30 text-zinc-400 group-hover:text-sky-300 flex items-center justify-center shrink-0 font-semibold text-xs transition-colors">
                           <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                         </div>
                         <div className="min-w-0">

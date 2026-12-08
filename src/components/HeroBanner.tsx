@@ -66,7 +66,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="group relative mb-9 w-screen overflow-hidden bg-[#0f171e]"
+      className="group relative mb-9 w-screen overflow-hidden bg-[#00060d]"
       style={{
         height: "clamp(540px, 49vw, 760px)",
         marginLeft: "calc(-1 * (max(0px, (100vw - 80rem) / 2) + 1rem))",
@@ -103,20 +103,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, rgba(15,23,30,0.96) 0%, rgba(15,23,30,0.82) 24%, rgba(15,23,30,0.48) 47%, rgba(15,23,30,0.12) 76%, rgba(15,23,30,0.02) 100%)",
+              "linear-gradient(90deg, rgba(0,6,13,0.96) 0%, rgba(0,6,13,0.82) 24%, rgba(0,6,13,0.48) 47%, rgba(0,6,13,0.12) 76%, rgba(0,6,13,0.02) 100%)",
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(0deg, #0f171e 0%, rgba(15,23,30,0.68) 12%, rgba(15,23,30,0.18) 45%, transparent 72%)",
+              "linear-gradient(0deg, #00060d 0%, rgba(0,6,13,0.68) 12%, rgba(0,6,13,0.18) 45%, transparent 72%)",
           }}
         />
         <div
           className="absolute inset-x-0 top-0 h-32"
           style={{
-            background: "linear-gradient(180deg, rgba(15,23,30,0.62), transparent)",
+            background: "linear-gradient(180deg, rgba(0,6,13,0.62), transparent)",
           }}
         />
       </div>

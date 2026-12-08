@@ -77,7 +77,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       {/* Poster */}
       <div
         className="relative aspect-[2/3] w-full overflow-hidden"
-        style={{ background: "#17232e" }}
+        style={{ background: "#07121c" }}
       >
         <img
           src={item.poster_path}
