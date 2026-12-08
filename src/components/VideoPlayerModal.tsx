@@ -69,10 +69,22 @@ function loadMoviPlayer(): Promise<void> {
   return moviPlayerLoadPromise;
 }
 
+const LEGACY_PCLOUD_FALLBACKS: Record<string, string> = {
+  // Keep Dune playable for old cards/history entries that may not yet carry
+  // the new video_url field.
+  "movie:693134": "https://filedn.eu/lGxlm8dyiEOBTlplyDHTnef/Dune_%20Part%20Two.mp4",
+};
+
+function getPCloudDirectUrl(item: MediaItem): string | null {
+  const mediaType = item.media_type ?? (item.type === "tv" ? "tv" : "movie");
+  const key = `${mediaType}:${item.id}`;
+  return item.video_url?.trim() || LEGACY_PCLOUD_FALLBACKS[key] || null;
+}
+
 function toPCloudProxyUrl(directUrl: string): string {
   // The Pages Function streams the pCloud file while forwarding HTTP Range
-  // requests. This makes the source same-origin for MoviPlayer and avoids
-  // pCloud's cross-origin CORS restrictions without changing the player UI.
+  // requests. URLSearchParams preserves the encoded filename when it is read
+  // again by the Pages Function.
   const proxyUrl = new URL("/pcloud", window.location.origin);
   proxyUrl.searchParams.set("url", directUrl);
   return proxyUrl.toString();
@@ -103,9 +115,13 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   const currentSeason = isSeries ? (season ?? 1) : undefined;
   const currentEpisode = isSeries ? (episode ?? 1) : undefined;
 
+  const directVideoUrl = getPCloudDirectUrl(item);
   const videoSource = useMemo(
-    () => item.video_url ? { url: item.video_url, subtitles: item.subtitles ?? [] } : null,
-    [item.video_url, item.subtitles],
+    () =>
+      directVideoUrl
+        ? { url: directVideoUrl, subtitles: item.subtitles ?? [] }
+        : null,
+    [directVideoUrl, item.subtitles],
   );
 
   const playerSource = useMemo(
@@ -143,12 +159,36 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 
     if (!playerSource) return;
 
-    loadMoviPlayer()
-      .then(() => {
-        if (cancelled || !playerHostRef.current) return;
+    const mountPlayer = async () => {
+      if (!videoSource) return;
 
-        const player = document.createElement("movi-player") as MoviPlayerElement;
-        player.setAttribute("src", playerSource);
+      let resolvedSource = playerSource;
+      try {
+        // Verify that the same-origin byte-range proxy can reach pCloud before
+        // handing the URL to MoviPlayer. If it cannot, try the original
+        // pCloud Direct Link rather than leaving the player on a broken proxy.
+        const probe = await fetch(playerSource, {
+          method: "GET",
+          headers: { Range: "bytes=0-1" },
+          cache: "no-store",
+        });
+        const probeType = probe.headers.get("content-type") || "";
+        const proxyIsPlayable =
+          (probe.status === 206 || probe.status === 200) &&
+          (/video\//i.test(probeType) || /application\/octet-stream/i.test(probeType));
+        await probe.body?.cancel();
+        if (!proxyIsPlayable) {
+          resolvedSource = videoSource.url;
+        }
+      } catch {
+        resolvedSource = videoSource.url;
+      }
+
+      await loadMoviPlayer();
+      if (cancelled || !playerHostRef.current) return;
+
+      const player = document.createElement("movi-player") as MoviPlayerElement;
+      player.setAttribute("src", resolvedSource);
         player.setAttribute("controls", "");
         player.setAttribute("theme", "dark");
         player.setAttribute("themecolor", "#8b5cf6 #c084fc");
@@ -208,17 +248,18 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
         player.style.width = "100%";
         player.style.height = "100%";
         player.style.minHeight = "240px";
-        playerHostRef.current.replaceChildren(player);
-        setPlayerReady(true);
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        setPlayerError(
-          error instanceof Error
-            ? error.message
-            : "MoviPlayer failed to initialise.",
-        );
-      });
+      playerHostRef.current.replaceChildren(player);
+      setPlayerReady(true);
+    };
+
+    mountPlayer().catch((error: unknown) => {
+      if (cancelled) return;
+      setPlayerError(
+        error instanceof Error
+          ? error.message
+          : "MoviPlayer failed to initialise.",
+      );
+    });
 
     return () => {
       cancelled = true;
@@ -290,7 +331,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
             <p className="mb-2 text-lg font-semibold">pCloud source not added</p>
             <p className="text-sm leading-6 text-zinc-400">
               A pCloud Public Folder Direct Link has not been assigned to this
-              title yet. Add its link to <code>src/data/videoSources.ts</code>
+              title yet. Add its Direct Link to <code>src/data/library.ts</code>
               to make it playable here.
             </p>
           </div>
