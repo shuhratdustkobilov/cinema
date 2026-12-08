@@ -290,6 +290,7 @@ pnpm run build
 
 ## License & Disclaimer
 
+
 Distributed under the MIT License. See `LICENSE` for more information.
 
 _Vi-Play is an independent software project and is not affiliated with, endorsed by, or associated with TMDB, Netflix, or any third-party streaming providers._
