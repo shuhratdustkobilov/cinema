@@ -3,7 +3,6 @@ import {
   Film,
   Tv,
   Sparkles,
-  Bookmark,
   Search,
   Play,
   X,
@@ -18,7 +17,7 @@ interface NavbarProps {
   onSelectCategory: (cat: NavCategory) => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  watchlistCount: number;
+
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -26,7 +25,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectCategory,
   searchQuery,
   onSearchChange,
-  watchlistCount,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -60,12 +58,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       label: "Anime",
       href: "/anime",
       icon: <Sparkles className="w-3.5 h-3.5" />,
-    },
-    {
-      id: "watchlist",
-      label: `Watchlist${watchlistCount > 0 ? ` (${watchlistCount})` : ""}`,
-      href: "/watchlist",
-      icon: <Bookmark className="w-3.5 h-3.5" />,
     },
   ];
 
@@ -114,9 +106,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                 />
               </div>
-              <span className="text-xl font-black tracking-tight text-white">
-                Vi-<span style={{ color: "var(--color-accent)" }}>Play</span>
-              </span>
+             <span className="text-xl font-black tracking-tight text-white">
+  SHUHART
+</span>
             </a>
 
             {/* Desktop Category Navigation */}
