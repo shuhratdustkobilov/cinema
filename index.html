@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0e">
+  <meta name="description" content="SHUHART — a curated home for remarkable films, independent cinema and stories worth discovering.">
+  <title>SHUHART — Cinema, curated.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261208-2">
+</head>
+<body>
+  <div class="page-noise" aria-hidden="true"></div>
+  <header class="topbar" id="top">
+    <a class="wordmark" href="#top" aria-label="SHUHART home"><span class="wordmark-symbol">S</span><span>SHUHART</span><i></i></a>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a class="nav-link is-active" href="#top">Discover</a>
+      <a class="nav-link" href="#films">Films</a>
+      <a class="nav-link" href="#films" data-nav-filter="Series">Series</a>
+      <a class="nav-link" href="#collections">Collections</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="search-toggle" aria-label="Search" title="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 5 5"></path></svg>
+      </button>
+      <button class="watchlist-btn" id="watchlist-toggle" aria-label="Open watchlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-3.7L6 21z"></path></svg><span>My List</span><b id="watchlist-count">0</b></button>
+      <button class="menu-btn" id="menu-toggle" aria-label="Open menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div class="search-drawer" id="search-drawer" aria-hidden="true">
+    <div class="search-inner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 5 5"></path></svg><input id="search-input" type="search" placeholder="Search films, directors, actors..." autocomplete="off"><button id="search-close" aria-label="Close search">ESC</button></div>
+  </div>
+
+  <main>
+    <section class="hero" aria-label="Featured film">
+      <div class="hero-backdrop" id="hero-backdrop"></div>
+      <div class="hero-vignette"></div>
+      <div class="hero-grain"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-mark"></span> THE SHUHART SELECTION <span class="eyebrow-count">01 / 10</span></div>
+          <div class="hero-kicker" id="hero-kicker">A FILM BY DENIS VILLENEUVE</div>
+          <h1 id="hero-title">Dune: <em>Part Two</em></h1>
+          <div class="hero-meta" id="hero-meta"><span>2024</span><i></i><span>2h 46m</span><i></i><span>Sci-Fi · Adventure</span><i></i><span class="rating">★ 8.5</span></div>
+          <p class="hero-description" id="hero-description">A mythic journey through a world of power, prophecy and impossible choices.</p>
+          <div class="hero-buttons">
+            <button class="btn btn-primary" id="hero-watch"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"></path></svg> Watch film</button>
+            <button class="btn btn-glass" id="hero-details">More details <span>↗</span></button>
+          </div>
+          <div class="hero-footnote"><span class="live-dot"></span> HANDPICKED FOR YOUR NEXT FILM NIGHT</div>
+        </div>
+        <div class="hero-aside"><span class="aside-rule"></span><span>01</span><span class="aside-muted">10</span></div>
+      </div>
+      <div class="hero-bottom-line"><span>FEATURED FILM</span><span class="hero-bottom-center">A DIFFERENT KIND OF MOVIE NIGHT</span><span>SCROLL TO EXPLORE ↓</span></div>
+    </section>
+
+    <section class="intro-band">
+      <div class="intro-label">A NOTE ON CINEMA</div>
+      <p>Not more films. <em>Better films.</em> A considered collection of stories that stay with you.</p>
+      <div class="intro-index">SH / EST. 2026</div>
+    </section>
+
+    <section class="content-section continue-section" id="continue-section" hidden>
+      <div class="section-head"><div><span class="section-kicker">PICK UP WHERE YOU LEFT OFF</span><h2>Continue <em>watching</em></h2></div><span class="section-side-note">YOUR RECENTLY VIEWED</span></div>
+      <div class="continue-row" id="continue-row"></div>
+    </section>
+
+    <section class="content-section" id="films">
+      <div class="section-head main-section-head">
+        <div><span class="section-kicker">THE LIBRARY</span><h2>Films worth <em>your time.</em></h2></div>
+        <div class="catalog-controls">
+          <label class="inline-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 5 5"></path></svg><input id="inline-search" type="search" placeholder="Find a film..."></label>
+          <select id="sort-select" aria-label="Sort films"><option value="featured">Featured</option><option value="rating">Highest rated</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+        </div>
+      </div>
+      <div class="filter-bar" id="filter-row" aria-label="Filter by genre">
+        <button class="filter-pill is-active" data-filter="all">All films</button>
+        <button class="filter-pill" data-filter="Drama">Drama</button>
+        <button class="filter-pill" data-filter="Arthouse">Arthouse</button>
+        <button class="filter-pill" data-filter="Thriller">Thriller</button>
+        <button class="filter-pill" data-filter="Sci-Fi">Sci-fi</button>
+        <button class="filter-pill" data-filter="Crime">Crime</button>
+        <button class="filter-pill" data-filter="Romance">Romance</button>
+        <button class="filter-pill" data-filter="Series">Series</button>
+      </div>
+      <div class="grid-topline"><span id="results-label">EDITOR'S SELECTION</span><span id="results-count">10 TITLES</span></div>
+      <div class="film-grid" id="film-grid" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state" hidden><div class="empty-icon">⌕</div><h3>No films found</h3><p>Try another title, director or genre.</p><button class="btn btn-outline" id="clear-filters">Clear filters</button></div>
+    </section>
+
+    <section class="editorial-section" id="collections">
+      <div class="section-head editorial-head"><div><span class="section-kicker">CURATED COLLECTIONS</span><h2>Follow a <em>feeling.</em></h2></div><a class="text-link" href="#films">Explore the library <span>↗</span></a></div>
+      <div class="editorial-grid">
+        <button class="editorial-card editorial-arthouse" data-collection="Arthouse"><span class="editorial-index">01 — THE UNCONVENTIONAL</span><span class="editorial-title">Beyond<br><em>the frame.</em></span><span class="editorial-description">Bold voices. Singular visions. Cinema without borders.</span><span class="editorial-arrow">↗</span></button>
+        <button class="editorial-card editorial-human" data-collection="Drama"><span class="editorial-index">02 — THE HUMAN CONDITION</span><span class="editorial-title">Close to<br><em>life.</em></span><span class="editorial-description">Intimate stories, complex people and impossible choices.</span><span class="editorial-arrow">↗</span></button>
+        <button class="editorial-card editorial-elsewhere" data-collection="Sci-Fi"><span class="editorial-index">03 — WORLDS APART</span><span class="editorial-title">Somewhere<br><em>else.</em></span><span class="editorial-description">New worlds. Strange futures. Familiar questions.</span><span class="editorial-arrow">↗</span></button>
+      </div>
+    </section>
+
+    <section class="quote-section" id="series">
+      <div class="quote-mark">“</div>
+      <div class="quote-copy"><span class="section-kicker">THE SHUHART POINT OF VIEW</span><blockquote>Great cinema doesn't end when the credits roll. It begins a conversation.</blockquote><span class="quote-byline">A HOME FOR THE CURIOUS VIEWER</span></div>
+      <div class="quote-stamp">SH<br><span>FILM CULTURE</span></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="wordmark footer-wordmark" href="#top"><span class="wordmark-symbol">S</span><span>SHUHART</span><i></i></a><span class="footer-caption">AN INDEPENDENT HOME FOR GREAT CINEMA</span><a class="back-top" href="#top">BACK TO TOP ↑</a></footer>
+
+  <div class="modal-backdrop" id="film-modal" aria-hidden="true">
+    <section class="film-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" aria-label="Close details">×</button>
+      <div class="modal-hero" id="modal-hero"><div class="modal-hero-shade"></div><div class="modal-hero-copy"><span class="section-kicker" id="modal-label">SHUHART FILM GUIDE</span><h2 id="modal-title">Film title</h2><div class="modal-meta" id="modal-meta"></div><p id="modal-description"></p><div class="modal-actions"><button class="btn btn-primary" id="modal-watch"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"></path></svg> Watch now</button><button class="btn btn-glass" id="modal-watchlist">＋ Add to my list</button></div></div></div>
+      <div class="modal-body"><div class="detail-facts" id="detail-facts"></div><div class="player-heading"><div><span class="section-kicker">THE SCREENING ROOM</span><h3>Make yourself <em>comfortable.</em></h3></div><span class="player-source" id="player-source">SOURCE NOT ADDED</span></div><div class="player-shell" id="player-shell"><div class="player-placeholder"><span class="placeholder-play">▶</span><strong>Ready when you are</strong><p>Add a licensed pCloud share link or a direct video URL in films.js to enable playback.</p></div></div><p class="player-note" id="player-note">No video source has been connected to this title yet.</p><div class="modal-bottom"><span id="modal-director"></span><span id="modal-cast"></span></div></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="films.js?v=20261208-2"></script>
+  <script src="app.js?v=20261208-2"></script>
+</body>
+</html>
