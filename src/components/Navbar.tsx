@@ -72,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           WebkitBackdropFilter: "var(--blur-glass)",
         }}
       >
-        <className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-end gap-4">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-end gap-4">
         
           <div className="flex items-center gap-6">
   
