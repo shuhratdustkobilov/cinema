@@ -31,11 +31,7 @@ const MOVI_PLAYER_VERSION = "0.4.1";
 const MOVI_PLAYER_SCRIPT =
   "https://cdn.jsdelivr.net/npm/movi-player@" +
   MOVI_PLAYER_VERSION +
-  "/dist/element.slim.js";
-const MOVI_PLAYER_WASM =
-  "https://cdn.jsdelivr.net/npm/movi-player@" +
-  MOVI_PLAYER_VERSION +
-  "/dist/movi.wasm";
+  "/dist/element.global.js";
 
 let moviPlayerLoadPromise: Promise<void> | null = null;
 
@@ -44,29 +40,45 @@ function loadMoviPlayer(): Promise<void> {
 
   if (!moviPlayerLoadPromise) {
     moviPlayerLoadPromise = new Promise<void>((resolve, reject) => {
-      const script = document.createElement("script");
-      script.type = "module";
-      script.src = MOVI_PLAYER_SCRIPT;
-      script.dataset.shuhartMoviPlayer = MOVI_PLAYER_VERSION;
+      const existing = document.querySelector<HTMLScriptElement>(
+        'script[data-shuhart-movi-player="true"]',
+      );
+      const script = existing ?? document.createElement("script");
 
-      script.onload = () => {
+      const finish = () => {
         if (customElements.get("movi-player")) {
           resolve();
-          return;
+        } else {
+          reject(
+            new Error(
+              "MoviPlayer global build yuklandi, ammo <movi-player> elementi ro‘yxatdan o‘tmadi.",
+            ),
+          );
         }
-        customElements.whenDefined("movi-player").then(resolve).catch(reject);
       };
 
-      script.onerror = () => {
-        script.remove();
-        reject(
-          new Error(
-            "MoviPlayer rasmiy CDN fayli yuklanmadi. Internet yoki jsDelivr ulanishini tekshiring.",
-          ),
-        );
-      };
+      script.addEventListener("load", finish, { once: true });
+      script.addEventListener(
+        "error",
+        () => {
+          script.remove();
+          reject(
+            new Error(
+              "MoviPlayer element.global.js yuklanmadi. CDN manzili yoki tarmoq ulanishini tekshiring.",
+            ),
+          );
+        },
+        { once: true },
+      );
 
-      document.head.appendChild(script);
+      if (!existing) {
+        script.src = MOVI_PLAYER_SCRIPT;
+        script.async = true;
+        script.dataset.shuhartMoviPlayer = "true";
+        document.head.appendChild(script);
+      } else if (customElements.get("movi-player")) {
+        finish();
+      }
     }).catch((error: unknown) => {
       moviPlayerLoadPromise = null;
       throw error;
@@ -202,6 +214,8 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       // Never set fallback="native": it would hand unsupported audio codecs
       // back to the browser's native <video> decoder.
       element.setAttribute("controls", "");
+      element.setAttribute("sw", "auto");
+      element.setAttribute("showtitle", "");
       element.setAttribute("theme", "dark");
       element.setAttribute("themecolor", "#00A8E1");
       element.setAttribute("title", item.title);
@@ -216,7 +230,6 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
           item.id +
           (isSeries ? "-s" + currentSeason + "-e" + currentEpisode : ""),
       );
-      element.setAttribute("wasmurl", MOVI_PLAYER_WASM);
 
       if (poster) element.setAttribute("poster", poster);
 
