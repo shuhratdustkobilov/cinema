@@ -13,6 +13,10 @@ interface VideoPlayerModalProps {
 interface MoviPlayerElement extends HTMLElement {
   addEventListener(type: string, listener: EventListener): void;
   removeEventListener(type: string, listener: EventListener): void;
+  errorTitle?: string;
+  errorMessage?: string;
+  version?: string;
+  build?: string;
 }
 
 const MOVI_PLAYER_VERSION = "0.4.1";
@@ -79,7 +83,7 @@ function getPosterUrl(path?: string): string | undefined {
   return `https://image.tmdb.org/t/p/w1280${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-function getErrorMessage(event: Event): string {
+function getErrorMessage(event: Event, element: MoviPlayerElement): string {
   const detail = (event as CustomEvent<unknown>).detail;
 
   if (detail instanceof Error) return detail.message;
@@ -92,8 +96,9 @@ function getErrorMessage(event: Event): string {
   ) {
     return detail.message;
   }
+  if (element.errorMessage?.trim()) return element.errorMessage;
 
-  return "MoviPlayer video manbasini o‘qiy olmadi. Network va pCloud Range javobini tekshirish kerak.";
+  return "MoviPlayer videoni ocholmadi. Pleyer xatosi tafsiloti mavjud emas.";
 }
 
 export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
@@ -105,7 +110,9 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 }) => {
   const playerHostRef = useRef<HTMLDivElement | null>(null);
   const [playerError, setPlayerError] = useState<string | null>(null);
+  const [playerErrorTitle, setPlayerErrorTitle] = useState("MoviPlayer xatosi");
   const [playerReady, setPlayerReady] = useState(false);
+  const [playerNotice, setPlayerNotice] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
   const isSeries =
@@ -150,12 +157,16 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   useEffect(() => {
     let cancelled = false;
     let element: MoviPlayerElement | null = null;
+    let activeSource = videoUrl;
+    let triedProxyFallback = false;
 
     setPlayerError(null);
+    setPlayerErrorTitle("MoviPlayer xatosi");
     setPlayerReady(false);
+    setPlayerNotice(null);
 
     const mountPlayer = async () => {
-      if (!playerUrl || !playerHostRef.current) return;
+      if (!videoUrl || !playerUrl || !playerHostRef.current) return;
 
       await loadMoviPlayer();
       if (cancelled || !playerHostRef.current) return;
@@ -165,17 +176,18 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       element.style.width = "100%";
       element.style.height = "100%";
 
-      // Let MoviPlayer demux/decode the file itself. The native fallback forced
-      // the browser's <video> decoder, which reported Dune's audio codec unsupported.
-      // sw="auto" tries WebCodecs first, then FFmpeg WASM when the hardware path fails.
+      // Start with the same pCloud Direct Link that works on moviplayer.com.
+      // If cross-origin Range/CORS is rejected, retry through our same-origin
+      // Cloudflare proxy. Force FFmpeg WASM for the Dune audio codec test.
       element.setAttribute("controls", "");
-      element.setAttribute("sw", "auto");
+      element.setAttribute("sw", "true");
       element.setAttribute("subtitlepicker", "");
+      element.setAttribute("noerrorscreen", "");
       element.setAttribute("theme", "dark");
       element.setAttribute("objectfit", "contain");
       element.setAttribute("playsinline", "");
       element.setAttribute("showtitle", "");
-      element.setAttribute("src", playerUrl);
+      element.setAttribute("src", videoUrl);
       if (poster) element.setAttribute("poster", poster);
 
       for (const [index, subtitle] of (item.subtitles ?? []).entries()) {
@@ -195,13 +207,27 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
         if (!cancelled) {
           setPlayerReady(true);
           setPlayerError(null);
+          setPlayerNotice(null);
         }
       };
+
       const markError: EventListener = (event) => {
-        if (!cancelled) {
+        if (cancelled || !element) return;
+
+        // First try direct source (same as moviplayer.com); only then proxy.
+        if (!triedProxyFallback && activeSource === videoUrl && videoUrl !== playerUrl) {
+          triedProxyFallback = true;
+          activeSource = playerUrl;
           setPlayerReady(false);
-          setPlayerError(getErrorMessage(event));
+          setPlayerNotice("Direct Link ishlamadi. Cloudflare proxy sinab ko‘rilmoqda…");
+          element.setAttribute("src", playerUrl);
+          return;
         }
+
+        setPlayerReady(false);
+        setPlayerNotice(null);
+        setPlayerErrorTitle(element.errorTitle || "MoviPlayer xatosi");
+        setPlayerError(getErrorMessage(event, element));
       };
 
       element.addEventListener("loadedmetadata", markReady);
@@ -215,6 +241,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 
     mountPlayer().catch((error: unknown) => {
       if (!cancelled) {
+        setPlayerErrorTitle("MoviPlayer yuklanmadi");
         setPlayerError(
           error instanceof Error ? error.message : "MoviPlayer ishga tushmadi.",
         );
@@ -226,11 +253,13 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       element?.remove();
       playerHostRef.current?.replaceChildren();
     };
-  }, [playerUrl, item.id, item.subtitles, poster, retryCount]);
+  }, [videoUrl, playerUrl, item.id, item.subtitles, poster, retryCount]);
 
   const handleRetry = () => {
     setPlayerError(null);
+    setPlayerErrorTitle("MoviPlayer xatosi");
     setPlayerReady(false);
+    setPlayerNotice(null);
     setRetryCount((count) => count + 1);
   };
 
@@ -305,13 +334,13 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
             />
             {!playerReady && !playerError && (
               <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/35 text-sm text-zinc-300">
-                MoviPlayer yuklanmoqda…
+                {playerNotice || "MoviPlayer yuklanmoqda…"}
               </div>
             )}
             {playerError && (
               <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/90 px-6 text-center">
                 <div className="max-w-lg">
-                  <p className="mb-2 text-lg font-semibold">MoviPlayer xatosi</p>
+                  <p className="mb-2 text-lg font-semibold">{playerErrorTitle}</p>
                   <p className="text-sm leading-6 text-zinc-300">{playerError}</p>
                   <button
                     type="button"
