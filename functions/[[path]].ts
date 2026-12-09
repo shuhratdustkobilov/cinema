@@ -3,7 +3,7 @@
  *
  * /pcloud is a narrowly-scoped streaming pass-through for the user's own
  * pCloud Public Folder Direct Links. It preserves byte-range requests so
- * MoviPlayer can seek, and adds same-origin/CORS-safe response headers.
+ * Plyr can seek, and adds same-origin/CORS-safe response headers.
  * All other API routes continue to the private VYLA_WORKER service binding.
  */
 
@@ -131,6 +131,12 @@ async function handlePCloudRequest(request: Request, url: URL): Promise<Response
     });
   }
 
+  const upstreamHeaders = new Headers();
+  const range = request.headers.get("Range");
+  const ifRange = request.headers.get("If-Range");
+  if (range) upstreamHeaders.set("Range", range);
+  if (ifRange) upstreamHeaders.set("If-Range", ifRange);
+
   if (request.method === "HEAD") {
     try {
       const upstreamHead = await fetch(sourceUrl.toString(), {
@@ -169,12 +175,6 @@ async function handlePCloudRequest(request: Request, url: URL): Promise<Response
       });
     }
   }
-
-  const upstreamHeaders = new Headers();
-  const range = request.headers.get("Range");
-  const ifRange = request.headers.get("If-Range");
-  if (range) upstreamHeaders.set("Range", range);
-  if (ifRange) upstreamHeaders.set("If-Range", ifRange);
 
   try {
     const upstream = await fetch(sourceUrl.toString(), {
