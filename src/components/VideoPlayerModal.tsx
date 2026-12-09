@@ -146,9 +146,9 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       canTrySoftware: boolean;
     }) => {
       console.error("[SHUHART] MoviPlayer playback diagnostic", {
-        title: item.title,
-        source: playerUrl,
         ...info,
+        mediaTitle: item.title,
+        source: playerUrl,
       });
     },
     [item.title, playerUrl],
