@@ -58,7 +58,7 @@ async function respondToHeadWithRangeProbe(
   copyPCloudMediaHeaders(probe, headers);
 
   const contentRange = probe.headers.get("content-range") || "";
-  const totalMatch = contentRange.match(/\\/(\\d+)$/);
+  const totalMatch = contentRange.match(/\/(\d+)$/);
   if (totalMatch) {
     headers.set("Content-Length", totalMatch[1]);
   }
