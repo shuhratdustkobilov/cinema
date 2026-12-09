@@ -248,7 +248,8 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 playsinline
                 objectfit="contain"
                 preload="metadata"
-                engine="wasm"
+                engine="native wasm"
+                fallback="native"
                 sw="auto"
                 subtitlepicker
                 resume
