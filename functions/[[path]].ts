@@ -131,7 +131,12 @@ async function handlePCloudRequest(request: Request, url: URL): Promise<Response
     });
   }
 
-  const upstreamHeaders = new Headers();
+  const upstreamHeaders = new Headers({
+    // Match MoviPlayer's official proxy: some file hosts behave differently
+    // when requests originate from a browser-like client.
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  });
   const range = request.headers.get("Range");
   const ifRange = request.headers.get("If-Range");
   if (range) upstreamHeaders.set("Range", range);
