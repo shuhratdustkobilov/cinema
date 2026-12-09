@@ -19,7 +19,8 @@ function pcloudCorsHeaders(): Headers {
     "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
     "Access-Control-Allow-Headers": "Range, If-Range, Content-Type",
     "Access-Control-Expose-Headers":
-      "Accept-Ranges, Content-Length, Content-Range, Content-Type, ETag, Last-Modified",
+      "Accept-Ranges, Content-Length, Content-Range, Content-Type, Content-Disposition, ETag, Last-Modified",
+    "Cross-Origin-Resource-Policy": "cross-origin",
     "Access-Control-Max-Age": "86400",
     "Cache-Control": "private, no-store",
     "Timing-Allow-Origin": "*",
@@ -32,6 +33,7 @@ function copyPCloudMediaHeaders(upstream: Response, headers: Headers): void {
     "content-length",
     "content-range",
     "content-type",
+    "content-disposition",
     "etag",
     "last-modified",
   ]) {
@@ -67,7 +69,14 @@ async function respondToHeadWithRangeProbe(
   if (!headers.has("Content-Type")) {
     headers.set("Content-Type", "application/octet-stream");
   }
-  if (probe.status === 206 || probe.status === 200) {
+  // Advertise byte ranges only when the upstream proves it served a
+  // partial response or explicitly advertises range support. A 200 response
+  // to bytes=0-0 means the host may be ignoring Range; claiming support here
+  // can make media clients attempt random seeks that the origin cannot serve.
+  if (
+    probe.status === 206 ||
+    /\bbytes\b/i.test(probe.headers.get("accept-ranges") || "")
+  ) {
     headers.set("Accept-Ranges", "bytes");
   }
 
