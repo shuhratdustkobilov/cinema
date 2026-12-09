@@ -26,6 +26,64 @@ function pcloudCorsHeaders(): Headers {
   });
 }
 
+function copyPCloudMediaHeaders(upstream: Response, headers: Headers): void {
+  for (const name of [
+    "accept-ranges",
+    "content-length",
+    "content-range",
+    "content-type",
+    "etag",
+    "last-modified",
+  ]) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+}
+
+async function respondToHeadWithRangeProbe(
+  sourceUrl: URL,
+  corsHeaders: Headers,
+): Promise<Response> {
+  // Some public-file hosts do not implement HEAD consistently. A one-byte
+  // GET Range reveals the file size through Content-Range without downloading
+  // the movie. Return a standards-compliant, body-less HEAD response to Movi.
+  const probeHeaders = new Headers({ Range: "bytes=0-0" });
+  const probe = await fetch(sourceUrl.toString(), {
+    method: "GET",
+    headers: probeHeaders,
+    redirect: "follow",
+  });
+
+  const headers = new Headers(corsHeaders);
+  copyPCloudMediaHeaders(probe, headers);
+
+  const contentRange = probe.headers.get("content-range") || "";
+  const totalMatch = contentRange.match(/\\/(\\d+)$/);
+  if (totalMatch) {
+    headers.set("Content-Length", totalMatch[1]);
+  }
+  headers.delete("Content-Range");
+
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/octet-stream");
+  }
+  if (probe.status === 206 || probe.status === 200) {
+    headers.set("Accept-Ranges", "bytes");
+  }
+
+  await probe.body?.cancel();
+
+  if (probe.status !== 206 && probe.status !== 200) {
+    return new Response(null, {
+      status: probe.status,
+      statusText: probe.statusText,
+      headers,
+    });
+  }
+
+  return new Response(null, { status: 200, headers });
+}
+
 async function handlePCloudRequest(request: Request, url: URL): Promise<Response> {
   const corsHeaders = pcloudCorsHeaders();
 
@@ -73,6 +131,45 @@ async function handlePCloudRequest(request: Request, url: URL): Promise<Response
     });
   }
 
+  if (request.method === "HEAD") {
+    try {
+      const upstreamHead = await fetch(sourceUrl.toString(), {
+        method: "HEAD",
+        headers: upstreamHeaders,
+        redirect: "follow",
+      });
+
+      // Use the direct HEAD response only when it gives usable file metadata.
+      if (upstreamHead.ok && upstreamHead.headers.has("content-length")) {
+        const responseHeaders = pcloudCorsHeaders();
+        copyPCloudMediaHeaders(upstreamHead, responseHeaders);
+        if (!responseHeaders.has("content-type")) {
+          responseHeaders.set("content-type", "application/octet-stream");
+        }
+        return new Response(null, {
+          status: upstreamHead.status,
+          statusText: upstreamHead.statusText,
+          headers: responseHeaders,
+        });
+      }
+
+      await upstreamHead.body?.cancel();
+    } catch {
+      // Fall through to the ranged-GET metadata probe below.
+    }
+
+    try {
+      return await respondToHeadWithRangeProbe(sourceUrl, corsHeaders);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "HEAD metadata probe failed";
+      corsHeaders.set("Content-Type", "text/plain; charset=utf-8");
+      return new Response(`pCloud metadata probe failed: ${message}`, {
+        status: 502,
+        headers: corsHeaders,
+      });
+    }
+  }
+
   const upstreamHeaders = new Headers();
   const range = request.headers.get("Range");
   const ifRange = request.headers.get("If-Range");
@@ -87,17 +184,7 @@ async function handlePCloudRequest(request: Request, url: URL): Promise<Response
     });
 
     const responseHeaders = pcloudCorsHeaders();
-    for (const name of [
-      "accept-ranges",
-      "content-length",
-      "content-range",
-      "content-type",
-      "etag",
-      "last-modified",
-    ]) {
-      const value = upstream.headers.get(name);
-      if (value) responseHeaders.set(name, value);
-    }
+    copyPCloudMediaHeaders(upstream, responseHeaders);
 
     if (!responseHeaders.has("content-type")) {
       responseHeaders.set("content-type", "application/octet-stream");

@@ -157,8 +157,6 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   useEffect(() => {
     let cancelled = false;
     let element: MoviPlayerElement | null = null;
-    let activeSource = videoUrl;
-    let triedProxyFallback = false;
 
     setPlayerError(null);
     setPlayerErrorTitle("MoviPlayer xatosi");
@@ -176,10 +174,12 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       element.style.width = "100%";
       element.style.height = "100%";
 
-      // Start with the same pCloud Direct Link that works on moviplayer.com.
-      // If cross-origin Range/CORS is rejected, retry through our same-origin
-      // Cloudflare proxy. Force FFmpeg WASM for the Dune audio codec test.
+      // pCloud's Direct Link is not CORS-readable from the browser.
+      // Always use the same-origin Cloudflare Range proxy.
+      // Force Movi's own WASM engine so unsupported native audio codecs
+      // (for example AC-3/E-AC-3) are not handed to the browser's <video>.
       element.setAttribute("controls", "");
+      element.setAttribute("engine", "wasm");
       element.setAttribute("sw", "true");
       element.setAttribute("subtitlepicker", "");
       element.setAttribute("noerrorscreen", "");
@@ -187,7 +187,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       element.setAttribute("objectfit", "contain");
       element.setAttribute("playsinline", "");
       element.setAttribute("showtitle", "");
-      element.setAttribute("src", videoUrl);
+      element.setAttribute("src", playerUrl);
       if (poster) element.setAttribute("poster", poster);
 
       for (const [index, subtitle] of (item.subtitles ?? []).entries()) {
@@ -210,20 +210,8 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
           setPlayerNotice(null);
         }
       };
-
       const markError: EventListener = (event) => {
         if (cancelled || !element) return;
-
-        // First try direct source (same as moviplayer.com); only then proxy.
-        if (!triedProxyFallback && activeSource === videoUrl && videoUrl !== playerUrl) {
-          triedProxyFallback = true;
-          activeSource = playerUrl;
-          setPlayerReady(false);
-          setPlayerNotice("Direct Link ishlamadi. Cloudflare proxy sinab ko‘rilmoqda…");
-          element.setAttribute("src", playerUrl);
-          return;
-        }
-
         setPlayerReady(false);
         setPlayerNotice(null);
         setPlayerErrorTitle(element.errorTitle || "MoviPlayer xatosi");
@@ -253,7 +241,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       element?.remove();
       playerHostRef.current?.replaceChildren();
     };
-  }, [videoUrl, playerUrl, item.id, item.subtitles, poster, retryCount]);
+  }, [playerUrl, item.id, item.subtitles, poster, retryCount]);
 
   const handleRetry = () => {
     setPlayerError(null);
