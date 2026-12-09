@@ -3,9 +3,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Navbar, type NavCategory } from "./components/Navbar.tsx";
 import { HeroBanner } from "./components/HeroBanner.tsx";
 import { MediaRow } from "./components/MediaRow.tsx";
-import { ContinueWatchingRow } from "./components/ContinueWatchingRow.tsx";
 import { saveWatchHistory } from "./services/watchHistory.ts";
 import { MediaGrid } from "./components/MediaGrid.tsx";
+import { ContinueWatchingPage } from "./components/ContinueWatchingPage.tsx";
 import { MediaModal } from "./components/MediaModal.tsx";
 import { VideoPlayerModal } from "./components/VideoPlayerModal.tsx";
 import type { MediaItem, MediaType } from "./types/media.ts";
@@ -35,6 +35,8 @@ function getCategoryPath(cat: NavCategory): string {
       return "/anime";
     case "watchlist":
       return "/watchlist";
+    case "continue":
+      return "/continue-watching";
     default:
       return "/";
   }
@@ -94,7 +96,7 @@ export function App() {
   useEffect(() => {
     let isMounted = true;
     getMediaList({
-      category: currentCategory,
+      category: currentCategory === "continue" ? "all" : currentCategory,
       query: debouncedQuery,
       genre: selectedGenre,
     }).then((items) => {
@@ -268,6 +270,8 @@ export function App() {
       setCurrentCategory("anime");
     } else if (path === "/watchlist") {
       setCurrentCategory("watchlist");
+    } else if (path === "/continue-watching") {
+      setCurrentCategory("continue");
     } else if (path === "/") {
       setCurrentCategory("all");
     }
@@ -377,6 +381,12 @@ export function App() {
             "Access your personal bookmarked collection of movies, television series, and anime on Vi-Play.",
           canonicalPath: "/watchlist",
         };
+      case "continue":
+        return {
+          title: "Continue Watching",
+          description: "Resume movies, series, and anime you recently watched on SHUHART.",
+          canonicalPath: "/continue-watching",
+        };
       default:
         return {
           title: "SHUHART",
@@ -476,6 +486,14 @@ export function App() {
               onToggleWatchlist={handleToggleWatchlist}
             />
           </div>
+        ) : currentCategory === "continue" ? (
+          <div className="py-8">
+            <ContinueWatchingPage
+              onPlay={handlePlayMedia}
+              onSelectItem={handleOpenDetails}
+              onBack={() => handleSelectCategory("all")}
+            />
+          </div>
         ) : currentCategory === "watchlist" ? (
           /* ── Watchlist ── */
           <div className="py-6">
@@ -551,11 +569,6 @@ export function App() {
             {/* Home shelves */}
             {currentCategory === "all" && (
               <div className="space-y-6">
-                <ContinueWatchingRow
-                  onPlay={handlePlayMedia}
-                  onSelectItem={handleOpenDetails}
-                />
-
                 <MediaRow
                   title="Top 10 on SHUHART"
                   subtitle="Trending now — updated weekly"
