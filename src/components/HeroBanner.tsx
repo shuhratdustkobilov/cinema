@@ -68,9 +68,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       onMouseLeave={() => setIsPaused(false)}
       className="group relative mb-9 w-screen overflow-hidden bg-[#00060d]"
       style={{
-        height: "clamp(540px, 49vw, 760px)",
-        marginLeft: "calc(-1 * (max(0px, (100vw - 80rem) / 2) + 1rem))",
-        marginRight: "calc(-1 * (max(0px, (100vw - 80rem) / 2) + 1rem))",
+        height: "clamp(430px, 42vw, 720px)",
+        marginLeft: "calc(50% - 50vw)",
+        marginRight: "calc(50% - 50vw)",
         maxWidth: "100vw",
       }}
     >
@@ -124,8 +124,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       <div
         className="relative z-20 flex h-full items-center"
         style={{
-          paddingLeft: "max(2rem, calc((100vw - 80rem) / 2 + 2rem))",
-          paddingRight: "max(2rem, calc((100vw - 80rem) / 2 + 2rem))",
+          paddingLeft: "clamp(1.5rem, 3.8vw, 4.5rem)",
+          paddingRight: "clamp(1.5rem, 3.8vw, 4.5rem)",
           paddingTop: "2.5rem",
           paddingBottom: "2.5rem",
         }}
