@@ -129,61 +129,24 @@ body {
   animation: glow-pulse 2.5s ease-in-out infinite;
 }
 
-
-/* SHUHART Video.js skin */
-.shuhart-video-js.video-js {
+/* Video.js 10 custom element sizing inside the SHUHART playback modal */
+.shuhart-videojs-host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.shuhart-videojs-host video-player {
+  display: contents;
+}
+.shuhart-videojs-host video-skin {
+  display: block;
   width: 100%;
   height: 100%;
-  min-height: 240px;
-  background: #000;
-  color: #fff;
-  font-family: inherit;
-  font-size: 14px;
+  aspect-ratio: 16 / 9;
 }
-.shuhart-video-js.video-js .vjs-big-play-button {
-  top: 50%;
-  left: 50%;
-  width: 3.25em;
-  height: 3.25em;
-  margin: 0;
-  padding: 0;
-  line-height: 3.15em;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  border-radius: 50%;
-  background: rgba(0, 10, 18, 0.72);
-  color: #fff;
-  transform: translate(-50%, -50%);
-  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
-}
-.shuhart-video-js.video-js:hover .vjs-big-play-button,
-.shuhart-video-js.video-js .vjs-big-play-button:focus {
-  border-color: #00a8e1;
-  background: #007fae;
-  transform: translate(-50%, -50%) scale(1.04);
-}
-.shuhart-video-js.video-js .vjs-control-bar {
-  height: 3.6em;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.94));
-}
-.shuhart-video-js.video-js .vjs-play-progress,
-.shuhart-video-js.video-js .vjs-volume-level {
-  background-color: #00a8e1;
-}
-.shuhart-video-js.video-js .vjs-load-progress div {
-  background: rgba(255, 255, 255, 0.28);
-}
-.shuhart-video-js.video-js .vjs-menu-button-popup .vjs-menu .vjs-menu-content {
-  background: rgba(7, 18, 28, 0.98);
-}
-.shuhart-video-js.video-js .vjs-menu li.vjs-selected,
-.shuhart-video-js.video-js .vjs-menu li:focus,
-.shuhart-video-js.video-js .vjs-menu li:hover {
-  color: #7dd3fc;
-  background: rgba(0, 168, 225, 0.16);
-}
-.shuhart-video-js.video-js .vjs-poster {
-  background-size: contain;
-}
-.shuhart-video-js.video-js .vjs-error-display .vjs-modal-dialog-content {
-  font-size: 14px;
+.shuhart-videojs-host video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }

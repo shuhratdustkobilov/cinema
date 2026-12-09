@@ -10,49 +10,58 @@ interface VideoPlayerModalProps {
   onNavigateEpisode?: (season: number, episode: number) => void;
 }
 
-interface MoviPlayerElement extends HTMLElement {
-  addEventListener(type: string, listener: EventListener): void;
-  removeEventListener(type: string, listener: EventListener): void;
+interface VideoElementError {
+  code?: number;
+  message?: string;
 }
 
-const MOVI_PLAYER_SCRIPT =
-  "https://cdn.jsdelivr.net/npm/movi-player/dist/element.js";
+const VIDEOJS_CDN_VERSION = "10.8.0";
+const VIDEOJS_CDN_SCRIPT =
+  `https://cdn.jsdelivr.net/npm/@videojs/cdn@${VIDEOJS_CDN_VERSION}/video.js`;
 
-let moviPlayerLoadPromise: Promise<void> | null = null;
+let videoJs10LoadPromise: Promise<void> | null = null;
 
-function loadMoviPlayer(): Promise<void> {
-  if (customElements.get("movi-player")) return Promise.resolve();
+function loadVideoJs10(): Promise<void> {
+  if (
+    customElements.get("video-player") &&
+    customElements.get("video-skin")
+  ) {
+    return Promise.resolve();
+  }
 
-  if (!moviPlayerLoadPromise) {
-    moviPlayerLoadPromise = new Promise<void>((resolve, reject) => {
+  if (!videoJs10LoadPromise) {
+    videoJs10LoadPromise = new Promise<void>((resolve, reject) => {
       const script = document.createElement("script");
       script.type = "module";
-      script.src = MOVI_PLAYER_SCRIPT;
+      script.src = VIDEOJS_CDN_SCRIPT;
+      script.dataset.videojs10 = VIDEOJS_CDN_VERSION;
 
       script.onload = () => {
-        if (customElements.get("movi-player")) {
-          resolve();
-        } else {
-          customElements
-            .whenDefined("movi-player")
-            .then(() => resolve())
-            .catch(reject);
-        }
+        Promise.all([
+          customElements.whenDefined("video-player"),
+          customElements.whenDefined("video-skin"),
+        ])
+          .then(() => resolve())
+          .catch(reject);
       };
 
       script.onerror = () => {
         script.remove();
-        reject(new Error("MoviPlayer CDN yuklanmadi. Internet yoki CDN ulanishini tekshiring."));
+        reject(
+          new Error(
+            "Video.js 10 CDN yuklanmadi. Internet yoki jsDelivr ulanishini tekshiring.",
+          ),
+        );
       };
 
       document.head.appendChild(script);
     }).catch((error: unknown) => {
-      moviPlayerLoadPromise = null;
+      videoJs10LoadPromise = null;
       throw error;
     });
   }
 
-  return moviPlayerLoadPromise;
+  return videoJs10LoadPromise;
 }
 
 const PCLOUD_FALLBACKS: Record<string, string> = {
@@ -78,21 +87,19 @@ function getPosterUrl(path?: string): string | undefined {
   return `https://image.tmdb.org/t/p/w1280${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-function getErrorMessage(event: Event): string {
-  const detail = (event as CustomEvent<unknown>).detail;
-
-  if (detail instanceof Error) return detail.message;
-  if (typeof detail === "string" && detail.trim()) return detail;
-  if (
-    detail &&
-    typeof detail === "object" &&
-    "message" in detail &&
-    typeof detail.message === "string"
-  ) {
-    return detail.message;
+function getMediaErrorMessage(error: VideoElementError | null): string {
+  switch (error?.code) {
+    case 1:
+      return "Video ijrosi to‘xtatildi.";
+    case 2:
+      return "pCloud manbasidan videoni yuklab bo‘lmadi. Internet yoki Direct Link’ni tekshiring.";
+    case 3:
+      return "Brauzer video yoki audio kodekni dekodlay olmadi.";
+    case 4:
+      return "Video formati yoki pCloud havolasi qo‘llab-quvvatlanmaydi.";
+    default:
+      return error?.message || "Video.js 10 manbani ijro eta olmadi.";
   }
-
-  return "MoviPlayer video manbasini o‘qiy olmadi. Network va pCloud Range javobini tekshirish kerak.";
 }
 
 export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
@@ -105,6 +112,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   const playerHostRef = useRef<HTMLDivElement | null>(null);
   const [playerError, setPlayerError] = useState<string | null>(null);
   const [playerReady, setPlayerReady] = useState(false);
+  const [playerNotice, setPlayerNotice] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
   const isSeries =
@@ -148,79 +156,115 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    let element: MoviPlayerElement | null = null;
+    let videoElement: HTMLVideoElement | null = null;
+    let triedDirectFallback = false;
 
     setPlayerError(null);
     setPlayerReady(false);
+    setPlayerNotice(null);
 
     const mountPlayer = async () => {
       if (!playerUrl || !playerHostRef.current) return;
 
-      await loadMoviPlayer();
+      await loadVideoJs10();
       if (cancelled || !playerHostRef.current) return;
 
-      element = document.createElement("movi-player") as MoviPlayerElement;
-      element.style.display = "block";
-      element.style.width = "100%";
-      element.style.height = "100%";
+      const playerElement = document.createElement("video-player");
+      const skinElement = document.createElement("video-skin");
+      videoElement = document.createElement("video");
 
-      // Trial 1: MoviPlayer's documented minimal MP4 setup:
-      // <movi-player src="video.mp4" controls></movi-player>
-      // Use the same-origin pCloud proxy so byte-range requests stay CORS-safe.
-      element.setAttribute("controls", "");
-      element.setAttribute("fallback", "native");
-      element.setAttribute("src", playerUrl);
-      if (poster) element.setAttribute("poster", poster);
+      playerElement.className = "shuhart-videojs-player";
+      if (poster) playerElement.setAttribute("poster", poster);
 
-      for (const subtitle of item.subtitles ?? []) {
+      skinElement.className = "shuhart-videojs-skin";
+      skinElement.style.display = "block";
+      skinElement.style.width = "100%";
+      skinElement.style.height = "100%";
+      skinElement.style.aspectRatio = "16 / 9";
+      skinElement.style.setProperty(
+        "--media-controls-before-start",
+        "visible",
+      );
+
+      videoElement.preload = "metadata";
+      videoElement.playsInline = true;
+      videoElement.setAttribute("aria-label", `${item.title} video`);
+      videoElement.style.width = "100%";
+      videoElement.style.height = "100%";
+      videoElement.style.objectFit = "contain";
+
+      for (const [index, subtitle] of (item.subtitles ?? []).entries()) {
         const track = document.createElement("track");
         track.kind = "subtitles";
         track.label = subtitle.label;
         track.srclang = subtitle.language;
         track.src = subtitle.url;
-        element.appendChild(track);
+        if (index === 0) track.default = true;
+        videoElement.appendChild(track);
       }
 
-      const markReady: EventListener = () => {
-        if (!cancelled) {
-          setPlayerReady(true);
-          setPlayerError(null);
-        }
+      const markReady = () => {
+        if (cancelled) return;
+        setPlayerReady(true);
+        setPlayerError(null);
+        setPlayerNotice(null);
       };
-      const markError: EventListener = (event) => {
-        if (!cancelled) {
+
+      const handleMediaError = () => {
+        if (cancelled || !videoElement) return;
+
+        if (!triedDirectFallback && videoUrl && playerUrl !== videoUrl) {
+          triedDirectFallback = true;
           setPlayerReady(false);
-          setPlayerError(getErrorMessage(event));
+          setPlayerNotice(
+            "Proxy orqali ijro bo‘lmadi. pCloud Direct Link sinab ko‘rilmoqda…",
+          );
+          videoElement.src = videoUrl;
+          videoElement.load();
+          return;
         }
+
+        setPlayerReady(false);
+        setPlayerNotice(null);
+        setPlayerError(getMediaErrorMessage(videoElement.error));
       };
 
-      element.addEventListener("loadedmetadata", markReady);
-      element.addEventListener("canplay", markReady);
-      element.addEventListener("playing", markReady);
-      element.addEventListener("error", markError);
-      element.addEventListener("errordisplay", markError);
+      videoElement.addEventListener("loadedmetadata", markReady);
+      videoElement.addEventListener("canplay", markReady);
+      videoElement.addEventListener("playing", markReady);
+      videoElement.addEventListener("error", handleMediaError);
 
-      playerHostRef.current.replaceChildren(element);
+      videoElement.src = playerUrl;
+      skinElement.appendChild(videoElement);
+      playerElement.appendChild(skinElement);
+      playerHostRef.current.replaceChildren(playerElement);
     };
 
     mountPlayer().catch((error: unknown) => {
       if (!cancelled) {
         setPlayerError(
-          error instanceof Error ? error.message : "MoviPlayer ishga tushmadi.",
+          error instanceof Error
+            ? error.message
+            : "Video.js 10 player ishga tushmadi.",
         );
       }
     });
 
     return () => {
       cancelled = true;
-      element?.remove();
+      if (videoElement) {
+        videoElement.pause();
+        videoElement.removeAttribute("src");
+        videoElement.load();
+      }
       playerHostRef.current?.replaceChildren();
     };
-  }, [playerUrl, item.id, item.subtitles, poster, retryCount]);
+  }, [playerUrl, videoUrl, item.id, item.subtitles, poster, retryCount]);
 
   const handleRetry = () => {
     setPlayerError(null);
     setPlayerReady(false);
+    setPlayerNotice(null);
     setRetryCount((count) => count + 1);
   };
 
@@ -290,18 +334,18 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
           <div className="relative flex h-full w-full max-w-[1800px] items-center justify-center overflow-hidden bg-black">
             <div
               ref={playerHostRef}
-              className="h-full w-full"
-              aria-label={`${item.title} MoviPlayer`}
+              className="shuhart-videojs-host h-full w-full"
+              aria-label={`${item.title} Video.js 10 player`}
             />
             {!playerReady && !playerError && (
-              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/35 text-sm text-zinc-300">
-                MoviPlayer yuklanmoqda…
+              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/25 text-sm text-zinc-300">
+                {playerNotice || "Video.js 10 yuklanmoqda…"}
               </div>
             )}
             {playerError && (
               <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/90 px-6 text-center">
                 <div className="max-w-lg">
-                  <p className="mb-2 text-lg font-semibold">MoviPlayer xatosi</p>
+                  <p className="mb-2 text-lg font-semibold">Video.js 10 xatosi</p>
                   <p className="text-sm leading-6 text-zinc-300">{playerError}</p>
                   <button
                     type="button"
