@@ -41,12 +41,6 @@ function getPCloudDirectUrl(item: MediaItem): string | null {
   return item.video_url?.trim() || PCLOUD_FALLBACKS[sourceKey] || null;
 }
 
-function getPCloudProxyUrl(directUrl: string): string {
-  const proxy = new URL("/pcloud", window.location.origin);
-  proxy.searchParams.set("url", directUrl);
-  return proxy.toString();
-}
-
 function getPosterUrl(path?: string): string | undefined {
   if (!path) return undefined;
   if (/^https?:\/\//i.test(path)) return path;
@@ -82,10 +76,9 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
     () => getPCloudDirectUrl(item),
     [item.id, item.type, item.media_type, item.video_url],
   );
-  const playerUrl = useMemo(
-    () => (videoUrl ? getPCloudProxyUrl(videoUrl) : null),
-    [videoUrl],
-  );
+  // Use the original pCloud URL directly so Movi's WASM demuxer reads
+  // the source's native range and media-track metadata without proxy rewriting.
+  const playerUrl = videoUrl;
   const poster = getPosterUrl(item.backdrop_path || item.poster_path);
   const resumeKey =
     "shuhart-" +
@@ -291,7 +284,9 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 playsinline
                 objectfit="contain"
                 preload="metadata"
-                engine="wasm"
+                fastseek
+                thumb="precise"
+                stablevolume
                 sw="auto"
                 subtitlepicker
                 resume
