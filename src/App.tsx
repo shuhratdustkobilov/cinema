@@ -470,7 +470,7 @@ export function App() {
 
       {/* Main Content */}
       <main
-        className={`flex-1 w-full max-w-none mx-auto px-5 sm:px-7 lg:px-[3.5vw] ${
+        className={`flex-1 w-full max-w-none mx-auto px-5 sm:px-7 lg:px-[2.7vw] ${
           currentCategory === "all" && !searchQuery.trim() ? "pt-0" : "pt-6"
         } pb-12`}
       >
@@ -568,7 +568,7 @@ export function App() {
 
             {/* Home shelves */}
             {currentCategory === "all" && (
-              <div className="space-y-6">
+              <div className="space-y-0">
                 <MediaRow
                   title="Top 10 on SHUHART"
                   subtitle="Trending now — updated weekly"
