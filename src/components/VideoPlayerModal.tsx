@@ -117,11 +117,20 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   }, [onClose]);
 
   const handlePlayerReady = useCallback(
-    (player: { version?: string; build?: string }) => {
+    (player: {
+      version?: string;
+      build?: string;
+      duration?: number;
+      readyState?: number;
+      currentSrc?: string;
+    }) => {
       console.info("[SHUHART] Official MoviPlayer ready", {
         title: item.title,
         version: player.version,
         build: player.build,
+        duration: player.duration,
+        readyState: player.readyState,
+        currentSrc: player.currentSrc,
       });
     },
     [item.title],
@@ -248,7 +257,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 playsinline
                 objectfit="contain"
                 preload="metadata"
-                engine="native wasm"
+                engine="wasm native"
                 fallback="native"
                 sw="auto"
                 subtitlepicker
