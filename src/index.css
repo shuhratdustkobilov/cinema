@@ -129,23 +129,11 @@ body {
   animation: glow-pulse 2.5s ease-in-out infinite;
 }
 
-/* SHUHART MoviPlayer theme */
-.shuhart-movi-host {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  --movi-primary: #00a8e1;
-  --movi-chrome-fg: #f2f6fa;
-  --movi-surface: #07121c;
-  --movi-btn-size: 40px;
-}
-.shuhart-movi-host movi-player {
+/* Original MoviPlayer web component inside the SHUHART playback modal */
+.shuhart-movi-player {
   display: block;
   width: 100%;
   height: 100%;
   min-height: 240px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
   background: #000;
 }
