@@ -17,30 +17,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   isWatchlisted,
   onToggleWatchlist,
 }) => {
-  const typeBadgeStyle =
-    item.type === "anime"
-      ? {
-          background: "rgba(168,85,247,0.20)",
-          color: "#d8b4fe",
-          border: "1px solid rgba(168,85,247,0.30)",
-        }
-      : item.type === "tv"
-        ? {
-            background: "rgba(6,182,212,0.20)",
-            color: "#67e8f9",
-            border: "1px solid rgba(6,182,212,0.30)",
-          }
-        : {
-            background: "rgba(0,168,225,0.20)",
-            color: "#7dd3fc",
-            border: "1px solid rgba(0,168,225,0.30)",
-          };
-
-  const typeName =
-    item.type === "anime" ? "Anime" : item.type === "tv" ? "Series" : "Movie";
   const mediaHref = buildMediaPath(item.type, item.id, item.title);
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
-  const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""} - Watch ${typeName} on Vi-Play`;
+  const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
 
   return (
     <a
@@ -76,28 +55,20 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     >
       {/* Poster */}
       <div
-        className="relative aspect-[2/3] w-full overflow-hidden"
+        className="relative aspect-video w-full overflow-hidden"
         style={{ background: "#07121c" }}
       >
         <img
-          src={item.poster_path}
+          src={item.backdrop_path || item.poster_path}
           alt={altText}
           loading="lazy"
           decoding="async"
-          width={342}
-          height={513}
+          width={1280}
+          height={720}
           className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
         />
 
-        {/* Type badge — top left */}
-        <span
-          className="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md"
-          style={typeBadgeStyle}
-        >
-          {typeName}
-        </span>
-
-        {/* Rating badge — top right */}
+  {/* Rating badge — top right */}
         <span
           className="absolute top-2 right-2 flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-md text-amber-400"
           style={{
@@ -168,33 +139,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
       {/* Card info */}
       <div
-        className="px-3 py-3 flex flex-col flex-1 justify-between"
-        style={{ background: "var(--color-surface)" }}
+        className="px-1.5 py-2"
+        style={{ background: "var(--color-bg)" }}
       >
-        <div>
-          <h3 className="text-sm font-semibold text-zinc-100 line-clamp-1 group-hover:text-white transition-colors">
-            {item.title}
-          </h3>
-          <p className="text-[11px] text-zinc-500 mt-0.5 line-clamp-1">
-            {item.genres.slice(0, 2).join(" · ")}
-          </p>
-        </div>
-        <div className="flex items-center justify-between text-[11px] text-zinc-600 mt-2 font-medium">
-          <span>{item.release_date?.slice(0, 4)}</span>
-          {item.seasons_count ? (
-            <span className="text-zinc-500">
-              {item.seasons_count}{" "}
-              {item.seasons_count === 1 ? "Season" : "Seasons"}
-            </span>
-          ) : (
-            <span
-              className="font-semibold text-[10px] px-1.5 py-0.5 rounded"
-              style={{ background: "rgba(0,168,225,0.12)", color: "#7dd3fc" }}
-            >
-              HD
-            </span>
-          )}
-        </div>
+        <h3 className="text-[13px] font-medium text-zinc-100 line-clamp-1 group-hover:text-white transition-colors">
+          {item.title}
+        </h3>
       </div>
     </a>
   );
