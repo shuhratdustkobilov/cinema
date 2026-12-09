@@ -128,6 +128,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           paddingRight: "clamp(1.5rem, 3.8vw, 4.5rem)",
           paddingTop: "2.5rem",
           paddingBottom: "2.5rem",
+          transform: "translateY(24px)",
         }}
       >
         <div className="w-full max-w-[43rem] space-y-4 sm:space-y-5">
