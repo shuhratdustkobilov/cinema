@@ -293,6 +293,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 fastseek
                 thumb="precise"
                 stablevolume
+                sw="auto"
                 subtitlepicker
                 resume
                 resumekey={resumeKey}
