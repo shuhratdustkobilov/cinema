@@ -168,6 +168,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       // <movi-player src="video.mp4" controls></movi-player>
       // Use the same-origin pCloud proxy so byte-range requests stay CORS-safe.
       element.setAttribute("controls", "");
+      element.setAttribute("fallback", "native");
       element.setAttribute("src", playerUrl);
       if (poster) element.setAttribute("poster", poster);
 
