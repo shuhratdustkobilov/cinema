@@ -128,25 +128,3 @@ body {
 .glow-pulse {
   animation: glow-pulse 2.5s ease-in-out infinite;
 }
-
-/* Video.js 10 custom element sizing inside the SHUHART playback modal */
-.shuhart-videojs-host {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-}
-.shuhart-videojs-host video-player {
-  display: contents;
-}
-.shuhart-videojs-host video-skin {
-  display: block;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 16 / 9;
-}
-.shuhart-videojs-host video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
