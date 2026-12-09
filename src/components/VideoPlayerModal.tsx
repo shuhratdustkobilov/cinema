@@ -117,21 +117,55 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   }, [onClose]);
 
   const handlePlayerReady = useCallback(
-    (player: {
-      version?: string;
-      build?: string;
-      duration?: number;
-      readyState?: number;
-      currentSrc?: string;
-    }) => {
-      console.info("[SHUHART] Official MoviPlayer ready", {
-        title: item.title,
-        version: player.version,
-        build: player.build,
-        duration: player.duration,
-        readyState: player.readyState,
-        currentSrc: player.currentSrc,
-      });
+    (element: unknown) => {
+      const player = element as HTMLElement & {
+        duration?: number;
+        readyState?: number;
+        currentSrc?: string;
+        volume?: number;
+        muted?: boolean;
+        getAudioLangs?: () => unknown;
+        getAudioTracks?: () => unknown;
+      };
+
+      const logAudioDiagnostics = (eventName: string) => {
+        let audioLanguages: unknown = "Audio track API unavailable";
+        let audioTracks: unknown = "Audio track API unavailable";
+
+        try {
+          audioLanguages = player.getAudioLangs?.() ?? [];
+          audioTracks = player.getAudioTracks?.() ?? [];
+        } catch (error) {
+          audioLanguages = String(error);
+          audioTracks = String(error);
+        }
+
+        console.info("[SHUHART] MoviPlayer audio diagnostics", {
+          event: eventName,
+          title: item.title,
+          duration: player.duration,
+          readyState: player.readyState,
+          currentSrc: player.currentSrc,
+          volume: player.volume,
+          muted: player.muted,
+          audioLanguages,
+          audioTracks,
+        });
+      };
+
+      logAudioDiagnostics("ready");
+      for (const eventName of [
+        "loadedmetadata",
+        "loadeddata",
+        "playing",
+        "volumechange",
+        "audiotrackchange",
+        "nativefallback",
+      ]) {
+        player.addEventListener(eventName, () =>
+          logAudioDiagnostics(eventName),
+        );
+      }
     },
     [item.title],
   );
@@ -257,7 +291,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 playsinline
                 objectfit="contain"
                 preload="metadata"
-                engine="wasm native"
+                engine="native wasm"
                 fallback="native"
                 sw="auto"
                 subtitlepicker
