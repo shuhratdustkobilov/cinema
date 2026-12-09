@@ -1,4 +1,5 @@
 import { Star, Play, Bookmark, Check } from "lucide-react";
+import { useTmdbBackdrop } from "../hooks/useTmdbBackdrop.ts";
 import type { MediaItem } from "../types/media.ts";
 import { buildMediaPath } from "../utils/slug.ts";
 
@@ -20,6 +21,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const mediaHref = buildMediaPath(item.type, item.id, item.title);
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
+  const artwork = useTmdbBackdrop(item);
 
   return (
     <a
@@ -58,15 +60,22 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         className="relative aspect-video w-full overflow-hidden"
         style={{ background: "#07121c" }}
       >
-        <img
-          src={item.backdrop_path || item.poster_path}
-          alt={altText}
-          loading="lazy"
-          decoding="async"
-          width={1280}
-          height={720}
-          className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-        />
+        {artwork.src ? (
+          <img
+            src={artwork.src}
+            onError={artwork.tryNext}
+            alt={altText}
+            loading="lazy"
+            decoding="async"
+            width={1280}
+            height={720}
+            className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#102536] to-[#050b12] px-4 text-center text-sm font-semibold text-zinc-500">
+            {item.title}
+          </div>
+        )}
 
   {/* Rating badge — top right */}
         <span

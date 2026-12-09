@@ -333,7 +333,8 @@ export default {
       url.pathname.startsWith("/api/trending") ||
       url.pathname.startsWith("/api/popular") ||
       url.pathname.startsWith("/api/search") ||
-      url.pathname.startsWith("/api/details");
+      url.pathname.startsWith("/api/details") ||
+      url.pathname === "/api/images";
 
     if (isStreamRoute || isDiscoveryRoute) {
       const rl = checkRateLimit(
@@ -406,6 +407,76 @@ export default {
           })),
         }),
       );
+    }
+
+    // TMDB artwork: return the highest-rated landscape backdrops for a movie or TV title.
+    // Results are edge-cached so the browser does not repeatedly call TMDB.
+    if (url.pathname === "/api/images") {
+      const id = url.searchParams.get("id") || "";
+      const requestedType = url.searchParams.get("type") || "movie";
+      const mediaType = requestedType === "tv" ? "tv" : "movie";
+
+      if (!/^\d+$/.test(id)) {
+        return addCorsHeaders(
+          Response.json({ error: "A numeric TMDB id is required", backdrops: [] }, { status: 400 }),
+        );
+      }
+
+      try {
+        const endpoint =
+          "https://api.themoviedb.org/3/" + mediaType + "/" + id +
+          "/images?api_key=" + encodeURIComponent(tmdbKey) +
+          "&include_image_language=en,null";
+        const response = await fetch(endpoint, {
+          signal: AbortSignal.timeout(8000),
+          cf: { cacheTtl: 86400, cacheEverything: true },
+        } as any);
+
+        if (!response.ok) {
+          throw new Error("TMDB images request failed with status " + response.status);
+        }
+
+        const data: any = await response.json();
+        const available = (Array.isArray(data.backdrops) ? data.backdrops : [])
+          .filter((image: any) => typeof image.file_path === "string" && image.file_path.startsWith("/"))
+          .map((image: any) => ({
+            filePath: image.file_path,
+            aspectRatio:
+              Number(image.aspect_ratio) ||
+              (Number(image.width) > 0 && Number(image.height) > 0
+                ? Number(image.width) / Number(image.height)
+                : 0),
+            voteAverage: Number(image.vote_average) || 0,
+            voteCount: Number(image.vote_count) || 0,
+            width: Number(image.width) || 0,
+          }));
+
+        const landscape = available.filter((image: any) => image.aspectRatio >= 1.6);
+        const ranked = [...(landscape.length ? landscape : available)].sort(
+          (a: any, b: any) =>
+            b.voteAverage - a.voteAverage ||
+            b.voteCount - a.voteCount ||
+            b.width - a.width,
+        );
+
+        const backdrops = ranked
+          .slice(0, 10)
+          .map((image: any) => "https://image.tmdb.org/t/p/w1280" + image.filePath);
+
+        return addCorsHeaders(
+          Response.json({ id: Number(id), type: mediaType, backdrops }),
+          {
+            "Cache-Control":
+              "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
+          },
+        );
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        return addCorsHeaders(
+          Response.json({ error: message, backdrops: [] }, { status: 502 }),
+          { "Cache-Control": "no-store" },
+        );
+      }
     }
 
     // 3b. Diagnostics & Testing: GET [/api]/test/:id and GET [/api]/debug/:id
