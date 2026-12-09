@@ -23,15 +23,13 @@ interface MoviPlayerElement extends HTMLElement {
 }
 
 interface MoviPlayerErrorDetail {
-  message?: string;
-  title?: string;
+  message?: string | null;
+  title?: string | null;
+  canRetry?: boolean;
+  canTrySoftware?: boolean;
 }
 
-const MOVI_PLAYER_VERSION = "0.4.1";
-const MOVI_PLAYER_SCRIPT =
-  "https://cdn.jsdelivr.net/npm/movi-player@" +
-  MOVI_PLAYER_VERSION +
-  "/dist/element.global.js";
+const MOVI_PLAYER_SCRIPT = "https://moviplayer.com/dist/element.js";
 
 let moviPlayerLoadPromise: Promise<void> | null = null;
 
@@ -48,13 +46,12 @@ function loadMoviPlayer(): Promise<void> {
       const finish = () => {
         if (customElements.get("movi-player")) {
           resolve();
-        } else {
-          reject(
-            new Error(
-              "MoviPlayer global build yuklandi, ammo <movi-player> elementi ro‘yxatdan o‘tmadi.",
-            ),
-          );
+          return;
         }
+        customElements
+          .whenDefined("movi-player")
+          .then(resolve)
+          .catch(reject);
       };
 
       script.addEventListener("load", finish, { once: true });
@@ -64,7 +61,7 @@ function loadMoviPlayer(): Promise<void> {
           script.remove();
           reject(
             new Error(
-              "MoviPlayer element.global.js yuklanmadi. CDN manzili yoki tarmoq ulanishini tekshiring.",
+              "MoviPlayer rasmiy ESM build'i moviplayer.com'dan yuklanmadi.",
             ),
           );
         },
@@ -72,6 +69,9 @@ function loadMoviPlayer(): Promise<void> {
       );
 
       if (!existing) {
+        // This is the exact official embed from MoviPlayer's documentation:
+        // <script type="module" src="https://moviplayer.com/dist/element.js">
+        script.type = "module";
         script.src = MOVI_PLAYER_SCRIPT;
         script.async = true;
         script.dataset.shuhartMoviPlayer = "true";
@@ -150,6 +150,8 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   const [playerError, setPlayerError] = useState<string | null>(null);
   const [playerErrorTitle, setPlayerErrorTitle] = useState("MoviPlayer xatosi");
   const [playerReady, setPlayerReady] = useState(false);
+  const [playerRetryAvailable, setPlayerRetryAvailable] = useState(true);
+  const [softwareRetryAvailable, setSoftwareRetryAvailable] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
   const isSeries =
@@ -214,6 +216,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       // Never set fallback="native": it would hand unsupported audio codecs
       // back to the browser's native <video> decoder.
       element.setAttribute("controls", "");
+      element.setAttribute("engine", "wasm");
       element.setAttribute("sw", "auto");
       element.setAttribute("showtitle", "");
       element.setAttribute("theme", "dark");
@@ -252,10 +255,29 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 
       const markError: EventListener = (event) => {
         if (cancelled || !element) return;
+
+        const detail = (event as CustomEvent<MoviPlayerErrorDetail>).detail;
         const error = getMoviPlayerError(event, element);
-        setPlayerErrorTitle(error.title);
-        setPlayerError(error.message);
+        const title = detail?.title || element.errorTitle || error.title;
+        const message =
+          detail?.message || element.errorMessage || error.message;
+
+        setPlayerErrorTitle(title);
+        setPlayerError(message);
+        setPlayerRetryAvailable(detail?.canRetry !== false);
+        setSoftwareRetryAvailable(detail?.canTrySoftware === true);
         setPlayerReady(false);
+
+        // Keep the exact player diagnostic in DevTools as well as on screen.
+        console.error("[SHUHART / MoviPlayer playback]", {
+          title,
+          message,
+          canRetry: detail?.canRetry,
+          canTrySoftware: detail?.canTrySoftware,
+          playerVersion: element.version,
+          playerBuild: element.build,
+          source: element.getAttribute("src"),
+        });
       };
 
       element.addEventListener("loadedmetadata", markReady);
@@ -311,7 +333,22 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
     setPlayerError(null);
     setPlayerErrorTitle("MoviPlayer xatosi");
     setPlayerReady(false);
+    setPlayerRetryAvailable(true);
+    setSoftwareRetryAvailable(false);
     setRetryCount((count) => count + 1);
+  };
+
+  const handleSoftwareRetry = () => {
+    const element = playerHostRef.current?.querySelector(
+      "movi-player",
+    ) as MoviPlayerElement | null;
+    if (!element) return;
+    setPlayerError(null);
+    setPlayerErrorTitle("MoviPlayer xatosi");
+    setPlayerReady(false);
+    void (element as MoviPlayerElement & {
+      enableSoftwareDecoding?: () => Promise<void>;
+    }).enableSoftwareDecoding?.();
   };
 
   return (
@@ -393,13 +430,26 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 <div className="max-w-lg">
                   <p className="mb-2 text-lg font-semibold">{playerErrorTitle}</p>
                   <p className="text-sm leading-6 text-zinc-300">{playerError}</p>
-                  <button
-                    type="button"
-                    onClick={handleRetry}
-                    className="mt-5 rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500"
-                  >
-                    Qayta urinish
-                  </button>
+                  <div className="mt-5 flex flex-wrap justify-center gap-3">
+                    {playerRetryAvailable && (
+                      <button
+                        type="button"
+                        onClick={handleRetry}
+                        className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500"
+                      >
+                        Qayta urinish
+                      </button>
+                    )}
+                    {softwareRetryAvailable && (
+                      <button
+                        type="button"
+                        onClick={handleSoftwareRetry}
+                        className="rounded-lg border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                      >
+                        FFmpeg dekoderini sinash
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
