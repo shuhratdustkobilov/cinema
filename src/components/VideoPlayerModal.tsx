@@ -10,57 +10,70 @@ interface VideoPlayerModalProps {
   onNavigateEpisode?: (season: number, episode: number) => void;
 }
 
-interface PlyrError {
-  code?: number;
+interface MoviPlayerElement extends HTMLElement {
+  src: string;
+  volume: number;
+  currentTime: number;
+  duration: number;
+  version?: string;
+  build?: string;
+  errorTitle?: string;
+  errorMessage?: string;
+  pause(): void;
+}
+
+interface MoviPlayerErrorDetail {
   message?: string;
+  title?: string;
 }
 
-interface PlyrInstance {
-  on(event: string, callback: (event: Event) => void): void;
-  destroy(): void;
-}
+const MOVI_PLAYER_VERSION = "0.4.1";
+const MOVI_PLAYER_SCRIPT =
+  "https://cdn.jsdelivr.net/npm/movi-player@" +
+  MOVI_PLAYER_VERSION +
+  "/dist/element.slim.js";
+const MOVI_PLAYER_WASM =
+  "https://cdn.jsdelivr.net/npm/movi-player@" +
+  MOVI_PLAYER_VERSION +
+  "/dist/movi.wasm";
 
-type PlyrConstructor = new (
-  target: HTMLMediaElement,
-  options?: Record<string, unknown>,
-) => PlyrInstance;
+let moviPlayerLoadPromise: Promise<void> | null = null;
 
-declare global {
-  interface Window {
-    Plyr?: PlyrConstructor;
-  }
-}
+function loadMoviPlayer(): Promise<void> {
+  if (customElements.get("movi-player")) return Promise.resolve();
 
-const PLYR_VERSION = "3.8.5";
-const PLYR_SCRIPT = "https://cdn.plyr.io/" + PLYR_VERSION + "/plyr.js";
-
-let plyrLoadPromise: Promise<PlyrConstructor> | null = null;
-
-function loadPlyr(): Promise<PlyrConstructor> {
-  if (window.Plyr) return Promise.resolve(window.Plyr);
-
-  if (!plyrLoadPromise) {
-    plyrLoadPromise = new Promise<PlyrConstructor>((resolve, reject) => {
+  if (!moviPlayerLoadPromise) {
+    moviPlayerLoadPromise = new Promise<void>((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = PLYR_SCRIPT;
-      script.async = true;
-      script.dataset.shuhartPlyr = "true";
+      script.type = "module";
+      script.src = MOVI_PLAYER_SCRIPT;
+      script.dataset.shuhartMoviPlayer = MOVI_PLAYER_VERSION;
+
       script.onload = () => {
-        if (window.Plyr) resolve(window.Plyr);
-        else reject(new Error("Plyr yuklandi, lekin uning API topilmadi."));
+        if (customElements.get("movi-player")) {
+          resolve();
+          return;
+        }
+        customElements.whenDefined("movi-player").then(resolve).catch(reject);
       };
+
       script.onerror = () => {
         script.remove();
-        reject(new Error("Plyr CDN yuklanmadi. Internet ulanishini tekshiring."));
+        reject(
+          new Error(
+            "MoviPlayer rasmiy CDN fayli yuklanmadi. Internet yoki jsDelivr ulanishini tekshiring.",
+          ),
+        );
       };
+
       document.head.appendChild(script);
     }).catch((error: unknown) => {
-      plyrLoadPromise = null;
+      moviPlayerLoadPromise = null;
       throw error;
     });
   }
 
-  return plyrLoadPromise;
+  return moviPlayerLoadPromise;
 }
 
 const PCLOUD_FALLBACKS: Record<string, string> = {
@@ -86,19 +99,32 @@ function getPosterUrl(path?: string): string | undefined {
   return "https://image.tmdb.org/t/p/w1280" + (path.startsWith("/") ? path : "/" + path);
 }
 
-function getMediaErrorMessage(error: PlyrError | null): string {
-  switch (error?.code) {
-    case 1:
-      return "Video ijrosi to‘xtatildi.";
-    case 2:
-      return "pCloud manbasidan videoni olishda tarmoq xatosi yuz berdi.";
-    case 3:
-      return "Brauzer video yoki audio kodekni dekodlay olmadi. Plyr kodekni o‘zgartirmaydi.";
-    case 4:
-      return "Video formati yoki pCloud havolasi brauzer tomonidan qo‘llab-quvvatlanmaydi.";
-    default:
-      return error?.message || "Plyr videoni ijro eta olmadi.";
+function getMoviPlayerError(
+  event: Event,
+  element: MoviPlayerElement,
+): { title: string; message: string } {
+  const detail = (event as CustomEvent<MoviPlayerErrorDetail | string>).detail;
+
+  if (typeof detail === "string" && detail.trim()) {
+    return { title: "MoviPlayer xatosi", message: detail };
   }
+
+  if (detail && typeof detail === "object") {
+    return {
+      title: detail.title || element.errorTitle || "MoviPlayer xatosi",
+      message:
+        detail.message ||
+        element.errorMessage ||
+        "MoviPlayer videoni ocholmadi.",
+    };
+  }
+
+  return {
+    title: element.errorTitle || "MoviPlayer xatosi",
+    message:
+      element.errorMessage ||
+      "Video ochilmadi. pCloud Range javobi va brauzer konsolini tekshirish kerak.",
+  };
 }
 
 export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
@@ -110,6 +136,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 }) => {
   const playerHostRef = useRef<HTMLDivElement | null>(null);
   const [playerError, setPlayerError] = useState<string | null>(null);
+  const [playerErrorTitle, setPlayerErrorTitle] = useState("MoviPlayer xatosi");
   const [playerReady, setPlayerReady] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
@@ -154,137 +181,122 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    let video: HTMLVideoElement | null = null;
-    let player: PlyrInstance | null = null;
+    let element: MoviPlayerElement | null = null;
 
     setPlayerError(null);
+    setPlayerErrorTitle("MoviPlayer xatosi");
     setPlayerReady(false);
 
     const mountPlayer = async () => {
       if (!playerUrl || !playerHostRef.current) return;
 
-      const Plyr = await loadPlyr();
+      await loadMoviPlayer();
       if (cancelled || !playerHostRef.current) return;
 
-      video = document.createElement("video");
-      video.className = "plyr__video-embed";
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = "metadata";
-      video.setAttribute("aria-label", item.title + " video");
-      if (poster) video.dataset.poster = poster;
+      element = document.createElement("movi-player") as MoviPlayerElement;
+      element.style.display = "block";
+      element.style.width = "100%";
+      element.style.height = "100%";
 
-      const source = document.createElement("source");
-      source.src = playerUrl;
-      source.type = "video/mp4";
-      video.appendChild(source);
+      // Use MoviPlayer's own WebCodecs / FFmpeg-WASM engine and full built-in UI.
+      // Never set fallback="native": it would hand unsupported audio codecs
+      // back to the browser's native <video> decoder.
+      element.setAttribute("controls", "");
+      element.setAttribute("theme", "dark");
+      element.setAttribute("themecolor", "#00A8E1");
+      element.setAttribute("title", item.title);
+      element.setAttribute("playsinline", "");
+      element.setAttribute("objectfit", "contain");
+      element.setAttribute("preload", "metadata");
+      element.setAttribute("subtitlepicker", "");
+      element.setAttribute("resume", "");
+      element.setAttribute(
+        "resumekey",
+        "shuhart-" +
+          item.id +
+          (isSeries ? "-s" + currentSeason + "-e" + currentEpisode : ""),
+      );
+      element.setAttribute("wasmurl", MOVI_PLAYER_WASM);
+
+      if (poster) element.setAttribute("poster", poster);
 
       for (const [index, subtitle] of (item.subtitles ?? []).entries()) {
         const track = document.createElement("track");
-        track.kind = "captions";
+        track.kind = "subtitles";
         track.label = subtitle.label;
         track.srclang = subtitle.language;
         track.src = subtitle.url;
         if (index === 0) track.default = true;
-        video.appendChild(track);
+        element.appendChild(track);
       }
 
-      const markReady = () => {
+      const markReady: EventListener = () => {
         if (!cancelled) {
           setPlayerReady(true);
           setPlayerError(null);
         }
       };
-      const markError = () => {
-        if (!cancelled && video) {
-          setPlayerReady(false);
-          setPlayerError(getMediaErrorMessage(video.error));
-        }
+
+      const markError: EventListener = (event) => {
+        if (cancelled || !element) return;
+        const error = getMoviPlayerError(event, element);
+        setPlayerErrorTitle(error.title);
+        setPlayerError(error.message);
+        setPlayerReady(false);
       };
 
-      video.addEventListener("loadedmetadata", markReady);
-      video.addEventListener("canplay", markReady);
-      video.addEventListener("playing", markReady);
-      video.addEventListener("error", markError);
+      element.addEventListener("loadedmetadata", markReady);
+      element.addEventListener("loadeddata", markReady);
+      element.addEventListener("canplay", markReady);
+      element.addEventListener("playing", markReady);
+      element.addEventListener("error", markError);
+      element.addEventListener("errordisplay", markError);
 
-      playerHostRef.current.replaceChildren(video);
-
-      player = new Plyr(video, {
-        ratio: "16:9",
-        title: item.title,
-        iconUrl: "https://cdn.plyr.io/" + PLYR_VERSION + "/plyr.svg",
-        controls: [
-          "play-large",
-          "play",
-          "progress",
-          "current-time",
-          "duration",
-          "mute",
-          "volume",
-          "captions",
-          "settings",
-          "pip",
-          "airplay",
-          "fullscreen",
-        ],
-        settings: ["captions", "speed", "loop"],
-        speed: {
-          selected: 1,
-          options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
-        },
-        captions: {
-          active: false,
-          language: "auto",
-          update: true,
-        },
-        tooltips: { controls: true, seek: true },
-        keyboard: { focused: true, global: false },
-        seekTime: 10,
-        clickToPlay: true,
-        hideControls: true,
-        resetOnEnd: false,
-        disableContextMenu: true,
-        storage: { enabled: false },
-        fullscreen: { enabled: true, fallback: true, iosNative: true },
-        i18n: {
-          play: "Play",
-          pause: "Pause",
-          settings: "Settings",
-          captions: "Subtitles",
-          speed: "Playback speed",
-          loop: "Loop",
-          quality: "Quality",
-          disabled: "Off",
-        },
-      });
-
-      player.on("ready", markReady);
-      player.on("error", markError);
+      // Append the fully configured player before assigning src so its
+      // source, subtitle tracks and WASM URL are all ready on first load.
+      playerHostRef.current.replaceChildren(element);
+      element.setAttribute("src", playerUrl);
     };
 
     mountPlayer().catch((error: unknown) => {
       if (!cancelled) {
+        setPlayerErrorTitle("MoviPlayer yuklanmadi");
         setPlayerError(
-          error instanceof Error ? error.message : "Plyr player ishga tushmadi.",
+          error instanceof Error
+            ? error.message
+            : "MoviPlayer ishga tushmadi.",
         );
       }
     });
 
     return () => {
       cancelled = true;
-      if (video) {
-        video.pause();
-        video.removeAttribute("src");
-        video.querySelectorAll("source, track").forEach((node) => node.remove());
-        video.load();
+      if (element) {
+        try {
+          element.pause();
+          element.removeAttribute("src");
+        } catch {
+          // The custom element may still be disconnecting.
+        }
+        element.remove();
       }
-      player?.destroy();
       playerHostRef.current?.replaceChildren();
     };
-  }, [playerUrl, item.id, item.title, item.subtitles, poster, retryCount]);
+  }, [
+    playerUrl,
+    item.id,
+    item.title,
+    item.subtitles,
+    poster,
+    isSeries,
+    currentSeason,
+    currentEpisode,
+    retryCount,
+  ]);
 
   const handleRetry = () => {
     setPlayerError(null);
+    setPlayerErrorTitle("MoviPlayer xatosi");
     setPlayerReady(false);
     setRetryCount((count) => count + 1);
   };
@@ -315,7 +327,9 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
           {onNavigateEpisode && previousEpisode && currentSeason !== undefined && (
             <button
               type="button"
-              onClick={() => onNavigateEpisode(currentSeason, previousEpisode.episode_number)}
+              onClick={() =>
+                onNavigateEpisode(currentSeason, previousEpisode.episode_number)
+              }
               className="flex h-9 items-center gap-1 rounded-lg border border-white/10 px-2.5 text-xs text-zinc-300 transition hover:bg-white/10"
               title="Previous episode"
             >
@@ -326,7 +340,9 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
           {onNavigateEpisode && nextEpisode && currentSeason !== undefined && (
             <button
               type="button"
-              onClick={() => onNavigateEpisode(currentSeason, nextEpisode.episode_number)}
+              onClick={() =>
+                onNavigateEpisode(currentSeason, nextEpisode.episode_number)
+              }
               className="flex h-9 items-center gap-1 rounded-lg border border-white/10 px-2.5 text-xs text-zinc-300 transition hover:bg-white/10"
               title="Next episode"
             >
@@ -351,25 +367,25 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
           <div className="relative flex h-full w-full max-w-[1800px] items-center justify-center overflow-hidden bg-black">
             <div
               ref={playerHostRef}
-              className="shuhart-plyr-host h-full w-full"
-              aria-label={item.title + " Plyr video player"}
+              className="shuhart-movi-host h-full w-full"
+              aria-label={item.title + " MoviPlayer video player"}
             />
             {!playerReady && !playerError && (
               <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/25 text-sm text-zinc-300">
-                Plyr yuklanmoqda…
+                MoviPlayer yuklanmoqda…
               </div>
             )}
             {playerError && (
               <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/90 px-6 text-center">
                 <div className="max-w-lg">
-                  <p className="mb-2 text-lg font-semibold">Plyr playback error</p>
+                  <p className="mb-2 text-lg font-semibold">{playerErrorTitle}</p>
                   <p className="text-sm leading-6 text-zinc-300">{playerError}</p>
                   <button
                     type="button"
                     onClick={handleRetry}
                     className="mt-5 rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500"
                   >
-                    Retry
+                    Qayta urinish
                   </button>
                 </div>
               </div>

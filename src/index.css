@@ -129,40 +129,23 @@ body {
   animation: glow-pulse 2.5s ease-in-out infinite;
 }
 
-/* SHUHART Plyr theme */
-.shuhart-plyr-host {
+/* SHUHART MoviPlayer theme */
+.shuhart-movi-host {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 0;
-  --plyr-color-main: #00a8e1;
-  --plyr-video-background: #000000;
-  --plyr-menu-background: rgba(7, 18, 28, 0.98);
-  --plyr-menu-color: #f2f6fa;
-  --plyr-tooltip-background: #07121c;
-  --plyr-tooltip-color: #f2f6fa;
-  --plyr-control-radius: 5px;
-  --plyr-control-icon-size: 18px;
-  --plyr-font-family: inherit;
-  --plyr-font-size-base: 14px;
+  --movi-primary: #00a8e1;
+  --movi-chrome-fg: #f2f6fa;
+  --movi-surface: #07121c;
+  --movi-btn-size: 40px;
 }
-.shuhart-plyr-host .plyr {
+.shuhart-movi-host movi-player {
+  display: block;
   width: 100%;
   height: 100%;
-  border-radius: 4px;
-  background: #000;
-}
-.shuhart-plyr-host .plyr__video-wrapper {
-  height: 100%;
   min-height: 240px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
   background: #000;
-}
-.shuhart-plyr-host .plyr__poster {
-  background-size: contain;
-}
-.shuhart-plyr-host .plyr__controls {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 6, 13, 0.92));
-}
-.shuhart-plyr-host .plyr--full-ui input[type="range"] {
-  color: #00a8e1;
 }
