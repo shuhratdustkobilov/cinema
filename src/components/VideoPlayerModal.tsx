@@ -41,6 +41,12 @@ function getPCloudDirectUrl(item: MediaItem): string | null {
   return item.video_url?.trim() || PCLOUD_FALLBACKS[sourceKey] || null;
 }
 
+function getPCloudProxyUrl(directUrl: string): string {
+  const proxy = new URL("/pcloud", window.location.origin);
+  proxy.searchParams.set("url", directUrl);
+  return proxy.toString();
+}
+
 function getPosterUrl(path?: string): string | undefined {
   if (!path) return undefined;
   if (/^https?:\/\//i.test(path)) return path;
@@ -76,9 +82,13 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
     () => getPCloudDirectUrl(item),
     [item.id, item.type, item.media_type, item.video_url],
   );
-  // Use the original pCloud URL directly so Movi's WASM demuxer reads
-  // the source's native range and media-track metadata without proxy rewriting.
-  const playerUrl = videoUrl;
+  // Movi's WASM demuxer fetches media bytes with Range requests. Keep the
+  // request same-origin through our pCloud pass-through so browser CORS does
+  // not prevent Movi from reading the container and discovering audio tracks.
+  const playerUrl = useMemo(
+    () => (videoUrl ? getPCloudProxyUrl(videoUrl) : null),
+    [videoUrl],
+  );
   const poster = getPosterUrl(item.backdrop_path || item.poster_path);
   const resumeKey =
     "shuhart-" +
@@ -111,23 +121,22 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 
   const handlePlayerReady = useCallback(
     (element: unknown) => {
-      const player = element as HTMLElement & {
-        duration?: number;
-        readyState?: number;
-        currentSrc?: string;
-        volume?: number;
-        muted?: boolean;
-        getAudioLangs?: () => unknown;
-        getAudioTracks?: () => unknown;
+      const host = element as HTMLElement & {
+        player?: {
+          getAudioLangs?: () => unknown;
+          getAudioTracks?: () => unknown;
+          getState?: () => unknown;
+        } | null;
       };
 
       const logAudioDiagnostics = (eventName: string) => {
-        let audioLanguages: unknown = "Audio track API unavailable";
-        let audioTracks: unknown = "Audio track API unavailable";
+        const core = host.player;
+        let audioLanguages: unknown = "Player core not initialized";
+        let audioTracks: unknown = "Player core not initialized";
 
         try {
-          audioLanguages = player.getAudioLangs?.() ?? [];
-          audioTracks = player.getAudioTracks?.() ?? [];
+          audioLanguages = core?.getAudioLangs?.() ?? [];
+          audioTracks = core?.getAudioTracks?.() ?? [];
         } catch (error) {
           audioLanguages = String(error);
           audioTracks = String(error);
@@ -136,11 +145,9 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
         console.info("[SHUHART] MoviPlayer audio diagnostics", {
           event: eventName,
           title: item.title,
-          duration: player.duration,
-          readyState: player.readyState,
-          currentSrc: player.currentSrc,
-          volume: player.volume,
-          muted: player.muted,
+          src: host.getAttribute("src"),
+          renderer: host.getAttribute("renderer"),
+          playerState: core?.getState?.() ?? "unavailable",
           audioLanguages,
           audioTracks,
         });
@@ -148,14 +155,12 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 
       logAudioDiagnostics("ready");
       for (const eventName of [
-        "loadedmetadata",
         "loadeddata",
         "playing",
-        "volumechange",
         "audiotrackchange",
-        "nativefallback",
+        "error",
       ]) {
-        player.addEventListener(eventName, () =>
+        host.addEventListener(eventName, () =>
           logAudioDiagnostics(eventName),
         );
       }
@@ -278,6 +283,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 poster={poster}
                 title={item.title}
                 controls
+                renderer="canvas"
                 theme="dark"
                 themecolor="#00A8E1"
                 showtitle
@@ -287,7 +293,6 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 fastseek
                 thumb="precise"
                 stablevolume
-                sw="auto"
                 subtitlepicker
                 resume
                 resumekey={resumeKey}
