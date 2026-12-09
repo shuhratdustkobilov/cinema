@@ -64,7 +64,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   if (items.length === 0) return null;
 
   return (
-    <section className="mb-10 animate-slideUp">
+    <section className="mb-20 animate-slideUp">
       {/* Row Header */}
       <div className="flex items-center justify-between gap-4 mb-4 px-1">
         <div className="flex items-baseline gap-3">
@@ -158,15 +158,13 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       {/* Scrolling track */}
       <div
         ref={rowRef}
-        className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto pb-4 pt-1 px-1 scrollbar-none snap-x snap-mandatory"
+        className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-4 pt-1 px-1 scrollbar-none snap-x snap-mandatory"
       >
         {items.map((item, index) => (
           <div
             key={`${item.type}-${item.id}`}
             className={`shrink-0 snap-start ${
-              showRank
-                ? "w-[170px] sm:w-[200px] md:w-[220px]"
-                : "w-[148px] sm:w-[175px] md:w-[195px]"
+              "w-[210px] sm:w-[240px] md:w-[260px] lg:w-[280px] 2xl:w-[300px]"
             }`}
           >
             {showRank ? (
