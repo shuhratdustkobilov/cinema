@@ -28,13 +28,13 @@ function getPosterUrl(path?: string): string | undefined {
 
 function getPlaybackError(video: HTMLVideoElement): string {
   switch (video.error?.code) {
-    case MediaError.MEDIA_ERR_ABORTED:
+    case 1:
       return "Video playback was stopped.";
-    case MediaError.MEDIA_ERR_NETWORK:
+    case 2:
       return "The video could not be downloaded from pCloud. Check the Direct Link and try again.";
-    case MediaError.MEDIA_ERR_DECODE:
+    case 3:
       return "The browser could not decode this video file. Try another browser or a compatible MP4 encode.";
-    case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+    case 4:
       return "This pCloud link or video format is not supported by the browser.";
     default:
       return "The video could not be played. Check the pCloud Direct Link.";
