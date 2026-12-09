@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Search, X, Menu } from "lucide-react";
+import { Search, X, Menu, Bookmark } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 
-export type NavCategory = "all" | MediaType | "watchlist";
+export type NavCategory = "all" | MediaType | "watchlist" | "continue";
 
 interface NavbarProps {
   currentCategory: NavCategory;
@@ -35,6 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     onSelectCategory(cat);
     onSearchChange("");
     setMobileMenuOpen(false);
+    setSearchOpen(false);
   };
 
   return (
@@ -127,6 +128,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             type="button"
+            onClick={() => selectCategory("continue")}
+            className={
+              "ml-1 rounded-full p-2 transition hover:bg-white/10 " +
+              (currentCategory === "continue" ? "text-white bg-white/10" : "text-zinc-300 hover:text-white")
+            }
+            aria-label="Continue Watching"
+            title="Continue Watching"
+            aria-current={currentCategory === "continue" ? "page" : undefined}
+          >
+            <Bookmark className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
             className="ml-2 rounded-lg p-2 text-zinc-200 transition hover:bg-white/10 md:hidden"
             aria-label="Toggle menu"
@@ -166,6 +181,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               </a>
             );
           })}
+          <button
+            type="button"
+            onClick={() => selectCategory("continue")}
+            className={
+              "flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors " +
+              (currentCategory === "continue" ? "bg-white/10 text-white" : "text-zinc-300 hover:bg-white/[0.06] hover:text-white")
+            }
+          >
+            <Bookmark className="h-4 w-4" />
+            Continue Watching
+          </button>
         </nav>
       )}
     </header>
