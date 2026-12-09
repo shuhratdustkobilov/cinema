@@ -3,7 +3,7 @@
  *
  * /pcloud is a narrowly-scoped streaming pass-through for the user's own
  * pCloud Public Folder Direct Links. It preserves byte-range requests so
- * Video.js 10 can seek, and adds same-origin/CORS-safe response headers.
+ * MoviPlayer can seek, and adds same-origin/CORS-safe response headers.
  * All other API routes continue to the private VYLA_WORKER service binding.
  */
 
@@ -125,7 +125,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
   const url = new URL(request.url);
 
-  // Serve pCloud video bytes directly to the Video.js 10 player.
+  // Serve pCloud video bytes directly to the MoviPlayer.
   if (url.pathname === "/pcloud") {
     return handlePCloudRequest(request, url);
   }

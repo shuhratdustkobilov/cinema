@@ -15,8 +15,9 @@ interface MoviPlayerElement extends HTMLElement {
   removeEventListener(type: string, listener: EventListener): void;
 }
 
+const MOVI_PLAYER_VERSION = "0.4.1";
 const MOVI_PLAYER_SCRIPT =
-  "https://cdn.jsdelivr.net/npm/movi-player/dist/element.js";
+  `https://cdn.jsdelivr.net/npm/movi-player@${MOVI_PLAYER_VERSION}/dist/element.js`;
 
 let moviPlayerLoadPromise: Promise<void> | null = null;
 
@@ -164,20 +165,29 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       element.style.width = "100%";
       element.style.height = "100%";
 
-      // Trial 1: MoviPlayer's documented minimal MP4 setup:
-      // <movi-player src="video.mp4" controls></movi-player>
-      // Use the same-origin pCloud proxy so byte-range requests stay CORS-safe.
+      // Let MoviPlayer demux/decode the file itself. The native fallback forced
+      // the browser's <video> decoder, which reported Dune's audio codec unsupported.
+      // sw="auto" tries WebCodecs first, then FFmpeg WASM when the hardware path fails.
       element.setAttribute("controls", "");
-      element.setAttribute("fallback", "native");
+      element.setAttribute("sw", "auto");
+      element.setAttribute("subtitlepicker", "");
+      element.setAttribute("theme", "dark");
+      element.setAttribute("objectfit", "contain");
+      element.setAttribute("playsinline", "");
+      element.setAttribute("showtitle", "");
       element.setAttribute("src", playerUrl);
       if (poster) element.setAttribute("poster", poster);
 
-      for (const subtitle of item.subtitles ?? []) {
+      for (const [index, subtitle] of (item.subtitles ?? []).entries()) {
         const track = document.createElement("track");
         track.kind = "subtitles";
         track.label = subtitle.label;
         track.srclang = subtitle.language;
         track.src = subtitle.url;
+        if (/\\.srt(?:$|[?#])/i.test(subtitle.url)) {
+          track.setAttribute("data-format", "srt");
+        }
+        if (index === 0) track.default = true;
         element.appendChild(track);
       }
 
