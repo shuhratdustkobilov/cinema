@@ -407,7 +407,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
       },
     ],
   },
-\n  // Films added from the supplied catalogue screenshot.\n  {
+\n  // Films added from the supplied catalogue screenshot.
+  {
   "id": 424,
   "title": "Schindler's List",
   "type": "movie",
@@ -424,7 +425,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "Whoever saves one life, saves the world entire.",
   "featured": false
-},\n  {
+},
+  {
   "id": 105,
   "title": "Back to the Future",
   "type": "movie",
@@ -441,7 +443,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "He's the only kid ever to get into trouble before he was born.",
   "featured": false
-},\n  {
+},
+  {
   "id": 510,
   "title": "One Flew Over the Cuckoo's Nest",
   "type": "movie",
@@ -456,7 +459,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "If he's crazy, what does that make you?",
   "featured": false
-},\n  {
+},
+  {
   "id": 92771,
   "title": "Papa",
   "original_title": "Папа",
@@ -471,7 +475,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
     "Drama"
   ],
   "featured": false
-},\n  {
+},
+  {
   "id": 11,
   "title": "Star Wars: A New Hope",
   "original_title": "Звёздные войны. Эпизод IV — Новая надежда",
@@ -489,7 +494,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "A long time ago in a galaxy far, far away...",
   "featured": false
-},\n  {
+},
+  {
   "id": 85,
   "title": "Raiders of the Lost Ark",
   "original_title": "Indiana Jones and the Raiders of the Lost Ark",
@@ -506,7 +512,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "The adventure you’ve been waiting for.",
   "featured": false
-},\n  {
+},
+  {
   "id": 76341,
   "title": "Mad Max: Fury Road",
   "type": "movie",
@@ -523,7 +530,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "What a lovely day.",
   "featured": false
-},\n  {
+},
+  {
   "id": 429,
   "title": "The Good, the Bad and the Ugly",
   "original_title": "Il buono, il brutto, il cattivo",
@@ -539,7 +547,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "For three men the Civil War wasn't hell. It was practice.",
   "featured": false
-},\n  {
+},
+  {
   "id": 949,
   "title": "Heat",
   "type": "movie",
@@ -556,7 +565,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "A Los Angeles crime saga.",
   "featured": false
-},\n  {
+},
+  {
   "id": 348,
   "title": "Alien",
   "type": "movie",
@@ -572,7 +582,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "In space no one can hear you scream.",
   "featured": false
-},\n  {
+},
+  {
   "id": 680,
   "title": "Pulp Fiction",
   "type": "movie",
@@ -588,7 +599,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "You won't know the facts until you've seen the fiction.",
   "featured": false
-},\n  {
+},
+  {
   "id": 603,
   "title": "The Matrix",
   "type": "movie",
@@ -604,7 +616,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "Welcome to the Real World.",
   "featured": false
-},\n  {
+},
+  {
   "id": 7345,
   "title": "There Will Be Blood",
   "type": "movie",
@@ -619,7 +632,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "There will be greed. There will be vengeance.",
   "featured": false
-},\n  {
+},
+  {
   "id": 1091,
   "title": "The Thing",
   "type": "movie",
@@ -636,7 +650,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "Man is the warmest place to hide.",
   "featured": false
-},\n  {
+},
+  {
   "id": 238,
   "title": "The Godfather",
   "original_title": "Крёстный отец",
@@ -653,7 +668,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "An offer you can't refuse.",
   "featured": false
-},\n  {
+},
+  {
   "id": 578,
   "title": "Jaws",
   "type": "movie",
@@ -670,7 +686,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "Don't go in the water.",
   "featured": false
-},\n  {
+},
+  {
   "id": 419430,
   "title": "Get Out",
   "original_title": "Прочь",
@@ -688,7 +705,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "Just because you're invited, doesn't mean you're welcome.",
   "featured": false
-},\n  {
+},
+  {
   "id": 496243,
   "title": "Parasite",
   "original_title": "Паразиты",
@@ -706,7 +724,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "Act like you own the place.",
   "featured": false
-},\n  {
+},
+  {
   "id": 694,
   "title": "The Shining",
   "original_title": "Сияние",
@@ -723,7 +742,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "A masterpiece of modern horror.",
   "featured": false
-},\n  {
+},
+  {
   "id": 769,
   "title": "Goodfellas",
   "original_title": "Славные парни",
@@ -740,7 +760,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "Three decades of life in the mafia.",
   "featured": false
-},\n  {
+},
+  {
   "id": 62,
   "title": "2001: A Space Odyssey",
   "original_title": "2001 год: Космическая одиссея",
@@ -758,4 +779,5 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   ],
   "tagline": "An epic drama of adventure and exploration.",
   "featured": false
-}\n];
+}
+];
