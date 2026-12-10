@@ -59,7 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="ART TV Home"
           title="ART TV"
         >
-          <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-white p-[1px]"><img src="/art-tv-mark.png" alt="" aria-hidden="true" className="h-full w-full object-contain" /></span>
+          <img src="/art-tv-mark.png" alt="" aria-hidden="true" className="h-[32px] w-[32px] shrink-0 object-contain" />
           <span>ART TV</span>
         </a>
 
