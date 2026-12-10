@@ -170,7 +170,11 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         {items.map((item, index) => (
           <div
             key={`${item.type}-${item.id}`}
-            className="shrink-0 snap-start"
+            className={`shrink-0 snap-start ${
+              showRank
+                ? ""
+                : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]"
+            }`}
             style={
               showRank
                 ? { width: "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)" }
