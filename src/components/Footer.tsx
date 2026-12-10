@@ -41,6 +41,51 @@ export const Footer: React.FC = () => {
           </p>
         </div>
 
+        {/* TMDB attribution required for poster and film metadata usage */}
+        <section
+          id="credits"
+          className="flex items-center gap-3 rounded-2xl p-4"
+          style={{ background: "#FAFAFA", border: "1px solid #E5E5EA" }}
+          aria-label="TMDB credits"
+        >
+          <a
+            href="https://www.themoviedb.org/about/logos-attribution"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0"
+            aria-label="TMDB official logo and attribution guidelines"
+          >
+            <img
+              src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg"
+              alt="TMDB"
+              width={42}
+              height={42}
+              loading="lazy"
+              className="h-[42px] w-[42px] object-contain"
+            />
+          </a>
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-[#1d1d1f]">
+              Film posters and metadata
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-[#6e6e73]">
+              Movie posters and film metadata are sourced from{" "}
+              <a
+                href="https://www.themoviedb.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#1d1d1f] underline underline-offset-2"
+              >
+                The Movie Database (TMDB)
+              </a>
+              .
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#86868b]">
+              This product uses the TMDB API but is not endorsed or certified by TMDB.
+            </p>
+          </div>
+        </section>
+
         {/* Internal Link Columns for Crawlers & Navigation */}
         <div
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 py-6 text-xs"
