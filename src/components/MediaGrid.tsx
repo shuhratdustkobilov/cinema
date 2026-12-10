@@ -38,19 +38,19 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           />
           {icon && <div className="text-zinc-400">{icon}</div>}
           {isPageHeading ? (
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#1d1d1f] tracking-tight">
               {title}
             </h1>
           ) : (
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#1d1d1f] tracking-tight">
               {title}
             </h2>
           )}
           <span
             className="text-xs font-semibold px-2 py-0.5 rounded-full text-zinc-500"
             style={{
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.07)",
+              background: "#F5F5F7",
+              border: "1px solid #E5E5EA",
             }}
           >
             {items.length}
@@ -93,8 +93,8 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           aria-live="polite"
           className="p-12 text-center rounded-2xl"
           style={{
-            background: "rgba(255,255,255,0.02)",
-            border: "1px solid rgba(255,255,255,0.05)",
+            background: "#FAFAFA",
+            border: "1px solid #E5E5EA",
           }}
         >
           <p className="text-zinc-500 text-sm">
