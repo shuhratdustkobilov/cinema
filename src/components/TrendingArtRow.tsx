@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
-import { MEDIA_LIBRARY } from "../data/library.ts";
+import { getMediaDetails } from "../services/tmdbApi.ts";
 import { MediaCard } from "./MediaCard.tsx";
 
 const TRENDING_ART_IDS = [
@@ -33,9 +33,21 @@ export const TrendingArtRow: React.FC<TrendingArtRowProps> = ({
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const items = TRENDING_ART_IDS
-    .map((id) => MEDIA_LIBRARY.find((item) => item.id === id && item.type === "movie"))
-    .filter((item): item is MediaItem => Boolean(item));
+  const [items, setItems] = useState<MediaItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all(
+      TRENDING_ART_IDS.map((id) => getMediaDetails(id, "movie", "movie")),
+    ).then((results) => {
+      if (active) {
+        setItems(results.filter((item): item is MediaItem => Boolean(item)));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const checkScroll = () => {
     if (!rowRef.current) return;
