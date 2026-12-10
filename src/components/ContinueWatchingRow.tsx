@@ -1,22 +1,13 @@
 import { useState, useEffect } from "react";
 import { Play, Trash2, Clock } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
-import { MEDIA_LIBRARY } from "../data/library.ts";
+import { getMediaDetails } from "../services/tmdbApi.ts";
 import {
   getWatchHistory,
   clearWatchHistoryItem,
   HISTORY_CHANGE_EVENT,
   type WatchHistoryItem,
 } from "../services/watchHistory.ts";
-
-function getLibraryWatchHistory(): WatchHistoryItem[] {
-  return getWatchHistory().flatMap((entry) => {
-    const libraryItem = MEDIA_LIBRARY.find(
-      (item) => item.id === entry.item.id && item.type === entry.item.type,
-    );
-    return libraryItem ? [{ ...entry, item: libraryItem }] : [];
-  });
-}
 
 interface ContinueWatchingRowProps {
   onPlay: (item: MediaItem, season?: number, episode?: number) => void;
@@ -27,13 +18,31 @@ export const ContinueWatchingRow: React.FC<ContinueWatchingRowProps> = ({
   onPlay,
   onSelectItem,
 }) => {
-  const [history, setHistory] = useState<WatchHistoryItem[]>(getLibraryWatchHistory);
+  const [history, setHistory] = useState<WatchHistoryItem[]>(getWatchHistory);
 
   useEffect(() => {
-    const handleUpdate = () => setHistory(getLibraryWatchHistory());
+    let active = true;
+    const handleUpdate = () => {
+      const entries = getWatchHistory();
+      Promise.all(
+        entries.map(async (entry) => {
+          const item = await getMediaDetails(
+            entry.item.id,
+            entry.item.type,
+            entry.item.media_type,
+          );
+          return item ? { ...entry, item } : entry;
+        }),
+      ).then((resolved) => {
+        if (active) setHistory(resolved);
+      });
+    };
+
+    handleUpdate();
     window.addEventListener("storage", handleUpdate);
     window.addEventListener(HISTORY_CHANGE_EVENT, handleUpdate);
     return () => {
+      active = false;
       window.removeEventListener("storage", handleUpdate);
       window.removeEventListener(HISTORY_CHANGE_EVENT, handleUpdate);
     };
@@ -42,7 +51,7 @@ export const ContinueWatchingRow: React.FC<ContinueWatchingRowProps> = ({
   const handleRemove = (e: React.MouseEvent, entry: WatchHistoryItem) => {
     e.stopPropagation();
     clearWatchHistoryItem(entry.item.id, entry.season, entry.episode);
-    setHistory(getLibraryWatchHistory());
+    setHistory(getWatchHistory());
   };
 
   if (history.length === 0) return null;
