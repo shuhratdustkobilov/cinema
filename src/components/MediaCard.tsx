@@ -9,7 +9,7 @@ interface MediaCardProps {
   onPlay: (item: MediaItem) => void;
   isWatchlisted: boolean;
   onToggleWatchlist: (id: number, item?: MediaItem) => void;
-  variant?: "landscape" | "poster";
+  variant?: "landscape" | "poster" | "editorial";
   rank?: number;
 }
 
@@ -61,7 +61,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     >
       {/* Artwork */}
       <div
-        className={`relative w-full overflow-hidden ${variant === "poster" ? "aspect-[2/3]" : "aspect-video"}`}
+        className={`relative w-full overflow-hidden ${variant === "editorial" ? "aspect-[4/5]" : variant === "poster" ? "aspect-[2/3]" : "aspect-video"}`}
         style={{ background: "#F5F5F7" }}
       >
         {(() => {
@@ -76,8 +76,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               alt={altText}
               loading="lazy"
               decoding="async"
-              width={variant === "poster" ? 500 : 1280}
-              height={variant === "poster" ? 750 : 720}
+              width={variant !== "landscape" ? 500 : 1280}
+              height={variant === "editorial" ? 625 : variant === "poster" ? 750 : 720}
               className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
             />
           ) : (
@@ -87,7 +87,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           );
         })()}
 
-        {variant === "poster" && (
+        {variant !== "landscape" && (
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/15" />
         )}
 
@@ -112,7 +112,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           {item.vote_average.toFixed(1)}
         </span>
 
-        {variant === "poster" && (
+        {variant !== "landscape" && (
           <div className="absolute inset-x-0 bottom-0 z-10 px-3 pb-3 pt-10 text-white">
             <h3 className="line-clamp-2 text-[14px] font-bold leading-[1.15] tracking-[-0.02em] drop-shadow-md">
               {item.title}
