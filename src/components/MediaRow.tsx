@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { MediaCard } from "./MediaCard.tsx";
 
@@ -75,7 +75,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               style={{ background: "var(--color-accent)" }}
             />
             {icon && <div className="text-[#6e6e73] shrink-0">{icon}</div>}
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1d1d1f] tracking-tight">
+            <h2 className="text-[21px] sm:text-[22px] font-bold text-[#1d1d1f] tracking-[-0.035em]">
               {title}
             </h2>
           </div>
@@ -93,9 +93,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               className="flex items-center gap-1.5 text-xs font-semibold transition-colors group/btn cursor-pointer"
               style={{ color: "var(--color-accent)" }}
             >
-              <span>See All</span>
-              <ArrowRight
-                className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform"
+              <ChevronRight
+                className="h-5 w-5 text-[#86868b] transition-transform group-hover/btn:translate-x-0.5"
                 aria-hidden="true"
               />
             </button>
@@ -164,51 +163,20 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           <div
             key={`${item.type}-${item.id}`}
             className={`shrink-0 snap-start ${
-              "w-[210px] sm:w-[240px] md:w-[260px] lg:w-[280px] 2xl:w-[300px]"
+              showRank
+                ? "w-[145px] sm:w-[165px] md:w-[175px] lg:w-[185px] 2xl:w-[190px]"
+                : "w-[210px] sm:w-[240px] md:w-[260px] lg:w-[280px] 2xl:w-[300px]"
             }`}
           >
-            {showRank ? (
-              /* Rank layout: card + giant number in BOTTOM-RIGHT corner */
-              <div className="relative">
-                <MediaCard
-                  item={item}
-                  onPlay={onPlay}
-                  onClick={onSelectItem}
-                  isWatchlisted={watchlistIds.includes(item.id)}
-                  onToggleWatchlist={onToggleWatchlist}
-                />
-                {/* Giant rank number — BOTTOM-RIGHT, clipped within card */}
-                <span
-                  className="absolute bottom-[3.2rem] right-[-6px] font-display leading-none select-none pointer-events-none z-10"
-                  style={{
-                    fontSize: "clamp(72px, 14vw, 110px)",
-                    // Deep stroke only, gradient fill from dark to slightly lighter
-                    color: "transparent",
-                    WebkitTextStroke:
-                      index < 3
-                        ? `2px rgba(0,168,225,0.45)` // Top 3 get a hint of red stroke
-                        : "1.5px rgba(255,255,255,0.12)",
-                    backgroundImage:
-                      index < 3
-                        ? "linear-gradient(160deg, rgba(0,168,225,0.30) 0%, rgba(15,34,50,0.32) 60%, rgba(0,0,0,0.10) 100%)"
-                        : "linear-gradient(160deg, rgba(80,80,100,0.28) 0%, rgba(20,20,40,0.18) 60%, rgba(0,0,0,0.10) 100%)",
-                    WebkitBackgroundClip: "text",
-                    backgroundClip: "text",
-                    filter: "drop-shadow(0 2px 8px rgba(0,0,0,0.9))",
-                  }}
-                >
-                  {index + 1}
-                </span>
-              </div>
-            ) : (
-              <MediaCard
-                item={item}
-                onPlay={onPlay}
-                onClick={onSelectItem}
-                isWatchlisted={watchlistIds.includes(item.id)}
-                onToggleWatchlist={onToggleWatchlist}
-              />
-            )}
+            <MediaCard
+              item={item}
+              onPlay={onPlay}
+              onClick={onSelectItem}
+              isWatchlisted={watchlistIds.includes(item.id)}
+              onToggleWatchlist={onToggleWatchlist}
+              variant={showRank ? "poster" : "landscape"}
+              rank={showRank ? index + 1 : undefined}
+            />
           </div>
         ))}
       </div>
