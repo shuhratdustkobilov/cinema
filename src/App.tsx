@@ -109,7 +109,7 @@ export function App() {
     ]).then(([trendingAll, trendingMovies, trendingTv, trendingAnime, popularMovies, popularTv, popularAnime]) => {
       if (!active) return;
       setHeroItems(trendingAll.filter((item) => item.backdrop_path).slice(0, 8));
-      setTopMoviesList([...trendingMovies].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
+      setTopMoviesList(trendingMovies.filter((item) => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id)).sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
       setTopTvList([...trendingTv].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
       setTopAnimeList([...trendingAnime].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
       setMoviesList(popularMovies);
