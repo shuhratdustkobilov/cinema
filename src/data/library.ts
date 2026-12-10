@@ -407,4 +407,355 @@ export const MEDIA_LIBRARY: MediaItem[] = [
       },
     ],
   },
-];
+\n  // Films added from the supplied catalogue screenshot.\n  {
+  "id": 424,
+  "title": "Schindler's List",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "The true story of Oskar Schindler, who saved more than a thousand Jewish refugees during the Holocaust by employing them in his factories.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.6,
+  "release_date": "1993-12-15",
+  "genres": [
+    "Drama",
+    "History",
+    "War"
+  ],
+  "tagline": "Whoever saves one life, saves the world entire.",
+  "featured": false
+},\n  {
+  "id": 105,
+  "title": "Back to the Future",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "Marty McFly is accidentally sent thirty years into the past in a time-traveling DeLorean and must make sure his future parents meet.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/7lyBcpYB0Qt8gYhXYaEZUNlNQAv.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.3,
+  "release_date": "1985-07-03",
+  "genres": [
+    "Adventure",
+    "Comedy",
+    "Science Fiction"
+  ],
+  "tagline": "He's the only kid ever to get into trouble before he was born.",
+  "featured": false
+},\n  {
+  "id": 510,
+  "title": "One Flew Over the Cuckoo's Nest",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "A rebellious prisoner feigns mental illness to avoid prison labor and finds himself challenging the rigid rules of a psychiatric institution.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/bYZumDpc1o0adyuAZjXqgkZ182m.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.4,
+  "release_date": "1975-11-19",
+  "genres": [
+    "Drama"
+  ],
+  "tagline": "If he's crazy, what does that make you?",
+  "featured": false
+},\n  {
+  "id": 92771,
+  "title": "Papa",
+  "original_title": "Папа",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "A Russian drama about a father and son whose relationship is tested by ambition, separation and the difficult choices of family life.",
+  "poster_path": "https://m.media-amazon.com/images/M/MV5BZmRkMWRjODgtMDZiYi00MmNiLTgzNmYtMTAyZTg5M2ZlNzMxXkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg",
+  "backdrop_path": "",
+  "vote_average": 7,
+  "release_date": "2004-04-09",
+  "genres": [
+    "Drama"
+  ],
+  "featured": false
+},\n  {
+  "id": 11,
+  "title": "Star Wars: A New Hope",
+  "original_title": "Звёздные войны. Эпизод IV — Новая надежда",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "Luke Skywalker joins a group of rebels to rescue Princess Leia and help destroy the Empire's devastating battle station.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.2,
+  "release_date": "1977-05-25",
+  "genres": [
+    "Adventure",
+    "Action",
+    "Science Fiction"
+  ],
+  "tagline": "A long time ago in a galaxy far, far away...",
+  "featured": false
+},\n  {
+  "id": 85,
+  "title": "Raiders of the Lost Ark",
+  "original_title": "Indiana Jones and the Raiders of the Lost Ark",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "Archaeologist Indiana Jones races against a Nazi expedition to find the biblical Ark of the Covenant.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/ceG9VzoRAVGwivFU403Wc3AHRys.jpg",
+  "backdrop_path": "",
+  "vote_average": 7.9,
+  "release_date": "1981-06-12",
+  "genres": [
+    "Adventure",
+    "Action"
+  ],
+  "tagline": "The adventure you’ve been waiting for.",
+  "featured": false
+},\n  {
+  "id": 76341,
+  "title": "Mad Max: Fury Road",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "In a post-apocalyptic wasteland, Max joins Furiosa and a group of fugitives in a high-speed escape from a tyrannical warlord.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/8tZYtuWezp8JbcsvHYO0O46tFbo.jpg",
+  "backdrop_path": "",
+  "vote_average": 7.6,
+  "release_date": "2015-05-13",
+  "genres": [
+    "Action",
+    "Adventure",
+    "Science Fiction"
+  ],
+  "tagline": "What a lovely day.",
+  "featured": false
+},\n  {
+  "id": 429,
+  "title": "The Good, the Bad and the Ugly",
+  "original_title": "Il buono, il brutto, il cattivo",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "During the American Civil War, three gunslingers search the Southwest for a fortune in stolen gold.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.5,
+  "release_date": "1966-12-22",
+  "genres": [
+    "Western"
+  ],
+  "tagline": "For three men the Civil War wasn't hell. It was practice.",
+  "featured": false
+},\n  {
+  "id": 949,
+  "title": "Heat",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "A master thief and a relentless detective become increasingly obsessed with one another as their paths converge in Los Angeles.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/rrBuGu0Pjq7Y2BWSI6teGfZzvi.jpg",
+  "backdrop_path": "",
+  "vote_average": 7.9,
+  "release_date": "1995-12-15",
+  "genres": [
+    "Crime",
+    "Drama",
+    "Action"
+  ],
+  "tagline": "A Los Angeles crime saga.",
+  "featured": false
+},\n  {
+  "id": 348,
+  "title": "Alien",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "The crew of a commercial starship investigates a distress signal and discovers a deadly life-form aboard their vessel.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.2,
+  "release_date": "1979-05-25",
+  "genres": [
+    "Horror",
+    "Science Fiction"
+  ],
+  "tagline": "In space no one can hear you scream.",
+  "featured": false
+},\n  {
+  "id": 680,
+  "title": "Pulp Fiction",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "The lives of two hitmen, a boxer, a gangster and his wife intertwine through a series of crime stories in Los Angeles.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.5,
+  "release_date": "1994-09-10",
+  "genres": [
+    "Thriller",
+    "Crime"
+  ],
+  "tagline": "You won't know the facts until you've seen the fiction.",
+  "featured": false
+},\n  {
+  "id": 603,
+  "title": "The Matrix",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "A computer hacker learns that reality as he knows it is a simulation and joins a rebellion against the machines controlling humanity.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.2,
+  "release_date": "1999-03-30",
+  "genres": [
+    "Action",
+    "Science Fiction"
+  ],
+  "tagline": "Welcome to the Real World.",
+  "featured": false
+},\n  {
+  "id": 7345,
+  "title": "There Will Be Blood",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "An ambitious oil prospector builds an empire in early twentieth-century California, allowing greed and obsession to consume him.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/fa0RDkAlCec0STeMNAhPaF89q6U.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.1,
+  "release_date": "2007-12-26",
+  "genres": [
+    "Drama"
+  ],
+  "tagline": "There will be greed. There will be vengeance.",
+  "featured": false
+},\n  {
+  "id": 1091,
+  "title": "The Thing",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "A research team in Antarctica is hunted by a shape-shifting alien that can imitate any living being.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/tzGY49kseSE9QAKk47uuDGwnSCu.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.1,
+  "release_date": "1982-06-25",
+  "genres": [
+    "Horror",
+    "Mystery",
+    "Science Fiction"
+  ],
+  "tagline": "Man is the warmest place to hide.",
+  "featured": false
+},\n  {
+  "id": 238,
+  "title": "The Godfather",
+  "original_title": "Крёстный отец",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "The aging patriarch of a powerful crime family transfers control of his empire to his reluctant youngest son.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/d4KNaTrltq6bpkFS01pYtyXa09m.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.7,
+  "release_date": "1972-03-14",
+  "genres": [
+    "Drama",
+    "Crime"
+  ],
+  "tagline": "An offer you can't refuse.",
+  "featured": false
+},\n  {
+  "id": 578,
+  "title": "Jaws",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "A seaside community is terrorized by a great white shark, forcing a police chief, a marine biologist and a fisherman to confront it.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/lxM6kqilAdpdhqUl2biYp5frUxE.jpg",
+  "backdrop_path": "",
+  "vote_average": 7.7,
+  "release_date": "1975-06-20",
+  "genres": [
+    "Horror",
+    "Thriller",
+    "Adventure"
+  ],
+  "tagline": "Don't go in the water.",
+  "featured": false
+},\n  {
+  "id": 419430,
+  "title": "Get Out",
+  "original_title": "Прочь",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "A young Black man visits his white girlfriend's family estate, where a friendly welcome gradually gives way to a disturbing secret.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",
+  "backdrop_path": "",
+  "vote_average": 7.6,
+  "release_date": "2017-02-24",
+  "genres": [
+    "Mystery",
+    "Thriller",
+    "Horror"
+  ],
+  "tagline": "Just because you're invited, doesn't mean you're welcome.",
+  "featured": false
+},\n  {
+  "id": 496243,
+  "title": "Parasite",
+  "original_title": "Паразиты",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "The members of a poor family gradually find work in the home of a wealthy household, with unexpected and dangerous consequences.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.5,
+  "release_date": "2019-05-30",
+  "genres": [
+    "Drama",
+    "Thriller",
+    "Comedy"
+  ],
+  "tagline": "Act like you own the place.",
+  "featured": false
+},\n  {
+  "id": 694,
+  "title": "The Shining",
+  "original_title": "Сияние",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "A writer takes a winter caretaker job at an isolated hotel, where the building's sinister presence begins to affect his family.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/9fgh3Ns1iRzlQNYuJyK0ARQZU7w.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.2,
+  "release_date": "1980-05-23",
+  "genres": [
+    "Horror",
+    "Thriller"
+  ],
+  "tagline": "A masterpiece of modern horror.",
+  "featured": false
+},\n  {
+  "id": 769,
+  "title": "Goodfellas",
+  "original_title": "Славные парни",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "The story of Henry Hill and his life in the mob, covering his rise through the criminal underworld and the costs of loyalty and ambition.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/6QMSLvU5ziIL2T6VrkaKzN2YkxK.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.5,
+  "release_date": "1990-09-12",
+  "genres": [
+    "Drama",
+    "Crime"
+  ],
+  "tagline": "Three decades of life in the mafia.",
+  "featured": false
+},\n  {
+  "id": 62,
+  "title": "2001: A Space Odyssey",
+  "original_title": "2001 год: Космическая одиссея",
+  "type": "movie",
+  "media_type": "movie",
+  "overview": "Humanity encounters a mysterious monolith that appears to guide its evolution, leading to a journey beyond known space and time.",
+  "poster_path": "https://image.tmdb.org/t/p/w500/ve72VxNqjGM69Uky4WTo2bK6rfq.jpg",
+  "backdrop_path": "",
+  "vote_average": 8.1,
+  "release_date": "1968-04-02",
+  "genres": [
+    "Science Fiction",
+    "Mystery",
+    "Adventure"
+  ],
+  "tagline": "An epic drama of adventure and exploration.",
+  "featured": false
+}\n];
