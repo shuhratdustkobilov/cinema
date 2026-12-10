@@ -1,4 +1,4 @@
-import type { MediaItem, MediaType, WatchProgress } from "../types/media.ts";
+import type { MediaItem, MediaType, Season, WatchProgress } from "../types/media.ts";
 import { API_BASE_URL } from "./vylaApi.ts";
 
 const WATCHLIST_KEY = "vplay_watchlist";
@@ -16,6 +16,7 @@ interface CacheEntry<T> {
 }
 
 const detailsCache = new Map<string, Promise<MediaItem | null>>();
+const seasonCache = new Map<string, Promise<Season | null>>();
 const genreCache = new Map<string, CacheEntry<TmdbGenre[]>>();
 
 function getStoredWatchlistItems(): Record<number, MediaItem> {
@@ -102,6 +103,32 @@ export async function getMediaDetails(
   detailsCache.set(key, request);
   const result = await request;
   if (!result) detailsCache.delete(key);
+  return result;
+}
+
+/**
+ * Fetch a TV season's episodes from TMDB. Episode data is requested only when
+ * a user opens a series and selects a season.
+ */
+export async function getMediaSeason(
+  id: number,
+  seasonNumber: number,
+): Promise<Season | null> {
+  const key = `${id}:${seasonNumber}`;
+  const cached = seasonCache.get(key);
+  if (cached) return cached;
+
+  const params = new URLSearchParams({
+    id: String(id),
+    season: String(seasonNumber),
+  });
+  const request = requestTmdb<{ result?: Season | null }>(
+    `/api/season?${params.toString()}`,
+  ).then((data) => data?.result || null);
+  seasonCache.set(key, request);
+
+  const result = await request;
+  if (!result) seasonCache.delete(key);
   return result;
 }
 
