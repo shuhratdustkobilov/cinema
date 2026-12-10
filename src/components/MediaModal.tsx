@@ -174,7 +174,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
             {isSeries && seasons.length > 0 && (
               <div className="space-y-4 pt-2">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider flex items-center gap-2">
+                  <h2 className="text-sm font-semibold text-[#6e6e73] uppercase tracking-wider flex items-center gap-2">
                     {item.type === "anime" ? (
                       <Sparkles className="w-4 h-4 text-sky-400" />
                     ) : (
