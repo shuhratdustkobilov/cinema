@@ -456,7 +456,7 @@ export function App() {
 
   return (
     <div
-      className="min-h-screen text-zinc-100 flex flex-col selection:bg-sky-800 selection:text-white"
+      className="min-h-screen text-[#1d1d1f] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
       style={{ background: "var(--color-bg)" }}
     >
       
