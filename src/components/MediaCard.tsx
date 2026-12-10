@@ -1,5 +1,4 @@
 import { Star, Play, Bookmark, Check } from "lucide-react";
-import { useTmdbBackdrop } from "../hooks/useTmdbBackdrop.ts";
 import type { MediaItem } from "../types/media.ts";
 import { buildMediaPath } from "../utils/slug.ts";
 
@@ -25,7 +24,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const mediaHref = buildMediaPath(item.type, item.id, item.title);
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
-  const artwork = useTmdbBackdrop(item);
 
   return (
     <a
@@ -66,13 +64,26 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       >
         {(() => {
           const imageSrc =
-            variant !== "landscape"
-              ? item.poster_path || artwork.src
-              : artwork.src || item.backdrop_path || item.poster_path;
+            variant === "landscape"
+              ? item.backdrop_path || item.poster_path
+              : item.poster_path;
           return imageSrc ? (
             <img
               src={imageSrc}
-              onError={variant === "landscape" ? artwork.tryNext : undefined}
+              onError={
+                variant === "landscape"
+                  ? (event) => {
+                      const image = event.currentTarget;
+                      if (
+                        item.poster_path &&
+                        image.dataset.posterFallback !== "true"
+                      ) {
+                        image.dataset.posterFallback = "true";
+                        image.src = item.poster_path;
+                      }
+                    }
+                  : undefined
+              }
               alt={altText}
               loading="lazy"
               decoding="async"
