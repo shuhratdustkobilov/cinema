@@ -3,27 +3,27 @@
 :root {
   color-scheme: dark;
   /* SHUHART deep midnight blue palette, sampled from the supplied reference */
-  --color-bg: #00060d;
-  --color-surface: #07121c;
-  --color-surface-2: #0a1722;
-  --color-surface-3: #101f2d;
-  --color-border: rgba(130, 157, 180, 0.15);
-  --color-border-soft: #1b2b39;
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #FAFAFA;
+  --color-surface-3: #F5F5F7;
+  --color-border: rgba(0, 0, 0, 0.10);
+  --color-border-soft: #E5E5EA;
   --color-accent: #00a8e1;
   --color-accent-glow: rgba(0, 168, 225, 0.24);
   --color-accent-hover: #008fca;
-  --color-text: #f2f6fa;
-  --color-muted: #a8b6c4;
+  --color-text: #1D1D1F;
+  --color-muted: #6E6E73;
   --blur-glass: blur(18px);
-  --glass-bg: rgba(0, 6, 13, 0.96);
-  --glass-border: rgba(203, 213, 225, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(0, 0, 0, 0.08);
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  background-color: #FFFFFF;
+  color: #1D1D1F;
   font-family:
     -apple-system,
     BlinkMacSystemFont,
@@ -64,14 +64,14 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #00060d;
+  background: #FFFFFF;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1b2b39;
+  background: #D2D2D7;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #00a8e1;
+  background: #007AFF;
 }
 
 /* Hide scrollbar for horizontal shelves */
