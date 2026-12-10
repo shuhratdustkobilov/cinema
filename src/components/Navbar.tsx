@@ -49,15 +49,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               selectCategory("all");
             }
           }}
-          className="flex h-10 w-[46px] shrink-0 flex-col items-start justify-center overflow-visible text-white no-underline select-none"
+          className="flex h-[42px] w-[58px] shrink-0 flex-col items-start justify-center overflow-visible text-white no-underline select-none"
           style={{ fontFamily: '"Arial Black", Arial, Helvetica, sans-serif' }}
           aria-label="SHUHART Home"
           title="SHUHART"
         >
-          <span className="block text-[14px] font-black leading-[0.92] tracking-[-0.065em]">
+          <span className="block text-[17px] font-black leading-[0.88] tracking-[-0.07em]">
             ART
           </span>
-          <span className="block text-[18px] font-black leading-[0.88] tracking-[-0.075em]">
+          <span className="block text-[19px] font-black leading-[0.88] tracking-[-0.075em]">
             shuh
           </span>
         </a>
