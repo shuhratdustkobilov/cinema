@@ -39,7 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-white/[0.09] bg-[#00060d]/96 backdrop-blur-xl sm:h-[60px]">
+    <header className="sticky top-0 z-40 h-14 border-b border-black/[0.08] bg-white/95 backdrop-blur-xl sm:h-[60px]">
       <div className="mx-auto flex h-full w-full items-center gap-6 px-4 sm:px-7 lg:px-9">
         <a
           href="/"
@@ -49,7 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               selectCategory("all");
             }
           }}
-          className="flex h-[42px] w-[58px] shrink-0 flex-col items-start justify-center overflow-visible text-white no-underline select-none"
+          className="flex h-[42px] w-[58px] shrink-0 flex-col items-start justify-center overflow-visible text-[#1d1d1f] no-underline select-none"
           style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
           aria-label="SHUHART Home"
           title="SHUHART"
@@ -78,8 +78,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={
                   "rounded-lg px-3.5 py-2 text-[14px] font-semibold no-underline transition-colors lg:px-4 " +
                   (active
-                    ? "bg-white/[0.13] text-white shadow-inner shadow-white/5"
-                    : "text-zinc-300 hover:bg-white/[0.08] hover:text-white")
+                    ? "bg-black/[0.06] text-[#1d1d1f] shadow-inner shadow-black/[0.03]"
+                    : "text-[#6e6e73] hover:bg-black/[0.05] hover:text-[#1d1d1f]")
                 }
                 aria-current={active ? "page" : undefined}
               >
@@ -91,8 +91,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         <div className="ml-auto flex items-center">
           {searchOpen ? (
-            <div className="flex w-52 items-center gap-2 border-b border-white/50 py-1.5 sm:w-64 lg:w-72">
-              <Search className="h-4 w-4 shrink-0 text-zinc-300" aria-hidden="true" />
+            <div className="flex w-52 items-center gap-2 border-b border-black/25 py-1.5 sm:w-64 lg:w-72">
+              <Search className="h-4 w-4 shrink-0 text-[#6e6e73]" aria-hidden="true" />
               <input
                 autoFocus
                 type="search"
@@ -105,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setSearchOpen(false);
                   }
                 }}
-                className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-500"
+                className="min-w-0 flex-1 bg-transparent text-sm text-[#1d1d1f] outline-none placeholder:text-[#86868b]"
                 aria-label="Search movies, shows and anime"
               />
               <button
@@ -114,7 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onSearchChange("");
                   setSearchOpen(false);
                 }}
-                className="rounded-full p-1 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                className="rounded-full p-1 text-[#6e6e73] transition hover:bg-black/[0.05] hover:text-[#1d1d1f]"
                 aria-label="Close search"
                 title="Close search"
               >
@@ -125,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="rounded-full p-2 text-white transition hover:bg-white/10"
+              className="rounded-full p-2 text-[#1d1d1f] transition hover:bg-black/[0.05]"
               aria-label="Open search"
               title="Search"
             >
@@ -138,7 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => selectCategory("continue")}
             className={
               "ml-1 rounded-full p-2 transition hover:bg-white/10 " +
-              (currentCategory === "continue" ? "text-white bg-white/10" : "text-zinc-300 hover:text-white")
+              (currentCategory === "continue" ? "text-[#1d1d1f] bg-black/[0.06]" : "text-[#6e6e73] hover:text-[#1d1d1f]")
             }
             aria-label="Continue Watching"
             title="Continue Watching"
@@ -150,7 +150,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            className="ml-2 rounded-lg p-2 text-zinc-200 transition hover:bg-white/10 md:hidden"
+            className="ml-2 rounded-lg p-2 text-[#1d1d1f] transition hover:bg-black/[0.05] md:hidden"
             aria-label="Toggle menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -161,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {mobileMenuOpen && (
         <nav
-          className="space-y-1 border-b border-white/10 bg-[#00060d] px-4 py-3 shadow-xl md:hidden"
+          className="space-y-1 border-b border-black/[0.08] bg-white px-4 py-3 shadow-xl md:hidden"
           aria-label="Mobile Navigation"
         >
           {categories.map((cat) => {
@@ -193,7 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => selectCategory("continue")}
             className={
               "flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors " +
-              (currentCategory === "continue" ? "bg-white/10 text-white" : "text-zinc-300 hover:bg-white/[0.06] hover:text-white")
+              (currentCategory === "continue" ? "bg-black/[0.06] text-[#1d1d1f]" : "text-[#6e6e73] hover:bg-black/[0.04] hover:text-[#1d1d1f]")
             }
           >
             <Bookmark className="h-4 w-4" />
