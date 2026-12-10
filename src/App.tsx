@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Navbar, type NavCategory } from "./components/Navbar.tsx";
 import { HeroBanner } from "./components/HeroBanner.tsx";
 import { MediaRow } from "./components/MediaRow.tsx";
-import { AwardsRow } from "./components/AwardsRow.tsx";
+import { TrendingArtRow } from "./components/TrendingArtRow.tsx";
 import { saveWatchHistory } from "./services/watchHistory.ts";
 import { MediaGrid } from "./components/MediaGrid.tsx";
 import { ContinueWatchingPage } from "./components/ContinueWatchingPage.tsx";
@@ -578,7 +578,12 @@ export function App() {
             {/* Home shelves */}
             {currentCategory === "all" && (
               <div className="space-y-0">
-                <AwardsRow />
+                <TrendingArtRow
+                  onPlay={handlePlayMedia}
+                  onSelectItem={handleOpenDetails}
+                  watchlistIds={watchlistIds}
+                  onToggleWatchlist={handleToggleWatchlist}
+                />
                 <MediaRow
                   title="Top 10 Movies"
                   showRank={true}
