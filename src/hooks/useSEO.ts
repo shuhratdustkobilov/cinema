@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 const BASE_URL = "https://vi-play.pages.dev";
-const DEFAULT_TITLE = "SHUHART";
+const DEFAULT_TITLE = "TV";
 const DEFAULT_DESC =
   "Vi-Play is a modern edge-powered media streaming platform for Movies, TV Shows, and Anime. Stream in high definition with adaptive bitrate and multi-language subtitles.";
 const DEFAULT_IMAGE = `${BASE_URL}/icons/android-icon-192x192.png`;
@@ -25,7 +25,7 @@ export function useSEO({
 }: SEOOptions): void {
   useEffect(() => {
     // 1. Meta Title
-    const fullTitle = title ? (title === "SHUHART" ? title : `${title} — SHUHART`) : DEFAULT_TITLE;
+    const fullTitle = title ? (title === "SHUHART" || title === "TV" ? "TV" : `${title} — TV`) : DEFAULT_TITLE;
     document.title = fullTitle;
 
     // 2. Meta Description
