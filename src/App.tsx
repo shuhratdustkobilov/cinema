@@ -501,8 +501,8 @@ export function App() {
               <div
                 className="py-16 flex flex-col items-center justify-center text-center px-4 rounded-2xl max-w-2xl mx-auto my-8"
                 style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.06)",
+                  background: "#FAFAFA",
+                  border: "1px solid #E5E5EA",
                 }}
               >
                 <div
@@ -517,10 +517,10 @@ export function App() {
                     style={{ color: "var(--color-accent)" }}
                   />
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
+                <h3 className="text-xl sm:text-2xl font-bold text-[#1d1d1f] mb-2">
                   Your Watchlist is empty
                 </h3>
-                <p className="text-zinc-400 text-sm max-w-sm mb-6">
+                <p className="text-[#6e6e73] text-sm max-w-sm mb-6">
                   Bookmark your favorite movies, series, and anime to build your
                   personal streaming library.
                 </p>
