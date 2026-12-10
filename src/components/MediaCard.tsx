@@ -36,7 +36,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer transition-all duration-300 no-underline text-inherit"
       style={{
         background: "var(--color-surface)",
-        border: "1px solid rgba(255,255,255,0.05)",
+        border: "1px solid rgba(0,0,0,0.08)",
         transform: "translateY(0)",
       }}
       onMouseEnter={(e) => {
@@ -51,14 +51,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         (e.currentTarget as HTMLAnchorElement).style.transform =
           "translateY(0)";
         (e.currentTarget as HTMLAnchorElement).style.borderColor =
-          "rgba(255,255,255,0.05)";
+          "rgba(0,0,0,0.08)";
         (e.currentTarget as HTMLAnchorElement).style.boxShadow = "none";
       }}
     >
       {/* Poster */}
       <div
         className="relative aspect-video w-full overflow-hidden"
-        style={{ background: "#07121c" }}
+        style={{ background: "#F5F5F7" }}
       >
         {artwork.src ? (
           <img
@@ -72,7 +72,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#102536] to-[#050b12] px-4 text-center text-sm font-semibold text-zinc-500">
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#f5f5f7] to-[#e8e8ed] px-4 text-center text-sm font-semibold text-[#6e6e73]">
             {item.title}
           </div>
         )}
@@ -151,7 +151,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         className="px-1.5 py-2"
         style={{ background: "var(--color-bg)" }}
       >
-        <h3 className="text-[13px] font-medium text-zinc-100 line-clamp-1 group-hover:text-white transition-colors">
+        <h3 className="text-[13px] font-semibold text-[#1d1d1f] line-clamp-1 group-hover:text-[#007aff] transition-colors">
           {item.title}
         </h3>
       </div>
