@@ -10,6 +10,7 @@ interface MediaCardProps {
   isWatchlisted: boolean;
   onToggleWatchlist: (id: number, item?: MediaItem) => void;
   variant?: "landscape" | "poster" | "editorial";
+  posterFallback?: string;
   rank?: number;
 }
 
@@ -20,6 +21,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   isWatchlisted,
   onToggleWatchlist,
   variant = "landscape",
+  posterFallback,
   rank,
 }) => {
   const mediaHref = buildMediaPath(item.type, item.id, item.title);
@@ -72,7 +74,20 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           return imageSrc ? (
             <img
               src={imageSrc}
-              onError={variant !== "landscape" ? undefined : artwork.tryNext}
+              onError={
+                variant === "landscape"
+                  ? artwork.tryNext
+                  : (event) => {
+                      const image = event.currentTarget;
+                      if (
+                        posterFallback &&
+                        image.dataset.fallbackUsed !== "true"
+                      ) {
+                        image.dataset.fallbackUsed = "true";
+                        image.src = posterFallback;
+                      }
+                    }
+              }
               alt={altText}
               loading="lazy"
               decoding="async"
