@@ -49,17 +49,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               selectCategory("all");
             }
           }}
-          className="flex h-[42px] w-[58px] shrink-0 flex-col items-start justify-center overflow-visible text-white no-underline select-none"
-          style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif' }}
+          className="flex h-10 w-auto shrink-0 items-center whitespace-nowrap text-white/75 no-underline transition-colors hover:text-white select-none"
+          style={{
+            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+            fontSize: "13px",
+            fontWeight: 500,
+            letterSpacing: "-0.015em",
+          }}
           aria-label="ART TV Home"
           title="ART TV"
         >
-          <span className="relative left-[5px] block origin-left scale-x-[0.8] text-[17px] font-bold leading-[0.9] tracking-[-0.075em]">
-            ART
-          </span>
-          <span className="relative left-[5px] block origin-left scale-x-[0.9] text-[17px] font-semibold leading-[0.9] tracking-[-0.08em]">
-            tv
-          </span>
+          ART TV
         </a>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main Navigation">
