@@ -108,65 +108,16 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             </button>
           )}
 
-          {/* Desktop scroll arrows */}
-          <div className="hidden md:flex items-center gap-1">
-            <button
-              onClick={() => scroll("left")}
-              disabled={!canScrollLeft}
-              className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
-                canScrollLeft
-                  ? "text-[#1d1d1f] hover:scale-105"
-                  : "text-zinc-700 cursor-not-allowed opacity-40"
-              }`}
-              style={
-                canScrollLeft
-                  ? {
-                      background: "rgba(255,255,255,0.92)",
-                      backdropFilter: "blur(8px)",
-                      borderColor: "#E5E5EA",
-                    }
-                  : {
-                      background: "#F5F5F7",
-                      borderColor: "#E5E5EA",
-                    }
-              }
-              aria-label="Scroll left"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => scroll("right")}
-              disabled={!canScrollRight}
-              className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
-                canScrollRight
-                  ? "text-[#1d1d1f] hover:scale-105"
-                  : "text-zinc-700 cursor-not-allowed opacity-40"
-              }`}
-              style={
-                canScrollRight
-                  ? {
-                      background: "var(--color-accent)",
-                      borderColor: "transparent",
-                      boxShadow: "0 0 10px var(--color-accent-glow)",
-                    }
-                  : {
-                      background: "rgba(10,10,15,0.5)",
-                      borderColor: "#E5E5EA",
-                    }
-              }
-              aria-label="Scroll right"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+
         </div>
       </div>
 
-      {/* Scrolling track */}
-      <div
-        ref={rowRef}
-        className={`flex items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"} overflow-x-auto pb-4 pt-1 px-1 scrollbar-none snap-x snap-mandatory`}
-      >
+      {/* Apple TV-style side navigation */}
+      <div className="group/rail relative">
+        <div
+          ref={rowRef}
+          className={`flex items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"} overflow-x-auto pb-4 pt-1 px-1 scrollbar-none snap-x snap-mandatory`}
+        >
         {items.map((item, index) => (
           <div
             key={`${item.type}-${item.id}`}
@@ -192,6 +143,36 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             />
           </div>
         ))}
+        </div>
+
+        <div className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden md:flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => scroll("left")}
+            disabled={!canScrollLeft}
+            aria-label={`Scroll ${title} left`}
+            className={`pointer-events-auto -ml-3 flex h-12 w-9 items-center justify-center rounded-full text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all duration-200 ${
+              canScrollLeft
+                ? "bg-white/90 opacity-0 hover:bg-white hover:scale-105 group-hover/rail:opacity-100 focus-visible:opacity-100"
+                : "invisible opacity-0"
+            }`}
+          >
+            <ChevronLeft className="h-6 w-6" strokeWidth={1.8} />
+          </button>
+          <button
+            type="button"
+            onClick={() => scroll("right")}
+            disabled={!canScrollRight}
+            aria-label={`Scroll ${title} right`}
+            className={`pointer-events-auto -mr-3 flex h-12 w-9 items-center justify-center rounded-full text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all duration-200 ${
+              canScrollRight
+                ? "bg-white/90 opacity-60 hover:bg-white hover:scale-105 group-hover/rail:opacity-100 focus-visible:opacity-100"
+                : "invisible opacity-0"
+            }`}
+          >
+            <ChevronRight className="h-6 w-6" strokeWidth={1.8} />
+          </button>
+        </div>
       </div>
     </section>
   );
