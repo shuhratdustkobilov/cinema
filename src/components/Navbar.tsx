@@ -54,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="SHUHART Home"
           title="SHUHART"
         >
-          <span className="block text-[17px] font-extrabold leading-[0.9] tracking-[-0.075em]">
+          <span className="relative left-[5px] block origin-left scale-x-[0.8] text-[17px] font-bold leading-[0.9] tracking-[-0.075em]">
             ART
           </span>
           <span className="relative left-[5px] block origin-left scale-x-[0.88] text-[17px] font-medium leading-[0.9] tracking-[-0.085em]">
