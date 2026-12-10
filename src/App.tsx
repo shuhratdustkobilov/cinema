@@ -15,7 +15,7 @@ import {
   getWatchlistIds,
   toggleWatchlist,
 } from "./services/tmdbApi.ts";
-import { Film, Tv, Sparkles, Bookmark, Flame, Compass } from "lucide-react";
+import { Film, Tv, Sparkles, Bookmark, Compass } from "lucide-react";
 import { useSEO } from "./hooks/useSEO.ts";
 import { buildMediaPath, buildWatchPath } from "./utils/slug.ts";
 
