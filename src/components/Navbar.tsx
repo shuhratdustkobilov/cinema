@@ -50,15 +50,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             }
           }}
           className="flex h-[42px] w-[58px] shrink-0 flex-col items-start justify-center overflow-visible text-white no-underline select-none"
-          style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
-          aria-label="SHUHART Home"
-          title="SHUHART"
+          style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif' }}
+          aria-label="ART TV Home"
+          title="ART TV"
         >
           <span className="relative left-[5px] block origin-left scale-x-[0.8] text-[17px] font-bold leading-[0.9] tracking-[-0.075em]">
             ART
           </span>
-          <span className="relative left-[5px] block origin-left scale-x-[0.88] text-[17px] font-medium leading-[0.9] tracking-[-0.085em]">
-            shuh
+          <span className="relative left-[5px] block origin-left scale-x-[0.9] text-[17px] font-semibold leading-[0.9] tracking-[-0.08em]">
+            tv
           </span>
         </a>
 
