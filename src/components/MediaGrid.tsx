@@ -36,7 +36,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
             className="w-1 h-6 rounded-full shrink-0"
             style={{ background: "var(--color-accent)" }}
           />
-          {icon && <div className="text-zinc-400">{icon}</div>}
+          {icon && <div className="text-[#6e6e73]">{icon}</div>}
           {isPageHeading ? (
             <h1 className="text-xl sm:text-2xl font-bold text-[#1d1d1f] tracking-tight">
               {title}
@@ -73,9 +73,9 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
                         boxShadow: "0 0 10px var(--color-accent-glow)",
                       }
                     : {
-                        background: "rgba(255,255,255,0.05)",
-                        color: "#71717a",
-                        border: "1px solid rgba(255,255,255,0.07)",
+                        background: "#F5F5F7",
+                        color: "#6E6E73",
+                        border: "1px solid #E5E5EA",
                       }
                 }
               >
