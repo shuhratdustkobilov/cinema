@@ -50,14 +50,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             }
           }}
           className="flex h-[42px] w-[58px] shrink-0 flex-col items-start justify-center overflow-visible text-white no-underline select-none"
-          style={{ fontFamily: '"Arial Black", Arial, Helvetica, sans-serif' }}
+          style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
           aria-label="SHUHART Home"
           title="SHUHART"
         >
-          <span className="block text-[17px] font-black leading-[0.88] tracking-[-0.07em]">
+          <span className="block text-[17px] font-extrabold leading-[0.9] tracking-[-0.075em]">
             ART
           </span>
-          <span className="block text-[19px] font-black leading-[0.88] tracking-[-0.075em]">
+          <span className="block origin-left scale-x-[0.78] text-[17px] font-bold leading-[0.9] tracking-[-0.09em]">
             shuh
           </span>
         </a>
