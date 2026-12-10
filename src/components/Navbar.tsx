@@ -40,7 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-white/[0.10] bg-[#000000] backdrop-blur-xl sm:h-[60px]">
-      <div className="mx-auto flex h-full w-full items-center gap-6 px-4 sm:px-7 lg:px-9">
+      <div className="shuhart-content-shell flex h-full items-center gap-6">
         <a
           href="/"
           onClick={(event) => {
