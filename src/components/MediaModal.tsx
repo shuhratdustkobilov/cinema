@@ -45,7 +45,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl bg-[#07121c] rounded-2xl border border-[#1b2b39] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
+        className="relative w-full max-w-4xl bg-white rounded-2xl border border-[#e5e5ea] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
@@ -105,7 +105,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
           {/* Modal Content Body */}
           <div className="p-6 sm:p-8 space-y-6">
             {/* Quick Actions & Meta */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#1b2b39]/80">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#e5e5ea]">
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => {
@@ -132,7 +132,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition-all cursor-pointer ${
                     isWatchlisted
                       ? "bg-purple-950/60 border-sky-500 text-sky-300"
-                      : "bg-[#0a1722] hover:bg-[#101f2d] border-[#263b4b] text-zinc-300"
+                      : "bg-[#f5f5f7] hover:bg-[#eeeeF0] border-[#e5e5ea] text-[#1d1d1f]"
                   }`}
                 >
                   {isWatchlisted ? (
@@ -144,15 +144,15 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                 </button>
               </div>
 
-              <div className="flex items-center gap-4 text-xs text-zinc-400">
+              <div className="flex items-center gap-4 text-xs text-[#6e6e73]">
                 <span className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+                  <Calendar className="w-3.5 h-3.5 text-[#86868b]" />
                   {item.release_date}
                 </span>
                 {item.genres.map((g) => (
                   <span
                     key={g}
-                    className="px-2 py-0.5 rounded bg-[#0a1722] border border-[#1b2b39] text-zinc-300"
+                    className="px-2 py-0.5 rounded bg-[#f5f5f7] border border-[#e5e5ea] text-[#6e6e73]"
                   >
                     {g}
                   </span>
@@ -162,10 +162,10 @@ export const MediaModal: React.FC<MediaModalProps> = ({
 
             {/* Overview / Synopsis */}
             <div className="space-y-2">
-              <h2 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider">
+              <h2 className="text-sm font-semibold text-[#6e6e73] uppercase tracking-wider">
                 Overview
               </h2>
-              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
+              <p className="text-sm sm:text-base text-[#424245] leading-relaxed">
                 {item.overview}
               </p>
             </div>
@@ -196,7 +196,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                           selectedSeasonNumber === season.season_number
                             ? "bg-sky-600 text-white shadow-sm"
-                            : "bg-[#0a1722] text-zinc-400 hover:text-zinc-200 border border-[#1b2b39]"
+                            : "bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f] border border-[#e5e5ea]"
                         }`}
                       >
                         {season.name || `Season ${season.season_number}`}
@@ -217,25 +217,25 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                           ep.episode_number,
                         )
                       }
-                      className="group flex items-center justify-between p-3 rounded-xl bg-[#0a1722]/75 hover:bg-[#101f2d]/90 border border-[#1b2b39]/80 hover:border-sky-500/40 transition-all cursor-pointer"
+                      className="group flex items-center justify-between p-3 rounded-xl bg-[#fafafa] hover:bg-[#f5f5f7] border border-[#e5e5ea] hover:border-sky-500/40 transition-all cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#101f2d] group-hover:bg-sky-600/30 text-zinc-400 group-hover:text-sky-300 flex items-center justify-center shrink-0 font-semibold text-xs transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-[#f5f5f7] group-hover:bg-sky-600/10 text-[#6e6e73] group-hover:text-sky-300 flex items-center justify-center shrink-0 font-semibold text-xs transition-colors">
                           <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-sm font-semibold text-zinc-200 group-hover:text-white truncate">
+                          <h3 className="text-sm font-semibold text-[#1d1d1f] group-hover:text-[#007aff] truncate">
                             EP {ep.episode_number}: {ep.name}
                           </h3>
                           {ep.overview && (
-                            <p className="text-xs text-zinc-400 truncate max-w-xl">
+                            <p className="text-xs text-[#6e6e73] truncate max-w-xl">
                               {ep.overview}
                             </p>
                           )}
                         </div>
                       </div>
                       {ep.runtime && (
-                        <span className="text-xs text-zinc-500 shrink-0 ml-3">
+                        <span className="text-xs text-[#86868b] shrink-0 ml-3">
                           {ep.runtime}m
                         </span>
                       )}
