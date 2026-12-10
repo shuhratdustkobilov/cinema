@@ -334,7 +334,8 @@ export default {
       url.pathname.startsWith("/api/popular") ||
       url.pathname.startsWith("/api/search") ||
       url.pathname.startsWith("/api/details") ||
-      url.pathname === "/api/images";
+      url.pathname === "/api/images" ||
+      url.pathname === "/api/genres";
 
     if (isStreamRoute || isDiscoveryRoute) {
       const rl = checkRateLimit(
@@ -1111,6 +1112,43 @@ export default {
       }
     }
 
+    // TMDB genre names are retrieved from the same catalogue API as titles.
+    if (url.pathname === "/api/genres") {
+      const requestedType = url.searchParams.get("type") || "movie";
+      const mediaType = requestedType === "tv" ? "tv" : "movie";
+      try {
+        const endpoint =
+          "https://api.themoviedb.org/3/genre/" +
+          mediaType +
+          "/list?api_key=" +
+          encodeURIComponent(tmdbKey) +
+          "&language=en-US";
+        const response = await fetch(endpoint, {
+          signal: AbortSignal.timeout(8000),
+          cf: { cacheTtl: 86400, cacheEverything: true },
+        } as any);
+        if (!response.ok) throw new Error("TMDB genres request failed with status " + response.status);
+        const data: any = await response.json();
+        const genres = Array.isArray(data.genres)
+          ? data.genres
+              .filter((item: any) => Number.isInteger(item.id) && typeof item.name === "string")
+              .map((item: any) => ({ id: item.id, name: item.name }))
+          : [];
+        return addCorsHeaders(
+          Response.json({ type: mediaType, genres }),
+          {
+            "Cache-Control":
+              "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
+          },
+        );
+      } catch (err: unknown) {
+        return addCorsHeaders(
+          Response.json({ error: String(err), genres: [] }, { status: 502 }),
+          { "Cache-Control": "no-store" },
+        );
+      }
+    }
+
     // 9. TMDB Popular — /api/popular?type=movie|tv|anime&media_type=movie|tv&page=1
     if (url.pathname === "/api/popular") {
       const type = url.searchParams.get("type") || "movie";
@@ -1238,10 +1276,15 @@ export default {
         }
 
         let endpoint: string;
+        const genreIds = url.searchParams.get("with_genres") || "";
         if (type === "tv") {
-          endpoint = `https://api.themoviedb.org/3/tv/popular?api_key=${tmdbKey}&page=${page}`;
+          endpoint = genreIds
+            ? `https://api.themoviedb.org/3/discover/tv?api_key=${tmdbKey}&sort_by=popularity.desc&with_genres=${encodeURIComponent(genreIds)}&page=${page}`
+            : `https://api.themoviedb.org/3/tv/popular?api_key=${tmdbKey}&page=${page}`;
         } else {
-          endpoint = `https://api.themoviedb.org/3/movie/popular?api_key=${tmdbKey}&page=${page}`;
+          endpoint = genreIds
+            ? `https://api.themoviedb.org/3/discover/movie?api_key=${tmdbKey}&sort_by=popularity.desc&with_genres=${encodeURIComponent(genreIds)}&page=${page}`
+            : `https://api.themoviedb.org/3/movie/popular?api_key=${tmdbKey}&page=${page}`;
         }
 
         const res = await fetch(endpoint, {
