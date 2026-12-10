@@ -1,9 +1,22 @@
-import { MEDIA_LIBRARY } from "../data/library.ts";
 import type { MediaItem, MediaType, WatchProgress } from "../types/media.ts";
+import { API_BASE_URL } from "./vylaApi.ts";
 
 const WATCHLIST_KEY = "vplay_watchlist";
 const WATCHLIST_ITEMS_KEY = "vplay_watchlist_items";
 const HISTORY_KEY = "vplay_history";
+
+interface TmdbGenre {
+  id: number;
+  name: string;
+}
+
+interface CacheEntry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+const detailsCache = new Map<string, Promise<MediaItem | null>>();
+const genreCache = new Map<string, CacheEntry<TmdbGenre[]>>();
 
 function getStoredWatchlistItems(): Record<number, MediaItem> {
   try {
@@ -22,13 +35,79 @@ function saveStoredWatchlistItems(items: Record<number, MediaItem>): void {
   }
 }
 
+async function requestTmdb<T>(path: string): Promise<T | null> {
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as T;
+  } catch (error) {
+    console.warn("[SHUHART] TMDB request failed:", path, error);
+    return null;
+  }
+}
+
+export async function getTmdbGenres(
+  category: "movie" | "tv" | "anime",
+): Promise<TmdbGenre[]> {
+  if (category === "anime") {
+    const [movieGenres, tvGenres] = await Promise.all([
+      getTmdbGenres("movie"),
+      getTmdbGenres("tv"),
+    ]);
+    const unique = new Map<number, TmdbGenre>();
+    [...movieGenres, ...tvGenres].forEach((genre) => unique.set(genre.id, genre));
+    return [...unique.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  const cached = genreCache.get(category);
+  if (cached && cached.expiresAt > Date.now()) return cached.value;
+
+  const data = await requestTmdb<{ genres?: TmdbGenre[] }>(
+    `/api/genres?type=${category}`,
+  );
+  const genres = Array.isArray(data?.genres) ? data.genres : [];
+  if (genres.length) {
+    genreCache.set(category, {
+      value: genres,
+      expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+    });
+  }
+  return genres;
+}
+
 /**
- * Returns all media items, fetching live from TMDB via the worker.
- * Falls back to MEDIA_LIBRARY if the worker is unreachable.
+ * Load the full metadata record for one TMDB ID. The private Worker keeps the
+ * TMDB API key server-side and maps TMDB's response into SHUHART's MediaItem.
  */
+export async function getMediaDetails(
+  id: number,
+  type: MediaType = "movie",
+  mediaType?: "movie" | "tv",
+): Promise<MediaItem | null> {
+  const resolvedMediaType =
+    mediaType || (type === "tv" ? "tv" : type === "movie" ? "movie" : undefined);
+  const key = `${type}:${resolvedMediaType || "auto"}:${id}`;
+  const cached = detailsCache.get(key);
+  if (cached) return cached;
+
+  const params = new URLSearchParams({ id: String(id), type });
+  if (resolvedMediaType) params.set("media_type", resolvedMediaType);
+
+  const request = requestTmdb<{ result?: MediaItem | null }>(
+    `/api/details?${params.toString()}`,
+  ).then((data) => data?.result || null);
+
+  detailsCache.set(key, request);
+  const result = await request;
+  if (!result) detailsCache.delete(key);
+  return result;
+}
+
 /**
- * Returns only titles explicitly maintained in SHUHART's single library.
- * Search, categories and watchlist never fetch or inject external TMDB titles.
+ * Search and browse the live TMDB catalogue. The old bundled library is no
+ * longer the source of truth for search, category pages or discovery shelves.
  */
 export async function getMediaList({
   category = "all",
@@ -39,64 +118,84 @@ export async function getMediaList({
   query?: string;
   genre?: string;
 } = {}): Promise<MediaItem[]> {
-  let items = [...MEDIA_LIBRARY];
-
   if (category === "watchlist") {
-    const savedIds = new Set(getWatchlistIds());
-    items = items.filter((item) => savedIds.has(item.id));
-  } else if (category !== "all") {
-    items = items.filter((item) => item.type === category);
+    const ids = getWatchlistIds();
+    const stored = getStoredWatchlistItems();
+    const results = await Promise.all(
+      ids.map(async (id) => {
+        const saved = stored[id];
+        const type = saved?.type || "movie";
+        const item = await getMediaDetails(
+          id,
+          type,
+          saved?.media_type || (type === "tv" ? "tv" : type === "movie" ? "movie" : undefined),
+        );
+        return item || saved || null;
+      }),
+    );
+    return results.filter((item): item is MediaItem => Boolean(item));
   }
 
-  const q = query.trim().toLocaleLowerCase();
-  if (q) {
-    items = items.filter((item) =>
-      [item.title, item.original_title ?? "", item.overview, ...item.genres]
-        .some((value) => value.toLocaleLowerCase().includes(q)),
+  const trimmedQuery = query.trim();
+  let items: MediaItem[] = [];
+
+  if (trimmedQuery) {
+    const params = new URLSearchParams({ query: trimmedQuery, page: "1" });
+    const data = await requestTmdb<{ results?: MediaItem[] }>(
+      `/api/search?${params.toString()}`,
     );
+    items = Array.isArray(data?.results) ? data.results : [];
+    if (category !== "all") {
+      items = items.filter((item) => item.type === category);
+    }
+  } else if (genre && genre !== "All" && category !== "anime") {
+    const genres = await getTmdbGenres(category === "tv" ? "tv" : "movie");
+    const selected = genres.find(
+      (item) => item.name.toLocaleLowerCase() === genre.toLocaleLowerCase(),
+    );
+    if (selected) {
+      const params = new URLSearchParams({
+        type: category === "tv" ? "tv" : "movie",
+        with_genres: String(selected.id),
+        page: "1",
+      });
+      const data = await requestTmdb<{ results?: MediaItem[] }>(
+        `/api/popular?${params.toString()}`,
+      );
+      items = Array.isArray(data?.results) ? data.results : [];
+    }
+  }
+
+  if (!items.length && !trimmedQuery && !(genre && genre !== "All" && category !== "anime")) {
+    const type = category === "all" ? "all" : category;
+    const data = await requestTmdb<{ results?: MediaItem[] }>(
+      `/api/trending?type=${encodeURIComponent(type)}&page=1`,
+    );
+    items = Array.isArray(data?.results) ? data.results : [];
   }
 
   if (genre && genre !== "All") {
-    const selected = genre.toLocaleLowerCase();
     items = items.filter((item) =>
-      item.genres.some((value) => value.toLocaleLowerCase().includes(selected)),
+      item.genres.some((value) =>
+        value.toLocaleLowerCase().includes(genre.toLocaleLowerCase()),
+      ),
     );
   }
 
   return items;
 }
 
-/**
- * Fetch a full shelf of live items from the worker.
- * Returns MEDIA_LIBRARY filtered by type as fallback.
- */
-/**
- * Builds home shelves from the local library, never from remote discovery.
- */
+/** Fetch live trending or popular shelves from TMDB through the Worker. */
 export async function fetchShelf(
   type: "trending" | "popular",
   mediaType: "movie" | "tv" | "anime" | "all",
   limit = 20,
 ): Promise<MediaItem[]> {
-  let items = [...MEDIA_LIBRARY];
-  if (mediaType !== "all") {
-    items = items.filter((item) => item.type === mediaType);
-  }
-
-  if (type === "trending") {
-    items.sort((a, b) => b.vote_average - a.vote_average);
-  } else {
-    items.sort((a, b) => (b.vote_count ?? 0) - (a.vote_count ?? 0));
-  }
-
-  return items.slice(0, limit);
-}
-
-/**
- * Find media by TMDB ID — check curated first, then live fetch from worker
- */
-export function getMediaById(id: number): MediaItem | undefined {
-  return MEDIA_LIBRARY.find((m) => m.id === id);
+  const data = await requestTmdb<{ results?: MediaItem[] }>(
+    `/api/${type}?type=${encodeURIComponent(mediaType)}&page=1`,
+  );
+  const results = Array.isArray(data?.results) ? data.results : [];
+  return results.slice(0, limit);
 }
 
 // ── Watchlist helpers ─────────────────────────────────────────────────────────
@@ -125,11 +224,10 @@ export function toggleWatchlist(id: number, item?: MediaItem): boolean {
     isAdded = false;
   } else {
     ids.push(id);
-    if (item) {
-      storedItems[id] = item;
-    }
+    if (item) storedItems[id] = item;
     isAdded = true;
   }
+
   localStorage.setItem(WATCHLIST_KEY, JSON.stringify(ids));
   saveStoredWatchlistItems(storedItems);
   return isAdded;
@@ -147,7 +245,7 @@ export function getWatchHistory(): WatchProgress[] {
 
 export function saveWatchProgress(progress: WatchProgress): void {
   const history = getWatchHistory().filter(
-    (p) => p.mediaId !== progress.mediaId,
+    (item) => item.mediaId !== progress.mediaId,
   );
   history.unshift(progress);
   localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 30)));
