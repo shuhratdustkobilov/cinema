@@ -57,7 +57,10 @@ const CURATED_SCIFI = MEDIA_LIBRARY.filter((m) =>
 );
 const CURATED_FEATURED = MEDIA_LIBRARY.filter((m) => m.featured);
 
+// Keep the dedicated Trending Art titles in their own shelf, not in Top 10 Movies.
+const TRENDING_ART_ONLY_IDS = new Set([78, 103, 28]);
 const topMoviesList = [...CURATED_MOVIES]
+  .filter((item) => !TRENDING_ART_ONLY_IDS.has(item.id))
   .sort((a, b) => b.vote_average - a.vote_average)
   .slice(0, 10);
 const topTvList = [...CURATED_TV]
