@@ -16,12 +16,6 @@ const TRENDING_ART_IDS = [
   62, // 2001: A Space Odyssey
 ];
 
-// Secondary poster sources used only when the primary TMDB artwork fails.
-const POSTER_FALLBACKS: Record<number, string> = {
-  694: "https://filmartgallery.com/cdn/shop/files/The-Shining-Vintage-Movie-Poster-Original_4f67bc31_5000x.jpg?v=1776226060",
-  238: "https://atthemovies.uk/cdn/shop/products/GodfatherThe1972us27x41in875LB.jpg?v=1621383178&width=1090",
-};
-
 interface TrendingArtRowProps {
   onPlay: (item: MediaItem) => void;
   onSelectItem: (item: MediaItem) => void;
@@ -104,7 +98,6 @@ export const TrendingArtRow: React.FC<TrendingArtRowProps> = ({
                 isWatchlisted={watchlistIds.includes(item.id)}
                 onToggleWatchlist={onToggleWatchlist}
                 variant="editorial"
-                posterFallback={POSTER_FALLBACKS[item.id]}
               />
             </div>
           ))}
