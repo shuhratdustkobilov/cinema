@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   X,
   Play,
@@ -10,6 +10,7 @@ import {
   Check,
 } from "lucide-react";
 import type { MediaItem, Season } from "../types/media.ts";
+import { getMediaSeason } from "../services/tmdbApi.ts";
 
 interface MediaModalProps {
   item: MediaItem | null;
@@ -27,17 +28,51 @@ export const MediaModal: React.FC<MediaModalProps> = ({
   onToggleWatchlist,
 }) => {
   const [selectedSeasonNumber, setSelectedSeasonNumber] = useState<number>(1);
+  const [loadedSeason, setLoadedSeason] = useState<Season | null>(null);
+  const [loadingEpisodes, setLoadingEpisodes] = useState(false);
+
+  const isSeries = Boolean(
+    item &&
+      (item.media_type === "tv" ||
+        item.type === "tv" ||
+        item.seasons?.length ||
+        item.seasons_count),
+  );
+  const seasons: Season[] = (item?.seasons || []).filter(
+    (season) => season.season_number > 0,
+  );
+  const currentSeason =
+    seasons.find((season) => season.season_number === selectedSeasonNumber) ||
+    seasons[0];
+
+  useEffect(() => {
+    if (!item || !isSeries || !currentSeason) {
+      setLoadedSeason(null);
+      setLoadingEpisodes(false);
+      return;
+    }
+
+    let active = true;
+    setLoadingEpisodes(true);
+    getMediaSeason(item.id, currentSeason.season_number)
+      .then((season) => {
+        if (active) setLoadedSeason(season);
+      })
+      .finally(() => {
+        if (active) setLoadingEpisodes(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [item?.id, item?.media_type, isSeries, currentSeason?.season_number]);
+
+  const currentSeasonData =
+    loadedSeason?.season_number === currentSeason?.season_number
+      ? loadedSeason
+      : currentSeason;
 
   if (!item) return null;
-
-  const isSeries =
-    item.media_type === "tv" ||
-    item.type === "tv" ||
-    Boolean(item.seasons && item.seasons.length > 0) ||
-    Boolean(item.seasons_count && item.seasons_count > 0);
-  const seasons: Season[] = item.seasons || [];
-  const currentSeason =
-    seasons.find((s) => s.season_number === selectedSeasonNumber) || seasons[0];
 
   return (
     <div
@@ -109,11 +144,11 @@ export const MediaModal: React.FC<MediaModalProps> = ({
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => {
-                    if (isSeries && currentSeason?.episodes?.length) {
+                    if (isSeries && currentSeasonData?.episodes?.length) {
                       onPlay(
                         item,
-                        currentSeason.season_number,
-                        currentSeason.episodes[0].episode_number,
+                        currentSeasonData.season_number,
+                        currentSeasonData.episodes[0].episode_number,
                       );
                     } else if (isSeries) {
                       onPlay(item, 1, 1);
@@ -205,15 +240,25 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                   </div>
                 )}
 
-                {/* Episode List */}
+                {/* Episodes are loaded on demand from TMDB for the selected season. */}
                 <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                  {currentSeason?.episodes?.map((ep) => (
+                  {loadingEpisodes && (
+                    <p className="px-3 py-4 text-xs text-[#6e6e73]">
+                      Loading episodes from TMDB…
+                    </p>
+                  )}
+                  {!loadingEpisodes && !currentSeasonData?.episodes?.length && (
+                    <p className="px-3 py-4 text-xs text-[#6e6e73]">
+                      Episode information is not available for this season.
+                    </p>
+                  )}
+                  {currentSeasonData?.episodes?.map((ep) => (
                     <div
                       key={ep.episode_number}
                       onClick={() =>
                         onPlay(
                           item,
-                          currentSeason.season_number,
+                          currentSeasonData.season_number,
                           ep.episode_number,
                         )
                       }
