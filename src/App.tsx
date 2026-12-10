@@ -177,7 +177,9 @@ export function App() {
     (id: number, type: MediaType): MediaItem | undefined => {
       return (
         mediaList.find((m) => m.id === id && m.type === type) ||
-        top10List.find((m) => m.id === id && m.type === type) ||
+        topMoviesList.find((m) => m.id === id && m.type === type) ||
+        topTvList.find((m) => m.id === id && m.type === type) ||
+        topAnimeList.find((m) => m.id === id && m.type === type) ||
         animeList.find((m) => m.id === id && m.type === type) ||
         moviesList.find((m) => m.id === id && m.type === type) ||
         tvList.find((m) => m.id === id && m.type === type) ||
