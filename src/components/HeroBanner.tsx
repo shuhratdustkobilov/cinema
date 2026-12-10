@@ -133,7 +133,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           transform: "translateY(90px)",
         }}
       >
-        <div className="w-full max-w-[43rem] space-y-4 sm:space-y-5">
+        <div className="w-full max-w-[30rem] space-y-3 sm:space-y-3.5">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/90">
             <span className="rounded-sm bg-white/15 px-2.5 py-1 uppercase tracking-wider backdrop-blur-sm">
               {typeLabel}
@@ -157,19 +157,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
 
           <h1
-            className="font-display max-w-[42rem] text-5xl leading-[0.95] tracking-wide text-white drop-shadow-2xl sm:text-6xl md:text-7xl lg:text-[5.5rem]"
+            className="font-display max-w-[30rem] text-[25px] font-bold leading-[1.12] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px] lg:text-[30px]"
             style={{ textShadow: "0 3px 26px rgba(0,0,0,0.8)" }}
           >
             {currentItem.title}
           </h1>
 
           {currentItem.tagline && (
-            <p className="max-w-xl text-sm font-medium italic text-white/80 sm:text-base">
+            <p className="max-w-[28rem] text-[13px] font-medium italic leading-[1.4] text-white/80 sm:text-sm">
               {currentItem.tagline}
             </p>
           )}
 
-          <p className="line-clamp-3 max-w-[38rem] text-sm leading-6 text-zinc-200 sm:text-base sm:leading-7">
+          <p className="line-clamp-3 max-w-[28rem] text-[14px] leading-[1.45] text-zinc-200 sm:text-[15px]">
             {currentItem.overview}
           </p>
 
@@ -177,7 +177,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => onPlay(currentItem)}
-              className="flex min-h-14 items-center gap-3 rounded-md bg-white px-6 py-3.5 text-[15px] font-bold text-black shadow-lg shadow-black/20 transition hover:bg-zinc-200 active:scale-[0.98]"
+              className="flex min-h-12 items-center gap-3 rounded-full bg-white px-6 py-3 text-[14px] font-semibold text-black shadow-lg shadow-black/20 transition hover:bg-zinc-200 active:scale-[0.98]"
             >
               <Play className="h-5 w-5 fill-current" aria-hidden="true" />
               Watch now
