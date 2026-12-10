@@ -59,25 +59,25 @@ export const Footer: React.FC = () => {
               <li>
                 <a
                   href="/movies"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                 >
                   HD Movies
                 </a>
               </li>
               <li>
-                <a href="/tv" className="hover:text-white transition-colors">
+                <a href="/tv" className="hover:text-[#1d1d1f] transition-colors">
                   TV Series
                 </a>
               </li>
               <li>
-                <a href="/anime" className="hover:text-white transition-colors">
+                <a href="/anime" className="hover:text-[#1d1d1f] transition-colors">
                   Anime Series & Films
                 </a>
               </li>
               <li>
                 <a
                   href="/watchlist"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                 >
                   Personal Watchlist
                 </a>
@@ -86,14 +86,14 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-semibold text-zinc-200 uppercase tracking-wider text-[11px] mb-3">
+            <h3 className="font-semibold text-[#1d1d1f] uppercase tracking-wider text-[11px] mb-3">
               Popular Genres
             </h3>
-            <ul className="space-y-2 text-zinc-400">
+            <ul className="space-y-2 text-[#6e6e73]">
               <li>
                 <a
                   href="/movies"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                 >
                   Action & Adventure
                 </a>
@@ -101,18 +101,18 @@ export const Footer: React.FC = () => {
               <li>
                 <a
                   href="/movies"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                 >
                   Sci-Fi & Fantasy
                 </a>
               </li>
               <li>
-                <a href="/tv" className="hover:text-white transition-colors">
+                <a href="/tv" className="hover:text-[#1d1d1f] transition-colors">
                   Drama & Crime
                 </a>
               </li>
               <li>
-                <a href="/anime" className="hover:text-white transition-colors">
+                <a href="/anime" className="hover:text-[#1d1d1f] transition-colors">
                   Shonen & Japanese Animation
                 </a>
               </li>
@@ -120,16 +120,16 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-semibold text-zinc-200 uppercase tracking-wider text-[11px] mb-3">
+            <h3 className="font-semibold text-[#1d1d1f] uppercase tracking-wider text-[11px] mb-3">
               Partner Network
             </h3>
-            <ul className="space-y-2 text-zinc-400">
+            <ul className="space-y-2 text-[#6e6e73]">
               <li>
                 <a
                   href="https://mstream.eu.cc/"
                   target="_blank"
                   rel="noopener"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                   title="MStream — Free Movies and TV Shows"
                 >
                   MStream (Movies & TV)
@@ -140,7 +140,7 @@ export const Footer: React.FC = () => {
                   href="https://aniyume.qzz.io/"
                   target="_blank"
                   rel="noopener"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                   title="Aniyume — HD Anime Streaming"
                 >
                   Aniyume (Anime)
@@ -151,7 +151,7 @@ export const Footer: React.FC = () => {
                   href="https://aenime.qzz.io/"
                   target="_blank"
                   rel="noopener"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                   title="Aenime — Online Anime Streaming"
                 >
                   Aenime (Anime Streams)
@@ -162,7 +162,7 @@ export const Footer: React.FC = () => {
                   href="https://panelrift.eu.cc/"
                   target="_blank"
                   rel="noopener"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                   title="Panelrift — Free Online Manhwa Reading Platform"
                 >
                   Panelrift (Manhwa Reader)
@@ -172,16 +172,16 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-semibold text-zinc-200 uppercase tracking-wider text-[11px] mb-3">
+            <h3 className="font-semibold text-[#1d1d1f] uppercase tracking-wider text-[11px] mb-3">
               Platform & AI Index
             </h3>
-            <ul className="space-y-2 text-zinc-400">
+            <ul className="space-y-2 text-[#6e6e73]">
               <li>
                 <a
                   href="/llms.txt"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                 >
                   llms.txt (AI Search)
                 </a>
@@ -191,7 +191,7 @@ export const Footer: React.FC = () => {
                   href="/llms-full.txt"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                 >
                   llms-full.txt
                 </a>
@@ -201,7 +201,7 @@ export const Footer: React.FC = () => {
                   href="/sitemap.xml"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                 >
                   Sitemap XML
                 </a>
@@ -211,7 +211,7 @@ export const Footer: React.FC = () => {
                   href="/robots.txt"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-[#1d1d1f] transition-colors"
                 >
                   Robots TXT
                 </a>
@@ -220,10 +220,10 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-semibold text-zinc-200 uppercase tracking-wider text-[11px] mb-3">
+            <h3 className="font-semibold text-[#1d1d1f] uppercase tracking-wider text-[11px] mb-3">
               Edge Infrastructure
             </h3>
-            <ul className="space-y-2 text-zinc-400">
+            <ul className="space-y-2 text-[#6e6e73]">
               <li>Cloudflare Pages Edge</li>
               <li>Serverless Worker Gateway</li>
               <li>HLS.js Adaptive Streaming</li>
@@ -235,7 +235,7 @@ export const Footer: React.FC = () => {
         {/* Brand row */}
         <div
           className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-4"
-          style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}
+          style={{ borderTop: "1px solid rgba(0,0,0,0.08)" }}
         >
           <div className="flex items-center gap-2.5">
             <a
@@ -267,7 +267,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Stack badges */}
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6e6e73]">
             <span
               className="flex items-center gap-1 px-2.5 py-1 rounded-lg"
               style={{
@@ -281,8 +281,8 @@ export const Footer: React.FC = () => {
             <span
               className="flex items-center gap-1 px-2.5 py-1 rounded-lg"
               style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.07)",
+                background: "#F5F5F7",
+                border: "1px solid #E5E5EA",
               }}
             >
               <Code2 className="w-3 h-3 text-amber-400" aria-hidden="true" />
@@ -291,8 +291,8 @@ export const Footer: React.FC = () => {
             <span
               className="flex items-center gap-1 px-2.5 py-1 rounded-lg"
               style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.07)",
+                background: "#F5F5F7",
+                border: "1px solid #E5E5EA",
               }}
             >
               <Radio
@@ -306,7 +306,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Copyright */}
-        <div className="text-center text-zinc-700 text-[11px] pt-2">
+        <div className="text-center text-[#86868b] text-[11px] pt-2">
           <p>
             © {new Date().getFullYear()} Vi-Play · For Entertainment Purposes
             Only · All Rights Reserved
