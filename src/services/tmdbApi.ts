@@ -5,13 +5,12 @@ const WATCHLIST_KEY = "vplay_watchlist";
 const WATCHLIST_ITEMS_KEY = "vplay_watchlist_items";
 const HISTORY_KEY = "vplay_history";
 
-interface CacheEntry<T> {
-  value: T;
-  expiresAt: number;
-}
+export const TMDB_CUSTOM_LIST_ID = "";
 
 const detailsCache = new Map<string, Promise<MediaItem | null>>();
-const genreCache = new Map<string, CacheEntry<TmdbGenre[]>>();
+let customCatalogCache: MediaItem[] | null = null;
+let customCatalogExpiresAt = 0;
+let customCatalogRequest: Promise<MediaItem[]> | null = null;
 
 function getStoredWatchlistItems(): Record<number, MediaItem> {
   try {
@@ -41,6 +40,46 @@ async function requestTmdb<T>(path: string): Promise<T | null> {
     console.warn("[SHUHART] TMDB request failed:", path, error);
     return null;
   }
+}
+
+/**
+ * Load the public SHUHART Custom List from TMDB v4. TMDB owns the selection
+ * and ordering; the site only displays the records returned by that list.
+ */
+export async function getTmdbCustomCatalog(
+  forceRefresh = false,
+): Promise<MediaItem[]> {
+  if (!TMDB_CUSTOM_LIST_ID) return [];
+
+  if (
+    !forceRefresh &&
+    customCatalogCache &&
+    customCatalogExpiresAt > Date.now()
+  ) {
+    return customCatalogCache;
+  }
+  if (!forceRefresh && customCatalogRequest) return customCatalogRequest;
+
+  const params = new URLSearchParams({
+    id: TMDB_CUSTOM_LIST_ID,
+    language: "en-US",
+    all: "1",
+  });
+  const request = requestTmdb<{ results?: MediaItem[] }>(
+    `/api/custom-list?${params.toString()}`,
+  ).then((data) => {
+    const items = Array.isArray(data?.results) ? data.results : [];
+    if (data) {
+      customCatalogCache = items;
+      customCatalogExpiresAt = Date.now() + 5 * 60 * 1000;
+    }
+    return items;
+  }).finally(() => {
+    customCatalogRequest = null;
+  });
+
+  customCatalogRequest = request;
+  return request;
 }
 
 /**
@@ -105,6 +144,27 @@ export async function getMediaList({
   const trimmedQuery = query.trim();
   let items: MediaItem[] = [];
 
+  if (TMDB_CUSTOM_LIST_ID) {
+    items = await getTmdbCustomCatalog();
+    if (category !== "all") {
+      items = items.filter((item) => item.type === category);
+    }
+    if (trimmedQuery) {
+      const needle = trimmedQuery.toLocaleLowerCase();
+      items = items.filter((item) =>
+        [item.title, item.original_title || "", item.overview, ...item.genres]
+          .some((value) => value.toLocaleLowerCase().includes(needle)),
+      );
+    }
+    if (genre && genre !== "All") {
+      const selected = genre.toLocaleLowerCase();
+      items = items.filter((item) =>
+        item.genres.some((value) => value.toLocaleLowerCase().includes(selected)),
+      );
+    }
+    return items;
+  }
+
   if (trimmedQuery) {
     const params = new URLSearchParams({ query: trimmedQuery, page: "1" });
     const data = await requestTmdb<{ results?: MediaItem[] }>(
@@ -150,6 +210,15 @@ export async function fetchShelf(
   mediaType: "movie" | "tv" | "anime" | "all",
   limit = 20,
 ): Promise<MediaItem[]> {
+  if (TMDB_CUSTOM_LIST_ID) {
+    const catalog = await getTmdbCustomCatalog();
+    const filtered =
+      mediaType === "all"
+        ? catalog
+        : catalog.filter((item) => item.type === mediaType);
+    return filtered.slice(0, limit);
+  }
+
   const data = await requestTmdb<{ results?: MediaItem[] }>(
     `/api/${type}?type=${encodeURIComponent(mediaType)}&page=1`,
   );
