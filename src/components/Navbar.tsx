@@ -179,8 +179,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={
                   "block rounded-lg px-4 py-3 text-sm font-semibold no-underline transition-colors " +
                   (active
-                    ? "bg-white/10 text-white"
-                    : "text-zinc-300 hover:bg-white/[0.06] hover:text-white")
+                    ? "bg-black/[0.06] text-[#1d1d1f]"
+                    : "text-[#6e6e73] hover:bg-black/[0.04] hover:text-[#1d1d1f]")
                 }
                 aria-current={active ? "page" : undefined}
               >
