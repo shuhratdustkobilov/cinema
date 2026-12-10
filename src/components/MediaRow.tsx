@@ -74,7 +74,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               className="w-1 h-6 rounded-full flex-shrink-0"
               style={{ background: "var(--color-accent)" }}
             />
-            {icon && <div className="text-zinc-400 shrink-0">{icon}</div>}
+            {icon && <div className="text-[#6e6e73] shrink-0">{icon}</div>}
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#1d1d1f] tracking-tight">
               {title}
             </h2>
@@ -132,7 +132,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               disabled={!canScrollRight}
               className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
                 canScrollRight
-                  ? "text-white hover:scale-105"
+                  ? "text-[#1d1d1f] hover:scale-105"
                   : "text-zinc-700 cursor-not-allowed opacity-40"
               }`}
               style={
@@ -144,7 +144,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                     }
                   : {
                       background: "rgba(10,10,15,0.5)",
-                      borderColor: "rgba(255,255,255,0.04)",
+                      borderColor: "#E5E5EA",
                     }
               }
               aria-label="Scroll right"
