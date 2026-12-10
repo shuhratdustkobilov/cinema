@@ -781,4 +781,58 @@ export const MEDIA_LIBRARY: MediaItem[] = [
   "tagline": "An epic drama of adventure and exploration.",
   "featured": false
 }
+,
+  {
+    id: 78,
+    title: "Blade Runner",
+    original_title: "Бегущий по лезвию",
+    type: "movie",
+    media_type: "movie",
+    overview:
+      "In a dystopian future, a former blade runner is brought out of retirement to track down bioengineered beings who have escaped to Earth.",
+    poster_path:
+      "https://image.tmdb.org/t/p/w500/ewq1lwhOT8GqBcQH1w8D1BagwTh.jpg",
+    backdrop_path:
+      "https://image.tmdb.org/t/p/w1280/tv8J6uCTKsTlASa8luJqrFiJ1BX.jpg",
+    vote_average: 7.9,
+    release_date: "1982-06-25",
+    genres: ["Science Fiction", "Drama", "Thriller"],
+    tagline: "Man has made his match... now it's his problem.",
+    featured: false,
+  },
+  {
+    id: 103,
+    title: "Taxi Driver",
+    original_title: "Таксист",
+    type: "movie",
+    media_type: "movie",
+    overview:
+      "A mentally unstable Vietnam War veteran works as a night-time taxi driver in New York City, where the perceived decadence and sleaze feed his urge for violent action.",
+    poster_path:
+      "https://image.tmdb.org/t/p/w500/ekstpH614fwDX8DUln1a2Opz0N8.jpg",
+    backdrop_path:
+      "https://image.tmdb.org/t/p/w1280/6aoyUbvu0419XLKLIMoH0TkEicH.jpg",
+    vote_average: 8.2,
+    release_date: "1976-02-09",
+    genres: ["Crime", "Drama"],
+    tagline: "On every street in every city, there's a nobody who dreams of being a somebody.",
+    featured: false,
+  },
+  {
+    id: 28,
+    title: "Apocalypse Now",
+    original_title: "Апокалипсис сегодня",
+    type: "movie",
+    media_type: "movie",
+    overview:
+      "A U.S. Army captain is sent on a dangerous mission into Cambodia to find and eliminate a renegade colonel during the Vietnam War.",
+    poster_path:
+      "https://image.tmdb.org/t/p/w500/gQB8Y5RCMkv2zwzFHbUJX3kAhvA.jpg",
+    backdrop_path: "",
+    vote_average: 8.3,
+    release_date: "1979-08-15",
+    genres: ["War", "Drama"],
+    tagline: "The ultimate war movie experience.",
+    featured: false,
+  }
 ];
