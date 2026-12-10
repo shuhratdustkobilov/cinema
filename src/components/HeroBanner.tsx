@@ -124,16 +124,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       </div>
 
       <div
-        className="relative z-20 flex h-full items-center"
+        className="relative z-20 flex h-full items-end"
         style={{
-          paddingLeft: "clamp(1.5rem, 3.8vw, 4.5rem)",
-          paddingRight: "clamp(1.5rem, 3.8vw, 4.5rem)",
-          paddingTop: "2.5rem",
-          paddingBottom: "2.5rem",
-          transform: "translateY(90px)",
+          paddingLeft: "clamp(1.5rem, 3.35vw, 4rem)",
+          paddingRight: "clamp(1.5rem, 3.35vw, 4rem)",
+          paddingTop: "0",
+          paddingBottom: "54px",
         }}
       >
-        <div className="w-full max-w-[30rem] space-y-3 sm:space-y-3.5">
+        <div className="w-full max-w-[24rem] space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/90">
             <span className="rounded-sm bg-white/15 px-2.5 py-1 uppercase tracking-wider backdrop-blur-sm">
               {typeLabel}
@@ -157,19 +156,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
 
           <h1
-            className="font-display max-w-[30rem] text-[25px] font-bold leading-[1.12] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px] lg:text-[30px]"
+            className="font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"
             style={{ textShadow: "0 3px 26px rgba(0,0,0,0.8)" }}
           >
             {currentItem.title}
           </h1>
 
           {currentItem.tagline && (
-            <p className="max-w-[28rem] text-[13px] font-medium italic leading-[1.4] text-white/80 sm:text-sm">
+            <p className="max-w-[24rem] text-[13px] font-medium italic leading-[1.35] text-white/80">
               {currentItem.tagline}
             </p>
           )}
 
-          <p className="line-clamp-3 max-w-[28rem] text-[14px] leading-[1.45] text-zinc-200 sm:text-[15px]">
+          <p className="line-clamp-3 max-w-[24rem] text-[13px] leading-[1.35] text-zinc-200">
             {currentItem.overview}
           </p>
 
@@ -177,7 +176,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => onPlay(currentItem)}
-              className="flex min-h-12 items-center gap-3 rounded-full bg-white px-6 py-3 text-[14px] font-semibold text-black shadow-lg shadow-black/20 transition hover:bg-zinc-200 active:scale-[0.98]"
+              className="flex min-h-10 items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-[13px] font-semibold text-black shadow-lg shadow-black/20 transition hover:bg-zinc-200 active:scale-[0.98]"
             >
               <Play className="h-5 w-5 fill-current" aria-hidden="true" />
               Watch now
@@ -186,7 +185,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => onToggleWatchlist(currentItem.id)}
-              className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.17] text-white backdrop-blur-md transition hover:bg-white/25"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.17] text-white backdrop-blur-md transition hover:bg-white/25"
               aria-label={isWatchlisted ? "Remove from watchlist" : "Add to watchlist"}
               title={isWatchlisted ? "Saved to watchlist" : "Add to watchlist"}
             >
