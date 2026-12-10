@@ -60,7 +60,7 @@ export const TrendingArtRow: React.FC<TrendingArtRowProps> = ({
   const scroll = (direction: "left" | "right") => {
     if (!rowRef.current) return;
     rowRef.current.scrollBy({
-      left: (direction === "left" ? -1 : 1) * rowRef.current.clientWidth * 0.75,
+      left: (direction === "left" ? -1 : 1) * rowRef.current.clientWidth * 0.9,
       behavior: "smooth",
     });
   };
@@ -88,7 +88,7 @@ export const TrendingArtRow: React.FC<TrendingArtRowProps> = ({
               key={`${item.type}-${item.id}`}
               className="shrink-0 snap-start"
               style={{
-                width: "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)",
+                width: "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)",
               }}
             >
               <MediaCard
@@ -97,7 +97,7 @@ export const TrendingArtRow: React.FC<TrendingArtRowProps> = ({
                 onClick={onSelectItem}
                 isWatchlisted={watchlistIds.includes(item.id)}
                 onToggleWatchlist={onToggleWatchlist}
-                variant="poster"
+                variant="editorial"
               />
             </div>
           ))}
