@@ -43,9 +43,6 @@ function getCategoryPath(cat: NavCategory): string {
 }
 
 // ── Initial curated fallback shelves (shown instantly before live data loads) ──
-const CURATED_TOP10 = [...MEDIA_LIBRARY]
-  .sort((a, b) => b.vote_average - a.vote_average)
-  .slice(0, 10);
 const CURATED_ANIME = MEDIA_LIBRARY.filter((m) => m.type === "anime");
 const CURATED_MOVIES = MEDIA_LIBRARY.filter((m) => m.type === "movie");
 const CURATED_TV = MEDIA_LIBRARY.filter((m) => m.type === "tv");
@@ -59,7 +56,16 @@ const CURATED_SCIFI = MEDIA_LIBRARY.filter((m) =>
 );
 const CURATED_FEATURED = MEDIA_LIBRARY.filter((m) => m.featured);
 
-const top10List = CURATED_TOP10;
+const topMoviesList = [...CURATED_MOVIES]
+  .sort((a, b) => b.vote_average - a.vote_average)
+  .slice(0, 10);
+const topTvList = [...CURATED_TV]
+  .sort((a, b) => b.vote_average - a.vote_average)
+  .slice(0, 10);
+const topAnimeList = [...CURATED_ANIME]
+  .sort((a, b) => b.vote_average - a.vote_average)
+  .slice(0, 10);
+
 const animeList = CURATED_ANIME;
 const moviesList = CURATED_MOVIES;
 const tvList = CURATED_TV;
@@ -570,22 +576,31 @@ export function App() {
             {currentCategory === "all" && (
               <div className="space-y-0">
                 <MediaRow
-                  title="Top 10 on SHUHART"
-                  subtitle="Trending now — updated weekly"
-                  icon={<Flame className="w-5 h-5 text-amber-400" />}
+                  title="Top 10 Movies"
                   showRank={true}
-                  items={top10List}
+                  items={topMoviesList}
                   onPlay={handlePlayMedia}
                   onSelectItem={handleOpenDetails}
                   watchlistIds={watchlistIds}
                   onToggleWatchlist={handleToggleWatchlist}
+                  onSeeAll={() => handleSelectCategory("movie")}
                 />
 
                 <MediaRow
-                  title="Trending Anime"
-                  subtitle="Popular anime series and films"
-                  icon={<Sparkles className="w-5 h-5 text-sky-400" />}
-                  items={animeList}
+                  title="Top 10 TV Shows"
+                  showRank={true}
+                  items={topTvList}
+                  onPlay={handlePlayMedia}
+                  onSelectItem={handleOpenDetails}
+                  watchlistIds={watchlistIds}
+                  onToggleWatchlist={handleToggleWatchlist}
+                  onSeeAll={() => handleSelectCategory("tv")}
+                />
+
+                <MediaRow
+                  title="Top 10 Anime"
+                  showRank={true}
+                  items={topAnimeList}
                   onPlay={handlePlayMedia}
                   onSelectItem={handleOpenDetails}
                   watchlistIds={watchlistIds}
