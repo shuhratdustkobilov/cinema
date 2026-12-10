@@ -5,32 +5,31 @@ export const Footer: React.FC = () => {
     <footer
       className="mt-20 pt-12 pb-8 text-xs"
       style={{
-        borderTop: "1px solid rgba(225,29,72,0.15)",
-        background:
-          "linear-gradient(to bottom, rgba(15,15,35,0.60) 0%, rgba(0,0,0,0.95) 100%)",
+        borderTop: "1px solid #E5E5EA",
+        background: "#FBFBFB",
         backdropFilter: "blur(12px)",
-        color: "#71717a",
+        color: "#6E6E73",
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div
           className="p-6 rounded-2xl space-y-3"
           style={{
-            background: "rgba(225,29,72,0.05)",
-            border: "1px solid rgba(225,29,72,0.12)",
+            background: "#FAFAFA",
+            border: "1px solid #E5E5EA",
           }}
         >
           <div
             className="flex items-center gap-2 text-sm font-semibold"
-            style={{ color: "#fda4af" }}
+            style={{ color: "#6E6E73" }}
           >
             <ShieldAlert className="w-4 h-4" aria-hidden="true" />
             <span>Disclaimer & Entertainment Use Only</span>
           </div>
-          <p className="text-zinc-400 leading-relaxed text-xs">
-            <strong className="text-zinc-200">Vi-Play</strong> is an open-source
+          <p className="text-[#6e6e73] leading-relaxed text-xs">
+            <strong className="text-[#1d1d1f]">Vi-Play</strong> is an open-source
             demonstration application built exclusively for{" "}
-            <strong className="text-white">
+            <strong className="text-[#1d1d1f]">
               entertainment and educational purposes
             </strong>
             . Vi-Play does not host, stream, scrape, upload, or store media
@@ -45,15 +44,15 @@ export const Footer: React.FC = () => {
         {/* Internal Link Columns for Crawlers & Navigation */}
         <div
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 py-6 text-xs"
-          style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}
+          style={{ borderTop: "1px solid #E5E5EA" }}
         >
           <div>
-            <h3 className="font-semibold text-zinc-200 uppercase tracking-wider text-[11px] mb-3">
+            <h3 className="font-semibold text-[#1d1d1f] uppercase tracking-wider text-[11px] mb-3">
               Explore Catalog
             </h3>
-            <ul className="space-y-2 text-zinc-400">
+            <ul className="space-y-2 text-[#6e6e73]">
               <li>
-                <a href="/" className="hover:text-white transition-colors">
+                <a href="/" className="hover:text-[#1d1d1f] transition-colors">
                   Home Catalog
                 </a>
               </li>
@@ -243,8 +242,8 @@ export const Footer: React.FC = () => {
               href="/"
               className="w-7 h-7 rounded-lg flex items-center justify-center overflow-hidden no-underline transition-all hover:scale-105"
               style={{
-                background: "rgba(255, 255, 255, 0.05)",
-                border: "1px solid rgba(255, 255, 255, 0.10)",
+                background: "#F5F5F7",
+                border: "1px solid #E5E5EA",
                 boxShadow: "0 0 10px var(--color-accent-glow)",
               }}
               title="Vi-Play Home"
@@ -260,11 +259,11 @@ export const Footer: React.FC = () => {
                 }}
               />
             </a>
-            <a href="/" className="font-bold text-white text-base no-underline">
+            <a href="/" className="font-bold text-[#1d1d1f] text-base no-underline">
               Vi-<span style={{ color: "var(--color-accent)" }}>Play</span>
             </a>
-            <span className="text-zinc-700">|</span>
-            <span className="text-zinc-500">Movies · TV Shows · Anime</span>
+            <span className="text-[#86868b]">|</span>
+            <span className="text-[#6e6e73]">Movies · TV Shows · Anime</span>
           </div>
 
           {/* Stack badges */}
@@ -272,8 +271,8 @@ export const Footer: React.FC = () => {
             <span
               className="flex items-center gap-1 px-2.5 py-1 rounded-lg"
               style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.07)",
+                background: "#F5F5F7",
+                border: "1px solid #E5E5EA",
               }}
             >
               <Cloud className="w-3 h-3 text-orange-400" aria-hidden="true" />
