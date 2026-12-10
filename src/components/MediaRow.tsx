@@ -64,20 +64,31 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   if (items.length === 0) return null;
 
   return (
-    <section className="mb-20 animate-slideUp">
+    <section className={`${showRank ? "mb-12" : "mb-20"} animate-slideUp`}>
       {/* Row Header */}
       <div className="flex items-center justify-between gap-4 mb-4 px-1">
         <div className="flex items-baseline gap-3">
           <div className="flex items-center gap-2.5">
             {/* Red left-accent bar */}
-            <div
-              className="w-1 h-6 rounded-full flex-shrink-0"
-              style={{ background: "var(--color-accent)" }}
-            />
+            {!showRank && (
+              <div
+                className="w-1 h-6 rounded-full flex-shrink-0"
+                style={{ background: "var(--color-accent)" }}
+              />
+            )}
             {icon && <div className="text-[#6e6e73] shrink-0">{icon}</div>}
             <h2 className="text-[21px] sm:text-[22px] font-bold text-[#1d1d1f] tracking-[-0.035em]">
               {title}
             </h2>
+            {showRank && onSeeAll && (
+              <button
+                onClick={onSeeAll}
+                className="group/btn -ml-1 flex items-center text-[#86868b] transition-colors hover:text-[#1d1d1f]"
+                aria-label={`See all ${title}`}
+              >
+                <ChevronRight className="h-5 w-5 transition-transform group-hover/btn:translate-x-0.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
           {subtitle && (
             <span className="hidden sm:inline-block text-xs font-medium text-[#6e6e73]">
@@ -87,16 +98,13 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
 
         <div className="flex items-center gap-3">
-          {onSeeAll && (
+          {onSeeAll && !showRank && (
             <button
               onClick={onSeeAll}
               className="flex items-center gap-1.5 text-xs font-semibold transition-colors group/btn cursor-pointer"
               style={{ color: "var(--color-accent)" }}
             >
-              <ChevronRight
-                className="h-5 w-5 text-[#86868b] transition-transform group-hover/btn:translate-x-0.5"
-                aria-hidden="true"
-              />
+              <ChevronRight className="h-5 w-5 text-[#86868b] transition-transform group-hover/btn:translate-x-0.5" aria-hidden="true" />
             </button>
           )}
 
@@ -157,16 +165,17 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       {/* Scrolling track */}
       <div
         ref={rowRef}
-        className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-4 pt-1 px-1 scrollbar-none snap-x snap-mandatory"
+        className={`flex items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"} overflow-x-auto pb-4 pt-1 px-1 scrollbar-none snap-x snap-mandatory`}
       >
         {items.map((item, index) => (
           <div
             key={`${item.type}-${item.id}`}
-            className={`shrink-0 snap-start ${
+            className="shrink-0 snap-start"
+            style={
               showRank
-                ? "w-[145px] sm:w-[165px] md:w-[175px] lg:w-[185px] 2xl:w-[190px]"
-                : "w-[210px] sm:w-[240px] md:w-[260px] lg:w-[280px] 2xl:w-[300px]"
-            }`}
+                ? { width: "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)" }
+                : undefined
+            }
           >
             <MediaCard
               item={item}
