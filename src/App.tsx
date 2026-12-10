@@ -14,7 +14,6 @@ import {
   fetchShelf,
   getMediaDetails,
   getMediaList,
-  getTmdbGenres,
   getWatchlistIds,
   toggleWatchlist,
 } from "./services/tmdbApi.ts";
@@ -53,7 +52,6 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
-  const [genreOptions, setGenreOptions] = useState<string[]>([]);
   const [mediaList, setMediaList] = useState<MediaItem[]>([]);
   const [topMoviesList, setTopMoviesList] = useState<MediaItem[]>([]);
   const [topTvList, setTopTvList] = useState<MediaItem[]>([]);
@@ -128,21 +126,6 @@ export function App() {
     };
   }, []);
 
-  // Genre names are also fetched from TMDB rather than maintained as a local list.
-  useEffect(() => {
-    let active = true;
-    if (currentCategory !== "movie" && currentCategory !== "tv" && currentCategory !== "anime") {
-      setGenreOptions([]);
-      return;
-    }
-    getTmdbGenres(currentCategory).then((genres) => {
-      if (active) setGenreOptions(genres.map((genre) => genre.name));
-    });
-    return () => {
-      active = false;
-    };
-  }, [currentCategory]);
-
   // ── Update hero when category changes ──────────────────────────────────────
   const categoryHeroItems = useMemo(() => {
     if (currentCategory === "anime")
@@ -154,7 +137,18 @@ export function App() {
     return heroItems;
   }, [currentCategory, animeList, tvList, moviesList, heroItems]);
 
-  const currentGenres = genreOptions;
+  const currentGenres = useMemo(() => {
+    if (currentCategory === "movie") {
+      return ["Action", "Adventure", "Animation", "Comedy", "Crime", "Drama", "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi", "Thriller", "War", "Western"];
+    }
+    if (currentCategory === "tv") {
+      return ["Action & Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Kids", "Mystery", "Sci-Fi & Fantasy", "War & Politics", "Western"];
+    }
+    if (currentCategory === "anime") {
+      return ["Action", "Adventure", "Animation", "Comedy", "Drama", "Fantasy", "Romance", "Sci-Fi"];
+    }
+    return [];
+  }, [currentCategory]);
 
   const activePlayerRef = useRef(activePlayer);
   const detailModalItemRef = useRef(detailModalItem);
