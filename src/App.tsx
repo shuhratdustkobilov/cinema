@@ -10,9 +10,11 @@ import { ContinueWatchingPage } from "./components/ContinueWatchingPage.tsx";
 import { MediaModal } from "./components/MediaModal.tsx";
 import { VideoPlayerModal } from "./components/VideoPlayerModal.tsx";
 import type { MediaItem, MediaType } from "./types/media.ts";
-import { MEDIA_LIBRARY } from "./data/library.ts";
 import {
+  fetchShelf,
+  getMediaDetails,
   getMediaList,
+  getTmdbGenres,
   getWatchlistIds,
   toggleWatchlist,
 } from "./services/tmdbApi.ts";
@@ -43,39 +45,6 @@ function getCategoryPath(cat: NavCategory): string {
   }
 }
 
-// ── Initial curated fallback shelves (shown instantly before live data loads) ──
-const CURATED_ANIME = MEDIA_LIBRARY.filter((m) => m.type === "anime");
-const CURATED_MOVIES = MEDIA_LIBRARY.filter((m) => m.type === "movie");
-const CURATED_TV = MEDIA_LIBRARY.filter((m) => m.type === "tv");
-const CURATED_SCIFI = MEDIA_LIBRARY.filter((m) =>
-  m.genres.some(
-    (g) =>
-      g.toLowerCase().includes("sci-fi") ||
-      g.toLowerCase().includes("fantasy") ||
-      g.toLowerCase().includes("supernatural"),
-  ),
-);
-const CURATED_FEATURED = MEDIA_LIBRARY.filter((m) => m.featured);
-
-// Keep the dedicated Trending Art titles in their own shelf, not in Top 10 Movies.
-const TRENDING_ART_ONLY_IDS = new Set([78, 103, 28]);
-const topMoviesList = [...CURATED_MOVIES]
-  .filter((item) => !TRENDING_ART_ONLY_IDS.has(item.id))
-  .sort((a, b) => b.vote_average - a.vote_average)
-  .slice(0, 10);
-const topTvList = [...CURATED_TV]
-  .sort((a, b) => b.vote_average - a.vote_average)
-  .slice(0, 10);
-const topAnimeList = [...CURATED_ANIME]
-  .sort((a, b) => b.vote_average - a.vote_average)
-  .slice(0, 10);
-
-const animeList = CURATED_ANIME;
-const moviesList = CURATED_MOVIES;
-const tvList = CURATED_TV;
-const sciFiList = CURATED_SCIFI;
-const heroItems = CURATED_FEATURED;
-
 export function App() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -84,7 +53,16 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
-  const [mediaList, setMediaList] = useState<MediaItem[]>(MEDIA_LIBRARY);
+  const [genreOptions, setGenreOptions] = useState<string[]>([]);
+  const [mediaList, setMediaList] = useState<MediaItem[]>([]);
+  const [topMoviesList, setTopMoviesList] = useState<MediaItem[]>([]);
+  const [topTvList, setTopTvList] = useState<MediaItem[]>([]);
+  const [topAnimeList, setTopAnimeList] = useState<MediaItem[]>([]);
+  const [moviesList, setMoviesList] = useState<MediaItem[]>([]);
+  const [tvList, setTvList] = useState<MediaItem[]>([]);
+  const [animeList, setAnimeList] = useState<MediaItem[]>([]);
+  const [sciFiList, setSciFiList] = useState<MediaItem[]>([]);
+  const [heroItems, setHeroItems] = useState<MediaItem[]>([]);
   const [watchlistIds, setWatchlistIds] = useState<number[]>(getWatchlistIds);
   const [detailModalItem, setDetailModalItem] = useState<MediaItem | null>(
     null,
@@ -117,53 +95,66 @@ export function App() {
     };
   }, [currentCategory, debouncedQuery, selectedGenre]);
 
-  // Home shelves are derived from MEDIA_LIBRARY; no remote catalog is fetched.
+  // Load all homepage shelves from live TMDB discovery endpoints.
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetchShelf("trending", "all", 20),
+      fetchShelf("trending", "movie", 20),
+      fetchShelf("trending", "tv", 20),
+      fetchShelf("trending", "anime", 20),
+      fetchShelf("popular", "movie", 20),
+      fetchShelf("popular", "tv", 20),
+      fetchShelf("popular", "anime", 20),
+    ]).then(([trendingAll, trendingMovies, trendingTv, trendingAnime, popularMovies, popularTv, popularAnime]) => {
+      if (!active) return;
+      setHeroItems(trendingAll.filter((item) => item.backdrop_path).slice(0, 8));
+      setTopMoviesList([...trendingMovies].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
+      setTopTvList([...trendingTv].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
+      setTopAnimeList([...trendingAnime].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
+      setMoviesList(popularMovies);
+      setTvList(popularTv);
+      setAnimeList(popularAnime);
+      setSciFiList(
+        [...popularMovies, ...popularTv].filter((item) =>
+          item.genres.some((genre) => /sci-fi|science fiction|fantasy|supernatural/i.test(genre)),
+        ),
+      );
+    }).catch((error) => {
+      console.error("[SHUHART] Could not load TMDB home shelves:", error);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
+  // Genre names are also fetched from TMDB rather than maintained as a local list.
+  useEffect(() => {
+    let active = true;
+    if (currentCategory !== "movie" && currentCategory !== "tv" && currentCategory !== "anime") {
+      setGenreOptions([]);
+      return;
+    }
+    getTmdbGenres(currentCategory).then((genres) => {
+      if (active) setGenreOptions(genres.map((genre) => genre.name));
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentCategory]);
 
   // ── Update hero when category changes ──────────────────────────────────────
   const categoryHeroItems = useMemo(() => {
     if (currentCategory === "anime")
-      return animeList.filter((m) => m.backdrop_path).slice(0, 8);
+      return animeList.filter((item) => item.backdrop_path).slice(0, 8);
     if (currentCategory === "tv")
-      return tvList.filter((m) => m.backdrop_path).slice(0, 8);
+      return tvList.filter((item) => item.backdrop_path).slice(0, 8);
     if (currentCategory === "movie")
-      return moviesList.filter((m) => m.backdrop_path).slice(0, 8);
+      return moviesList.filter((item) => item.backdrop_path).slice(0, 8);
     return heroItems;
   }, [currentCategory, animeList, tvList, moviesList, heroItems]);
 
-  // ── Genre options per category ──────────────────────────────────────────────
-  const currentGenres = useMemo(() => {
-    if (currentCategory === "movie")
-      return [
-        "Action",
-        "Sci-Fi",
-        "Adventure",
-        "Drama",
-        "Thriller",
-        "Comedy",
-        "Horror",
-        "Romance",
-      ];
-    if (currentCategory === "anime")
-      return [
-        "Action",
-        "Fantasy",
-        "Animation",
-        "Supernatural",
-        "Romance",
-        "Comedy",
-      ];
-    if (currentCategory === "tv")
-      return [
-        "Drama",
-        "Crime",
-        "Sci-Fi & Fantasy",
-        "Mystery",
-        "Action & Adventure",
-        "Comedy",
-      ];
-    return [];
-  }, [currentCategory]);
+  const currentGenres = genreOptions;
 
   const activePlayerRef = useRef(activePlayer);
   const detailModalItemRef = useRef(detailModalItem);
@@ -176,117 +167,124 @@ export function App() {
     detailModalItemRef.current = detailModalItem;
   }, [detailModalItem]);
 
-  // ── Helper to find any media item from existing state/cache ───────────────
+  // Search the current TMDB result sets for a quick metadata hint.
   const findKnownItem = useCallback(
     (id: number, type: MediaType): MediaItem | undefined => {
-      return (
-        mediaList.find((m) => m.id === id && m.type === type) ||
-        topMoviesList.find((m) => m.id === id && m.type === type) ||
-        topTvList.find((m) => m.id === id && m.type === type) ||
-        topAnimeList.find((m) => m.id === id && m.type === type) ||
-        animeList.find((m) => m.id === id && m.type === type) ||
-        moviesList.find((m) => m.id === id && m.type === type) ||
-        tvList.find((m) => m.id === id && m.type === type) ||
-        sciFiList.find((m) => m.id === id && m.type === type) ||
-        heroItems.find((m) => m.id === id && m.type === type) ||
-        MEDIA_LIBRARY.find((m) => m.id === id && m.type === type)
-      );
+      return [
+        ...mediaList,
+        ...topMoviesList,
+        ...topTvList,
+        ...topAnimeList,
+        ...animeList,
+        ...moviesList,
+        ...tvList,
+        ...sciFiList,
+        ...heroItems,
+      ].find((item) => item.id === id && item.type === type);
     },
-    [mediaList],
+    [mediaList, topMoviesList, topTvList, topAnimeList, animeList, moviesList, tvList, sciFiList, heroItems],
   );
 
   // ── URL Synchronization & Deep Linking ─────────────────────────────────────
   useEffect(() => {
+    let cancelled = false;
     const path = location.pathname;
 
-    // 1. Watch route: /watch/:type/:id/:season?/:episode?/:slug?
-    const watchMatch = path.match(
-      /^\/watch\/(movie|tv|anime)\/(\d+)(?:\/(\d+)\/(\d+))?(?:\/([a-z0-9-]+))?$/,
-    );
-    if (watchMatch) {
-      const type = watchMatch[1] as "movie" | "tv" | "anime";
-      const id = Number(watchMatch[2]);
-      const rawS = watchMatch[3] ? Number(watchMatch[3]) : undefined;
-      const rawE = watchMatch[4] ? Number(watchMatch[4]) : undefined;
+    const resolveRoute = async () => {
+      const watchMatch = path.match(
+        /^\/watch\/(movie|tv|anime)\/(\d+)(?:\/(\d+)\/(\d+))?(?:\/([a-z0-9-]+))?$/,
+      );
+      if (watchMatch) {
+        const type = watchMatch[1] as MediaType;
+        const id = Number(watchMatch[2]);
+        const rawSeason = watchMatch[3] ? Number(watchMatch[3]) : undefined;
+        const rawEpisode = watchMatch[4] ? Number(watchMatch[4]) : undefined;
+        const known = findKnownItem(id, type);
+        const requestedMediaType =
+          known?.media_type || (type === "tv" ? "tv" : type === "movie" ? "movie" : undefined);
 
-      const known = findKnownItem(id, type);
-      const isSeries =
-        type === "tv" ||
-        Boolean(rawS && rawE) ||
-        (known
-          ? known.media_type === "tv" ||
-            known.type === "tv" ||
-            Boolean(known.seasons?.length) ||
-            Boolean(known.seasons_count)
-          : false);
+        const current = activePlayerRef.current;
+        if (current?.item.id === id && current.item.type === type) {
+          const isSeries =
+            current.item.media_type === "tv" ||
+            current.item.type === "tv" ||
+            Boolean(current.item.seasons_count);
+          const season = isSeries ? (rawSeason ?? 1) : undefined;
+          const episode = isSeries ? (rawEpisode ?? 1) : undefined;
+          if (current.season === season && current.episode === episode) return;
+        }
 
-      const s = isSeries ? (rawS ?? 1) : undefined;
-      const e = isSeries ? (rawE ?? 1) : undefined;
-
-      const current = activePlayerRef.current;
-      if (
-        current?.item.id === id &&
-        current.item.type === type &&
-        current.season === s &&
-        current.episode === e
-      ) {
+        const item =
+          (await getMediaDetails(id, type, requestedMediaType)) || known;
+        if (cancelled) return;
+        if (!item) {
+          setActivePlayer(null);
+          navigate("/", { replace: true });
+          return;
+        }
+        const isSeries =
+          item.media_type === "tv" ||
+          item.type === "tv" ||
+          Boolean(item.seasons_count) ||
+          Boolean(item.seasons?.length);
+        setDetailModalItem(null);
+        setActivePlayer({
+          item,
+          season: isSeries ? (rawSeason ?? 1) : undefined,
+          episode: isSeries ? (rawEpisode ?? 1) : undefined,
+        });
         return;
       }
 
-      setDetailModalItem(null);
-      if (known) {
-        setActivePlayer({ item: known, season: s, episode: e });
-      } else {
-        // Deep links are valid only for titles explicitly in the SHUHART library.
+      const detailMatch = path.match(
+        /^\/(movie|tv|anime)\/(\d+)(?:\/([a-z0-9-]+))?$/,
+      );
+      if (detailMatch) {
+        const type = detailMatch[1] as MediaType;
+        const id = Number(detailMatch[2]);
         setActivePlayer(null);
-        navigate("/", { replace: true });
+        if (
+          detailModalItemRef.current?.id === id &&
+          detailModalItemRef.current.type === type
+        ) {
+          return;
+        }
+        const known = findKnownItem(id, type);
+        const requestedMediaType =
+          known?.media_type || (type === "tv" ? "tv" : type === "movie" ? "movie" : undefined);
+        const item =
+          (await getMediaDetails(id, type, requestedMediaType)) || known;
+        if (cancelled) return;
+        if (item) {
+          setDetailModalItem(item);
+        } else {
+          navigate("/", { replace: true });
+        }
+        return;
       }
-      return;
-    }
-
-    // 2. Detail route: /:type/:id/:slug?
-    const detailMatch = path.match(
-      /^\/(movie|tv|anime)\/(\d+)(?:\/([a-z0-9-]+))?$/,
-    );
-    if (detailMatch) {
-      const type = detailMatch[1] as "movie" | "tv" | "anime";
-      const id = Number(detailMatch[2]);
 
       setActivePlayer(null);
-      if (
-        detailModalItemRef.current?.id === id &&
-        detailModalItemRef.current.type === type
-      ) {
-        return;
+      setDetailModalItem(null);
+
+      if (path === "/movies" || path === "/movie") {
+        setCurrentCategory("movie");
+      } else if (path === "/tv") {
+        setCurrentCategory("tv");
+      } else if (path === "/anime") {
+        setCurrentCategory("anime");
+      } else if (path === "/watchlist") {
+        setCurrentCategory("watchlist");
+      } else if (path === "/continue-watching") {
+        setCurrentCategory("continue");
+      } else if (path === "/") {
+        setCurrentCategory("all");
       }
+    };
 
-      const known = findKnownItem(id, type);
-      if (known) {
-        setDetailModalItem(known);
-      } else {
-        // Do not silently add titles from external discovery APIs.
-        navigate("/", { replace: true });
-      }
-      return;
-    }
-
-    // 3. Category / standard routes
-    setActivePlayer(null);
-    setDetailModalItem(null);
-
-    if (path === "/movies" || path === "/movie") {
-      setCurrentCategory("movie");
-    } else if (path === "/tv") {
-      setCurrentCategory("tv");
-    } else if (path === "/anime") {
-      setCurrentCategory("anime");
-    } else if (path === "/watchlist") {
-      setCurrentCategory("watchlist");
-    } else if (path === "/continue-watching") {
-      setCurrentCategory("continue");
-    } else if (path === "/") {
-      setCurrentCategory("all");
-    }
+    void resolveRoute();
+    return () => {
+      cancelled = true;
+    };
   }, [location.pathname, findKnownItem, navigate]);
 
   // ── Dynamic SEO & Rich Snippet Injection ──────────────────────────────────
@@ -413,7 +411,16 @@ export function App() {
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleToggleWatchlist = (id: number, item?: MediaItem) => {
-    toggleWatchlist(id, item);
+    const known =
+      item ||
+      mediaList.find((entry) => entry.id === id) ||
+      topMoviesList.find((entry) => entry.id === id) ||
+      topTvList.find((entry) => entry.id === id) ||
+      topAnimeList.find((entry) => entry.id === id) ||
+      moviesList.find((entry) => entry.id === id) ||
+      tvList.find((entry) => entry.id === id) ||
+      animeList.find((entry) => entry.id === id);
+    toggleWatchlist(id, known);
     setWatchlistIds(getWatchlistIds());
   };
 
