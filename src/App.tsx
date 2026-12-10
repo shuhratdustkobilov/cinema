@@ -15,6 +15,7 @@ import {
   getMediaDetails,
   getMediaList,
   getWatchlistIds,
+  TMDB_CUSTOM_LIST_ID,
   toggleWatchlist,
 } from "./services/tmdbApi.ts";
 import { Film, Tv, Sparkles, Bookmark, Compass } from "lucide-react";
@@ -107,9 +108,26 @@ export function App() {
     ]).then(([trendingAll, trendingMovies, trendingTv, trendingAnime, popularMovies, popularTv, popularAnime]) => {
       if (!active) return;
       setHeroItems(trendingAll.filter((item) => item.backdrop_path).slice(0, 8));
-      setTopMoviesList(trendingMovies.filter((item) => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id)).sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
-      setTopTvList([...trendingTv].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
-      setTopAnimeList([...trendingAnime].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10));
+      setTopMoviesList(
+        (TMDB_CUSTOM_LIST_ID
+          ? trendingMovies
+          : trendingMovies
+              .filter((item) => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id))
+              .sort((a, b) => b.vote_average - a.vote_average)
+        ).slice(0, 10),
+      );
+      setTopTvList(
+        (TMDB_CUSTOM_LIST_ID
+          ? trendingTv
+          : [...trendingTv].sort((a, b) => b.vote_average - a.vote_average)
+        ).slice(0, 10),
+      );
+      setTopAnimeList(
+        (TMDB_CUSTOM_LIST_ID
+          ? trendingAnime
+          : [...trendingAnime].sort((a, b) => b.vote_average - a.vote_average)
+        ).slice(0, 10),
+      );
       setMoviesList(popularMovies);
       setTvList(popularTv);
       setAnimeList(popularAnime);
