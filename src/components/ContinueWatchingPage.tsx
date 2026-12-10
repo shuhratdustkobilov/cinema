@@ -56,7 +56,7 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
               {history.length}
             </span>
           </div>
-          <p className="mt-2 text-sm text-zinc-400">
+          <p className="mt-2 text-sm text-[#6e6e73]">
             Pick up where you left off.
           </p>
         </div>
@@ -72,11 +72,11 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
 
       {history.length === 0 ? (
         <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-[#e5e5ea] bg-[#fafafa] px-5 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.07] text-zinc-300">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#f5f5f7] text-[#6e6e73]">
             <Clock3 className="h-7 w-7" />
           </div>
           <h2 className="text-lg font-bold text-[#1d1d1f]">Nothing to continue yet</h2>
-          <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-400">
+          <p className="mt-2 max-w-sm text-sm leading-6 text-[#6e6e73]">
             Titles you start watching will appear here, so you can easily resume them later.
           </p>
           <button
@@ -99,7 +99,7 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
             return (
               <article
                 key={`${entry.item.id}-${entry.season ?? 0}-${entry.episode ?? 0}`}
-                className="group min-w-0 overflow-hidden rounded-xl border border-[#e5e5ea] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-white/20"
+                className="group min-w-0 overflow-hidden rounded-xl border border-[#e5e5ea] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-[#d2d2d7]"
               >
                 <button
                   type="button"
@@ -137,7 +137,7 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
                     <span className="block truncate text-sm font-bold text-[#1d1d1f] transition group-hover:text-sky-700">
                       {entry.item.title}
                     </span>
-                    <span className="mt-1 block text-xs text-zinc-400">
+                    <span className="mt-1 block text-xs text-[#6e6e73]">
                       {label} · Resume at {entry.progressPercent}%
                     </span>
                   </button>
