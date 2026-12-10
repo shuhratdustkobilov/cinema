@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span className="block text-[17px] font-extrabold leading-[0.9] tracking-[-0.075em]">
             ART
           </span>
-          <span className="block origin-left scale-x-[0.78] text-[17px] font-bold leading-[0.9] tracking-[-0.09em]">
+          <span className="relative left-[-1px] block origin-left scale-x-[0.88] text-[17px] font-semibold leading-[0.9] tracking-[-0.085em]">
             shuh
           </span>
         </a>
