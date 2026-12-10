@@ -334,6 +334,7 @@ export default {
       url.pathname.startsWith("/api/popular") ||
       url.pathname.startsWith("/api/search") ||
       url.pathname.startsWith("/api/details") ||
+      url.pathname.startsWith("/api/season") ||
       url.pathname === "/api/images" ||
       url.pathname === "/api/genres";
 
@@ -1351,6 +1352,63 @@ export default {
           {
             "Cache-Control": "no-store",
           },
+        );
+      }
+    }
+
+    // TMDB season details, including episode names, runtimes and still images.
+    if (url.pathname === "/api/season") {
+      const id = url.searchParams.get("id") || "";
+      const seasonNumber = url.searchParams.get("season") || "";
+      if (!/^\d+$/.test(id) || !/^\d+$/.test(seasonNumber)) {
+        return addCorsHeaders(
+          Response.json({ error: "Numeric TMDB id and season are required", result: null }, { status: 400 }),
+        );
+      }
+      try {
+        const endpoint =
+          "https://api.themoviedb.org/3/tv/" +
+          id +
+          "/season/" +
+          seasonNumber +
+          "?api_key=" +
+          encodeURIComponent(tmdbKey) +
+          "&language=en-US";
+        const response = await fetch(endpoint, {
+          signal: AbortSignal.timeout(8000),
+          cf: { cacheTtl: 86400, cacheEverything: true },
+        } as any);
+        if (!response.ok) throw new Error("TMDB season request failed with status " + response.status);
+        const data: any = await response.json();
+        const episodes = Array.isArray(data.episodes)
+          ? data.episodes.map((episode: any) => ({
+              episode_number: Number(episode.episode_number) || 0,
+              name: episode.name || "Untitled episode",
+              overview: episode.overview || "",
+              still_path: episode.still_path
+                ? "https://image.tmdb.org/t/p/w500" + episode.still_path
+                : undefined,
+              runtime: Number(episode.runtime) || undefined,
+            }))
+          : [];
+        return addCorsHeaders(
+          Response.json({
+            result: {
+              season_number: Number(data.season_number) || Number(seasonNumber),
+              name: data.name || "Season " + seasonNumber,
+              episode_count: Number(data.episodes?.length) || 0,
+              episodes,
+            },
+          }),
+          {
+            "Cache-Control":
+              "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        );
+      } catch (err: unknown) {
+        return addCorsHeaders(
+          Response.json({ error: String(err), result: null }, { status: 502 }),
+          { "Cache-Control": "no-store" },
         );
       }
     }
