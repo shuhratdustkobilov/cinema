@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  /* SHUHART deep midnight blue palette, sampled from the supplied reference */
+  color-scheme: light;
+  /* Apple TV-inspired light canvas and neutral surfaces */
   --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;
   --color-surface-2: #FAFAFA;
