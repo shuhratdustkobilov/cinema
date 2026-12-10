@@ -407,7 +407,8 @@ export const MEDIA_LIBRARY: MediaItem[] = [
       },
     ],
   },
-\n  // Films added from the supplied catalogue screenshot.
+
+  // Films added from the supplied catalogue screenshot.
   {
   "id": 424,
   "title": "Schindler's List",
