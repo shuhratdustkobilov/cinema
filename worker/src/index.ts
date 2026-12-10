@@ -336,7 +336,8 @@ export default {
       url.pathname.startsWith("/api/details") ||
       url.pathname.startsWith("/api/season") ||
       url.pathname === "/api/images" ||
-      url.pathname === "/api/genres";
+      url.pathname === "/api/genres" ||
+      url.pathname === "/api/custom-list";
 
     if (isStreamRoute || isDiscoveryRoute) {
       const rl = checkRateLimit(
@@ -1145,6 +1146,88 @@ export default {
       } catch (err: unknown) {
         return addCorsHeaders(
           Response.json({ error: String(err), genres: [] }, { status: 502 }),
+          { "Cache-Control": "no-store" },
+        );
+      }
+    }
+
+    // Read a public TMDB v4 custom list and preserve the order returned by TMDB.
+    // Private lists require the owner's user access token; SHUHART public catalogue
+    // intentionally uses a public list so the same selection is visible to all visitors.
+    if (url.pathname === "/api/custom-list") {
+      const listId = url.searchParams.get("id") || "";
+      const language = url.searchParams.get("language") || "en-US";
+      const includeAllPages = url.searchParams.get("all") === "1";
+
+      if (!/^\d+$/.test(listId)) {
+        return addCorsHeaders(
+          Response.json({ error: "A numeric TMDB custom list ID is required", results: [] }, { status: 400 }),
+          { "Cache-Control": "no-store" },
+        );
+      }
+
+      const fetchListPage = async (page: number) => {
+        const endpoint =
+          "https://api.themoviedb.org/4/list/" +
+          listId +
+          "?api_key=" +
+          encodeURIComponent(tmdbKey) +
+          "&language=" +
+          encodeURIComponent(language) +
+          "&page=" +
+          page;
+        const response = await fetch(endpoint, {
+          signal: AbortSignal.timeout(10000),
+          cf: { cacheTtl: 300, cacheEverything: true },
+        } as any);
+        if (!response.ok) {
+          throw new Error(
+            "TMDB custom list request failed with status " + response.status +
+            ". Make sure the list is public and the list ID is correct.",
+          );
+        }
+        return await response.json() as any;
+      };
+
+      try {
+        const firstPage = await fetchListPage(1);
+        const totalPages = Math.max(1, Number(firstPage.total_pages) || 1);
+        const pageLimit = includeAllPages ? Math.min(totalPages, 20) : 1;
+        const remainingPages = await Promise.all(
+          Array.from({ length: pageLimit - 1 }, (_, index) =>
+            fetchListPage(index + 2),
+          ),
+        );
+        const pages = [firstPage, ...remainingPages];
+        const results = pages.flatMap((data) =>
+          mapTmdbResults(Array.isArray(data.results) ? data.results : [], "all"),
+        );
+
+        return addCorsHeaders(
+          Response.json({
+            list: {
+              id: Number(listId),
+              name: firstPage.name || "TMDB Custom List",
+              description: firstPage.description || "",
+              sort_by: firstPage.sort_by || "original_order.asc",
+              item_count: Number(firstPage.item_count ?? firstPage.total_results) || results.length,
+              public: firstPage.public !== false,
+            },
+            results,
+            page: 1,
+            total_pages: totalPages,
+            pages_loaded: pages.length,
+            truncated: includeAllPages && totalPages > pageLimit,
+          }),
+          {
+            "Cache-Control":
+              "public, max-age=300, s-maxage=300, stale-while-revalidate=1800",
+          },
+        );
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        return addCorsHeaders(
+          Response.json({ error: message, results: [] }, { status: 502 }),
           { "Cache-Control": "no-store" },
         );
       }
