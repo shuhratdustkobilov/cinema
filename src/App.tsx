@@ -470,7 +470,7 @@ export function App() {
 
       {/* Main Content */}
       <main
-        className={`flex-1 w-full max-w-none mx-auto px-5 sm:px-7 lg:px-[2.7vw] ${
+        className={`shuhart-content-shell flex-1 ${
           currentCategory === "all" && !searchQuery.trim() ? "pt-0" : "pt-6"
         } pb-12`}
       >
