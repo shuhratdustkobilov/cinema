@@ -44,15 +44,15 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
     <section className="mx-auto w-full max-w-[1800px] animate-slideUp">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm text-zinc-400">
+          <div className="mb-2 flex items-center gap-2 text-sm text-[#6e6e73]">
             <Clock3 className="h-4 w-4" />
             <span>SHUHART</span>
           </div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#1d1d1f] sm:text-3xl">
               Continue Watching
             </h1>
-            <span className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-xs font-bold text-zinc-300">
+            <span className="rounded-full border border-[#e5e5ea] bg-[#f5f5f7] px-2.5 py-1 text-xs font-bold text-[#6e6e73]">
               {history.length}
             </span>
           </div>
@@ -63,7 +63,7 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3.5 py-2 text-sm font-semibold text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#e5e5ea] px-3.5 py-2 text-sm font-semibold text-[#6e6e73] transition hover:border-[#d2d2d7] hover:bg-[#f5f5f7] hover:text-[#1d1d1f]"
         >
           <ArrowLeft className="h-4 w-4" />
           Browse titles
@@ -71,11 +71,11 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
       </div>
 
       {history.length === 0 ? (
-        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.02] px-5 text-center">
+        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-[#e5e5ea] bg-[#fafafa] px-5 text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.07] text-zinc-300">
             <Clock3 className="h-7 w-7" />
           </div>
-          <h2 className="text-lg font-bold text-white">Nothing to continue yet</h2>
+          <h2 className="text-lg font-bold text-[#1d1d1f]">Nothing to continue yet</h2>
           <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-400">
             Titles you start watching will appear here, so you can easily resume them later.
           </p>
@@ -99,7 +99,7 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
             return (
               <article
                 key={`${entry.item.id}-${entry.season ?? 0}-${entry.episode ?? 0}`}
-                className="group min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-[#07121c] transition duration-300 hover:-translate-y-0.5 hover:border-white/20"
+                className="group min-w-0 overflow-hidden rounded-xl border border-[#e5e5ea] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-white/20"
               >
                 <button
                   type="button"
@@ -134,7 +134,7 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
                     onClick={() => onPlay(entry.item, entry.season, entry.episode)}
                     className="min-w-0 flex-1 text-left"
                   >
-                    <span className="block truncate text-sm font-bold text-white transition group-hover:text-sky-200">
+                    <span className="block truncate text-sm font-bold text-[#1d1d1f] transition group-hover:text-sky-700">
                       {entry.item.title}
                     </span>
                     <span className="mt-1 block text-xs text-zinc-400">
