@@ -66,13 +66,13 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       >
         {(() => {
           const imageSrc =
-            variant === "poster"
+            variant !== "landscape"
               ? item.poster_path || artwork.src
               : artwork.src || item.backdrop_path || item.poster_path;
           return imageSrc ? (
             <img
               src={imageSrc}
-              onError={variant === "poster" ? undefined : artwork.tryNext}
+              onError={variant !== "landscape" ? undefined : artwork.tryNext}
               alt={altText}
               loading="lazy"
               decoding="async"
