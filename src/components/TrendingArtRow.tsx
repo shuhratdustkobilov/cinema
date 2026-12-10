@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
-import { getMediaDetails } from "../services/tmdbApi.ts";
+import {
+  getMediaDetails,
+  getTmdbCustomCatalog,
+  TMDB_CUSTOM_LIST_ID,
+} from "../services/tmdbApi.ts";
 import { MediaCard } from "./MediaCard.tsx";
 
 const TRENDING_ART_IDS = [
@@ -37,12 +41,16 @@ export const TrendingArtRow: React.FC<TrendingArtRowProps> = ({
 
   useEffect(() => {
     let active = true;
-    Promise.all(
-      TRENDING_ART_IDS.map((id) => getMediaDetails(id, "movie", "movie")),
-    ).then((results) => {
-      if (active) {
-        setItems(results.filter((item): item is MediaItem => Boolean(item)));
-      }
+    const loadItems = TMDB_CUSTOM_LIST_ID
+      ? getTmdbCustomCatalog().then((items) => items.slice(0, 9))
+      : Promise.all(
+          TRENDING_ART_IDS.map((id) => getMediaDetails(id, "movie", "movie")),
+        ).then((results) =>
+          results.filter((item): item is MediaItem => Boolean(item)),
+        );
+
+    loadItems.then((results) => {
+      if (active) setItems(results);
     });
     return () => {
       active = false;
