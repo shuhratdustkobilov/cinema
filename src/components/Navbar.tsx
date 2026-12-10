@@ -49,7 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               selectCategory("all");
             }
           }}
-          className="flex h-10 w-auto shrink-0 items-center whitespace-nowrap text-white/75 no-underline transition-colors hover:text-white select-none"
+          className="flex h-10 w-auto shrink-0 items-center gap-2 whitespace-nowrap text-white/80 no-underline transition-colors hover:text-white select-none"
           style={{
             fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
             fontSize: "13px",
@@ -59,7 +59,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="ART TV Home"
           title="ART TV"
         >
-          ART TV
+          <img src="/art-tv-mark.svg" alt="" aria-hidden="true" className="h-[27px] w-[27px] object-contain" />
+          <span>ART TV</span>
         </a>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main Navigation">
