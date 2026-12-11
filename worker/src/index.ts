@@ -334,6 +334,7 @@ export default {
       url.pathname.startsWith("/api/popular") ||
       url.pathname.startsWith("/api/search") ||
       url.pathname.startsWith("/api/details") ||
+      url.pathname === "/api/related" ||
       url.pathname.startsWith("/api/season") ||
       url.pathname === "/api/images" ||
       url.pathname === "/api/genres" ||
@@ -1565,6 +1566,45 @@ export default {
           {
             "Cache-Control": "no-store",
           },
+        );
+      }
+    }
+
+    // 12. TMDB recommendations for the Related shelf.
+    if (url.pathname === "/api/related") {
+      const id = url.searchParams.get("id") || "";
+      const mediaType = url.searchParams.get("media_type") === "tv" ? "tv" : "movie";
+      const hint = url.searchParams.get("type") || mediaType;
+      if (!/^\\d+$/.test(id)) {
+        return addCorsHeaders(
+          Response.json({ error: "A numeric TMDB ID is required", results: [] }, { status: 400 }),
+          { "Cache-Control": "no-store" },
+        );
+      }
+      try {
+        const fetchRelated = async (endpoint: "recommendations" | "similar") => {
+          const response = await fetch(
+            `https://api.themoviedb.org/3/${mediaType}/${id}/${endpoint}?api_key=${tmdbKey}&language=en-US&page=1`,
+            {
+              signal: AbortSignal.timeout(8000),
+              cf: { cacheTtl: 3600, cacheEverything: true },
+            } as any,
+          );
+          if (!response.ok) throw new Error(`TMDB related request failed with status ${response.status}`);
+          return await response.json() as any;
+        };
+        let data = await fetchRelated("recommendations");
+        if (!Array.isArray(data.results) || data.results.length === 0) {
+          data = await fetchRelated("similar");
+        }
+        const results = mapTmdbResults(data.results || [], hint as BrowseType);
+        return addCorsHeaders(Response.json({ results }), {
+          "Cache-Control": "public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400",
+        });
+      } catch (err: unknown) {
+        return addCorsHeaders(
+          Response.json({ error: String(err), results: [] }, { status: 502 }),
+          { "Cache-Control": "no-store" },
         );
       }
     }
