@@ -1509,8 +1509,8 @@ export default {
       const fetchTmdb = async (entity: "movie" | "tv") => {
         const ep =
           entity === "tv"
-            ? `https://api.themoviedb.org/3/tv/${id}?api_key=${tmdbKey}&append_to_response=seasons`
-            : `https://api.themoviedb.org/3/movie/${id}?api_key=${tmdbKey}`;
+            ? `https://api.themoviedb.org/3/tv/${id}?api_key=${tmdbKey}&append_to_response=seasons,videos,credits,keywords,content_ratings`
+            : `https://api.themoviedb.org/3/movie/${id}?api_key=${tmdbKey}&append_to_response=videos,credits,keywords,release_dates`;
         const res = await fetch(ep, {
           signal: AbortSignal.timeout(8000),
           cf: { cacheTtl: 86400, cacheEverything: true },
@@ -1607,6 +1607,71 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
 
       if (isAnime && !genreNames.includes("Anime")) genreNames.unshift("Anime");
 
+      // Extended title metadata supplied by TMDB's append_to_response endpoint.
+      const keywordItems = Array.isArray(r.keywords?.keywords)
+        ? r.keywords.keywords
+        : Array.isArray(r.keywords?.results)
+          ? r.keywords.results
+          : [];
+      const releaseRows = Array.isArray(r.release_dates?.results)
+        ? r.release_dates.results
+        : [];
+      const usReleaseRow = releaseRows.find((country: any) => country.iso_3166_1 === "US");
+      const releaseEntries = Array.isArray(usReleaseRow?.release_dates)
+        ? usReleaseRow.release_dates
+        : [];
+      const certification =
+        r.content_ratings?.results?.find((entry: any) => entry.iso_3166_1 === "US")?.rating ||
+        releaseEntries.find((entry: any) => entry.certification)?.certification ||
+        undefined;
+      const videos = (Array.isArray(r.videos?.results) ? r.videos.results : [])
+        .filter((video: any) => video.site === "YouTube" && video.key)
+        .sort((left: any, right: any) =>
+          Number(Boolean(right.official)) - Number(Boolean(left.official)) ||
+          Number(right.type === "Trailer") - Number(left.type === "Trailer") ||
+          String(right.published_at || "").localeCompare(String(left.published_at || "")),
+        )
+        .slice(0, 12)
+        .map((video: any) => ({
+          id: String(video.id || video.key),
+          key: String(video.key),
+          name: String(video.name || "Video"),
+          site: String(video.site || "YouTube"),
+          type: String(video.type || "Video"),
+          official: Boolean(video.official),
+        }));
+      const cast = (Array.isArray(r.credits?.cast) ? r.credits.cast : [])
+        .slice(0, 16)
+        .map((person: any) => ({
+          id: Number(person.id),
+          name: String(person.name || ""),
+          character: String(person.character || ""),
+          profile_path: person.profile_path
+            ? "https://image.tmdb.org/t/p/w185" + person.profile_path
+            : undefined,
+        }));
+      const crew = (Array.isArray(r.credits?.crew) ? r.credits.crew : [])
+        .filter((person: any) =>
+          ["Director", "Writer", "Screenplay", "Story", "Creator"].includes(person.job),
+        )
+        .slice(0, 12)
+        .map((person: any) => ({
+          id: Number(person.id),
+          name: String(person.name || ""),
+          job: String(person.job || ""),
+        }));
+      if (Array.isArray(r.created_by)) {
+        for (const creator of r.created_by) {
+          if (!crew.some((person: any) => person.id === Number(creator.id))) {
+            crew.push({
+              id: Number(creator.id),
+              name: String(creator.name || ""),
+              job: "Creator",
+            });
+          }
+        }
+      }
+
       return {
         id: r.id,
         title: r.title || r.name || "Untitled",
@@ -1624,6 +1689,28 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         genres: genreNames,
         tagline: r.tagline || undefined,
         featured: (r.vote_average || 0) >= 7.5 && !!r.backdrop_path,
+        runtime: Number(r.runtime || r.episode_run_time?.[0]) || undefined,
+        status: r.status || undefined,
+        original_language: r.original_language || undefined,
+        certification: certification || undefined,
+        budget: Number(r.budget) || undefined,
+        revenue: Number(r.revenue) || undefined,
+        production_companies: Array.isArray(r.production_companies)
+          ? r.production_companies.map((company: any) => company.name).filter(Boolean)
+          : [],
+        production_countries: Array.isArray(r.production_countries)
+          ? r.production_countries.map((country: any) => country.name).filter(Boolean)
+          : [],
+        spoken_languages: Array.isArray(r.spoken_languages)
+          ? r.spoken_languages.map((language: any) => language.english_name || language.name).filter(Boolean)
+          : [],
+        networks: Array.isArray(r.networks)
+          ? r.networks.map((network: any) => network.name).filter(Boolean)
+          : [],
+        keywords: keywordItems.map((keyword: any) => keyword.name).filter(Boolean).slice(0, 30),
+        cast,
+        crew,
+        videos,
         seasons_count:
           r.number_of_seasons ||
           (r.seasons?.length ? r.seasons.length : undefined),
