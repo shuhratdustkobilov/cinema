@@ -520,6 +520,7 @@ export function App() {
           item={detailModalItem}
           onClose={handleCloseModal}
           onPlay={handlePlayMedia}
+          onSelectItem={handleOpenDetails}
           isWatchlisted={watchlistIds.includes(detailModalItem.id)}
           onToggleWatchlist={handleToggleWatchlist}
         />
