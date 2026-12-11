@@ -26,7 +26,7 @@ export interface TmdbCustomShelfData extends TmdbCustomShelfConfig {
 }
 
 export const TMDB_CUSTOM_LISTS: TmdbCustomShelfConfig[] = [
-  { key: "topMovies", title: "Top 10 Movies", listId: "8726235", limit: 10, mediaType: "movie", variant: "poster", showRank: true },
+  { key: "topMovies", title: "Top 10 Movies", listId: "8726235", limit: 10, mediaType: "movie", variant: "editorial" },
   { key: "topDrama", title: "Top 10 Drama", listId: "", limit: 10, variant: "poster", showRank: true },
   { key: "trending", title: "Trending", listId: "", limit: 20, variant: "landscape" },
   { key: "drama", title: "Drama", listId: "", limit: 20, variant: "landscape" },
