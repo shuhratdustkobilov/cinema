@@ -83,12 +83,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
   const year = item.release_date?.slice(0, 4) || item.year;
-  const directors = (item.crew || [])
-    .filter((person) => person.job === "Director" || person.job === "Creator")
-    .map((person) => person.name);
-  const writers = (item.crew || [])
-    .filter((person) => ["Writer", "Screenplay", "Story"].includes(person.job))
-    .map((person) => person.name);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
