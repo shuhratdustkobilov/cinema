@@ -10,7 +10,6 @@ import {
   Star,
   Tv,
   Globe2,
-  Clapperboard,
 } from "lucide-react";
 import type { MediaItem, MediaVideo } from "../types/media.ts";
 import { getRelatedMedia } from "../services/tmdbApi.ts";
