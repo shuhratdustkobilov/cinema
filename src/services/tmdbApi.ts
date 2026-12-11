@@ -343,3 +343,20 @@ export function saveWatchProgress(progress: WatchProgress): void {
   history.unshift(progress);
   localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 30)));
 }
+
+/** Load TMDB recommendations for a title's Related shelf. */
+export async function getRelatedMedia(
+  id: number,
+  mediaType: "movie" | "tv",
+  hint: MediaType = mediaType,
+): Promise<MediaItem[]> {
+  const params = new URLSearchParams({
+    id: String(id),
+    media_type: mediaType,
+    type: hint,
+  });
+  const data = await requestTmdb<{ results?: MediaItem[] }>(
+    `/api/related?${params.toString()}`,
+  );
+  return Array.isArray(data?.results) ? data.results : [];
+}
