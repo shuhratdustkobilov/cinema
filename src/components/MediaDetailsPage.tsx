@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type FC } from "react";
 import {
-  ArrowLeft,
   Bookmark,
   CalendarDays,
   Check,
@@ -56,7 +55,6 @@ function displayDate(value?: string): string | null {
 
 export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   item,
-  onClose,
   onPlay,
   isWatchlisted,
   onToggleWatchlist,
