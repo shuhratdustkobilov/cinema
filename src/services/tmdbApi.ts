@@ -5,12 +5,41 @@ const WATCHLIST_KEY = "vplay_watchlist";
 const WATCHLIST_ITEMS_KEY = "vplay_watchlist_items";
 const HISTORY_KEY = "vplay_history";
 
+/**
+ * SHUHART catalogue shelves. Add a public TMDB List ID to activate a shelf.
+ * The list's order is preserved on the site. Empty IDs remain hidden.
+ */
+export type TmdbCustomShelfVariant = "landscape" | "poster" | "editorial";
+
+export interface TmdbCustomShelfConfig {
+  key: string;
+  title: string;
+  listId: string;
+  limit: number;
+  mediaType?: MediaType | "all";
+  variant?: TmdbCustomShelfVariant;
+  showRank?: boolean;
+}
+
+export interface TmdbCustomShelfData extends TmdbCustomShelfConfig {
+  items: MediaItem[];
+}
+
+export const TMDB_CUSTOM_LISTS: TmdbCustomShelfConfig[] = [
+  { key: "topMovies", title: "Top 10 Movies", listId: "", limit: 10, mediaType: "movie", variant: "poster", showRank: true },
+  { key: "topDrama", title: "Top 10 Drama", listId: "", limit: 10, variant: "poster", showRank: true },
+  { key: "trending", title: "Trending", listId: "", limit: 20, variant: "landscape" },
+  { key: "drama", title: "Drama", listId: "", limit: 20, variant: "landscape" },
+  { key: "topTv", title: "Top 10 TV Shows", listId: "", limit: 10, mediaType: "tv", variant: "poster", showRank: true },
+  { key: "topAnime", title: "Top 10 Anime", listId: "", limit: 10, mediaType: "anime", variant: "poster", showRank: true },
+  { key: "trendingArt", title: "Trending Art", listId: "", limit: 20, variant: "editorial" },
+];
+
 export const TMDB_CUSTOM_LIST_ID = "";
 
 const detailsCache = new Map<string, Promise<MediaItem | null>>();
-let customCatalogCache: MediaItem[] | null = null;
-let customCatalogExpiresAt = 0;
-let customCatalogRequest: Promise<MediaItem[]> | null = null;
+const customCatalogCache = new Map<string, { items: MediaItem[]; expiresAt: number }>();
+const customCatalogRequests = new Map<string, Promise<MediaItem[]>>();
 
 function getStoredWatchlistItems(): Record<number, MediaItem> {
   try {
@@ -43,43 +72,73 @@ async function requestTmdb<T>(path: string): Promise<T | null> {
 }
 
 /**
- * Load the public SHUHART Custom List from TMDB v4. TMDB owns the selection
- * and ordering; the site only displays the records returned by that list.
+ * Load one public TMDB v4 Custom List. Lists are cached independently so
+ * changing one catalogue does not invalidate every other shelf.
  */
-export async function getTmdbCustomCatalog(
+export async function getTmdbCustomList(
+  listId: string,
   forceRefresh = false,
 ): Promise<MediaItem[]> {
-  if (!TMDB_CUSTOM_LIST_ID) return [];
+  const id = listId.trim();
+  if (!id) return [];
 
-  if (
-    !forceRefresh &&
-    customCatalogCache &&
-    customCatalogExpiresAt > Date.now()
-  ) {
-    return customCatalogCache;
+  const cached = customCatalogCache.get(id);
+  if (!forceRefresh && cached && cached.expiresAt > Date.now()) {
+    return cached.items;
   }
-  if (!forceRefresh && customCatalogRequest) return customCatalogRequest;
+
+  const inFlight = customCatalogRequests.get(id);
+  if (!forceRefresh && inFlight) return inFlight;
 
   const params = new URLSearchParams({
-    id: TMDB_CUSTOM_LIST_ID,
+    id,
     language: "en-US",
     all: "1",
   });
   const request = requestTmdb<{ results?: MediaItem[] }>(
     `/api/custom-list?${params.toString()}`,
-  ).then((data) => {
-    const items = Array.isArray(data?.results) ? data.results : [];
-    if (data) {
-      customCatalogCache = items;
-      customCatalogExpiresAt = Date.now() + 5 * 60 * 1000;
-    }
-    return items;
-  }).finally(() => {
-    customCatalogRequest = null;
-  });
+  )
+    .then((data) => {
+      const items = Array.isArray(data?.results) ? data.results : [];
+      if (data) {
+        customCatalogCache.set(id, {
+          items,
+          expiresAt: Date.now() + 5 * 60 * 1000,
+        });
+      }
+      return items;
+    })
+    .finally(() => {
+      customCatalogRequests.delete(id);
+    });
 
-  customCatalogRequest = request;
+  customCatalogRequests.set(id, request);
   return request;
+}
+
+/** Load every configured public Custom List in the order defined above. */
+export async function getTmdbCustomShelves(): Promise<TmdbCustomShelfData[]> {
+  const configured = TMDB_CUSTOM_LISTS.filter((shelf) => shelf.listId.trim());
+  return Promise.all(
+    configured.map(async (shelf) => {
+      const listItems = await getTmdbCustomList(shelf.listId);
+      const filtered =
+        shelf.mediaType && shelf.mediaType !== "all"
+          ? listItems.filter((item) => item.type === shelf.mediaType)
+          : listItems;
+      return {
+        ...shelf,
+        items: filtered.slice(0, Math.max(0, shelf.limit)),
+      };
+    }),
+  );
+}
+
+/** Backwards-compatible helper for the original single-list configuration. */
+export async function getTmdbCustomCatalog(
+  forceRefresh = false,
+): Promise<MediaItem[]> {
+  return getTmdbCustomList(TMDB_CUSTOM_LIST_ID, forceRefresh);
 }
 
 /**
@@ -144,8 +203,15 @@ export async function getMediaList({
   const trimmedQuery = query.trim();
   let items: MediaItem[] = [];
 
-  if (TMDB_CUSTOM_LIST_ID) {
-    items = await getTmdbCustomCatalog();
+  const configuredShelves = await getTmdbCustomShelves();
+  if (configuredShelves.length || TMDB_CUSTOM_LIST_ID) {
+    const sourceItems = configuredShelves.length
+      ? configuredShelves.flatMap((shelf) => shelf.items)
+      : await getTmdbCustomCatalog();
+    const uniqueItems = new Map<string, MediaItem>();
+    sourceItems.forEach((item) => uniqueItems.set(`${item.type}:${item.id}`, item));
+    items = [...uniqueItems.values()];
+
     if (category !== "all") {
       items = items.filter((item) => item.type === category);
     }
