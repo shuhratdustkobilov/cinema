@@ -1575,7 +1575,7 @@ export default {
       const id = url.searchParams.get("id") || "";
       const mediaType = url.searchParams.get("media_type") === "tv" ? "tv" : "movie";
       const hint = url.searchParams.get("type") || mediaType;
-      if (!/^\\d+$/.test(id)) {
+      if (!/^\d+$/.test(id)) {
         return addCorsHeaders(
           Response.json({ error: "A numeric TMDB ID is required", results: [] }, { status: 400 }),
           { "Cache-Control": "no-store" },
