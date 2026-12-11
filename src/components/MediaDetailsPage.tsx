@@ -397,7 +397,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
             {(item.crew?.length || 0) > 0 && (
               <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 border-t border-[#e5e5ea] pt-4">
-                {item.crew
+                {(item.crew || [])
                   .filter((person) =>
                     ["Director", "Creator", "Writer", "Screenplay", "Story"].includes(person.job),
                   )
