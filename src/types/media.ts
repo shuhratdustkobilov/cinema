@@ -66,6 +66,8 @@ export interface MediaItem {
   status?: string;
   original_language?: string;
   certification?: string;
+  homepage?: string;
+  imdb_id?: string;
   budget?: number;
   revenue?: number;
   production_companies?: string[];
