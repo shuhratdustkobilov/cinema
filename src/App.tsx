@@ -526,7 +526,9 @@ export function App() {
       ) : (
       <main
         className={`shuhart-content-shell flex-1 ${
-          currentCategory === "all" && !searchQuery.trim() ? "pt-0" : "pt-6"
+          currentCategory === "watchlist" || currentCategory === "continue" || searchQuery.trim()
+            ? "pt-6"
+            : "pt-0"
         } pb-12`}
       >
         {/* ── Search Results ── */}
