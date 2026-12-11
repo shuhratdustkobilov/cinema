@@ -1693,6 +1693,8 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         status: r.status || undefined,
         original_language: r.original_language || undefined,
         certification: certification || undefined,
+        homepage: r.homepage || undefined,
+        imdb_id: r.imdb_id || undefined,
         budget: Number(r.budget) || undefined,
         revenue: Number(r.revenue) || undefined,
         production_companies: Array.isArray(r.production_companies)
