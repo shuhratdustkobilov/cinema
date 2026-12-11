@@ -21,6 +21,28 @@ export interface MediaSubtitle {
   language: string;
 }
 
+export interface MediaVideo {
+  id: string;
+  key: string;
+  name: string;
+  site: string;
+  type: string;
+  official?: boolean;
+}
+
+export interface MediaCastMember {
+  id: number;
+  name: string;
+  character?: string;
+  profile_path?: string;
+}
+
+export interface MediaCrewMember {
+  id: number;
+  name: string;
+  job: string;
+}
+
 export interface MediaItem {
   id: number; // TMDB ID
   title: string;
@@ -40,6 +62,20 @@ export interface MediaItem {
   seasons?: Season[];
   tagline?: string;
   featured?: boolean;
+  runtime?: number;
+  status?: string;
+  original_language?: string;
+  certification?: string;
+  budget?: number;
+  revenue?: number;
+  production_companies?: string[];
+  production_countries?: string[];
+  spoken_languages?: string[];
+  networks?: string[];
+  keywords?: string[];
+  cast?: MediaCastMember[];
+  crew?: MediaCrewMember[];
+  videos?: MediaVideo[];
   /** pCloud Public Folder Direct Link for this title or selected episode. */
   video_url?: string;
   subtitles?: MediaSubtitle[];
