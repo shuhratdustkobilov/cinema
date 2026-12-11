@@ -111,6 +111,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
               onClick={onSelectItem}
               isWatchlisted={watchlistIds.includes(item.id)}
               onToggleWatchlist={onToggleWatchlist}
+              variant="poster"
             />
           ))}
         </div>
