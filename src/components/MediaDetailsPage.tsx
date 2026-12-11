@@ -3,12 +3,9 @@ import {
   Bookmark,
   CalendarDays,
   Check,
-  Clapperboard,
   Clock3,
   Globe2,
   Play,
-  Star,
-  Tv,
   X,
 } from "lucide-react";
 import type { MediaItem, MediaVideo } from "../types/media.ts";
