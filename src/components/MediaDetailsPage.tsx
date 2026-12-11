@@ -147,13 +147,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div className="max-w-[680px]">
             <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-white/75">
               <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 uppercase tracking-wider">
+                {isSeries ? <Tv className="mr-1 inline h-3.5 w-3.5" /> : null}
                 {item.type === "anime" ? (isSeries ? "Anime Series" : "Anime Film") : isSeries ? "TV Series" : "Movie"}
               </span>
               {item.certification && (
                 <span className="rounded border border-white/35 px-2 py-1">{item.certification}</span>
               )}
               {year && <span>{year}</span>}
-              {runtime && <span>{runtime}</span>}
+              {runtime && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock3 className="h-3.5 w-3.5" />
+                  {runtime}
+                </span>
+              )}
               {item.vote_average > 0 && (
                 <span className="inline-flex items-center gap-1 text-amber-300">
                   <Star className="h-3.5 w-3.5 fill-current" />
@@ -243,6 +249,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <p>
                   <span className="text-white/45">Director </span>
                   {directors.slice(0, 2).join(", ")}
+                </p>
+              )}
+              {writers.length > 0 && (
+                <p>
+                  <span className="text-white/45">Written by </span>
+                  {writers.slice(0, 2).join(", ")}
                 </p>
               )}
             </div>
