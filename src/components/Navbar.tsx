@@ -40,7 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-white/[0.10] bg-[#000000] backdrop-blur-xl sm:h-[60px]">
-      <div className="shuhart-content-shell flex h-full items-center gap-6">
+      <div className="shuhart-content-shell relative flex h-full items-center gap-6">
         <a
           href="/"
           onClick={(event) => {
@@ -63,7 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span>TV</span>
         </a>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main Navigation">
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex" aria-label="Main Navigation">
           {categories.map((cat) => {
             const active = currentCategory === cat.id && !searchQuery;
             return (
