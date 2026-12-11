@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FC } from "react";
+import { useEffect, type FC } from "react";
 import {
   ArrowLeft,
   Bookmark,
@@ -11,14 +11,12 @@ import {
   Tv,
   Globe2,
 } from "lucide-react";
-import type { MediaItem, MediaVideo } from "../types/media.ts";
-import { getRelatedMedia } from "../services/tmdbApi.ts";
+import type { MediaItem } from "../types/media.ts";
 
 interface MediaDetailsPageProps {
   item: MediaItem;
   onClose: () => void;
   onPlay: (item: MediaItem, season?: number, episode?: number) => void;
-  onSelectItem: (item: MediaItem) => void;
   isWatchlisted: boolean;
   onToggleWatchlist: (id: number, item?: MediaItem) => void;
 }
@@ -45,10 +43,6 @@ function displayDate(value?: string): string | null {
   }).format(date);
 }
 
-function getYoutubeThumbnail(video: MediaVideo): string {
-  return `https://img.youtube.com/vi/${encodeURIComponent(video.key)}/hqdefault.jpg`;
-}
-
 function formatMoney(value?: number): string | null {
   if (!value || value <= 0) return null;
   return new Intl.NumberFormat("en-US", {
@@ -62,34 +56,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   item,
   onClose,
   onPlay,
-  onSelectItem,
   isWatchlisted,
   onToggleWatchlist,
 }) => {
-  const [activeTrailer, setActiveTrailer] = useState<MediaVideo | null>(null);
-  const [relatedItems, setRelatedItems] = useState<MediaItem[]>([]);
-  const trailerRef = useRef<HTMLElement>(null);
   const isSeries = item.media_type === "tv" || item.type === "tv";
-  const videos = useMemo(
-    () =>
-      (item.videos || [])
-        .filter((video) => video.site === "YouTube" && video.key)
-        .sort((a, b) => {
-          const scoreA =
-            (a.official ? 4 : 0) +
-            (a.type === "Trailer" ? 3 : a.type === "Teaser" ? 1 : 0);
-          const scoreB =
-            (b.official ? 4 : 0) +
-            (b.type === "Trailer" ? 3 : b.type === "Teaser" ? 1 : 0);
-          return scoreB - scoreA;
-        }),
-    [item.videos],
-  );
-  const primaryTrailer =
-    videos.find((video) => video.type === "Trailer" && video.official) ||
-    videos.find((video) => video.type === "Trailer") ||
-    videos.find((video) => video.type === "Teaser") ||
-    videos[0];
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
   const year = item.release_date?.slice(0, 4) || item.year;
@@ -98,29 +68,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
-    setActiveTrailer(null);
-    let active = true;
-    setRelatedItems([]);
-    getRelatedMedia(
-      item.id,
-      item.media_type || (isSeries ? "tv" : "movie"),
-      item.type,
-    ).then((results) => {
-      if (active) setRelatedItems(results.filter((related) => related.id !== item.id).slice(0, 12));
-    });
-    return () => {
-      active = false;
-    };
-  }, [item.id, item.media_type, item.type, isSeries]);
+  }, [item.id]);
 
   const play = () => {
     if (isSeries) onPlay(item, 1, 1);
     else onPlay(item);
-  };
-
-  const watchTrailer = (video: MediaVideo) => {
-    setActiveTrailer(video);
-    trailerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -225,16 +177,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <Play className="h-4 w-4 fill-current" />
                 {isSeries ? "Watch episode" : "Watch now"}
               </button>
-              {videos[0] && (
-                <button
-                  type="button"
-                  onClick={() => watchTrailer(videos[0])}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/45 bg-black/20 px-3 py-2 text-[11px] font-semibold text-white backdrop-blur transition hover:bg-black/40"
-                >
-                  <Clapperboard className="h-3.5 w-3.5" />
-                  Trailer
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => onToggleWatchlist(item.id, item)}
@@ -250,83 +192,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
 
       <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
-        {/* Single primary trailer */}
-        <section ref={trailerRef} className="scroll-mt-24">
-          <h2 className="mb-4 text-xl font-bold tracking-tight text-[#1d1d1f] sm:text-2xl">
-            Trailer
-          </h2>
-          {activeTrailer ? (
-            <div className="aspect-video max-w-[760px] overflow-hidden rounded-xl bg-black">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeTrailer.key)}?autoplay=1&rel=0`}
-                title={`${item.title} — ${activeTrailer.name}`}
-                className="h-full w-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            </div>
-          ) : primaryTrailer ? (
-            <button
-              type="button"
-              onClick={() => setActiveTrailer(primaryTrailer)}
-              className="group relative block aspect-video w-full max-w-[760px] overflow-hidden rounded-xl bg-[#e9edf1] text-left shadow-sm"
-              aria-label={`Play the main trailer for ${item.title}`}
-            >
-              <img
-                src={getYoutubeThumbnail(primaryTrailer)}
-                alt={primaryTrailer.name}
-                loading="lazy"
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-              />
-              <span className="absolute inset-0 flex items-center justify-center bg-black/10">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black shadow-lg transition group-hover:scale-110">
-                  <Play className="ml-1 h-5 w-5 fill-current" />
-                </span>
-              </span>
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-5 pb-4 pt-12 text-sm font-semibold text-white">
-                {primaryTrailer.name}
-              </span>
-            </button>
-          ) : (
-            <p className="max-w-[760px] rounded-lg bg-[#f5f5f7] px-4 py-5 text-sm text-[#6e6e73]">
-              TMDB’da hozircha treyler videosi kiritilmagan.
-            </p>
-          )}
-        </section>
-
-        {/* Related titles, from TMDB recommendations */}
-        {relatedItems.length > 0 && (
-          <section>
-            <h2 className="mb-4 text-xl font-bold tracking-tight text-[#1d1d1f] sm:text-2xl">Related</h2>
-            <div className="flex gap-3 overflow-x-auto pb-3 scrollbar-none">
-              {relatedItems.map((related) => (
-                <button
-                  key={`${related.media_type || related.type}-${related.id}`}
-                  type="button"
-                  onClick={() => onSelectItem(related)}
-                  className="group w-[116px] shrink-0 overflow-hidden rounded-lg text-left sm:w-[140px]"
-                >
-                  <div className="relative overflow-hidden rounded-lg bg-[#eef0f2] shadow-sm">
-                    <img
-                      src={related.poster_path}
-                      alt={related.title}
-                      loading="lazy"
-                      className="aspect-[2/3] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                    />
-                    <span className="absolute right-2 top-2 rounded bg-black/75 px-1.5 py-1 text-[10px] font-semibold text-white">
-                      ★ {related.vote_average.toFixed(1)}
-                    </span>
-                  </div>
-                  <p className="mt-2 line-clamp-2 text-xs font-semibold text-[#252529]">{related.title}</p>
-                  <p className="mt-1 text-[11px] text-[#77777d]">{(related.release_date || "").slice(0, 4)}</p>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Detailed title information belongs below Trailer and Related. */}
+        {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid gap-7 border-t border-[#e5e5ea] pt-8 lg:grid-cols-[190px_minmax(0,1fr)_240px] lg:gap-8">
           <div className="mx-auto w-[170px] shrink-0 overflow-hidden rounded-lg border border-[#e5e5ea] bg-white shadow-sm sm:w-[190px] lg:mx-0">
             <img
