@@ -75,6 +75,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         }),
     [item.videos],
   );
+  const primaryTrailer =
+    videos.find((video) => video.type === "Trailer" && video.official) ||
+    videos.find((video) => video.type === "Trailer") ||
+    videos.find((video) => video.type === "Teaser") ||
+    videos[0];
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
   const year = item.release_date?.slice(0, 4) || item.year;
@@ -252,16 +257,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
 
       <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
-        {/* Trailer cards */}
+        {/* Single primary trailer */}
         <section ref={trailerRef} className="scroll-mt-24">
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 className="text-xl font-bold tracking-tight text-[#1d1d1f] sm:text-2xl">Trailers</h2>
-            {videos.length > 0 && (
-              <span className="text-xs text-[#6e6e73]">{videos.length} TMDB videos</span>
-            )}
-          </div>
-          {activeTrailer && (
-            <div className="mb-5 aspect-video overflow-hidden rounded-xl bg-black">
+          <h2 className="mb-4 text-xl font-bold tracking-tight text-[#1d1d1f] sm:text-2xl">
+            Trailer
+          </h2>
+          {activeTrailer ? (
+            <div className="aspect-video max-w-[760px] overflow-hidden rounded-xl bg-black">
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeTrailer.key)}?autoplay=1&rel=0`}
                 title={`${item.title} — ${activeTrailer.name}`}
@@ -271,45 +273,30 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 allowFullScreen
               />
             </div>
-          )}
-          {videos.length > 0 ? (
-            <div className="flex gap-3 overflow-x-auto pb-3 scrollbar-none">
-              {videos.slice(0, 8).map((video) => (
-                <button
-                  key={video.id}
-                  type="button"
-                  onClick={() => setActiveTrailer(video)}
-                  className={
-                    "group w-[190px] shrink-0 overflow-hidden rounded-lg border bg-white text-left shadow-sm transition sm:w-[240px] " +
-                    (activeTrailer?.id === video.id
-                      ? "border-sky-500"
-                      : "border-[#e5e5ea] hover:border-[#b9c4d0]")
-                  }
-                >
-                  <div className="relative aspect-video bg-[#e9edf1]">
-                    <img
-                      src={getYoutubeThumbnail(video)}
-                      alt=""
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                    />
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/10">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black shadow-lg">
-                        <Play className="ml-0.5 h-4 w-4 fill-current" />
-                      </span>
-                    </span>
-                  </div>
-                  <div className="p-3">
-                    <p className="line-clamp-1 text-sm font-semibold text-[#1d1d1f]">{video.name}</p>
-                    <p className="mt-1 text-xs text-[#6e6e73]">
-                      {video.official ? "Official · " : ""}{video.type}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
+          ) : primaryTrailer ? (
+            <button
+              type="button"
+              onClick={() => setActiveTrailer(primaryTrailer)}
+              className="group relative block aspect-video w-full max-w-[760px] overflow-hidden rounded-xl bg-[#e9edf1] text-left shadow-sm"
+              aria-label={`Play the main trailer for ${item.title}`}
+            >
+              <img
+                src={getYoutubeThumbnail(primaryTrailer)}
+                alt={primaryTrailer.name}
+                loading="lazy"
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              />
+              <span className="absolute inset-0 flex items-center justify-center bg-black/10">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black shadow-lg transition group-hover:scale-110">
+                  <Play className="ml-1 h-5 w-5 fill-current" />
+                </span>
+              </span>
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-5 pb-4 pt-12 text-sm font-semibold text-white">
+                {primaryTrailer.name}
+              </span>
+            </button>
           ) : (
-            <p className="rounded-lg bg-[#f5f5f7] px-4 py-5 text-sm text-[#6e6e73]">
+            <p className="max-w-[760px] rounded-lg bg-[#f5f5f7] px-4 py-5 text-sm text-[#6e6e73]">
               TMDB’da hozircha treyler videosi kiritilmagan.
             </p>
           )}
@@ -345,30 +332,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
           </section>
         )}
-
-        {/* A real ART TV watch action instead of an Apple TV sign-up prompt */}
-        <section>
-          <h2 className="mb-4 text-xl font-bold tracking-tight text-[#1d1d1f] sm:text-2xl">How to Watch</h2>
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e5e5ea] bg-[#f5f5f7] p-4 sm:p-5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-black text-sm font-black text-white">
-                ART<span className="text-sky-400">TV</span>
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-[#1d1d1f]">Watch on ART TV</p>
-                <p className="mt-1 text-xs text-[#6e6e73]">Open this title in the built-in player</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={play}
-              className="inline-flex items-center gap-2 rounded-full bg-[#007aff] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0066cc]"
-            >
-              <Play className="h-4 w-4 fill-current" />
-              {isSeries ? "Play episode" : "Play movie"}
-            </button>
-          </div>
-        </section>
 
         {/* Cast & crew, horizontal portrait strip */}
         {(item.cast?.length || item.crew?.length) ? (
