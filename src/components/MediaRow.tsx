@@ -13,6 +13,7 @@ interface MediaRowProps {
   watchlistIds: number[];
   onToggleWatchlist: (id: number, item?: MediaItem) => void;
   showRank?: boolean;
+  variant?: "landscape" | "poster" | "editorial";
   onSeeAll?: () => void;
 }
 
@@ -26,6 +27,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   watchlistIds,
   onToggleWatchlist,
   showRank = false,
+  variant = showRank ? "poster" : "landscape",
   onSeeAll,
 }) => {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -122,14 +124,16 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           <div
             key={`${item.type}-${item.id}`}
             className={`shrink-0 snap-start ${
-              showRank
-                ? ""
-                : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]"
+              variant === "landscape"
+                ? "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]"
+                : ""
             }`}
             style={
-              showRank
+              variant === "poster"
                 ? { width: "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)" }
-                : undefined
+                : variant === "editorial"
+                  ? { width: "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)" }
+                  : undefined
             }
           >
             <MediaCard
@@ -138,7 +142,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               onClick={onSelectItem}
               isWatchlisted={watchlistIds.includes(item.id)}
               onToggleWatchlist={onToggleWatchlist}
-              variant={showRank ? "poster" : "landscape"}
+              variant={variant}
               rank={showRank ? index + 1 : undefined}
             />
           </div>
