@@ -32,7 +32,6 @@ export const TMDB_CUSTOM_LISTS: TmdbCustomShelfConfig[] = [
   { key: "drama", title: "Drama", listId: "", limit: 20, variant: "landscape" },
   { key: "topTv", title: "Top 10 TV Shows", listId: "", limit: 10, mediaType: "tv", variant: "poster", showRank: true },
   { key: "topAnime", title: "Top 10 Anime", listId: "", limit: 10, mediaType: "anime", variant: "poster", showRank: true },
-  { key: "trendingArt", title: "Trending Art", listId: "", limit: 20, variant: "editorial" },
 ];
 
 export const TMDB_CUSTOM_LIST_ID = "";
