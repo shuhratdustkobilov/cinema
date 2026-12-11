@@ -6,11 +6,8 @@ import {
   Check,
   Clapperboard,
   Clock3,
-  ExternalLink,
-  Globe2,
   Play,
   Star,
-  Tag,
   Tv,
 } from "lucide-react";
 import type { MediaItem, MediaVideo } from "../types/media.ts";
@@ -34,15 +31,6 @@ function formatRuntime(minutes?: number): string | null {
     : hours
       ? `${hours}h`
       : `${remaining}m`;
-}
-
-function formatMoney(value?: number): string | null {
-  if (!value || value <= 0) return null;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(value);
 }
 
 function displayDate(value?: string): string | null {
@@ -90,8 +78,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
   const year = item.release_date?.slice(0, 4) || item.year;
-  const budget = formatMoney(item.budget);
-  const revenue = formatMoney(item.revenue);
   const directors = (item.crew || [])
     .filter((person) => person.job === "Director" || person.job === "Creator")
     .map((person) => person.name);
@@ -126,25 +112,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     trailerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const metadata = [
-    { label: "Status", value: item.status },
-    { label: "Original language", value: item.original_language?.toUpperCase() },
-    { label: isSeries ? "First air date" : "Release date", value: releaseDate },
-    { label: "Runtime", value: runtime },
-    { label: "Certification", value: item.certification },
-    { label: "Budget", value: budget },
-    { label: "Revenue", value: revenue },
-    ...(isSeries
-      ? [{ label: "Seasons", value: item.seasons_count ? String(item.seasons_count) : undefined }]
-      : []),
-    { label: "TMDB rating", value: item.vote_average > 0 ? `${item.vote_average.toFixed(1)} / 10` : undefined },
-    { label: "TMDB votes", value: item.vote_count ? item.vote_count.toLocaleString() : undefined },
-  ].filter((entry) => Boolean(entry.value));
-
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <section className="relative isolate flex h-[min(66vw,760px)] min-h-[430px] max-h-[760px] w-full items-end overflow-hidden bg-[#111820] sm:min-h-[520px]">
+      <section className="relative isolate mx-auto flex h-[min(66vw,760px)] min-h-[430px] max-h-[760px] w-[90%] max-w-[1760px] items-end overflow-hidden rounded-xl bg-[#111820] sm:min-h-[520px]">
         <div className="absolute inset-0 -z-30 bg-[#111820]">
           {item.backdrop_path && (
             <img
@@ -443,74 +414,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </section>
         ) : null}
 
-        {/* Full TMDB data, on a white Apple TV-like information surface */}
-        <section className="border-t border-[#e5e5ea] pt-8">
-          <div className="mb-5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8a8a91]">The Movie Database</p>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-[#1d1d1f] sm:text-2xl">Movie information</h2>
-            <p className="mt-1 text-sm text-[#6e6e73]">Film haqidagi ma’lumotlar TMDB bazasidan olinadi.</p>
-          </div>
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e5e5ea] bg-[#e5e5ea] sm:grid-cols-3 lg:grid-cols-4">
-            {metadata.map((entry) => (
-              <div key={entry.label} className="min-h-[82px] bg-[#fafafa] p-4">
-                <p className="text-xs font-medium text-[#8a8a91]">{entry.label}</p>
-                <p className="mt-2 break-words text-sm font-semibold text-[#252529]">{entry.value}</p>
-              </div>
-            ))}
-          </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-[#e5e5ea] bg-white p-5">
-              <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#252529]">
-                <Globe2 className="h-4 w-4 text-[#007aff]" /> Production & languages
-              </div>
-              <div className="space-y-3 text-sm">
-                {item.production_companies && item.production_companies.length > 0 && (
-                  <div><p className="text-xs text-[#8a8a91]">Production companies</p><p className="mt-1 text-[#424245]">{item.production_companies.join(" · ")}</p></div>
-                )}
-                {item.production_countries && item.production_countries.length > 0 && (
-                  <div><p className="text-xs text-[#8a8a91]">Countries</p><p className="mt-1 text-[#424245]">{item.production_countries.join(" · ")}</p></div>
-                )}
-                {item.spoken_languages && item.spoken_languages.length > 0 && (
-                  <div><p className="text-xs text-[#8a8a91]">Spoken languages</p><p className="mt-1 text-[#424245]">{item.spoken_languages.join(" · ")}</p></div>
-                )}
-                {item.networks && item.networks.length > 0 && (
-                  <div><p className="text-xs text-[#8a8a91]">Networks</p><p className="mt-1 text-[#424245]">{item.networks.join(" · ")}</p></div>
-                )}
-                {!item.production_companies?.length && !item.production_countries?.length && !item.spoken_languages?.length && !item.networks?.length && (
-                  <p className="text-sm text-[#77777d]">No production details are listed on TMDB yet.</p>
-                )}
-              </div>
-            </div>
-
-            {item.keywords && item.keywords.length > 0 && (
-              <div className="rounded-xl border border-[#e5e5ea] bg-white p-5">
-                <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#252529]">
-                  <Tag className="h-4 w-4 text-[#007aff]" /> Keywords
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {item.keywords.slice(0, 24).map((keyword) => (
-                    <span key={keyword} className="rounded-md border border-[#e5e5ea] bg-[#f5f5f7] px-3 py-1.5 text-xs text-[#59595f]">
-                      {keyword}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5ea] pt-5 text-xs text-[#8a8a91]">
-            <span>TMDB ID: {item.id}</span>
-            <a
-              href={`https://www.themoviedb.org/${isSeries ? "tv" : "movie"}/${item.id}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-[#007aff] transition hover:text-[#0066cc]"
-            >
-              View on TMDB <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          </div>
-        </section>
       </div>
     </div>
   );
