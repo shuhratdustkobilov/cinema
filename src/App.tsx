@@ -6,7 +6,7 @@ import { MediaRow } from "./components/MediaRow.tsx";
 import { saveWatchHistory } from "./services/watchHistory.ts";
 import { MediaGrid } from "./components/MediaGrid.tsx";
 import { ContinueWatchingPage } from "./components/ContinueWatchingPage.tsx";
-import { MediaModal } from "./components/MediaModal.tsx";
+import { MediaDetailsPage } from "./components/MediaDetailsPage.tsx";
 import { VideoPlayerModal } from "./components/VideoPlayerModal.tsx";
 import type { MediaItem, MediaType } from "./types/media.ts";
 import {
@@ -514,7 +514,16 @@ export function App() {
         onSearchChange={setSearchQuery}
       />
 
-      {/* Main Content */}
+      {/* Catalogue or full TMDB title page */}
+      {detailModalItem ? (
+        <MediaDetailsPage
+          item={detailModalItem}
+          onClose={handleCloseModal}
+          onPlay={handlePlayMedia}
+          isWatchlisted={watchlistIds.includes(detailModalItem.id)}
+          onToggleWatchlist={handleToggleWatchlist}
+        />
+      ) : (
       <main
         className={`shuhart-content-shell flex-1 ${
           currentCategory === "all" && !searchQuery.trim() ? "pt-0" : "pt-6"
@@ -752,17 +761,7 @@ export function App() {
           </>
         )}
       </main>
-
-      {/* Detail Modal */}
-      <MediaModal
-        item={detailModalItem}
-        onClose={handleCloseModal}
-        onPlay={handlePlayMedia}
-        isWatchlisted={
-          detailModalItem ? watchlistIds.includes(detailModalItem.id) : false
-        }
-        onToggleWatchlist={handleToggleWatchlist}
-      />
+      )}
 
       {/* Player Modal */}
       {activePlayer && (
