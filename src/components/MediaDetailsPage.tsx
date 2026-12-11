@@ -185,7 +185,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 </span>
               )}
               {year && <span>{year}</span>}
-              {runtime && <span>{runtime}</span>}
+              {runtime && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock3 className="h-3.5 w-3.5" /> {runtime}
+                </span>
+              )}
               {item.vote_average > 0 && (
                 <span className="inline-flex items-center gap-1 text-amber-300">
                   <Star className="h-3.5 w-3.5 fill-current" />
@@ -211,7 +215,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {item.genres.filter((genre) => genre !== "Anime").slice(0, 4).map((genre) => (
                 <span key={genre}>{genre}</span>
               ))}
-              {releaseDate && <span className="text-white/70">· {releaseDate}</span>}
+              {releaseDate && (
+                <span className="inline-flex items-center gap-1.5 text-white/75">
+                  <CalendarDays className="h-3.5 w-3.5" /> {releaseDate}
+                </span>
+              )}
               {item.vote_count ? (
                 <span className="text-white/65">· {item.vote_count.toLocaleString()} ratings</span>
               ) : null}
@@ -256,13 +264,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
           </div>
 
-          {(directors.length > 0 || (item.cast?.length || 0) > 0) && (
+          {(directors.length > 0 || writers.length > 0 || (item.cast?.length || 0) > 0) && (
             <div className="hidden max-w-[300px] shrink-0 pb-2 text-right text-xs leading-6 text-white/90 xl:block">
               {item.cast && item.cast.length > 0 && (
                 <p><span className="text-white/65">Starring </span>{item.cast.slice(0, 3).map((person) => person.name).join(", ")}</p>
               )}
               {directors.length > 0 && (
                 <p><span className="text-white/65">Director </span>{directors.slice(0, 2).join(", ")}</p>
+              )}
+              {writers.length > 0 && (
+                <p><span className="text-white/65">Written by </span>{writers.slice(0, 2).join(", ")}</p>
               )}
             </div>
           )}
