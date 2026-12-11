@@ -240,14 +240,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
           </div>
 
-              {directors.length > 0 && (
-                <p><span className="text-white/65">Director </span>{directors.slice(0, 2).join(", ")}</p>
-              )}
-              {writers.length > 0 && (
-                <p><span className="text-white/65">Written by </span>{writers.slice(0, 2).join(", ")}</p>
-              )}
-            </div>
-          )}
         </div>
       </section>
 
