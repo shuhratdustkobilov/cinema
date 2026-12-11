@@ -60,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           title="ART TV"
         >
           <img src="/art-tv-mark.svg" alt="" aria-hidden="true" className="h-[29px] w-[36px] shrink-0 object-contain" />
-          <span>ART TV</span>
+          <span>TV</span>
         </a>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main Navigation">
