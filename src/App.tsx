@@ -15,8 +15,9 @@ import {
   getMediaDetails,
   getMediaList,
   getWatchlistIds,
-  TMDB_CUSTOM_LIST_ID,
+  getTmdbCustomShelves,
   toggleWatchlist,
+  type TmdbCustomShelfData,
 } from "./services/tmdbApi.ts";
 import { Film, Tv, Sparkles, Bookmark, Compass } from "lucide-react";
 import { useSEO } from "./hooks/useSEO.ts";
@@ -62,6 +63,7 @@ export function App() {
   const [animeList, setAnimeList] = useState<MediaItem[]>([]);
   const [sciFiList, setSciFiList] = useState<MediaItem[]>([]);
   const [heroItems, setHeroItems] = useState<MediaItem[]>([]);
+  const [customShelves, setCustomShelves] = useState<TmdbCustomShelfData[]>([]);
   const [watchlistIds, setWatchlistIds] = useState<number[]>(getWatchlistIds);
   const [detailModalItem, setDetailModalItem] = useState<MediaItem | null>(
     null,
@@ -109,24 +111,16 @@ export function App() {
       if (!active) return;
       setHeroItems(trendingAll.filter((item) => item.backdrop_path).slice(0, 8));
       setTopMoviesList(
-        (TMDB_CUSTOM_LIST_ID
-          ? trendingMovies
-          : trendingMovies
-              .filter((item) => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id))
-              .sort((a, b) => b.vote_average - a.vote_average)
-        ).slice(0, 10),
+        trendingMovies
+          .filter((item) => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id))
+          .sort((a, b) => b.vote_average - a.vote_average)
+          .slice(0, 10),
       );
       setTopTvList(
-        (TMDB_CUSTOM_LIST_ID
-          ? trendingTv
-          : [...trendingTv].sort((a, b) => b.vote_average - a.vote_average)
-        ).slice(0, 10),
+        [...trendingTv].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10),
       );
       setTopAnimeList(
-        (TMDB_CUSTOM_LIST_ID
-          ? trendingAnime
-          : [...trendingAnime].sort((a, b) => b.vote_average - a.vote_average)
-        ).slice(0, 10),
+        [...trendingAnime].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10),
       );
       setMoviesList(popularMovies);
       setTvList(popularTv);
@@ -139,6 +133,21 @@ export function App() {
     }).catch((error) => {
       console.error("[SHUHART] Could not load TMDB home shelves:", error);
     });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Load configured TMDB Custom Lists as independent homepage shelves.
+  useEffect(() => {
+    let active = true;
+    getTmdbCustomShelves()
+      .then((shelves) => {
+        if (active) setCustomShelves(shelves);
+      })
+      .catch((error) => {
+        console.error("[SHUHART] Could not load TMDB Custom Lists:", error);
+      });
     return () => {
       active = false;
     };
@@ -168,6 +177,11 @@ export function App() {
     return [];
   }, [currentCategory]);
 
+  const customShelfKeys = useMemo(
+    () => new Set(customShelves.map((shelf) => shelf.key)),
+    [customShelves],
+  );
+
   const activePlayerRef = useRef(activePlayer);
   const detailModalItemRef = useRef(detailModalItem);
 
@@ -192,9 +206,10 @@ export function App() {
         ...tvList,
         ...sciFiList,
         ...heroItems,
+        ...customShelves.flatMap((shelf) => shelf.items),
       ].find((item) => item.id === id && item.type === type);
     },
-    [mediaList, topMoviesList, topTvList, topAnimeList, animeList, moviesList, tvList, sciFiList, heroItems],
+    [mediaList, topMoviesList, topTvList, topAnimeList, animeList, moviesList, tvList, sciFiList, heroItems, customShelves],
   );
 
   // ── URL Synchronization & Deep Linking ─────────────────────────────────────
@@ -431,7 +446,8 @@ export function App() {
       topAnimeList.find((entry) => entry.id === id) ||
       moviesList.find((entry) => entry.id === id) ||
       tvList.find((entry) => entry.id === id) ||
-      animeList.find((entry) => entry.id === id);
+      animeList.find((entry) => entry.id === id) ||
+      customShelves.flatMap((shelf) => shelf.items).find((entry) => entry.id === id);
     toggleWatchlist(id, known);
     setWatchlistIds(getWatchlistIds());
   };
@@ -600,12 +616,29 @@ export function App() {
             {/* Home shelves */}
             {currentCategory === "all" && (
               <div className="space-y-0">
-                <TrendingArtRow
-                  onPlay={handlePlayMedia}
-                  onSelectItem={handleOpenDetails}
-                  watchlistIds={watchlistIds}
-                  onToggleWatchlist={handleToggleWatchlist}
-                />
+                {customShelves.map((shelf) => (
+                  <MediaRow
+                    key={shelf.key}
+                    title={shelf.title}
+                    items={shelf.items}
+                    onPlay={handlePlayMedia}
+                    onSelectItem={handleOpenDetails}
+                    watchlistIds={watchlistIds}
+                    onToggleWatchlist={handleToggleWatchlist}
+                    showRank={shelf.showRank}
+                    variant={shelf.variant}
+                  />
+                ))}
+
+                {!customShelfKeys.has("trendingArt") && (
+                  <TrendingArtRow
+                    onPlay={handlePlayMedia}
+                    onSelectItem={handleOpenDetails}
+                    watchlistIds={watchlistIds}
+                    onToggleWatchlist={handleToggleWatchlist}
+                  />
+                )}
+                {!customShelfKeys.has("topMovies") && (
                 <MediaRow
                   title="Top 10 Movies"
                   showRank={true}
@@ -617,6 +650,8 @@ export function App() {
                   onSeeAll={() => handleSelectCategory("movie")}
                 />
 
+                )}
+                {!customShelfKeys.has("topTv") && (
                 <MediaRow
                   title="Top 10 TV Shows"
                   showRank={true}
@@ -628,6 +663,8 @@ export function App() {
                   onSeeAll={() => handleSelectCategory("tv")}
                 />
 
+                )}
+                {!customShelfKeys.has("topAnime") && (
                 <MediaRow
                   title="Top 10 Anime"
                   showRank={true}
@@ -639,6 +676,7 @@ export function App() {
                   onSeeAll={() => handleSelectCategory("anime")}
                 />
 
+                )}
                 <MediaRow
                   title="Popular Movies"
                   subtitle="Blockbusters and acclaimed cinema"
