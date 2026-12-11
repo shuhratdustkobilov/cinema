@@ -258,16 +258,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
 
       <main className="relative flex min-h-0 flex-1 items-center justify-center bg-black p-0 sm:p-4">
         {!playerUrl ? (
-          <div className="mx-auto max-w-lg px-6 text-center">
-            <p className="mb-2 text-lg font-semibold">
-              pCloud manbasi qo‘shilmagan
-            </p>
-            <p className="text-sm leading-6 text-zinc-400">
-              Filmning pCloud Direct Link manzilini{" "}
-              <code>src/data/library.ts</code> faylidagi{" "}
-              <code>video_url</code> maydoniga kiriting.
-            </p>
-          </div>
+          <div className="h-full w-full bg-black" aria-hidden="true" />
         ) : (
           <div className="relative flex h-full w-full max-w-[1800px] items-center justify-center overflow-hidden bg-black">
             <Suspense
