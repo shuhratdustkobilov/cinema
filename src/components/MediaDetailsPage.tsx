@@ -146,10 +146,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <span className="text-xs font-semibold tracking-[0.22em] text-white/75">ART TV</span>
         </div>
 
-        <div className="mx-auto flex w-full max-w-[1600px] items-end justify-between gap-10 px-5 pb-10 pt-28 sm:px-10 sm:pb-14 lg:px-16">
-          <div className="max-w-[680px]">
-            <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-white/85">
-              <span className="rounded-full border border-white/30 bg-black/30 px-3 py-1 uppercase tracking-wider backdrop-blur">
+        <div className="mx-auto flex w-full max-w-[1600px] items-end justify-start px-5 pb-7 pt-24 sm:px-8 sm:pb-8 lg:px-8">
+          <div className="w-full max-w-[370px]">
+            <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-white/90">
+              <span className="rounded-full border border-white/30 bg-black/30 px-2 py-0.5 uppercase tracking-wider backdrop-blur">
                 {isSeries ? <Tv className="mr-1 inline h-3.5 w-3.5" /> : null}
                 {item.type === "anime"
                   ? isSeries ? "Anime Series" : "Anime Film"
@@ -178,16 +178,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <img
                 src={item.logo_path}
                 alt={item.title}
-                className="mb-4 max-h-[118px] max-w-[min(78vw,420px)] object-contain object-left drop-shadow-2xl sm:max-h-[145px]"
+                className="mb-2 max-h-[76px] max-w-[340px] object-contain object-left drop-shadow-2xl"
                 loading="eager"
               />
             ) : (
-              <h1 className="mb-4 max-w-3xl text-4xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl sm:text-5xl lg:text-6xl">
+              <h1 className="mb-2 max-w-[350px] text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
                 {item.title}
               </h1>
             )}
 
-            <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-white/90">
+            <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] text-white/90">
               {item.genres.filter((genre) => genre !== "Anime").slice(0, 4).map((genre) => (
                 <span key={genre}>{genre}</span>
               ))}
@@ -202,19 +202,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
             {item.tagline && (
-              <p className="mb-2 text-sm font-medium italic text-white/90 sm:text-base">
+              <p className="mb-1 text-xs font-medium italic text-white/90">
                 “{item.tagline}”
               </p>
             )}
-            <p className="max-w-[620px] text-sm leading-6 text-white/90 sm:text-base sm:leading-7">
+            <p className="max-w-[360px] line-clamp-3 text-xs leading-[1.15rem] text-white/90">
               {item.overview}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={play}
-                className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-white px-6 py-2.5 text-sm font-bold text-black shadow-lg transition hover:scale-[1.02] hover:bg-zinc-100"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3 py-2 text-[11px] font-bold text-black shadow-lg transition hover:scale-[1.02] hover:bg-zinc-100"
               >
                 <Play className="h-4 w-4 fill-current" />
                 {isSeries ? "Watch episode" : "Watch now"}
@@ -223,28 +223,23 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => watchTrailer(videos[0])}
-                  className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/45 bg-black/20 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/40"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/45 bg-black/20 px-3 py-2 text-[11px] font-semibold text-white backdrop-blur transition hover:bg-black/40"
                 >
-                  <Clapperboard className="h-4 w-4" />
-                  Watch trailer
+                  <Clapperboard className="h-3.5 w-3.5" />
+                  Trailer
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => onToggleWatchlist(item.id, item)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 bg-black/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black/40"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/40 bg-black/20 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-black/40"
               >
                 {isWatchlisted ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-                {isWatchlisted ? "In Watchlist" : "Add to Watchlist"}
+                {isWatchlisted ? "In Watchlist" : "Watchlist"}
               </button>
             </div>
           </div>
 
-          {(directors.length > 0 || writers.length > 0 || (item.cast?.length || 0) > 0) && (
-            <div className="hidden max-w-[300px] shrink-0 pb-2 text-right text-xs leading-6 text-white/90 xl:block">
-              {item.cast && item.cast.length > 0 && (
-                <p><span className="text-white/65">Starring </span>{item.cast.slice(0, 3).map((person) => person.name).join(", ")}</p>
-              )}
               {directors.length > 0 && (
                 <p><span className="text-white/65">Director </span>{directors.slice(0, 2).join(", ")}</p>
               )}
