@@ -6,13 +6,14 @@ import {
   Check,
   Clapperboard,
   Clock3,
+  ExternalLink,
   Globe2,
   Play,
   Star,
   Tag,
   Tv,
 } from "lucide-react";
-import type { MediaItem } from "../types/media.ts";
+import type { MediaItem, MediaVideo } from "../types/media.ts";
 
 interface MediaDetailsPageProps {
   item: MediaItem;
@@ -26,7 +27,7 @@ function formatRuntime(minutes?: number): string | null {
   if (!minutes || minutes <= 0) return null;
   const hours = Math.floor(minutes / 60);
   const remaining = minutes % 60;
-  return hours ? `${hours}h ${remaining}m` : `${remaining}m`;
+  return hours && remaining ? `${hours}h ${remaining}m` : hours ? `${hours}h` : `${remaining}m`;
 }
 
 function formatMoney(value?: number): string | null {
@@ -49,6 +50,10 @@ function displayDate(value?: string): string | null {
   }).format(date);
 }
 
+function getYoutubeThumbnail(video: MediaVideo): string {
+  return `https://img.youtube.com/vi/${encodeURIComponent(video.key)}/hqdefault.jpg`;
+}
+
 export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   item,
   onClose,
@@ -56,37 +61,46 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   isWatchlisted,
   onToggleWatchlist,
 }) => {
-  const [showTrailer, setShowTrailer] = useState(false);
-  const trailerRef = useRef<HTMLDivElement>(null);
+  const [activeTrailer, setActiveTrailer] = useState<MediaVideo | null>(null);
+  const trailerRef = useRef<HTMLElement>(null);
   const isSeries = item.media_type === "tv" || item.type === "tv";
-  const trailer = useMemo(
+  const videos = useMemo(
     () =>
-      item.videos?.find((video) => video.type === "Trailer") ||
-      item.videos?.find((video) => video.type === "Teaser") ||
-      item.videos?.[0],
+      (item.videos || [])
+        .filter((video) => video.site === "YouTube" && video.key)
+        .sort((a, b) => {
+          const scoreA = (a.official ? 4 : 0) + (a.type === "Trailer" ? 3 : a.type === "Teaser" ? 1 : 0);
+          const scoreB = (b.official ? 4 : 0) + (b.type === "Trailer" ? 3 : b.type === "Teaser" ? 1 : 0);
+          return scoreB - scoreA;
+        }),
     [item.videos],
   );
+  const primaryTrailer = videos[0];
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
   const year = item.release_date?.slice(0, 4) || item.year;
   const budget = formatMoney(item.budget);
   const revenue = formatMoney(item.revenue);
-  const poster = item.poster_path;
-  const backdrop = item.backdrop_path || poster;
+  const directors = (item.crew || [])
+    .filter((person) => person.job === "Director" || person.job === "Creator")
+    .map((person) => person.name);
+  const writers = (item.crew || [])
+    .filter((person) => ["Writer", "Screenplay", "Story"].includes(person.job))
+    .map((person) => person.name);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
+    setActiveTrailer(null);
   }, [item.id]);
-
-  useEffect(() => {
-    if (showTrailer) {
-      trailerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [showTrailer]);
 
   const play = () => {
     if (isSeries) onPlay(item, 1, 1);
     else onPlay(item);
+  };
+
+  const watchTrailer = (video: MediaVideo) => {
+    setActiveTrailer(video);
+    trailerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const metadata = [
@@ -103,297 +117,241 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   ].filter((entry) => Boolean(entry.value));
 
   return (
-    <div className="min-h-[calc(100vh-60px)] -mt-6 bg-[#05070b] text-white">
-      {/* Apple TV-inspired title hero */}
-      <section className="relative isolate overflow-hidden">
-        <div
-          className="absolute inset-0 -z-20 bg-cover bg-center"
-          style={{ backgroundImage: backdrop ? `url("${backdrop}")` : undefined }}
-        />
-        <div className="absolute inset-0 -z-10 bg-[#030609]/70 backdrop-blur-[1px]" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#030609] via-[#030609]/85 to-[#030609]/45" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#05070b] via-transparent to-[#05070b]/35" />
-
-        <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-7 sm:px-8 sm:pb-20 lg:px-12">
+    <div className="w-full bg-[#05070b] text-white">
+      {/* Full-width Apple TV-style cinematic hero: no poster column. */}
+      <section className="relative isolate flex min-h-[650px] h-[min(76vw,790px)] max-h-[790px] w-full items-end overflow-hidden bg-[#030609] sm:min-h-[690px]">
+        <div className="absolute inset-0 -z-30 bg-[#030609]">
+          <img
+            src={item.backdrop_path || ""}
+            alt=""
+            className="h-full w-full object-cover object-center"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+        <div className="absolute inset-0 -z-20 bg-gradient-to-r from-black/95 via-black/65 to-black/10" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#05070b] via-black/10 to-black/30" />
+        <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-5 sm:px-10">
           <button
             type="button"
             onClick={onClose}
-            className="mb-9 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 px-4 py-2 text-sm font-medium text-white/80 backdrop-blur transition hover:border-white/35 hover:bg-white/10 hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/35 px-4 py-2 text-sm font-medium text-white/85 backdrop-blur-md transition hover:bg-white/15 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to catalogue
           </button>
+          <span className="text-xs font-semibold tracking-[0.22em] text-white/60">ART TV</span>
+        </div>
 
-          <div className="grid items-center gap-8 md:grid-cols-[230px_minmax(0,1fr)] md:gap-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-14">
-            <div className="mx-auto w-[190px] overflow-hidden rounded-xl border border-white/15 bg-white/5 shadow-2xl shadow-black/50 sm:w-[230px] md:mx-0 md:w-full lg:rounded-2xl">
-              {poster ? (
-                <img
-                  src={poster}
-                  alt={`${item.title} poster`}
-                  loading="eager"
-                  className="aspect-[2/3] w-full object-cover"
-                />
-              ) : (
-                <div className="flex aspect-[2/3] items-center justify-center text-white/40">
-                  <Clapperboard className="h-12 w-12" />
-                </div>
+        <div className="mx-auto flex w-full max-w-[1600px] items-end justify-between gap-10 px-5 pb-14 pt-28 sm:px-10 sm:pb-16 lg:px-16">
+          <div className="max-w-[680px]">
+            <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-white/75">
+              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 uppercase tracking-wider">
+                {item.type === "anime" ? (isSeries ? "Anime Series" : "Anime Film") : isSeries ? "TV Series" : "Movie"}
+              </span>
+              {item.certification && (
+                <span className="rounded border border-white/35 px-2 py-1">{item.certification}</span>
+              )}
+              {year && <span>{year}</span>}
+              {runtime && <span>{runtime}</span>}
+              {item.vote_average > 0 && (
+                <span className="inline-flex items-center gap-1 text-amber-300">
+                  <Star className="h-3.5 w-3.5 fill-current" />
+                  {item.vote_average.toFixed(1)} / 10
+                </span>
               )}
             </div>
 
-            <div className="max-w-4xl">
-              <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/65">
-                <span className="rounded-full border border-sky-300/30 bg-sky-400/10 px-3 py-1 text-sky-200">
-                  {item.type === "anime" ? (isSeries ? "Anime Series" : "Anime Film") : isSeries ? "TV Series" : "Movie"}
-                </span>
-                {item.certification && (
-                  <span className="rounded border border-white/25 px-2 py-1">{item.certification}</span>
-                )}
-                {year && <span>{year}</span>}
-              </div>
-
-              <h1 className="max-w-4xl text-4xl font-bold leading-[1.03] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
+            {item.logo_path ? (
+              <img
+                src={item.logo_path}
+                alt={item.title}
+                className="mb-5 max-h-[150px] max-w-[min(78vw,430px)] object-contain object-left"
+                loading="eager"
+              />
+            ) : (
+              <h1 className="mb-5 max-w-3xl text-4xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl sm:text-5xl lg:text-6xl">
                 {item.title}
               </h1>
-              {item.original_title && item.original_title !== item.title && (
-                <p className="mt-2 text-base text-white/55">{item.original_title}</p>
+            )}
+
+            <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-white/80">
+              {item.genres.filter((genre) => genre !== "Anime").slice(0, 4).map((genre) => (
+                <span key={genre} className="rounded-full bg-white/10 px-3 py-1 backdrop-blur-sm">
+                  {genre}
+                </span>
+              ))}
+              {releaseDate && (
+                <span className="inline-flex items-center gap-1.5 text-white/65">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  {releaseDate}
+                </span>
               )}
+              {item.vote_count ? (
+                <span className="text-white/50">{item.vote_count.toLocaleString()} TMDB ratings</span>
+              ) : null}
+            </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/70">
-                {item.vote_average > 0 && (
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-amber-300">
-                    <Star className="h-4 w-4 fill-current" />
-                    {item.vote_average.toFixed(1)}
-                    <span className="font-normal text-white/45">/ 10</span>
-                  </span>
-                )}
-                {runtime && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock3 className="h-4 w-4" /> {runtime}
-                  </span>
-                )}
-                {releaseDate && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays className="h-4 w-4" /> {releaseDate}
-                  </span>
-                )}
-                {item.vote_count ? <span>{item.vote_count.toLocaleString()} TMDB ratings</span> : null}
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {item.genres.filter((genre) => genre !== "Anime").map((genre) => (
-                  <span
-                    key={genre}
-                    className="rounded-full border border-white/15 bg-black/25 px-3 py-1 text-xs text-white/75"
-                  >
-                    {genre}
-                  </span>
-                ))}
-              </div>
-
-              {item.tagline && (
-                <p className="mt-6 text-base italic text-sky-100/80">“{item.tagline}”</p>
-              )}
-              <p className="mt-4 max-w-3xl text-sm leading-7 text-white/75 sm:text-base">
-                {item.overview}
+            {item.tagline && (
+              <p className="mb-3 text-sm font-medium italic text-white/80 sm:text-base">
+                “{item.tagline}”
               </p>
+            )}
+            <p className="max-w-[620px] text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
+              {item.overview}
+            </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={play}
+                className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-7 py-3 text-sm font-bold text-black shadow-lg shadow-black/30 transition hover:scale-[1.02] hover:bg-zinc-200 active:scale-[0.98]"
+              >
+                <Play className="h-4 w-4 fill-current" />
+                {isSeries ? "Watch episode" : "Watch now"}
+              </button>
+              {primaryTrailer && (
                 <button
                   type="button"
-                  onClick={play}
-                  className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-7 py-3 text-sm font-bold text-black shadow-lg shadow-black/30 transition hover:scale-[1.02] hover:bg-zinc-200 active:scale-[0.98]"
+                  onClick={() => watchTrailer(primaryTrailer)}
+                  className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
                 >
-                  <Play className="h-4 w-4 fill-current" />
-                  {isSeries ? "Play Episode 1" : "Play Movie"}
+                  <Clapperboard className="h-4 w-4" />
+                  Watch trailer
                 </button>
-                {trailer && (
-                  <button
-                    type="button"
-                    onClick={() => setShowTrailer(true)}
-                    className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
-                  >
-                    <Play className="h-4 w-4 fill-current" />
-                    Watch Trailer
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onToggleWatchlist(item.id, item)}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 bg-black/20 px-5 py-3 text-sm font-semibold text-white/90 transition hover:bg-white/10"
-                >
-                  {isWatchlisted ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-                  {isWatchlisted ? "In Watchlist" : "Add to Watchlist"}
-                </button>
-              </div>
+              )}
+              <button
+                type="button"
+                onClick={() => onToggleWatchlist(item.id, item)}
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-black/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+              >
+                {isWatchlisted ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+                {isWatchlisted ? "In Watchlist" : "Add to Watchlist"}
+              </button>
             </div>
           </div>
+
+          {(directors.length > 0 || (item.cast?.length || 0) > 0) && (
+            <div className="hidden max-w-[300px] shrink-0 pb-2 text-right text-xs leading-6 text-white/75 xl:block">
+              {item.cast && item.cast.length > 0 && (
+                <p>
+                  <span className="text-white/45">Starring </span>
+                  {item.cast.slice(0, 3).map((person) => person.name).join(", ")}
+                </p>
+              )}
+              {directors.length > 0 && (
+                <p>
+                  <span className="text-white/45">Director </span>
+                  {directors.slice(0, 2).join(", ")}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1440px] space-y-16 px-5 pb-20 pt-12 sm:px-8 lg:px-12">
-        {/* Trailer */}
+      <div className="mx-auto max-w-[1600px] space-y-16 px-5 pb-24 pt-10 sm:px-10 lg:px-16">
+        {/* Apple TV-style trailer rail */}
         <section ref={trailerRef} className="scroll-mt-24">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">Watch</p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Trailer</h2>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">Preview</p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Trailers</h2>
             </div>
-            {trailer && <span className="text-xs text-white/45">Source: TMDB · YouTube</span>}
+            {videos.length > 0 && (
+              <span className="text-xs text-white/45">{videos.length} videos from TMDB</span>
+            )}
           </div>
 
-          {trailer ? (
-            showTrailer ? (
-              <div className="aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}?autoplay=1&rel=0`}
-                  title={`${item.title} — ${trailer.name}`}
-                  className="h-full w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowTrailer(true)}
-                className="group relative block aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-[#111820] text-left shadow-2xl"
-                aria-label={`Play trailer for ${item.title}`}
-              >
-                <img
-                  src={`https://img.youtube.com/vi/${encodeURIComponent(trailer.key)}/maxresdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-[1.02] group-hover:opacity-85"
-                  onError={(event) => {
-                    event.currentTarget.src = `https://img.youtube.com/vi/${encodeURIComponent(trailer.key)}/hqdefault.jpg`;
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/15" />
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-black shadow-xl transition group-hover:scale-110">
-                    <Play className="ml-1 h-7 w-7 fill-current" />
-                  </span>
-                </span>
-                <span className="absolute bottom-5 left-6 right-6">
-                  <span className="block text-lg font-bold text-white sm:text-2xl">{trailer.name}</span>
-                  <span className="mt-1 block text-sm text-white/65">{trailer.official ? "Official " : ""}{trailer.type} · YouTube</span>
-                </span>
-              </button>
-            )
+          {activeTrailer && (
+            <div className="mb-6 aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeTrailer.key)}?autoplay=1&rel=0`}
+                title={`${item.title} — ${activeTrailer.name}`}
+                className="h-full w-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+          )}
+
+          {videos.length > 0 ? (
+            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none">
+              {videos.slice(0, 10).map((video) => (
+                <button
+                  key={video.id}
+                  type="button"
+                  onClick={() => setActiveTrailer(video)}
+                  className={
+                    "group relative w-[260px] shrink-0 overflow-hidden rounded-xl border text-left transition sm:w-[320px] " +
+                    (activeTrailer?.id === video.id
+                      ? "border-sky-300"
+                      : "border-white/10 hover:border-white/30")
+                  }
+                >
+                  <div className="relative aspect-video bg-[#111820]">
+                    <img
+                      src={getYoutubeThumbnail(video)}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/15">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-black shadow-xl transition group-hover:scale-110">
+                        <Play className="ml-0.5 h-5 w-5 fill-current" />
+                      </span>
+                    </span>
+                  </div>
+                  <div className="bg-[#0c1118] p-3">
+                    <p className="line-clamp-1 text-sm font-semibold text-white">{video.name}</p>
+                    <p className="mt-1 text-xs text-white/45">
+                      {video.official ? "Official · " : ""}{video.type}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
           ) : (
-            <div className="flex aspect-video max-h-[420px] items-center justify-center rounded-2xl border border-white/10 bg-[#0c1118] px-6 text-center text-sm text-white/45">
-              TMDB’da hozircha treyler mavjud emas.
+            <div className="rounded-xl border border-white/10 bg-[#0c1118] px-5 py-8 text-sm text-white/45">
+              TMDB’da hozircha treyler videosi kiritilmagan.
             </div>
           )}
         </section>
 
-        {/* Cast */}
-        {item.cast && item.cast.length > 0 && (
-          <section>
-            <div className="mb-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">People</p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Top billed cast</h2>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
-              {item.cast.slice(0, 16).map((person) => (
-                <div key={person.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#0c1118]">
-                  {person.profile_path ? (
-                    <img src={person.profile_path} alt={person.name} loading="lazy" className="aspect-[4/5] w-full object-cover object-top" />
-                  ) : (
-                    <div className="flex aspect-[4/5] items-center justify-center bg-white/[0.04] text-3xl font-semibold text-white/35">
-                      {person.name.charAt(0)}
-                    </div>
-                  )}
-                  <div className="p-3">
-                    <p className="line-clamp-1 text-sm font-semibold text-white">{person.name}</p>
-                    {person.character && <p className="mt-1 line-clamp-2 text-xs text-white/45">{person.character}</p>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* TMDB information */}
-        <section>
-          <div className="mb-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">The Movie Database</p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Movie information</h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-white/50">
-              Film haqidagi ma’lumotlar TMDB bazasidan olinadi va yangilanadi.
+        {/* Synopsis and top-billed cast */}
+        <section className="grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.8fr)]">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">Story</p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">About {item.title}</h2>
+            <p className="mt-4 max-w-4xl text-sm leading-7 text-white/70 sm:text-base">
+              {item.overview || "No synopsis is available on TMDB."}
             </p>
-          </div>
-
-          {metadata.length > 0 && (
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3 lg:grid-cols-4">
-              {metadata.map((entry) => (
-                <div key={entry.label} className="min-h-[94px] bg-[#0b1017] p-4 sm:p-5">
-                  <p className="text-xs font-medium text-white/40">{entry.label}</p>
-                  <p className="mt-2 break-words text-sm font-semibold text-white/90">{entry.value}</p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
-            <div className="space-y-5 rounded-2xl border border-white/10 bg-[#0b1017] p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Globe2 className="h-4 w-4 text-sky-300" /> Production & languages
-              </div>
-              {item.production_companies && item.production_companies.length > 0 && (
-                <div>
-                  <p className="mb-2 text-xs text-white/40">Production companies</p>
-                  <p className="text-sm leading-6 text-white/80">{item.production_companies.join(" · ")}</p>
-                </div>
-              )}
-              {item.networks && item.networks.length > 0 && (
-                <div>
-                  <p className="mb-2 text-xs text-white/40">Networks</p>
-                  <p className="text-sm leading-6 text-white/80">{item.networks.join(" · ")}</p>
-                </div>
-              )}
-              {item.production_countries && item.production_countries.length > 0 && (
-                <div>
-                  <p className="mb-2 text-xs text-white/40">Countries</p>
-                  <p className="text-sm leading-6 text-white/80">{item.production_countries.join(" · ")}</p>
-                </div>
-              )}
-              {item.spoken_languages && item.spoken_languages.length > 0 && (
-                <div>
-                  <p className="mb-2 text-xs text-white/40">Spoken languages</p>
-                  <p className="text-sm leading-6 text-white/80">{item.spoken_languages.join(" · ")}</p>
-                </div>
-              )}
-              {(!item.production_companies?.length && !item.networks?.length && !item.production_countries?.length && !item.spoken_languages?.length) && (
-                <p className="text-sm text-white/45">No production details are listed on TMDB yet.</p>
-              )}
-            </div>
-
-            <div className="space-y-5 rounded-2xl border border-white/10 bg-[#0b1017] p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Tag className="h-4 w-4 text-sky-300" /> Keywords
-              </div>
-              {item.keywords && item.keywords.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
-                  {item.keywords.map((keyword) => (
-                    <span key={keyword} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/65">
-                      {keyword}
-                    </span>
+            {item.cast && item.cast.length > 0 && (
+              <div className="mt-10">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">People</p>
+                <h3 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Starring</h3>
+                <div className="mt-5 flex gap-4 overflow-x-auto pb-4 scrollbar-none">
+                  {item.cast.slice(0, 16).map((person) => (
+                    <div key={person.id} className="w-[132px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#0c1118]">
+                      {person.profile_path ? (
+                        <img src={person.profile_path} alt={person.name} loading="lazy" className="aspect-[2/3] w-full object-cover object-top" />
+                      ) : (
+                        <div className="flex aspect-[2/3] items-center justify-center bg-white/[0.04] text-3xl font-semibold text-white/35">
+                          {person.name.charAt(0)}
+                        </div>
+                      )}
+                      <div className="p-3">
+                        <p className="line-clamp-2 text-sm font-semibold text-white">{person.name}</p>
+                        {person.character && <p className="mt-1 line-clamp-2 text-xs text-white/45">{person.character}</p>}
+                      </div>
+                    </div>
                   ))}
                 </div>
-              ) : (
-                <p className="text-sm text-white/45">TMDB’da kalit so‘zlar kiritilmagan.</p>
-              )}
-            </div>
-          </div>
-
-          {item.crew && item.crew.length > 0 && (
-            <div className="mt-5 rounded-2xl border border-white/10 bg-[#0b1017] p-5 sm:p-6">
-              <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
-                <Tv className="h-4 w-4 text-sky-300" /> Filmmakers
               </div>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            )}
+            {item.crew && item.crew.length > 0 && (
+              <div className="mt-7 grid grid-cols-2 gap-5 sm:grid-cols-3">
                 {item.crew.map((person, index) => (
                   <div key={`${person.id}-${person.job}-${index}`}>
                     <p className="text-sm font-semibold text-white/85">{person.name}</p>
@@ -401,21 +359,96 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-white/35">
-            <span>TMDB ID: {item.id}</span>
-            <a
-              href={`https://www.themoviedb.org/${isSeries ? "tv" : "movie"}/${item.id}`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-sky-300 transition hover:text-sky-200"
-            >
-              View on TMDB ↗
-            </a>
+            )}
           </div>
+
+          <aside className="space-y-6">
+            <div className="rounded-2xl border border-white/10 bg-[#0b1017] p-5 sm:p-6">
+              <div className="mb-5 flex items-center gap-2 text-sm font-semibold text-white">
+                <Clapperboard className="h-4 w-4 text-sky-300" />
+                TMDB information
+              </div>
+              <dl className="grid grid-cols-2 gap-x-5 gap-y-5 text-sm">
+                {metadata.map((entry) => (
+                  <div key={entry.label}>
+                    <dt className="text-xs text-white/40">{entry.label}</dt>
+                    <dd className="mt-1 break-words font-medium text-white/85">{entry.value}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt className="text-xs text-white/40">TMDB rating</dt>
+                  <dd className="mt-1 inline-flex items-center gap-1.5 font-semibold text-amber-300">
+                    <Star className="h-3.5 w-3.5 fill-current" />
+                    {item.vote_average.toFixed(1)} / 10
+                    <span className="font-normal text-white/35">({(item.vote_count || 0).toLocaleString()})</span>
+                  </dd>
+                </div>
+              </dl>
+              {item.homepage && (
+                <a href={item.homepage} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-sky-300 hover:text-sky-200">
+                  Official website <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-[#0b1017] p-5 sm:p-6">
+              <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
+                <Globe2 className="h-4 w-4 text-sky-300" />
+                Production & languages
+              </div>
+              <div className="space-y-4 text-sm">
+                {item.production_companies && item.production_companies.length > 0 && (
+                  <div><p className="text-xs text-white/40">Production companies</p><p className="mt-1 text-white/80">{item.production_companies.join(" · ")}</p></div>
+                )}
+                {item.production_countries && item.production_countries.length > 0 && (
+                  <div><p className="text-xs text-white/40">Countries</p><p className="mt-1 text-white/80">{item.production_countries.join(" · ")}</p></div>
+                )}
+                {item.spoken_languages && item.spoken_languages.length > 0 && (
+                  <div><p className="text-xs text-white/40">Spoken languages</p><p className="mt-1 text-white/80">{item.spoken_languages.join(" · ")}</p></div>
+                )}
+                {item.networks && item.networks.length > 0 && (
+                  <div><p className="text-xs text-white/40">Networks</p><p className="mt-1 text-white/80">{item.networks.join(" · ")}</p></div>
+                )}
+                {!item.production_companies?.length && !item.production_countries?.length && !item.spoken_languages?.length && !item.networks?.length && (
+                  <p className="text-sm text-white/45">No production details are listed on TMDB yet.</p>
+                )}
+              </div>
+            </div>
+
+            {item.keywords && item.keywords.length > 0 && (
+              <div className="rounded-2xl border border-white/10 bg-[#0b1017] p-5 sm:p-6">
+                <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
+                  <Tag className="h-4 w-4 text-sky-300" /> Keywords
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {item.keywords.slice(0, 24).map((keyword) => (
+                    <span key={keyword} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/65">
+                      {keyword}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {item.imdb_id && (
+              <a href={`https://www.imdb.com/title/${item.imdb_id}/`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs font-semibold text-white/55 hover:text-white">
+                IMDb <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+          </aside>
         </section>
+
+        {/* Full metadata footer */}
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/35">
+          <span>TMDB ID: {item.id}</span>
+          <a
+            href={`https://www.themoviedb.org/${isSeries ? "tv" : "movie"}/${item.id}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sky-300 transition hover:text-sky-200"
+          >
+            View on TMDB <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </footer>
       </div>
     </div>
   );
