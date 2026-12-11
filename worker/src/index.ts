@@ -1509,8 +1509,8 @@ export default {
       const fetchTmdb = async (entity: "movie" | "tv") => {
         const ep =
           entity === "tv"
-            ? `https://api.themoviedb.org/3/tv/${id}?api_key=${tmdbKey}&append_to_response=seasons,videos,credits,keywords,content_ratings`
-            : `https://api.themoviedb.org/3/movie/${id}?api_key=${tmdbKey}&append_to_response=videos,credits,keywords,release_dates`;
+            ? `https://api.themoviedb.org/3/tv/${id}?api_key=${tmdbKey}&append_to_response=seasons,videos,credits,keywords,content_ratings,images`
+            : `https://api.themoviedb.org/3/movie/${id}?api_key=${tmdbKey}&append_to_response=videos,credits,keywords,release_dates,images`;
         const res = await fetch(ep, {
           signal: AbortSignal.timeout(8000),
           cf: { cacheTtl: 86400, cacheEverything: true },
@@ -1624,6 +1624,15 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         r.content_ratings?.results?.find((entry: any) => entry.iso_3166_1 === "US")?.rating ||
         releaseEntries.find((entry: any) => entry.certification)?.certification ||
         undefined;
+      const titleLogos = Array.isArray(r.images?.logos) ? r.images.logos : [];
+      const chosenLogo =
+        titleLogos.find((logo: any) => logo.iso_639_1 === "en") ||
+        titleLogos.find((logo: any) => logo.iso_639_1 === null) ||
+        titleLogos[0];
+      const logoPath =
+        typeof chosenLogo?.file_path === "string" && chosenLogo.file_path.startsWith("/")
+          ? "https://image.tmdb.org/t/p/w500" + chosenLogo.file_path
+          : undefined;
       const videos = (Array.isArray(r.videos?.results) ? r.videos.results : [])
         .filter((video: any) => video.site === "YouTube" && video.key)
         .sort((left: any, right: any) =>
@@ -1683,6 +1692,7 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         backdrop_path: r.backdrop_path
           ? `https://image.tmdb.org/t/p/original${r.backdrop_path}`
           : `https://image.tmdb.org/t/p/w500${r.poster_path}`,
+        logo_path: logoPath,
         vote_average: Math.round((r.vote_average || 0) * 10) / 10,
         vote_count: r.vote_count || 0,
         release_date: r.release_date || r.first_air_date || "",
