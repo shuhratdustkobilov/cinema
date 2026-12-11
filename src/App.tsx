@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Navbar, type NavCategory } from "./components/Navbar.tsx";
 import { HeroBanner } from "./components/HeroBanner.tsx";
 import { MediaRow } from "./components/MediaRow.tsx";
-import { TrendingArtRow } from "./components/TrendingArtRow.tsx";
 import { saveWatchHistory } from "./services/watchHistory.ts";
 import { MediaGrid } from "./components/MediaGrid.tsx";
 import { ContinueWatchingPage } from "./components/ContinueWatchingPage.tsx";
@@ -630,14 +629,7 @@ export function App() {
                   />
                 ))}
 
-                {!customShelfKeys.has("trendingArt") && (
-                  <TrendingArtRow
-                    onPlay={handlePlayMedia}
-                    onSelectItem={handleOpenDetails}
-                    watchlistIds={watchlistIds}
-                    onToggleWatchlist={handleToggleWatchlist}
-                  />
-                )}
+
                 {!customShelfKeys.has("topMovies") && (
                 <MediaRow
                   title="Top 10 Movies"
