@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Search, X, Menu, Bookmark, UserRound } from "lucide-react";
+import { Search, X, Menu, Bookmark, UserRound, LogOut } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
+import {
+  getCurrentAccount,
+  loginAccount,
+  logoutAccount,
+  registerAccount,
+  type ShuhartAccount,
+} from "../services/accountAuth.ts";
 
 export type NavCategory = "all" | MediaType | "watchlist" | "continue";
 
@@ -21,8 +28,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery));
   const [signInOpen, setSignInOpen] = useState(false);
-  const [signInEmail, setSignInEmail] = useState("");
-  const [pendingSignInPath, setPendingSignInPath] = useState("/watch/sign-in");
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [pendingSignInPath, setPendingSignInPath] = useState<string | null>(null);
+  const [account, setAccount] = useState<ShuhartAccount | null>(null);
 
   const categories: {
     id: NavCategory;
@@ -35,6 +47,15 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: "anime", label: "Anime", href: "/anime" },
   ];
 
+  useEffect(() => {
+    let active = true;
+    void getCurrentAccount().then((current) => {
+      if (active) setAccount(current);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const handleOpenSignIn = (event: Event) => {
@@ -43,32 +64,90 @@ export const Navbar: React.FC<NavbarProps> = ({
       setPendingSignInPath(
         typeof nextPath === "string" && nextPath.startsWith("/watch/")
           ? nextPath
-          : "/watch/sign-in",
+          : null,
       );
-      setSignInEmail("");
+      setAuthMode("login");
+      setUsername("");
+      setPassword("");
+      setAuthError("");
       setSignInOpen(true);
     };
 
+    const handleAccountUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<{ user?: ShuhartAccount }>).detail;
+      if (detail?.user) setAccount(detail.user);
+    };
+
     window.addEventListener("shuhart:open-sign-in", handleOpenSignIn);
-    return () => window.removeEventListener("shuhart:open-sign-in", handleOpenSignIn);
+    window.addEventListener("shuhart:account-updated", handleAccountUpdated);
+    return () => {
+      window.removeEventListener("shuhart:open-sign-in", handleOpenSignIn);
+      window.removeEventListener("shuhart:account-updated", handleAccountUpdated);
+    };
   }, []);
 
   useEffect(() => {
     if (!signInOpen) return;
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSignInOpen(false);
+      if (event.key === "Escape" && !authBusy) setSignInOpen(false);
     };
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
-  }, [signInOpen]);
+  }, [signInOpen, authBusy]);
 
-  const continueWithEmail = (event: React.FormEvent<HTMLFormElement>) => {
+  const openSignIn = () => {
+    setPendingSignInPath(null);
+    setAuthMode("login");
+    setUsername("");
+    setPassword("");
+    setAuthError("");
+    setSignInOpen(true);
+  };
+
+  const handleAuthSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!signInEmail.trim()) return;
+    if (authBusy) return;
+    setAuthBusy(true);
+    setAuthError("");
 
-    // The protected path starts Cloudflare Access' official OTP flow.
-    // Access handles code delivery and verification; no local credentials are stored.
-    window.location.assign(pendingSignInPath);
+    try {
+      const signedInAccount =
+        authMode === "register"
+          ? await registerAccount(username, password)
+          : await loginAccount(username, password);
+
+      setAccount(signedInAccount);
+      setPassword("");
+      setSignInOpen(false);
+      window.dispatchEvent(
+        new CustomEvent("shuhart:account-updated", {
+          detail: { user: signedInAccount },
+        }),
+      );
+
+      if (pendingSignInPath) {
+        window.location.assign(pendingSignInPath);
+      }
+      setPendingSignInPath(null);
+    } catch (error) {
+      setAuthError(
+        error instanceof Error
+          ? error.message
+          : "Kirish amalga oshmadi. Qayta urinib ko‘ring.",
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await logoutAccount();
+      setAccount(null);
+      window.dispatchEvent(new Event("shuhart:account-logged-out"));
+    } catch (error) {
+      console.error("SHUHART sign out failed:", error);
+    }
   };
 
   const selectCategory = (cat: NavCategory) => {
@@ -80,192 +159,212 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-    <header className="sticky top-0 z-40 h-14 border-b border-white/[0.10] bg-[#000000] backdrop-blur-xl sm:h-[60px]">
-      <div className="shuhart-content-shell relative flex h-full items-center gap-6">
-        <a
-          href="/"
-          onClick={(event) => {
-            if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-              event.preventDefault();
-              selectCategory("all");
-            }
-          }}
-          className="flex h-10 w-auto shrink-0 items-center gap-2 whitespace-nowrap text-white/80 no-underline transition-colors hover:text-white select-none"
-          style={{
-            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
-            fontSize: "13px",
-            fontWeight: 500,
-            letterSpacing: "-0.015em",
-          }}
-          aria-label="ART TV Home"
-          title="ART TV"
-        >
-          <img src="/art-tv-mark.svg" alt="" aria-hidden="true" className="h-[29px] w-[36px] shrink-0 object-contain" />
-          <span>TV</span>
-        </a>
+      <header className="sticky top-0 z-40 h-14 border-b border-white/[0.10] bg-[#000000] backdrop-blur-xl sm:h-[60px]">
+        <div className="shuhart-content-shell relative flex h-full items-center gap-6">
+          <a
+            href="/"
+            onClick={(event) => {
+              if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                event.preventDefault();
+                selectCategory("all");
+              }
+            }}
+            className="flex h-10 w-auto shrink-0 items-center gap-2 whitespace-nowrap text-white/80 no-underline transition-colors hover:text-white select-none"
+            style={{
+              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+              fontSize: "13px",
+              fontWeight: 500,
+              letterSpacing: "-0.015em",
+            }}
+            aria-label="ART TV Home"
+            title="ART TV"
+          >
+            <img src="/art-tv-mark.svg" alt="" aria-hidden="true" className="h-[29px] w-[36px] shrink-0 object-contain" />
+            <span>TV</span>
+          </a>
 
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex" aria-label="Main Navigation">
-          {categories.map((cat) => {
-            const active = currentCategory === cat.id && !searchQuery;
-            return (
-              <a
-                key={cat.id}
-                href={cat.href}
-                onClick={(event) => {
-                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-                    event.preventDefault();
-                    selectCategory(cat.id);
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex" aria-label="Main Navigation">
+            {categories.map((cat) => {
+              const active = currentCategory === cat.id && !searchQuery;
+              return (
+                <a
+                  key={cat.id}
+                  href={cat.href}
+                  onClick={(event) => {
+                    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                      event.preventDefault();
+                      selectCategory(cat.id);
+                    }
+                  }}
+                  className={
+                    "rounded-lg px-3.5 py-2 text-[14px] font-semibold no-underline transition-colors lg:px-4 " +
+                    (active
+                      ? "bg-white/[0.14] text-white shadow-inner shadow-white/[0.04]"
+                      : "text-white/75 hover:bg-white/[0.08] hover:text-white")
                   }
-                }}
-                className={
-                  "rounded-lg px-3.5 py-2 text-[14px] font-semibold no-underline transition-colors lg:px-4 " +
-                  (active
-                    ? "bg-white/[0.14] text-white shadow-inner shadow-white/[0.04]"
-                    : "text-white/75 hover:bg-white/[0.08] hover:text-white")
-                }
-                aria-current={active ? "page" : undefined}
-              >
-                {cat.label}
-              </a>
-            );
-          })}
-        </nav>
+                  aria-current={active ? "page" : undefined}
+                >
+                  {cat.label}
+                </a>
+              );
+            })}
+          </nav>
 
-        <div className="ml-auto flex items-center">
-          {searchOpen ? (
-            <div className="flex w-52 items-center gap-2 border-b border-white/35 py-1.5 sm:w-64 lg:w-72">
-              <Search className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
-              <input
-                autoFocus
-                type="search"
-                placeholder="Search movies, shows, anime"
-                value={searchQuery}
-                onChange={(event) => onSearchChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
+          <div className="ml-auto flex items-center">
+            {searchOpen ? (
+              <div className="flex w-52 items-center gap-2 border-b border-white/35 py-1.5 sm:w-64 lg:w-72">
+                <Search className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
+                <input
+                  autoFocus
+                  type="search"
+                  placeholder="Search movies, shows, anime"
+                  value={searchQuery}
+                  onChange={(event) => onSearchChange(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      onSearchChange("");
+                      setSearchOpen(false);
+                    }
+                  }}
+                  className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/45"
+                  aria-label="Search movies, shows and anime"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
                     onSearchChange("");
                     setSearchOpen(false);
-                  }
-                }}
-                className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/45"
-                aria-label="Search movies, shows and anime"
-              />
+                  }}
+                  className="rounded-full p-1 text-white/70 transition hover:bg-white/[0.08] hover:text-white"
+                  aria-label="Close search"
+                  title="Close search"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
-                onClick={() => {
-                  onSearchChange("");
-                  setSearchOpen(false);
-                }}
-                className="rounded-full p-1 text-white/70 transition hover:bg-white/[0.08] hover:text-white"
-                aria-label="Close search"
-                title="Close search"
+                onClick={() => setSearchOpen(true)}
+                className="rounded-full p-2 text-white transition hover:bg-white/[0.08]"
+                aria-label="Open search"
+                title="Search"
               >
-                <X className="h-4 w-4" />
+                <Search className="h-5 w-5" />
               </button>
-            </div>
-          ) : (
+            )}
+
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
-              className="rounded-full p-2 text-white transition hover:bg-white/[0.08]"
-              aria-label="Open search"
-              title="Search"
+              onClick={() => selectCategory("continue")}
+              className={
+                "ml-1 rounded-full p-2 transition hover:bg-white/[0.08] " +
+                (currentCategory === "continue" ? "text-white bg-white/[0.14]" : "text-white/75 hover:text-white")
+              }
+              aria-label="Continue Watching"
+              title="Continue Watching"
+              aria-current={currentCategory === "continue" ? "page" : undefined}
             >
-              <Search className="h-5 w-5" />
+              <Bookmark className="h-5 w-5" />
             </button>
-          )}
 
-          <button
-            type="button"
-            onClick={() => selectCategory("continue")}
-            className={
-              "ml-1 rounded-full p-2 transition hover:bg-white/[0.08] " +
-              (currentCategory === "continue" ? "text-white bg-white/[0.14]" : "text-white/75 hover:text-white")
-            }
-            aria-label="Continue Watching"
-            title="Continue Watching"
-            aria-current={currentCategory === "continue" ? "page" : undefined}
-          >
-            <Bookmark className="h-5 w-5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setPendingSignInPath("/watch/sign-in");
-              setSignInEmail("");
-              setSignInOpen(true);
-            }}
-            className="ml-3 inline-flex h-9 items-center gap-1.5 rounded-md bg-[#007AFF] px-3.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1685ff] active:bg-[#0066cc]"
-            aria-label="Sign In"
-            title="Sign In with email"
-          >
-            <UserRound className="h-4 w-4" aria-hidden="true" />
-            <span>Sign In</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            className="ml-2 rounded-lg p-2 text-white transition hover:bg-white/[0.08] md:hidden"
-            aria-label="Toggle menu"
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
-
-
-      {mobileMenuOpen && (
-        <nav
-          className="space-y-1 border-b border-white/[0.10] bg-[#000000] px-4 py-3 shadow-xl md:hidden"
-          aria-label="Mobile Navigation"
-        >
-          {categories.map((cat) => {
-            const active = currentCategory === cat.id && !searchQuery;
-            return (
-              <a
-                key={cat.id}
-                href={cat.href}
-                onClick={(event) => {
-                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-                    event.preventDefault();
-                    selectCategory(cat.id);
-                  }
-                }}
-                className={
-                  "block rounded-lg px-4 py-3 text-sm font-semibold no-underline transition-colors " +
-                  (active
-                    ? "bg-white/[0.14] text-white"
-                    : "text-white/75 hover:bg-white/[0.08] hover:text-white")
-                }
-                aria-current={active ? "page" : undefined}
+            {account ? (
+              <div className="ml-3 flex items-center gap-2">
+                <span className="hidden max-w-[120px] truncate text-[13px] font-medium text-white/85 sm:block">
+                  {account.username}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/20 px-3 text-[13px] font-semibold text-white transition hover:bg-white/10"
+                  title="Sign Out"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={openSignIn}
+                className="ml-3 inline-flex h-9 items-center gap-1.5 rounded-md bg-[#007AFF] px-3.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1685ff] active:bg-[#0066cc]"
+                aria-label="Sign In"
+                title="Sign In"
               >
-                {cat.label}
-              </a>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => selectCategory("continue")}
-            className={
-              "flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors " +
-              (currentCategory === "continue" ? "bg-white/[0.14] text-white" : "text-white/75 hover:bg-white/[0.08] hover:text-white")
-            }
+                <UserRound className="h-4 w-4" aria-hidden="true" />
+                <span>Sign In</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="ml-2 rounded-lg p-2 text-white transition hover:bg-white/[0.08] md:hidden"
+              aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <nav
+            className="space-y-1 border-b border-white/[0.10] bg-[#000000] px-4 py-3 shadow-xl md:hidden"
+            aria-label="Mobile Navigation"
           >
-            <Bookmark className="h-4 w-4" />
-            Continue Watching
-          </button>
-        </nav>
-      )}
-    </header>
+            {categories.map((cat) => {
+              const active = currentCategory === cat.id && !searchQuery;
+              return (
+                <a
+                  key={cat.id}
+                  href={cat.href}
+                  onClick={(event) => {
+                    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                      event.preventDefault();
+                      selectCategory(cat.id);
+                    }
+                  }}
+                  className={
+                    "block rounded-lg px-4 py-3 text-sm font-semibold no-underline transition-colors " +
+                    (active
+                      ? "bg-white/[0.14] text-white"
+                      : "text-white/75 hover:bg-white/[0.08] hover:text-white")
+                  }
+                  aria-current={active ? "page" : undefined}
+                >
+                  {cat.label}
+                </a>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => selectCategory("continue")}
+              className={
+                "flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors " +
+                (currentCategory === "continue" ? "bg-white/[0.14] text-white" : "text-white/75 hover:bg-white/[0.08] hover:text-white")
+              }
+            >
+              <Bookmark className="h-4 w-4" />
+              Continue Watching
+            </button>
+            {account && (
+              <div className="flex items-center justify-between px-4 py-3 text-sm text-white/80">
+                <span>{account.username}</span>
+                <button type="button" onClick={() => void handleSignOut()} className="font-semibold">
+                  Sign Out
+                </button>
+              </div>
+            )}
+          </nav>
+        )}
+      </header>
 
       {signInOpen && createPortal((
         <div
           className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/65 px-4 py-8 backdrop-blur-[5px]"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSignInOpen(false);
+            if (event.target === event.currentTarget && !authBusy) setSignInOpen(false);
           }}
         >
           <section
@@ -276,7 +375,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <button
               type="button"
-              onClick={() => setSignInOpen(false)}
+              onClick={() => !authBusy && setSignInOpen(false)}
               className="absolute left-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-[#f0f0f2] text-[#68686d] transition hover:bg-[#e5e5e8] hover:text-black"
               aria-label="Close sign in"
               title="Close"
@@ -291,42 +390,87 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="mx-auto mb-2 h-[62px] w-[78px] object-contain"
               />
 
-            <h2
-              id="shuhart-sign-in-title"
-              className="text-[25px] font-semibold tracking-[-0.035em] text-[#1d1d1f] sm:text-[29px]"
-            >
-              Continue with Email Address
-            </h2>
-            <p className="mx-auto mt-2 max-w-full text-[15px] leading-6 text-[#77777d] sm:text-base">
-              Sign in to SHUHART with your email address. We’ll verify it with a secure one-time code.
-            </p>
-
-            <form
-              onSubmit={continueWithEmail}
-              className="mx-auto mt-4 flex w-full max-w-none flex-col gap-3"
-            >
-              <label className="sr-only" htmlFor="shuhart-sign-in-email">
-                Email address
-              </label>
-              <input
-                id="shuhart-sign-in-email"
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                required
-                autoFocus
-                placeholder="Email address"
-                value={signInEmail}
-                onChange={(event) => setSignInEmail(event.target.value)}
-                className="h-[50px] w-full rounded-[10px] border border-[#b9b9bf] bg-white px-4 text-[15px] text-[#1d1d1f] outline-none transition placeholder:text-[#8b8b91] focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/15"
-              />
-              <button
-                type="submit"
-                className="mt-10 h-[48px] w-full max-w-[342px] self-center rounded-[9px] bg-[#007aff] text-[15px] font-semibold text-white transition hover:bg-[#1685ff] active:bg-[#0066cc]"
+              <h2
+                id="shuhart-sign-in-title"
+                className="text-[25px] font-semibold tracking-[-0.035em] text-[#1d1d1f] sm:text-[29px]"
               >
-                Continue
-              </button>
-            </form>
+                {authMode === "login" ? "Sign In to SHUHART" : "Create your SHUHART Account"}
+              </h2>
+              <p className="mx-auto mt-2 max-w-full text-[15px] leading-6 text-[#77777d] sm:text-base">
+                {authMode === "login"
+                  ? "Enter your username and password to continue watching."
+                  : "Choose a username and password to create your free account."}
+              </p>
+
+              <div className="mx-auto mt-5 grid w-full grid-cols-2 rounded-lg bg-[#f1f2f4] p-1">
+                <button
+                  type="button"
+                  onClick={() => { setAuthMode("login"); setAuthError(""); }}
+                  className={"rounded-md py-2.5 text-sm font-semibold transition " + (authMode === "login" ? "bg-white text-[#1d1d1f] shadow-sm" : "text-[#77777d]")}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setAuthMode("register"); setAuthError(""); }}
+                  className={"rounded-md py-2.5 text-sm font-semibold transition " + (authMode === "register" ? "bg-white text-[#1d1d1f] shadow-sm" : "text-[#77777d]")}
+                >
+                  Sign Up
+                </button>
+              </div>
+
+              <form
+                onSubmit={handleAuthSubmit}
+                className="mx-auto mt-4 flex w-full max-w-none flex-col gap-3"
+              >
+                <label className="sr-only" htmlFor="shuhart-username">Username</label>
+                <input
+                  id="shuhart-username"
+                  type="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  minLength={3}
+                  maxLength={24}
+                  required
+                  autoFocus
+                  placeholder="Username"
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  className="h-[50px] w-full rounded-[10px] border border-[#b9b9bf] bg-white px-4 text-[15px] text-[#1d1d1f] outline-none transition placeholder:text-[#8b8b91] focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/15"
+                />
+                <label className="sr-only" htmlFor="shuhart-password">Password</label>
+                <input
+                  id="shuhart-password"
+                  type="password"
+                  autoComplete={authMode === "register" ? "new-password" : "current-password"}
+                  minLength={8}
+                  maxLength={128}
+                  required
+                  placeholder="Password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="h-[50px] w-full rounded-[10px] border border-[#b9b9bf] bg-white px-4 text-[15px] text-[#1d1d1f] outline-none transition placeholder:text-[#8b8b91] focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/15"
+                />
+
+                {authError && (
+                  <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-left text-sm text-red-700">
+                    {authError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="mt-5 h-[48px] w-full max-w-[342px] self-center rounded-[9px] bg-[#007aff] text-[15px] font-semibold text-white transition hover:bg-[#1685ff] active:bg-[#0066cc] disabled:cursor-wait disabled:opacity-60"
+                >
+                  {authBusy
+                    ? "Please wait…"
+                    : authMode === "login"
+                      ? "Sign In"
+                      : "Create Account"}
+                </button>
+              </form>
             </div>
           </section>
         </div>
