@@ -12,6 +12,7 @@ export interface Env {
   VITE_TMDB_API_KEY?: string;
   VYLA_API_KEY?: string;
   VYLA_BACKEND_URL?: string;
+  AUTH_DB?: D1Database;
 }
 
 const CORS_HEADERS = {
@@ -55,16 +56,18 @@ function addCorsHeaders(
 interface RateBucket {
   discovery: number[];
   stream: number[];
+  auth: number[];
 }
 const rateLimitMap = new Map<string, RateBucket>();
 const DISCOVERY_LIMIT = 60; // 60 discovery requests/min per IP
 const STREAM_LIMIT = 15; // 15 stream starts/min per IP
+const AUTH_LIMIT = 10; // login/signup attempts per minute per IP
 const WINDOW_MS = 60_000;
 let lastPrune = Date.now();
 
 function checkRateLimit(
   ip: string,
-  type: "discovery" | "stream",
+  type: "discovery" | "stream" | "auth",
 ): { allowed: boolean; retryAfter?: number } {
   const now = Date.now();
   // Prune map every 2 minutes to prevent unbounded memory growth
@@ -73,7 +76,8 @@ function checkRateLimit(
     for (const [key, bucket] of rateLimitMap.entries()) {
       bucket.discovery = bucket.discovery.filter((t) => now - t < WINDOW_MS);
       bucket.stream = bucket.stream.filter((t) => now - t < WINDOW_MS);
-      if (bucket.discovery.length === 0 && bucket.stream.length === 0) {
+      bucket.auth = bucket.auth.filter((t) => now - t < WINDOW_MS);
+      if (bucket.discovery.length === 0 && bucket.stream.length === 0 && bucket.auth.length === 0) {
         rateLimitMap.delete(key);
       }
     }
@@ -81,12 +85,13 @@ function checkRateLimit(
 
   let bucket = rateLimitMap.get(ip);
   if (!bucket) {
-    bucket = { discovery: [], stream: [] };
+    bucket = { discovery: [], stream: [], auth: [] };
     rateLimitMap.set(ip, bucket);
   }
 
   bucket[type] = bucket[type].filter((t) => now - t < WINDOW_MS);
-  const limit = type === "discovery" ? DISCOVERY_LIMIT : STREAM_LIMIT;
+  const limit =
+    type === "discovery" ? DISCOVERY_LIMIT : type === "stream" ? STREAM_LIMIT : AUTH_LIMIT;
 
   if (bucket[type].length >= limit) {
     const oldest = bucket[type][0];
@@ -98,19 +103,253 @@ function checkRateLimit(
   return { allowed: true };
 }
 
-// ─── Stateless Session Token Signing ─────────────────────────────────────────
-const SESSION_SECRET = "vplay_session_secret_edge_2026";
+// ─── SHUHART username/password authentication ────────────────────────────────
+const ACCOUNT_SESSION_COOKIE = "shuhart_session";
+const ACCOUNT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
+const PASSWORD_HASH_ITERATIONS = 600_000;
 
-async function createSessionToken(ip: string): Promise<string> {
-  const ts = Date.now();
-  const data = new TextEncoder().encode(`${ip}:${ts}:${SESSION_SECRET}`);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  const sig = Array.from(new Uint8Array(hashBuffer))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("")
-    .slice(0, 16);
-  return `vplay_${ts}_${sig}`;
+interface AccountRecord {
+  id: string;
+  username: string;
+  password_salt: string;
+  password_hash: string;
 }
+
+interface AuthenticatedAccount {
+  id: string;
+  username: string;
+}
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function fromHex(value: string): Uint8Array {
+  const bytes = new Uint8Array(Math.floor(value.length / 2));
+  for (let i = 0; i < bytes.length; i += 1) {
+    bytes[i] = Number.parseInt(value.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return toHex(new Uint8Array(digest));
+}
+
+async function hashAccountPassword(password: string, salt: Uint8Array): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations: PASSWORD_HASH_ITERATIONS },
+    key,
+    256,
+  );
+  return toHex(new Uint8Array(bits));
+}
+
+function safeEqualHex(left: string, right: string): boolean {
+  const length = Math.max(left.length, right.length);
+  let difference = left.length ^ right.length;
+  for (let i = 0; i < length; i += 1) {
+    difference |= (left.charCodeAt(i) || 0) ^ (right.charCodeAt(i) || 0);
+  }
+  return difference === 0;
+}
+
+function readCookie(request: Request, name: string): string | null {
+  const header = request.headers.get("Cookie") || "";
+  for (const part of header.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0) continue;
+    if (part.slice(0, separator).trim() === name) {
+      return part.slice(separator + 1).trim() || null;
+    }
+  }
+  return null;
+}
+
+function accountCookie(token: string, request: Request, maxAge: number): string {
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  return `${ACCOUNT_SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+async function getAuthenticatedAccount(
+  request: Request,
+  env: Env,
+): Promise<AuthenticatedAccount | null> {
+  if (!env.AUTH_DB) return null;
+  const token = readCookie(request, ACCOUNT_SESSION_COOKIE);
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
+
+  const tokenHash = await sha256Hex(token);
+  const now = Date.now();
+  const record = await env.AUTH_DB.prepare(
+    `SELECT users.id AS id, users.username AS username
+     FROM sessions
+     INNER JOIN users ON users.id = sessions.user_id
+     WHERE sessions.token_hash = ? AND sessions.expires_at > ?
+     LIMIT 1`,
+  ).bind(tokenHash, now).first<AuthenticatedAccount>();
+
+  return record || null;
+}
+
+function authJson(data: Record<string, unknown>, status = 200, headers?: HeadersInit): Response {
+  const responseHeaders = new Headers(headers);
+  responseHeaders.set("Cache-Control", "no-store");
+  responseHeaders.set("Content-Type", "application/json; charset=utf-8");
+  return addCorsHeaders(Response.json(data, { status, headers: responseHeaders }));
+}
+
+function sameOriginMutation(request: Request): boolean {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return false;
+  const fetchSite = request.headers.get("Sec-Fetch-Site");
+  return !fetchSite || fetchSite === "same-origin" || fetchSite === "same-site" || fetchSite === "none";
+}
+
+async function createAccountSession(
+  account: AuthenticatedAccount,
+  request: Request,
+  env: Env,
+): Promise<Response> {
+  if (!env.AUTH_DB) return authJson({ error: "Akkaunt bazasi sozlanmagan." }, 503);
+  const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+  const token = toHex(tokenBytes);
+  const tokenHash = await sha256Hex(token);
+  const now = Date.now();
+  const expiresAt = now + ACCOUNT_SESSION_TTL_SECONDS * 1000;
+
+  await env.AUTH_DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(now).run();
+  await env.AUTH_DB.prepare(
+    "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+  ).bind(tokenHash, account.id, now, expiresAt).run();
+
+  return authJson(
+    { authenticated: true, user: account },
+    200,
+    { "Set-Cookie": accountCookie(token, request, ACCOUNT_SESSION_TTL_SECONDS) },
+  );
+}
+
+async function handleAccountAuth(request: Request, env: Env, clientIp: string): Promise<Response> {
+  const url = new URL(request.url);
+  if (!env.AUTH_DB) {
+    return authJson(
+      { error: "SHUHART akkaunt bazasi hali ulanmagan. Cloudflare D1 sozlamasini yakunlash kerak." },
+      503,
+    );
+  }
+
+  if (url.pathname === "/api/auth/me" && request.method === "GET") {
+    const account = await getAuthenticatedAccount(request, env);
+    return authJson({ authenticated: Boolean(account), user: account });
+  }
+
+  if (url.pathname === "/api/auth/logout" && request.method === "POST") {
+    if (!sameOriginMutation(request)) return authJson({ error: "So‘rov manbasi tasdiqlanmadi." }, 403);
+    const token = readCookie(request, ACCOUNT_SESSION_COOKIE);
+    if (token && /^[a-f0-9]{64}$/.test(token)) {
+      await env.AUTH_DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
+    }
+    return authJson(
+      { authenticated: false },
+      200,
+      { "Set-Cookie": accountCookie("", request, 0) },
+    );
+  }
+
+  const isRegister = url.pathname === "/api/auth/register";
+  const isLogin = url.pathname === "/api/auth/login";
+  if ((!isRegister && !isLogin) || request.method !== "POST") {
+    return authJson({ error: "Auth route not found." }, 404);
+  }
+
+  if (!sameOriginMutation(request)) return authJson({ error: "So‘rov manbasi tasdiqlanmadi." }, 403);
+  const limit = checkRateLimit(clientIp, "auth");
+  if (!limit.allowed) {
+    return authJson(
+      { error: "Juda ko‘p urinish. Bir daqiqadan keyin qayta urinib ko‘ring." },
+      429,
+      { "Retry-After": String(limit.retryAfter || 60) },
+    );
+  }
+
+  let body: { username?: unknown; password?: unknown };
+  try {
+    body = await request.json() as { username?: unknown; password?: unknown };
+  } catch {
+    return authJson({ error: "So‘rov ma’lumotlari noto‘g‘ri." }, 400);
+  }
+
+  const rawUsername = typeof body.username === "string" ? body.username.trim() : "";
+  const username = rawUsername.toLowerCase();
+  const password = typeof body.password === "string" ? body.password : "";
+
+  if (!/^[a-z0-9_.-]{3,24}$/.test(username)) {
+    return authJson({ error: "Username 3–24 belgi bo‘lsin: harf, raqam, nuqta, _ yoki -." }, 400);
+  }
+  if (password.length < 8 || password.length > 128) {
+    return authJson({ error: "Parol 8–128 belgidan iborat bo‘lishi kerak." }, 400);
+  }
+
+  if (isRegister) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const passwordHash = await hashAccountPassword(password, salt);
+    const newAccount: AuthenticatedAccount = { id: crypto.randomUUID(), username };
+    try {
+      await env.AUTH_DB.prepare(
+        "INSERT INTO users (id, username, password_salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+      ).bind(newAccount.id, newAccount.username, toHex(salt), passwordHash, Date.now()).run();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (message.toLowerCase().includes("unique")) {
+        return authJson({ error: "Bu username band. Boshqa username tanlang." }, 409);
+      }
+      throw error;
+    }
+    return createAccountSession(newAccount, request, env);
+  }
+
+  const existingAccount = await env.AUTH_DB.prepare(
+    "SELECT id, username, password_salt, password_hash FROM users WHERE username = ? COLLATE NOCASE LIMIT 1",
+  ).bind(username).first<AccountRecord>();
+
+  // Run the same password KDF even when the username does not exist.
+  const dummySalt = new Uint8Array(16);
+  const passwordHash = await hashAccountPassword(
+    password,
+    existingAccount ? fromHex(existingAccount.password_salt) : dummySalt,
+  );
+  if (!existingAccount || !safeEqualHex(passwordHash, existingAccount.password_hash)) {
+    return authJson({ error: "Username yoki parol noto‘g‘ri." }, 401);
+  }
+
+  return createAccountSession(
+    { id: existingAccount.id, username: existingAccount.username },
+    request,
+    env,
+  );
+}
+
+function isProtectedMediaRequest(url: URL): boolean {
+  return (
+    url.pathname === "/movie" ||
+    url.pathname === "/tv" ||
+    (url.pathname === "/api" && url.searchParams.has("url")) ||
+    url.pathname.startsWith("/api/subtitles") ||
+    url.pathname.startsWith("/api/downloads") ||
+    url.pathname.startsWith("/api/test") ||
+    url.pathname.startsWith("/api/debug")
+  );
+}
+
 
 // ─── Stream Resolution & Verification Caches ─────────────────────────────────
 interface VerifyCacheEntry {
@@ -378,21 +617,19 @@ export default {
       );
     }
 
-    // 2. Authentication: POST /api/auth and POST /api/auth/refresh
-    if (
-      (url.pathname === "/api/auth" || url.pathname === "/api/auth/refresh") &&
-      request.method === "POST"
-    ) {
-      const token = await createSessionToken(clientIp);
-      return addCorsHeaders(
-        Response.json({
-          token,
-          type: "standard",
-          expiresIn: 1800,
-          notice: "For entertainment purposes only",
-        }),
-        { "Cache-Control": "no-store" },
-      );
+    // 2. SHUHART accounts: public catalogue, authenticated playback.
+    if (url.pathname.startsWith("/api/auth/")) {
+      return handleAccountAuth(request, env, clientIp);
+    }
+
+    if (isProtectedMediaRequest(url)) {
+      const account = await getAuthenticatedAccount(request, env);
+      if (!account) {
+        return authJson(
+          { error: "Video ko‘rish uchun avval SHUHART hisobingizga kiring." },
+          401,
+        );
+      }
     }
 
     // 3. Provider Health: GET /api/health
