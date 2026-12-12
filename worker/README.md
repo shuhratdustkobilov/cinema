@@ -37,7 +37,7 @@ Username/password registration requires a Cloudflare D1 database. The Worker exp
 
 1. Create a D1 database named `shuhart-auth` in Cloudflare.
 2. Add the database to `worker/wrangler.jsonc` under `d1_databases` with binding `AUTH_DB`, database name `shuhart-auth`, and the database ID shown by Cloudflare.
-3. Apply the schema from `worker/migrations/0001_auth.sql`:
+3. Apply the initial schema from `worker/migrations/0001_auth.sql` and the email-column migration from `worker/migrations/0002_add_email.sql`:
    ```bash
    cd worker
    npx wrangler d1 migrations apply shuhart-auth --remote
@@ -51,12 +51,12 @@ Username/password registration requires a Cloudflare D1 database. The Worker exp
 The Pages project already forwards API requests to this private Worker using the `VYLA_WORKER` Service Binding. After the Worker and D1 binding are live, remove the old Cloudflare Access path rules for `/watch/*` and `/pcloud`; SHUHART now authenticates those playback routes using its own account session.
 
 Account routes:
-- `POST /api/auth/register` — create a username/password account and start a session.
-- `POST /api/auth/login` — verify credentials and start a session.
+- `POST /api/auth/register` — create an email/username/password account and start a session.
+- `POST /api/auth/login` — verify a username or email plus password and start a session.
 - `GET /api/auth/me` — return the current account.
 - `POST /api/auth/logout` — revoke the current session.
 
-Passwords must be 8–128 characters. Usernames are 3–24 characters and may contain letters, numbers, dots, underscores, and hyphens. Sessions expire after 30 days. The catalogue remains public; stream resolution and video delivery require a valid account session.
+Every new account requires a valid email address, a unique username, and a password. Email addresses and usernames are unique case-insensitively. Login accepts either username or email. Passwords must be 8–128 characters. Usernames are 3–24 characters and may contain letters, numbers, dots, underscores, and hyphens. Email is stored but is not verified by email code in this password-only flow. Sessions expire after 30 days. The catalogue remains public; stream resolution and video delivery require a valid account session.
 
 ## Configuration & Secrets
 
