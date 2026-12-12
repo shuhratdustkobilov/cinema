@@ -12,6 +12,7 @@ interface MediaGridProps {
   genres?: string[];
   selectedGenre?: string;
   onSelectGenre?: (genre: string) => void;
+  posterDensity?: "standard" | "compact";
 }
 
 export const MediaGrid: React.FC<MediaGridProps> = ({
@@ -25,6 +26,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
   genres = [],
   selectedGenre = "All",
   onSelectGenre,
+  posterDensity = "standard",
   isPageHeading = true,
 }: MediaGridProps & { isPageHeading?: boolean }) => {
   return (
@@ -102,7 +104,13 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+        <div
+          className={
+            posterDensity === "compact"
+              ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-9 gap-2.5 sm:gap-3"
+              : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"
+          }
+        >
           {items.map((item) => (
             <MediaCard
               key={`${item.type}-${item.id}`}
