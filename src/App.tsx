@@ -477,8 +477,10 @@ export function App() {
     const s = isSeries ? (season ?? 1) : undefined;
     const e = isSeries ? (episode ?? 1) : undefined;
     saveWatchHistory(item, s, e);
-    setDetailModalItem(null);
-    navigate(buildWatchPath(item.type, item.id, s, e, item.title));
+    // Force a document navigation so Cloudflare Access can intercept /watch/*
+    // before the player route loads. React Router navigation would only update
+    // history inside the already-public catalogue page.
+    window.location.assign(buildWatchPath(item.type, item.id, s, e, item.title));
   };
 
   const handleNavigateEpisode = (newSeason: number, newEpisode: number) => {
