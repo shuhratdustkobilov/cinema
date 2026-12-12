@@ -138,19 +138,31 @@ async function sha256Hex(value: string): Promise<string> {
 }
 
 async function hashAccountPassword(password: string, salt: Uint8Array): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(password),
-    "PBKDF2",
-    false,
-    ["deriveBits"],
-  );
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", salt, iterations: PASSWORD_HASH_ITERATIONS },
-    key,
-    256,
-  );
-  return toHex(new Uint8Array(bits));
+  let key: CryptoKey;
+  try {
+    key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(password),
+      "PBKDF2",
+      false,
+      ["deriveBits"],
+    );
+  } catch (error) {
+    const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    throw new Error(`PBKDF2_IMPORT_FAILED: ${reason}`);
+  }
+
+  try {
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt, iterations: PASSWORD_HASH_ITERATIONS },
+      key,
+      256,
+    );
+    return toHex(new Uint8Array(bits));
+  } catch (error) {
+    const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    throw new Error(`PBKDF2_DERIVE_FAILED (${PASSWORD_HASH_ITERATIONS} iterations): ${reason}`);
+  }
 }
 
 function safeEqualHex(left: string, right: string): boolean {
@@ -696,7 +708,13 @@ export default {
         return await handleAccountAuth(request, env, clientIp);
       } catch (error) {
         const diagnosticId = crypto.randomUUID().slice(0, 8);
-        console.error(`SHUHART auth request failed [${diagnosticId}]:`, error);
+        const errorName = error instanceof Error ? error.name : "UnknownError";
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        const errorStack = error instanceof Error ? error.stack : undefined;
+        console.error(
+          `SHUHART auth request failed [${diagnosticId}] ${errorName}: ${errorMessage}`,
+          errorStack || "",
+        );
         return authJson({
           error: `Autentifikatsiya serverida xatolik yuz berdi. Tekshiruv kodi: ${diagnosticId}`,
         }, 500);
