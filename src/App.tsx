@@ -253,11 +253,14 @@ export function App() {
           item.type === "tv" ||
           Boolean(item.seasons_count) ||
           Boolean(item.seasons?.length);
+        const resolvedSeason = isSeries ? (rawSeason ?? 1) : undefined;
+        const resolvedEpisode = isSeries ? (rawEpisode ?? 1) : undefined;
+        saveWatchHistory(item, resolvedSeason, resolvedEpisode);
         setDetailModalItem(null);
         setActivePlayer({
           item,
-          season: isSeries ? (rawSeason ?? 1) : undefined,
-          episode: isSeries ? (rawEpisode ?? 1) : undefined,
+          season: resolvedSeason,
+          episode: resolvedEpisode,
         });
         return;
       }
@@ -476,11 +479,16 @@ export function App() {
       Boolean(item.seasons_count && item.seasons_count > 0);
     const s = isSeries ? (season ?? 1) : undefined;
     const e = isSeries ? (episode ?? 1) : undefined;
-    saveWatchHistory(item, s, e);
-    // Force a document navigation so Cloudflare Access can intercept /watch/*
-    // before the player route loads. React Router navigation would only update
-    // history inside the already-public catalogue page.
-    window.location.assign(buildWatchPath(item.type, item.id, s, e, item.title));
+    setDetailModalItem(null);
+    // Open the same SHUHART email sign-in modal used by the navbar, then
+    // resume this protected player URL after the email form is continued.
+    window.dispatchEvent(
+      new CustomEvent("shuhart:open-sign-in", {
+        detail: {
+          nextPath: buildWatchPath(item.type, item.id, s, e, item.title),
+        },
+      }),
+    );
   };
 
   const handleNavigateEpisode = (newSeason: number, newEpisode: number) => {
