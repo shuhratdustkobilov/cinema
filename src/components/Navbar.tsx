@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, X, Menu, Bookmark } from "lucide-react";
+import { Search, X, Menu, Bookmark, UserRound } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 
 export type NavCategory = "all" | MediaType | "watchlist" | "continue";
@@ -147,6 +147,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <Bookmark className="h-5 w-5" />
           </button>
+
+          <a
+            href="/watch/sign-in"
+            className="ml-3 inline-flex h-9 items-center gap-1.5 rounded-md bg-[#007AFF] px-3.5 text-[13px] font-semibold text-white no-underline shadow-sm transition hover:bg-[#1685ff] active:bg-[#0066cc]"
+            aria-label="Sign In"
+            title="Sign In with email"
+          >
+            <UserRound className="h-4 w-4" aria-hidden="true" />
+            <span>Sign In</span>
+          </a>
 
           <button
             type="button"
