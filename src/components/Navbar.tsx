@@ -322,7 +322,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               />
               <button
                 type="submit"
-                className="h-[48px] w-full rounded-[9px] bg-[#007aff] text-[15px] font-semibold text-white transition hover:bg-[#1685ff] active:bg-[#0066cc]"
+                className="mt-2 h-[48px] w-full rounded-[9px] bg-[#007aff] text-[15px] font-semibold text-white transition hover:bg-[#1685ff] active:bg-[#0066cc]"
               >
                 Continue
               </button>
