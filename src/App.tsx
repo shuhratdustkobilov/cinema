@@ -216,7 +216,11 @@ export function App() {
     const handleAccountLoggedOut = () => {
       setActivePlayer(null);
       setDetailModalItem(null);
-      if (location.pathname.startsWith("/watch/")) {
+      if (
+        location.pathname.startsWith("/watch/") ||
+        location.pathname === "/watchlist" ||
+        location.pathname === "/continue-watching"
+      ) {
         navigate("/", { replace: true });
       }
     };
@@ -325,10 +329,15 @@ export function App() {
         setCurrentCategory("tv");
       } else if (path === "/anime") {
         setCurrentCategory("anime");
-      } else if (path === "/watchlist") {
-        setCurrentCategory("watchlist");
-      } else if (path === "/continue-watching") {
-        setCurrentCategory("continue");
+      } else if (path === "/watchlist" || path === "/continue-watching") {
+        const currentAccount = await getCurrentAccount();
+        if (cancelled) return;
+        if (!currentAccount) {
+          navigate("/", { replace: true });
+          window.dispatchEvent(new CustomEvent("shuhart:open-sign-in"));
+          return;
+        }
+        setCurrentCategory(path === "/watchlist" ? "watchlist" : "continue");
       } else if (path === "/") {
         setCurrentCategory("all");
       }
