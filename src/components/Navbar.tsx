@@ -262,13 +262,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <X className="h-5 w-5" />
             </button>
 
-            <div className="mx-auto mb-4 flex h-[60px] w-[60px] items-center justify-center overflow-hidden rounded-[15px] bg-[#08090d] shadow-sm">
-              <img
-                src="/art-tv-mark.svg"
-                alt="SHUHART"
-                className="h-10 w-11 object-contain"
-              />
-            </div>
+            <img
+              src="/art-tv-mark-dark.svg"
+              alt="SHUHART"
+              className="mx-auto mb-4 h-[62px] w-[78px] object-contain"
+            />
 
             <h2
               id="shuhart-sign-in-title"
@@ -307,9 +305,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </form>
 
-            <p className="mx-auto mt-5 max-w-[470px] text-[11px] leading-[1.5] text-[#8a8a90]">
-              By continuing, you’ll be taken to Cloudflare’s secure email verification to enter your one-time PIN. No SHUHART password is required.
-            </p>
           </section>
         </div>
       ), document.body)}
