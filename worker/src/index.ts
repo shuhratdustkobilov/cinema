@@ -303,7 +303,7 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
         : "";
   const password = typeof body.password === "string" ? body.password : "";
   const validEmail = (value: string) =>
-    value.length <= 254 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
+    value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
   if (password.length < 8 || password.length > 128) {
     return authJson({ error: "Parol 8–128 belgidan iborat bo‘lishi kerak." }, 400);
