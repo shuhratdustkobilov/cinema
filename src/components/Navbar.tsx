@@ -452,7 +452,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   autoCapitalize="none"
                   spellCheck={false}
                   minLength={3}
-                  maxLength={24}
+                  maxLength={authMode === "login" ? 254 : 24}
                   required
                   autoFocus
                   placeholder={authMode === "login" ? "Username or Email" : "Username"}
