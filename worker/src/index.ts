@@ -240,6 +240,43 @@ async function createAccountSession(
 
 async function handleAccountAuth(request: Request, env: Env, clientIp: string): Promise<Response> {
   const url = new URL(request.url);
+
+  // Public, non-sensitive diagnostic used to verify the live Worker and D1 schema.
+  if (url.pathname === "/api/auth/status" && request.method === "GET") {
+    if (!env.AUTH_DB) {
+      return authJson({
+        worker: "shuhart-auth-v1",
+        authDbBound: false,
+        usersTableReady: false,
+        sessionsTableReady: false,
+        emailColumnReady: false,
+      });
+    }
+
+    try {
+      const [usersInfo, sessionsInfo] = await Promise.all([
+        env.AUTH_DB.prepare("PRAGMA table_info(users)").all<{ name: string }>(),
+        env.AUTH_DB.prepare("PRAGMA table_info(sessions)").all<{ name: string }>(),
+      ]);
+      const usersColumns = new Set((usersInfo.results || []).map((column) => column.name));
+      const sessionsColumns = new Set((sessionsInfo.results || []).map((column) => column.name));
+      return authJson({
+        worker: "shuhart-auth-v1",
+        authDbBound: true,
+        usersTableReady: ["id", "email", "username", "password_salt", "password_hash", "created_at"].every((name) => usersColumns.has(name)),
+        sessionsTableReady: ["token_hash", "user_id", "created_at", "expires_at"].every((name) => sessionsColumns.has(name)),
+        emailColumnReady: usersColumns.has("email"),
+      });
+    } catch (error) {
+      console.error("SHUHART auth status diagnostic failed:", error);
+      return authJson({
+        worker: "shuhart-auth-v1",
+        authDbBound: true,
+        schemaCheckFailed: true,
+      }, 503);
+    }
+  }
+
   if (!env.AUTH_DB) {
     return authJson(
       { error: "SHUHART akkaunt bazasi hali ulanmagan. Cloudflare D1 sozlamasini yakunlash kerak." },
@@ -655,7 +692,15 @@ export default {
 
     // 2. SHUHART accounts: public catalogue, authenticated playback.
     if (url.pathname.startsWith("/api/auth/")) {
-      return handleAccountAuth(request, env, clientIp);
+      try {
+        return await handleAccountAuth(request, env, clientIp);
+      } catch (error) {
+        const diagnosticId = crypto.randomUUID().slice(0, 8);
+        console.error(`SHUHART auth request failed [${diagnosticId}]:`, error);
+        return authJson({
+          error: `Autentifikatsiya serverida xatolik yuz berdi. Tekshiruv kodi: ${diagnosticId}`,
+        }, 500);
+      }
     }
 
     if (isProtectedMediaRequest(url)) {
