@@ -212,6 +212,19 @@ export function App() {
     [mediaList, topMoviesList, topTvList, topAnimeList, animeList, moviesList, tvList, sciFiList, heroItems, customShelves],
   );
 
+  useEffect(() => {
+    const handleAccountLoggedOut = () => {
+      setActivePlayer(null);
+      setDetailModalItem(null);
+      if (location.pathname.startsWith("/watch/")) {
+        navigate("/", { replace: true });
+      }
+    };
+
+    window.addEventListener("shuhart:account-logged-out", handleAccountLoggedOut);
+    return () => window.removeEventListener("shuhart:account-logged-out", handleAccountLoggedOut);
+  }, [location.pathname, navigate]);
+
   // ── URL Synchronization & Deep Linking ─────────────────────────────────────
   useEffect(() => {
     let cancelled = false;
