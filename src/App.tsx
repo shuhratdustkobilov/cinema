@@ -486,6 +486,7 @@ export function App() {
   };
 
   const handleOpenDetails = (item: MediaItem) => {
+    setSearchQuery("");
     const type =
       item.type === "movie" ? "movie" : item.type === "anime" ? "anime" : "tv";
     navigate(buildMediaPath(type, item.id, item.title));
@@ -554,7 +555,7 @@ export function App() {
       />
 
       {/* Catalogue or full TMDB title page */}
-      {detailModalItem ? (
+      {detailModalItem && !searchQuery.trim() ? (
         <MediaDetailsPage
           item={detailModalItem}
           onClose={handleCloseModal}
