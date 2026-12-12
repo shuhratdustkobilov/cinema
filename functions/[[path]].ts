@@ -226,12 +226,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
   const url = new URL(request.url);
 
-  // Serve pCloud video bytes directly to the original MoviPlayer web component.
-  if (url.pathname === "/pcloud") {
-    return handlePCloudRequest(request, url);
-  }
-
-  // Enforce HTTPS in production.
+  // Enforce HTTPS in production before evaluating protected media routes.
   if (
     url.protocol === "http:" &&
     !url.hostname.includes("localhost") &&
@@ -239,6 +234,28 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   ) {
     url.protocol = "https:";
     return Response.redirect(url.toString(), 301);
+  }
+
+  // The MP4 pass-through is protected at the server as well as in the UI.
+  // The session cookie is HttpOnly and checked by the private account Worker.
+  if (url.pathname === "/pcloud") {
+    if (request.method !== "OPTIONS") {
+      const cookie = request.headers.get("Cookie") || "";
+      if (!env.VYLA_WORKER || !cookie) {
+        return new Response("Sign in required", { status: 401, headers: pcloudCorsHeaders() });
+      }
+
+      const verifyUrl = new URL("/api/auth/me", url.origin);
+      const verifyRequest = new Request(verifyUrl.toString(), {
+        method: "GET",
+        headers: { Cookie: cookie, Accept: "application/json" },
+      });
+      const verification = await env.VYLA_WORKER.fetch(verifyRequest);
+      if (!verification.ok) {
+        return new Response("Sign in required", { status: 401, headers: pcloudCorsHeaders() });
+      }
+    }
+    return handlePCloudRequest(request, url);
   }
 
   const isHtmlRequest = request.headers.get("accept")?.includes("text/html");
