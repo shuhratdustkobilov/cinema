@@ -402,9 +402,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <div className="mx-auto w-full max-w-[430px]">
               <img
-                src="/art-tv-mark-dark.svg"
-                alt="SHUHART"
-                className="mx-auto mb-2 h-[62px] w-[78px] object-contain"
+                src="/account-people-mark.svg"
+                alt="Account"
+                className="mx-auto mb-3 h-[48px] w-[66px] object-contain"
               />
 
               <h2
