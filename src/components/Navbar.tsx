@@ -22,6 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery));
   const [signInOpen, setSignInOpen] = useState(false);
   const [signInEmail, setSignInEmail] = useState("");
+  const [pendingSignInPath, setPendingSignInPath] = useState("/watch/sign-in");
 
   const categories: {
     id: NavCategory;
@@ -34,6 +35,23 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: "anime", label: "Anime", href: "/anime" },
   ];
 
+
+  useEffect(() => {
+    const handleOpenSignIn = (event: Event) => {
+      const detail = (event as CustomEvent<{ nextPath?: string }>).detail;
+      const nextPath = detail?.nextPath;
+      setPendingSignInPath(
+        typeof nextPath === "string" && nextPath.startsWith("/watch/")
+          ? nextPath
+          : "/watch/sign-in",
+      );
+      setSignInEmail("");
+      setSignInOpen(true);
+    };
+
+    window.addEventListener("shuhart:open-sign-in", handleOpenSignIn);
+    return () => window.removeEventListener("shuhart:open-sign-in", handleOpenSignIn);
+  }, []);
 
   useEffect(() => {
     if (!signInOpen) return;
@@ -50,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
     // The protected path starts Cloudflare Access' official OTP flow.
     // Access handles code delivery and verification; no local credentials are stored.
-    window.location.assign("/watch/sign-in");
+    window.location.assign(pendingSignInPath);
   };
 
   const selectCategory = (cat: NavCategory) => {
@@ -173,7 +191,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             type="button"
-            onClick={() => setSignInOpen(true)}
+            onClick={() => {
+              setPendingSignInPath("/watch/sign-in");
+              setSignInEmail("");
+              setSignInOpen(true);
+            }}
             className="ml-3 inline-flex h-9 items-center gap-1.5 rounded-md bg-[#007AFF] px-3.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1685ff] active:bg-[#0066cc]"
             aria-label="Sign In"
             title="Sign In with email"
@@ -262,11 +284,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               <X className="h-5 w-5" />
             </button>
 
-            <img
-              src="/art-tv-mark-dark.svg"
-              alt="SHUHART"
-              className="mx-auto mb-4 h-[62px] w-[78px] object-contain"
-            />
+            <div className="mx-auto w-full max-w-[430px]">
+              <img
+                src="/art-tv-mark-dark.svg"
+                alt="SHUHART"
+                className="mx-auto mb-2 h-[62px] w-[78px] object-contain"
+              />
 
             <h2
               id="shuhart-sign-in-title"
@@ -274,13 +297,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               Continue with Email Address
             </h2>
-            <p className="mx-auto mt-2 max-w-[480px] text-[15px] leading-6 text-[#77777d] sm:text-base">
+            <p className="mx-auto mt-2 max-w-full text-[15px] leading-6 text-[#77777d] sm:text-base">
               Sign in to SHUHART with your email address. We’ll verify it with a secure one-time code.
             </p>
 
             <form
               onSubmit={continueWithEmail}
-              className="mx-auto mt-6 flex w-full max-w-[445px] flex-col gap-4"
+              className="mx-auto mt-4 flex w-full max-w-none flex-col gap-3"
             >
               <label className="sr-only" htmlFor="shuhart-sign-in-email">
                 Email address
@@ -295,16 +318,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 placeholder="Email address"
                 value={signInEmail}
                 onChange={(event) => setSignInEmail(event.target.value)}
-                className="h-[52px] w-full rounded-[10px] border border-[#b9b9bf] bg-white px-4 text-[15px] text-[#1d1d1f] outline-none transition placeholder:text-[#8b8b91] focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/15"
+                className="h-[50px] w-full rounded-[10px] border border-[#b9b9bf] bg-white px-4 text-[15px] text-[#1d1d1f] outline-none transition placeholder:text-[#8b8b91] focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/15"
               />
               <button
                 type="submit"
-                className="h-[50px] w-full rounded-[9px] bg-[#007aff] text-[15px] font-semibold text-white transition hover:bg-[#1685ff] active:bg-[#0066cc]"
+                className="h-[48px] w-full rounded-[9px] bg-[#007aff] text-[15px] font-semibold text-white transition hover:bg-[#1685ff] active:bg-[#0066cc]"
               >
                 Continue
               </button>
             </form>
-
+            </div>
           </section>
         </div>
       ), document.body)}
