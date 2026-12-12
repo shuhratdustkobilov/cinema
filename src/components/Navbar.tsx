@@ -401,11 +401,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           ) : (
             <div className="mx-auto w-full max-w-[430px]">
-              <img
-                src="/account-people-mark.svg"
-                alt="Account"
-                className="mx-auto mb-3 h-[48px] w-[66px] object-contain"
-              />
+
 
               <h2
                 id="shuhart-sign-in-title"
@@ -493,6 +489,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {authError}
                   </p>
                 )}
+
+                <img
+                  src="/account-people-mark.svg"
+                  alt="Account"
+                  className="mx-auto mb-1 mt-1 h-[40px] w-[58px] object-contain"
+                />
 
                 <button
                   type="submit"
