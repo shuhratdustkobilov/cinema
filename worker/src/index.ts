@@ -281,45 +281,81 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
     );
   }
 
-  let body: { username?: unknown; password?: unknown };
+  let body: { email?: unknown; identifier?: unknown; username?: unknown; password?: unknown };
   try {
-    body = await request.json() as { username?: unknown; password?: unknown };
+    body = await request.json() as {
+      email?: unknown;
+      identifier?: unknown;
+      username?: unknown;
+      password?: unknown;
+    };
   } catch {
     return authJson({ error: "So‘rov ma’lumotlari noto‘g‘ri." }, 400);
   }
 
-  const rawUsername = typeof body.username === "string" ? body.username.trim() : "";
-  const username = rawUsername.toLowerCase();
+  const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const identifierValue =
+    typeof body.identifier === "string"
+      ? body.identifier.trim().toLowerCase()
+      : typeof body.username === "string"
+        ? body.username.trim().toLowerCase()
+        : "";
   const password = typeof body.password === "string" ? body.password : "";
+  const validEmail = (value: string) =>
+    value.length <= 254 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
 
-  if (!/^[a-z0-9_.-]{3,24}$/.test(username)) {
-    return authJson({ error: "Username 3–24 belgi bo‘lsin: harf, raqam, nuqta, _ yoki -." }, 400);
-  }
   if (password.length < 8 || password.length > 128) {
     return authJson({ error: "Parol 8–128 belgidan iborat bo‘lishi kerak." }, 400);
   }
 
   if (isRegister) {
+    if (!validEmail(email)) {
+      return authJson({ error: "To‘g‘ri email manzilini kiriting." }, 400);
+    }
+    if (!/^[a-z0-9_.-]{3,24}$/.test(username)) {
+      return authJson({ error: "Username 3–24 belgi bo‘lsin: harf, raqam, nuqta, _ yoki -." }, 400);
+    }
+
+    const duplicate = await env.AUTH_DB.prepare(
+      "SELECT username, email FROM users WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE LIMIT 1",
+    ).bind(username, email).first<{ username: string; email: string | null }>();
+    if (duplicate) {
+      if (duplicate.username.toLowerCase() === username) {
+        return authJson({ error: "Bu username band. Boshqa username tanlang." }, 409);
+      }
+      return authJson({ error: "Bu email allaqachon akkauntga ulangan." }, 409);
+    }
+
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const passwordHash = await hashAccountPassword(password, salt);
     const newAccount: AuthenticatedAccount = { id: crypto.randomUUID(), username };
     try {
       await env.AUTH_DB.prepare(
-        "INSERT INTO users (id, username, password_salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-      ).bind(newAccount.id, newAccount.username, toHex(salt), passwordHash, Date.now()).run();
+        "INSERT INTO users (id, email, username, password_salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      ).bind(newAccount.id, email, newAccount.username, toHex(salt), passwordHash, Date.now()).run();
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
       if (message.toLowerCase().includes("unique")) {
-        return authJson({ error: "Bu username band. Boshqa username tanlang." }, 409);
+        return authJson({ error: "Username yoki email allaqachon ishlatilgan." }, 409);
       }
       throw error;
     }
     return createAccountSession(newAccount, request, env);
   }
 
+  const identifierIsEmail = identifierValue.includes("@");
+  if (
+    !identifierValue ||
+    (!identifierIsEmail && !/^[a-z0-9_.-]{3,24}$/.test(identifierValue)) ||
+    (identifierIsEmail && !validEmail(identifierValue))
+  ) {
+    return authJson({ error: "Username yoki to‘g‘ri email manzilini kiriting." }, 400);
+  }
+
   const existingAccount = await env.AUTH_DB.prepare(
-    "SELECT id, username, password_salt, password_hash FROM users WHERE username = ? COLLATE NOCASE LIMIT 1",
-  ).bind(username).first<AccountRecord>();
+    "SELECT id, username, password_salt, password_hash FROM users WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE LIMIT 1",
+  ).bind(identifierValue, identifierValue).first<AccountRecord>();
 
   // Run the same password KDF even when the username does not exist.
   const dummySalt = new Uint8Array(16);
