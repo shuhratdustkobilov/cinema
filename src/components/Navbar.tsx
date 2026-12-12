@@ -61,6 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
+    <>
     <header className="sticky top-0 z-40 h-14 border-b border-white/[0.10] bg-[#000000] backdrop-blur-xl sm:h-[60px]">
       <div className="shuhart-content-shell relative flex h-full items-center gap-6">
         <a
@@ -312,5 +313,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           </section>
         </div>
       ), document.body)}
+    </>
   );
 };
