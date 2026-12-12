@@ -7,6 +7,14 @@
     "nodejs_compat"
   ],
   "workers_dev": false,
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "shuhart-auth",
+      "database_id": "abef0560-a969-464d-abf8-1b4dd59c8c24",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": {
     "enabled": false,
     "head_sampling_rate": 1,
