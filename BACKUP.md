@@ -21,7 +21,7 @@ Do not paste any of these values into chat, commits, issue comments, or workflow
 
 ## Schedule and manual run
 
-The workflow `.github/workflows/backup-d1.yml` runs daily at 02:30 UTC (07:30 Tashkent time). You can also start it manually from **GitHub → Actions → SHUHART encrypted D1 backup → Run workflow**.
+The workflow `.github/workflows/backup-d1.yml` runs daily at 21:30 UTC (02:30 Tashkent time the following day). You can also start it manually from **GitHub → Actions → SHUHART encrypted D1 backup → Run workflow**.
 
 Each run exports the remote D1 database, gzip-compresses it, encrypts it with AES-256-CBC using PBKDF2, verifies that it decrypts correctly, and uploads only the encrypted file plus a non-sensitive manifest. Artifacts are retained for 30 days.
 
