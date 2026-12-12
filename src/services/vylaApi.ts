@@ -4,9 +4,6 @@ import type {
   VylaStreamEvent,
 } from "../types/media.ts";
 
-const TOKEN_KEY = "vplay_session_token";
-const TOKEN_EXPIRY_KEY = "vplay_session_expiry";
-
 /**
  * API Base URL:
  * - Local dev: hardcoded http://127.0.0.1:8787 (Wrangler dev server for the worker)
