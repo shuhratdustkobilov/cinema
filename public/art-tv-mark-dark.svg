@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="78" height="62" viewBox="0 0 78 62">
   <title>ART</title>
   <rect x="4.2" y="5.2" width="69.6" height="51.6" rx="10.5"
-        fill="none" stroke="#1d1d1f" stroke-width="3.2"/>
+        fill="#08090d" stroke="#08090d" stroke-width="3.2"/>
   <text x="39" y="40.2"
-        fill="#1d1d1f"
+        fill="#ffffff"
         font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"
         font-size="22"
         font-weight="700"
