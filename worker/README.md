@@ -73,7 +73,7 @@ npx wrangler secret put SESSION_SECRET
 
 For local testing, place variables in `worker/.dev.vars`:
 ```ini
-TMDB_API_KEY=b7a308c99dc64382f38b48c737424b75
+TMDB_API_KEY=your_tmdb_api_key_here
 ```
 
 ---
