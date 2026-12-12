@@ -202,6 +202,27 @@ export async function getMediaList({
   const trimmedQuery = query.trim();
   let items: MediaItem[] = [];
 
+  // Global search must always query TMDB itself. Curated custom lists are
+  // homepage shelves and must never restrict what visitors can search for.
+  if (trimmedQuery) {
+    const params = new URLSearchParams({ query: trimmedQuery, page: "1" });
+    const data = await requestTmdb<{ results?: MediaItem[] }>(
+      `/api/search?${params.toString()}`,
+    );
+    items = Array.isArray(data?.results) ? data.results : [];
+
+    if (category !== "all") {
+      items = items.filter((item) => item.type === category);
+    }
+    if (genre && genre !== "All") {
+      const selected = genre.toLocaleLowerCase();
+      items = items.filter((item) =>
+        item.genres.some((value) => value.toLocaleLowerCase().includes(selected)),
+      );
+    }
+    return items;
+  }
+
   const configuredShelves = await getTmdbCustomShelves();
   if (configuredShelves.length || TMDB_CUSTOM_LIST_ID) {
     const sourceItems = configuredShelves.length
@@ -230,16 +251,7 @@ export async function getMediaList({
     return items;
   }
 
-  if (trimmedQuery) {
-    const params = new URLSearchParams({ query: trimmedQuery, page: "1" });
-    const data = await requestTmdb<{ results?: MediaItem[] }>(
-      `/api/search?${params.toString()}`,
-    );
-    items = Array.isArray(data?.results) ? data.results : [];
-    if (category !== "all") {
-      items = items.filter((item) => item.type === category);
-    }
-  } else if (genre && genre !== "All" && category !== "anime") {
+  if (genre && genre !== "All" && category !== "anime") {
     const params = new URLSearchParams({
       type: category === "tv" ? "tv" : "movie",
       page: "1",
