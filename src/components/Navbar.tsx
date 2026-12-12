@@ -29,6 +29,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery));
   const [signInOpen, setSignInOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
@@ -67,6 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           : null,
       );
       setAuthMode("login");
+      setEmail("");
       setUsername("");
       setPassword("");
       setAuthError("");
@@ -98,6 +100,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const openSignIn = () => {
     setPendingSignInPath(null);
     setAuthMode("login");
+    setEmail("");
     setUsername("");
     setPassword("");
     setAuthError("");
@@ -113,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     try {
       const signedInAccount =
         authMode === "register"
-          ? await registerAccount(username, password)
+          ? await registerAccount(email, username, password)
           : await loginAccount(username, password);
 
       setAccount(signedInAccount);
@@ -399,7 +402,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <p className="mx-auto mt-2 max-w-full text-[15px] leading-6 text-[#77777d] sm:text-base">
                 {authMode === "login"
                   ? "Enter your username and password to continue watching."
-                  : "Choose a username and password to create your free account."}
+                  : "Add your email, choose a username and create a password."}
               </p>
 
               <div className="mx-auto mt-5 grid w-full grid-cols-2 rounded-lg bg-[#f1f2f4] p-1">
@@ -423,7 +426,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSubmit={handleAuthSubmit}
                 className="mx-auto mt-4 flex w-full max-w-none flex-col gap-3"
               >
-                <label className="sr-only" htmlFor="shuhart-username">Username</label>
+                {authMode === "register" && (
+                  <>
+                    <label className="sr-only" htmlFor="shuhart-email">Email address</label>
+                    <input
+                      id="shuhart-email"
+                      type="email"
+                      autoComplete="email"
+                      maxLength={254}
+                      required
+                      placeholder="Email address"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      className="h-[50px] w-full rounded-[10px] border border-[#b9b9bf] bg-white px-4 text-[15px] text-[#1d1d1f] outline-none transition placeholder:text-[#8b8b91] focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/15"
+                    />
+                  </>
+                )}
+                <label className="sr-only" htmlFor="shuhart-username">
+                  {authMode === "login" ? "Username or email" : "Username"}
+                </label>
                 <input
                   id="shuhart-username"
                   type="text"
@@ -434,7 +455,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   maxLength={24}
                   required
                   autoFocus
-                  placeholder="Username"
+                  placeholder={authMode === "login" ? "Username or Email" : "Username"}
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   className="h-[50px] w-full rounded-[10px] border border-[#b9b9bf] bg-white px-4 text-[15px] text-[#1d1d1f] outline-none transition placeholder:text-[#8b8b91] focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/15"
