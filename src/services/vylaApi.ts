@@ -31,48 +31,12 @@ export function isMp4Stream(url: string): boolean {
 /**
  * Obtains or refreshes a session token for client-side player calls
  */
-export async function getSessionToken(
-  forceRefresh = false,
-): Promise<string | null> {
-  const base = API_BASE_URL;
-
-  if (!forceRefresh) {
-    const existing = sessionStorage.getItem(TOKEN_KEY);
-    const expiry = Number(sessionStorage.getItem(TOKEN_EXPIRY_KEY) || "0");
-    // If token exists and has > 2 minutes remaining before 30m expiry
-    if (existing && expiry > Date.now() + 120_000) {
-      return existing;
-    }
-  }
-
-  try {
-    const res = await fetch(`${base}/api/auth`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (!res.ok) {
-      console.warn(`Auth returned status ${res.status}`);
-      return null;
-    }
-
-    const data = await res.json();
-    if (data?.token) {
-      sessionStorage.setItem(TOKEN_KEY, data.token);
-      // Valid for 25 minutes (backend expiry is 30 mins)
-      sessionStorage.setItem(
-        TOKEN_EXPIRY_KEY,
-        String(Date.now() + 25 * 60 * 1000),
-      );
-      return data.token;
-    }
-    return null;
-  } catch (err) {
-    console.warn("Failed to obtain Vyla session token:", err);
-    return null;
-  }
+/**
+ * Streaming requests are authenticated by the HttpOnly SHUHART session cookie.
+ * The legacy public Vyla token endpoint is intentionally no longer used.
+ */
+export async function getSessionToken(_forceRefresh = false): Promise<string | null> {
+  return null;
 }
 
 /**
