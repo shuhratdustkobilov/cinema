@@ -257,7 +257,7 @@ export async function getMediaList({
     const catalogue = await getSiteSearchCatalog();
     const needle = trimmedQuery.toLocaleLowerCase();
     items = catalogue.filter((item) => {
-      const matchesCategory = category === "all" || category === "watchlist" || item.type === category;
+      const matchesCategory = category === "all" || item.type === category;
       const matchesTitle = [item.title, item.original_title || ""].some((value) =>
         value.toLocaleLowerCase().includes(needle),
       );
