@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, X, Menu, Bookmark, UserRound } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 
@@ -19,6 +19,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery));
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [signInEmail, setSignInEmail] = useState("");
 
   const categories: {
     id: NavCategory;
@@ -30,6 +32,25 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: "tv", label: "TV Shows", href: "/tv" },
     { id: "anime", label: "Anime", href: "/anime" },
   ];
+
+
+  useEffect(() => {
+    if (!signInOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSignInOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [signInOpen]);
+
+  const continueWithEmail = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!signInEmail.trim()) return;
+
+    // The protected path starts Cloudflare Access' official OTP flow.
+    // Access handles code delivery and verification; no local credentials are stored.
+    window.location.assign("/watch/sign-in");
+  };
 
   const selectCategory = (cat: NavCategory) => {
     onSelectCategory(cat);
@@ -148,15 +169,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             <Bookmark className="h-5 w-5" />
           </button>
 
-          <a
-            href="/watch/sign-in"
-            className="ml-3 inline-flex h-9 items-center gap-1.5 rounded-md bg-[#007AFF] px-3.5 text-[13px] font-semibold text-white no-underline shadow-sm transition hover:bg-[#1685ff] active:bg-[#0066cc]"
+          <button
+            type="button"
+            onClick={() => setSignInOpen(true)}
+            className="ml-3 inline-flex h-9 items-center gap-1.5 rounded-md bg-[#007AFF] px-3.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1685ff] active:bg-[#0066cc]"
             aria-label="Sign In"
             title="Sign In with email"
           >
             <UserRound className="h-4 w-4" aria-hidden="true" />
             <span>Sign In</span>
-          </a>
+          </button>
 
           <button
             type="button"
@@ -169,6 +191,82 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
       </div>
+
+
+      {signInOpen && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/65 px-4 py-8 backdrop-blur-[5px]"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSignInOpen(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shuhart-sign-in-title"
+            className="relative w-full max-w-[740px] rounded-[18px] bg-white px-6 pb-8 pt-9 text-center text-[#1d1d1f] shadow-[0_24px_90px_rgba(0,0,0,0.38)] sm:px-12 sm:pb-10 sm:pt-10"
+          >
+            <button
+              type="button"
+              onClick={() => setSignInOpen(false)}
+              className="absolute left-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-[#f0f0f2] text-[#68686d] transition hover:bg-[#e5e5e8] hover:text-black"
+              aria-label="Close sign in"
+              title="Close"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="mx-auto mb-4 flex h-[60px] w-[60px] items-center justify-center overflow-hidden rounded-[15px] bg-[#08090d] shadow-sm">
+              <img
+                src="/art-tv-mark.svg"
+                alt="SHUHART"
+                className="h-10 w-11 object-contain"
+              />
+            </div>
+
+            <h2
+              id="shuhart-sign-in-title"
+              className="text-[25px] font-semibold tracking-[-0.035em] text-[#1d1d1f] sm:text-[29px]"
+            >
+              Continue with Email Address
+            </h2>
+            <p className="mx-auto mt-2 max-w-[480px] text-[15px] leading-6 text-[#77777d] sm:text-base">
+              Sign in to SHUHART with your email address. We’ll verify it with a secure one-time code.
+            </p>
+
+            <form
+              onSubmit={continueWithEmail}
+              className="mx-auto mt-6 flex w-full max-w-[445px] flex-col gap-4"
+            >
+              <label className="sr-only" htmlFor="shuhart-sign-in-email">
+                Email address
+              </label>
+              <input
+                id="shuhart-sign-in-email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                required
+                autoFocus
+                placeholder="Email address"
+                value={signInEmail}
+                onChange={(event) => setSignInEmail(event.target.value)}
+                className="h-[52px] w-full rounded-[10px] border border-[#b9b9bf] bg-white px-4 text-[15px] text-[#1d1d1f] outline-none transition placeholder:text-[#8b8b91] focus:border-[#007aff] focus:ring-2 focus:ring-[#007aff]/15"
+              />
+              <button
+                type="submit"
+                className="h-[50px] w-full rounded-[9px] bg-[#007aff] text-[15px] font-semibold text-white transition hover:bg-[#1685ff] active:bg-[#0066cc]"
+              >
+                Continue
+              </button>
+            </form>
+
+            <p className="mx-auto mt-5 max-w-[470px] text-[11px] leading-[1.5] text-[#8a8a90]">
+              By continuing, you’ll be taken to Cloudflare’s secure email verification to enter your one-time PIN. No SHUHART password is required.
+            </p>
+          </section>
+        </div>
+      )}
 
       {mobileMenuOpen && (
         <nav
