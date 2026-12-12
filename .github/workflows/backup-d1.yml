@@ -80,14 +80,13 @@ jobs:
           rm -f "$gzip_file" "$verify_file"
           printf 'SHUHART D1 backup\nDatabase: shuhart-auth\nCreated (UTC): %s\nGit commit: %s\nPayload: encrypted SQL gzip archive\n' \
             "$stamp" "$GITHUB_SHA" > "$backup_dir/SHUHART-BACKUP-INFO.txt"
-          echo "BACKUP_DIR=$backup_dir" >> "$GITHUB_ENV"
           echo "Encrypted backup created and verified."
 
       - name: Upload encrypted backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: shuhart-d1-backup-${{ github.run_id }}
-          path: ${{ env.BACKUP_DIR }}/*
+          path: ${{ runner.temp }}/shuhart-d1-backup/*
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
