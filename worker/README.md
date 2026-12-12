@@ -51,12 +51,13 @@ Username/password registration requires a Cloudflare D1 database. The Worker exp
 The Pages project already forwards API requests to this private Worker using the `VYLA_WORKER` Service Binding. After the Worker and D1 binding are live, remove the old Cloudflare Access path rules for `/watch/*` and `/pcloud`; SHUHART now authenticates those playback routes using its own account session.
 
 Account routes:
+- `GET /api/auth/salt?identifier=...` — returns the password salt (or a random dummy salt) for browser-side password derivation.
 - `POST /api/auth/register` — create an email/username/password account and start a session.
-- `POST /api/auth/login` — verify a username or email plus password and start a session.
+- `POST /api/auth/login` — verify a username or email plus browser-derived password key and start a session.
 - `GET /api/auth/me` — return the current account.
 - `POST /api/auth/logout` — revoke the current session.
 
-Every new account requires a valid email address, a unique username, and a password. Email addresses and usernames are unique case-insensitively. Login accepts either username or email. Passwords must be 8–128 characters. Usernames are 3–24 characters and may contain letters, numbers, dots, underscores, and hyphens. Email is stored but is not verified by email code in this password-only flow. Sessions expire after 30 days. The catalogue remains public; stream resolution and video delivery require a valid account session.
+Every new account requires a valid email address, a unique username, and a password. Email addresses and usernames are unique case-insensitively. Login accepts either username or email. Passwords are derived in the browser using Web Crypto PBKDF2-SHA-256 with 600,000 iterations; the Worker stores and compares the resulting 256-bit salted verifier without performing this CPU-intensive derivation. Passwords must be 8–128 characters. Usernames are 3–24 characters and may contain letters, numbers, dots, underscores, and hyphens. Email is stored but is not verified by email code in this password-only flow. Sessions expire after 30 days. The catalogue remains public; stream resolution and video delivery require a valid account session.
 
 ## Configuration & Secrets
 
