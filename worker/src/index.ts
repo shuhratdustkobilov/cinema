@@ -123,14 +123,6 @@ function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function fromHex(value: string): Uint8Array {
-  const bytes = new Uint8Array(Math.floor(value.length / 2));
-  for (let i = 0; i < bytes.length; i += 1) {
-    bytes[i] = Number.parseInt(value.slice(i * 2, i * 2 + 2), 16);
-  }
-  return bytes;
-}
-
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return toHex(new Uint8Array(digest));
