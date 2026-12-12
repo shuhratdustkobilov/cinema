@@ -257,19 +257,21 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => selectCategory("continue")}
-              className={
-                "ml-1 rounded-full p-2 transition hover:bg-white/[0.08] " +
-                (currentCategory === "continue" ? "text-white bg-white/[0.14]" : "text-white/75 hover:text-white")
-              }
-              aria-label="Continue Watching"
-              title="Continue Watching"
-              aria-current={currentCategory === "continue" ? "page" : undefined}
-            >
-              <Bookmark className="h-5 w-5" />
-            </button>
+            {account && (
+              <button
+                type="button"
+                onClick={() => selectCategory("continue")}
+                className={
+                  "ml-1 rounded-full p-2 transition hover:bg-white/[0.08] " +
+                  (currentCategory === "continue" ? "text-white bg-white/[0.14]" : "text-white/75 hover:text-white")
+                }
+                aria-label="Continue Watching"
+                title="Continue Watching"
+                aria-current={currentCategory === "continue" ? "page" : undefined}
+              >
+                <Bookmark className="h-5 w-5" />
+              </button>
+            )}
 
             {account ? (
               <div className="ml-3 flex items-center gap-2">
@@ -340,17 +342,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </a>
               );
             })}
-            <button
-              type="button"
-              onClick={() => selectCategory("continue")}
-              className={
-                "flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors " +
-                (currentCategory === "continue" ? "bg-white/[0.14] text-white" : "text-white/75 hover:bg-white/[0.08] hover:text-white")
-              }
-            >
-              <Bookmark className="h-4 w-4" />
-              Continue Watching
-            </button>
+            {account && (
+              <button
+                type="button"
+                onClick={() => selectCategory("continue")}
+                className={
+                  "flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors " +
+                  (currentCategory === "continue" ? "bg-white/[0.14] text-white" : "text-white/75 hover:bg-white/[0.08] hover:text-white")
+                }
+              >
+                <Bookmark className="h-4 w-4" />
+                Continue Watching
+              </button>
+            )}
             {account && (
               <div className="flex items-center justify-between px-4 py-3 text-sm text-white/80">
                 <span>{account.username}</span>
