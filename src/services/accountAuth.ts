@@ -76,7 +76,7 @@ async function derivePasswordKey(password: string, saltHex: string): Promise<str
 
 async function getPasswordSalt(identifier: string): Promise<string> {
   const response = await fetch(
-    \`/api/auth/salt?identifier=\${encodeURIComponent(identifier.trim().toLowerCase())}\`,
+    "/api/auth/salt?identifier=" + encodeURIComponent(identifier.trim().toLowerCase()),
     {
       method: "GET",
       credentials: "same-origin",
