@@ -160,15 +160,20 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       };
 
       logAudioDiagnostics("ready");
-      setIsPlayerLoading(false);
       for (const eventName of [
         "loadeddata",
+        "canplay",
         "playing",
         "audiotrackchange",
         "error",
       ]) {
         host.addEventListener(eventName, () => {
-          if (eventName === "loadeddata" || eventName === "playing") {
+          if (
+            eventName === "loadeddata" ||
+            eventName === "canplay" ||
+            eventName === "playing" ||
+            eventName === "error"
+          ) {
             setIsPlayerLoading(false);
           }
           logAudioDiagnostics(eventName);
