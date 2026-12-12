@@ -390,6 +390,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               <X className="h-5 w-5" />
             </button>
 
+{authBusy ? (
+            <div
+              className="flex min-h-[460px] w-full items-center justify-center"
+              role="status"
+              aria-live="polite"
+              aria-label="Kirish tekshirilmoqda"
+            >
+              <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-[#dedee2] border-t-[#222226]" />
+            </div>
+          ) : (
             <div className="mx-auto w-full max-w-[430px]">
               <img
                 src="/art-tv-mark-dark.svg"
@@ -489,14 +499,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   disabled={authBusy}
                   className="mt-5 h-[48px] w-full max-w-[342px] self-center rounded-[9px] bg-[#007aff] text-[15px] font-semibold text-white transition hover:bg-[#1685ff] active:bg-[#0066cc] disabled:cursor-wait disabled:opacity-60"
                 >
-                  {authBusy
-                    ? "Please wait…"
-                    : authMode === "login"
-                      ? "Sign In"
-                      : "Create Account"}
+                  {authMode === "login" ? "Sign In" : "Create Account"}
                 </button>
               </form>
             </div>
+          )}
           </section>
         </div>
       ), document.body)}
