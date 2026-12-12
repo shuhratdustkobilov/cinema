@@ -10,9 +10,24 @@ interface AuthResponse {
 }
 
 async function readResponse<T>(response: Response): Promise<T> {
-  const data = (await response.json().catch(() => ({}))) as AuthResponse;
+  const raw = await response.text();
+  let data: AuthResponse = {};
+  try {
+    data = raw ? (JSON.parse(raw) as AuthResponse) : {};
+  } catch {
+    data = {};
+  }
+
   if (!response.ok) {
-    throw new Error(data.error || "So‘rov bajarilmadi. Qayta urinib ko‘ring.");
+    const fallback = raw
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\\s+/g, " ")
+      .trim()
+      .slice(0, 140);
+    throw new Error(
+      data.error ||
+        `Server HTTP ${response.status}${fallback ? `: ${fallback}` : ". API javobi JSON formatida emas."}`,
+    );
   }
   return data as T;
 }
