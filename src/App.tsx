@@ -730,6 +730,7 @@ export function App() {
                 genres={currentGenres}
                 selectedGenre={selectedGenre}
                 onSelectGenre={setSelectedGenre}
+                posterDensity="compact"
               />
             )}
             {currentCategory === "tv" && (
