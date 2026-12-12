@@ -407,7 +407,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 id="shuhart-sign-in-title"
                 className="text-[25px] font-semibold tracking-[-0.035em] text-[#1d1d1f] sm:text-[29px]"
               >
-                {authMode === "login" ? "Sign In to SHUHART" : "Create your SHUHART Account"}
+                {authMode === "login" ? "WELCOME TO ART" : "Create your SHUHART Account"}
               </h2>
               <p className="mx-auto mt-2 max-w-full text-[15px] leading-6 text-[#77777d] sm:text-base">
                 {authMode === "login"
