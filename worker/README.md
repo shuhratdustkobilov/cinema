@@ -12,7 +12,7 @@ The private Cloudflare Worker backend for Vi-Play, powered by the self-contained
 - **Server-Sent Events (SSE)**: Streams real-time progressive sources and subtitle tracks for `/movie` and `/tv`.
 - **Live TMDB Discovery Engine**: Proxies trending, popular, multi-search, and details queries directly to TMDB with Japanese anime filtering.
 - **Edge Caching & Performance**: Integrates Cloudflare CDN caching (`cf: { cacheTtl, cacheEverything }`) and standard `Cache-Control` headers for sub-10ms repeat queries.
-- **Abuse Protection**: Sliding-window IP rate limiter (60 discovery req/min, 15 streams/min) and stateless cryptographic HMAC session token signing.
+- **Abuse Protection**: Sliding-window IP rate limits for discovery, streams, and account login attempts. User passwords are PBKDF2-SHA-256 hashes with per-user random salts; 30-day sessions use HttpOnly, Secure, SameSite cookies whose hashes are stored in D1.
 - **Private Service Binding**: Deployed with `workers_dev: false` — never exposed publicly on the internet; invoked securely by Cloudflare Pages Functions via `env.VYLA_WORKER`.
 - **HLS / MP4 Stream Proxy**: Handles CORS stripping, playlist URI rewriting, and segment piping (`/api?url=...`).
 
@@ -30,6 +30,33 @@ pnpm install
 > **Note**: The `@vyla-entertainment/sdk` is automatically patched on install using pnpm's native `patchedDependencies` feature configured in `worker/pnpm-workspace.yaml` (`patches/@vyla-entertainment__sdk.patch`). This resolves runtime timer restrictions in the Cloudflare Workers `workerd` environment.
 
 ---
+
+## SHUHART Accounts (D1)
+
+Username/password registration requires a Cloudflare D1 database. The Worker expects the D1 binding name `AUTH_DB`.
+
+1. Create a D1 database named `shuhart-auth` in Cloudflare.
+2. Add the database to `worker/wrangler.jsonc` under `d1_databases` with binding `AUTH_DB`, database name `shuhart-auth`, and the database ID shown by Cloudflare.
+3. Apply the schema from `worker/migrations/0001_auth.sql`:
+   ```bash
+   cd worker
+   npx wrangler d1 migrations apply shuhart-auth --remote
+   ```
+4. Deploy the Worker:
+   ```bash
+   cd worker
+   pnpm run deploy
+   ```
+
+The Pages project already forwards API requests to this private Worker using the `VYLA_WORKER` Service Binding. After the Worker and D1 binding are live, remove the old Cloudflare Access path rules for `/watch/*` and `/pcloud`; SHUHART now authenticates those playback routes using its own account session.
+
+Account routes:
+- `POST /api/auth/register` — create a username/password account and start a session.
+- `POST /api/auth/login` — verify credentials and start a session.
+- `GET /api/auth/me` — return the current account.
+- `POST /api/auth/logout` — revoke the current session.
+
+Passwords must be 8–128 characters. Usernames are 3–24 characters and may contain letters, numbers, dots, underscores, and hyphens. Sessions expire after 30 days. The catalogue remains public; stream resolution and video delivery require a valid account session.
 
 ## Configuration & Secrets
 
