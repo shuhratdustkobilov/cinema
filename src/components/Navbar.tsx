@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Search, X, Menu, Bookmark, UserRound } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 
@@ -193,7 +194,51 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
 
-      {signInOpen && (
+      {mobileMenuOpen && (
+        <nav
+          className="space-y-1 border-b border-white/[0.10] bg-[#000000] px-4 py-3 shadow-xl md:hidden"
+          aria-label="Mobile Navigation"
+        >
+          {categories.map((cat) => {
+            const active = currentCategory === cat.id && !searchQuery;
+            return (
+              <a
+                key={cat.id}
+                href={cat.href}
+                onClick={(event) => {
+                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                    event.preventDefault();
+                    selectCategory(cat.id);
+                  }
+                }}
+                className={
+                  "block rounded-lg px-4 py-3 text-sm font-semibold no-underline transition-colors " +
+                  (active
+                    ? "bg-white/[0.14] text-white"
+                    : "text-white/75 hover:bg-white/[0.08] hover:text-white")
+                }
+                aria-current={active ? "page" : undefined}
+              >
+                {cat.label}
+              </a>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => selectCategory("continue")}
+            className={
+              "flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors " +
+              (currentCategory === "continue" ? "bg-white/[0.14] text-white" : "text-white/75 hover:bg-white/[0.08] hover:text-white")
+            }
+          >
+            <Bookmark className="h-4 w-4" />
+            Continue Watching
+          </button>
+        </nav>
+      )}
+    </header>
+
+      {signInOpen && createPortal((
         <div
           className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/65 px-4 py-8 backdrop-blur-[5px]"
           onMouseDown={(event) => {
@@ -266,50 +311,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </p>
           </section>
         </div>
-      )}
-
-      {mobileMenuOpen && (
-        <nav
-          className="space-y-1 border-b border-white/[0.10] bg-[#000000] px-4 py-3 shadow-xl md:hidden"
-          aria-label="Mobile Navigation"
-        >
-          {categories.map((cat) => {
-            const active = currentCategory === cat.id && !searchQuery;
-            return (
-              <a
-                key={cat.id}
-                href={cat.href}
-                onClick={(event) => {
-                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-                    event.preventDefault();
-                    selectCategory(cat.id);
-                  }
-                }}
-                className={
-                  "block rounded-lg px-4 py-3 text-sm font-semibold no-underline transition-colors " +
-                  (active
-                    ? "bg-white/[0.14] text-white"
-                    : "text-white/75 hover:bg-white/[0.08] hover:text-white")
-                }
-                aria-current={active ? "page" : undefined}
-              >
-                {cat.label}
-              </a>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => selectCategory("continue")}
-            className={
-              "flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors " +
-              (currentCategory === "continue" ? "bg-white/[0.14] text-white" : "text-white/75 hover:bg-white/[0.08] hover:text-white")
-            }
-          >
-            <Bookmark className="h-4 w-4" />
-            Continue Watching
-          </button>
-        </nav>
-      )}
-    </header>
+      ), document.body)}
   );
 };
