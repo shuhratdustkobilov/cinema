@@ -34,6 +34,7 @@ export async function getCurrentAccount(): Promise<ShuhartAccount | null> {
 }
 
 export async function registerAccount(
+  email: string,
   username: string,
   password: string,
 ): Promise<ShuhartAccount> {
@@ -41,7 +42,7 @@ export async function registerAccount(
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ email, username, password }),
   });
   const data = await readResponse<AuthResponse>(response);
   if (!data.user) throw new Error("Akkaunt yaratilmadi. Qayta urinib ko‘ring.");
@@ -49,14 +50,14 @@ export async function registerAccount(
 }
 
 export async function loginAccount(
-  username: string,
+  identifier: string,
   password: string,
 ): Promise<ShuhartAccount> {
   const response = await fetch("/api/auth/login", {
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ identifier, password }),
   });
   const data = await readResponse<AuthResponse>(response);
   if (!data.user) throw new Error("Kirish amalga oshmadi. Qayta urinib ko‘ring.");
