@@ -106,7 +106,6 @@ function checkRateLimit(
 // ─── SHUHART username/password authentication ────────────────────────────────
 const ACCOUNT_SESSION_COOKIE = "shuhart_session";
 const ACCOUNT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
-const PASSWORD_HASH_ITERATIONS = 600_000;
 
 interface AccountRecord {
   id: string;
@@ -135,34 +134,6 @@ function fromHex(value: string): Uint8Array {
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return toHex(new Uint8Array(digest));
-}
-
-async function hashAccountPassword(password: string, salt: Uint8Array): Promise<string> {
-  let key: CryptoKey;
-  try {
-    key = await crypto.subtle.importKey(
-      "raw",
-      new TextEncoder().encode(password),
-      "PBKDF2",
-      false,
-      ["deriveBits"],
-    );
-  } catch (error) {
-    const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    throw new Error(`PBKDF2_IMPORT_FAILED: ${reason}`);
-  }
-
-  try {
-    const bits = await crypto.subtle.deriveBits(
-      { name: "PBKDF2", hash: "SHA-256", salt, iterations: PASSWORD_HASH_ITERATIONS },
-      key,
-      256,
-    );
-    return toHex(new Uint8Array(bits));
-  } catch (error) {
-    const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    throw new Error(`PBKDF2_DERIVE_FAILED (${PASSWORD_HASH_ITERATIONS} iterations): ${reason}`);
-  }
 }
 
 function safeEqualHex(left: string, right: string): boolean {
@@ -296,6 +267,29 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
     );
   }
 
+  // Unknown accounts receive a random salt to avoid disclosing account existence.
+  if (url.pathname === "/api/auth/salt" && request.method === "GET") {
+    const identifierValue = (url.searchParams.get("identifier") || "").trim().toLowerCase();
+    const validEmail = (value: string) =>
+      value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    const identifierIsEmail = identifierValue.includes("@");
+    if (
+      !identifierValue ||
+      (!identifierIsEmail && !/^[a-z0-9_.-]{3,24}$/.test(identifierValue)) ||
+      (identifierIsEmail && !validEmail(identifierValue))
+    ) {
+      return authJson({ error: "Username yoki email manzilini kiriting." }, 400);
+    }
+
+    const account = await env.AUTH_DB.prepare(
+      "SELECT password_salt FROM users WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE LIMIT 1",
+    ).bind(identifierValue, identifierValue).first<{ password_salt: string }>();
+
+    return authJson({
+      salt: account?.password_salt || toHex(crypto.getRandomValues(new Uint8Array(16))),
+    });
+  }
+
   if (url.pathname === "/api/auth/me" && request.method === "GET") {
     const account = await getAuthenticatedAccount(request, env);
     return authJson({ authenticated: Boolean(account), user: account });
@@ -330,13 +324,20 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
     );
   }
 
-  let body: { email?: unknown; identifier?: unknown; username?: unknown; password?: unknown };
+  let body: {
+    email?: unknown;
+    identifier?: unknown;
+    username?: unknown;
+    passwordSalt?: unknown;
+    passwordKey?: unknown;
+  };
   try {
     body = await request.json() as {
       email?: unknown;
       identifier?: unknown;
       username?: unknown;
-      password?: unknown;
+      passwordSalt?: unknown;
+      passwordKey?: unknown;
     };
   } catch {
     return authJson({ error: "So‘rov ma’lumotlari noto‘g‘ri." }, 400);
@@ -350,12 +351,13 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
       : typeof body.username === "string"
         ? body.username.trim().toLowerCase()
         : "";
-  const password = typeof body.password === "string" ? body.password : "";
+  const passwordSalt = typeof body.passwordSalt === "string" ? body.passwordSalt.toLowerCase() : "";
+  const passwordKey = typeof body.passwordKey === "string" ? body.passwordKey.toLowerCase() : "";
   const validEmail = (value: string) =>
     value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-  if (password.length < 8 || password.length > 128) {
-    return authJson({ error: "Parol 8–128 belgidan iborat bo‘lishi kerak." }, 400);
+  if (!/^[a-f0-9]{64}$/.test(passwordKey)) {
+    return authJson({ error: "Parolni xavfsiz qayta ishlash amalga oshmadi. Qayta urinib ko‘ring." }, 400);
   }
 
   if (isRegister) {
@@ -364,6 +366,9 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
     }
     if (!/^[a-z0-9_.-]{3,24}$/.test(username)) {
       return authJson({ error: "Username 3–24 belgi bo‘lsin: harf, raqam, nuqta, _ yoki -." }, 400);
+    }
+    if (!/^[a-f0-9]{32}$/.test(passwordSalt)) {
+      return authJson({ error: "Xavfsiz parol saltini yaratib bo‘lmadi. Qayta urinib ko‘ring." }, 400);
     }
 
     const duplicate = await env.AUTH_DB.prepare(
@@ -376,13 +381,11 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
       return authJson({ error: "Bu email allaqachon akkauntga ulangan." }, 409);
     }
 
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const passwordHash = await hashAccountPassword(password, salt);
     const newAccount: AuthenticatedAccount = { id: crypto.randomUUID(), username };
     try {
       await env.AUTH_DB.prepare(
         "INSERT INTO users (id, email, username, password_salt, password_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      ).bind(newAccount.id, email, newAccount.username, toHex(salt), passwordHash, Date.now()).run();
+      ).bind(newAccount.id, email, newAccount.username, passwordSalt, passwordKey, Date.now()).run();
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
       if (message.toLowerCase().includes("unique")) {
@@ -406,13 +409,11 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
     "SELECT id, username, password_salt, password_hash FROM users WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE LIMIT 1",
   ).bind(identifierValue, identifierValue).first<AccountRecord>();
 
-  // Run the same password KDF even when the username does not exist.
-  const dummySalt = new Uint8Array(16);
-  const passwordHash = await hashAccountPassword(
-    password,
-    existingAccount ? fromHex(existingAccount.password_salt) : dummySalt,
-  );
-  if (!existingAccount || !safeEqualHex(passwordHash, existingAccount.password_hash)) {
+  if (
+    !existingAccount ||
+    !/^[a-f0-9]{32}$/.test(existingAccount.password_salt) ||
+    !safeEqualHex(passwordKey, existingAccount.password_hash)
+  ) {
     return authJson({ error: "Username yoki parol noto‘g‘ri." }, 401);
   }
 
