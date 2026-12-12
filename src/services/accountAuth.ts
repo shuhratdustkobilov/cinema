@@ -22,7 +22,7 @@ async function readResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const fallback = raw
       .replace(/<[^>]*>/g, " ")
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim()
       .slice(0, 140);
     throw new Error(
@@ -61,11 +61,15 @@ async function derivePasswordKey(password: string, saltHex: string): Promise<str
     false,
     ["deriveBits"],
   );
+  const saltBytes = hexToBytes(saltHex);
+  const saltBuffer = new ArrayBuffer(saltBytes.byteLength);
+  new Uint8Array(saltBuffer).set(saltBytes);
+
   const result = await crypto.subtle.deriveBits(
     {
       name: "PBKDF2",
       hash: "SHA-256",
-      salt: hexToBytes(saltHex),
+      salt: saltBuffer,
       iterations: PASSWORD_HASH_ITERATIONS,
     },
     key,
