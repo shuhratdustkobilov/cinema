@@ -172,6 +172,56 @@ export async function getMediaDetails(
  * Search and browse the live TMDB catalogue. The old bundled library is no
  * longer the source of truth for search, category pages or discovery shelves.
  */
+let siteSearchCatalogCache: { items: MediaItem[]; expiresAt: number } | null = null;
+let siteSearchCatalogRequest: Promise<MediaItem[]> | null = null;
+
+/**
+ * Build search results exclusively from the same TMDB shelves that SHUHART
+ * displays on its pages. This deliberately does not search the entire TMDB.
+ */
+async function getSiteSearchCatalog(): Promise<MediaItem[]> {
+  if (siteSearchCatalogCache && siteSearchCatalogCache.expiresAt > Date.now()) {
+    return siteSearchCatalogCache.items;
+  }
+  if (siteSearchCatalogRequest) return siteSearchCatalogRequest;
+
+  siteSearchCatalogRequest = Promise.all([
+    fetchShelf("trending", "all", 20),
+    fetchShelf("trending", "movie", 20),
+    fetchShelf("trending", "tv", 20),
+    fetchShelf("trending", "anime", 20),
+    fetchShelf("popular", "movie", 20),
+    fetchShelf("popular", "tv", 20),
+    fetchShelf("popular", "anime", 20),
+    getTmdbCustomShelves(),
+  ])
+    .then(([trendingAll, trendingMovies, trendingTv, trendingAnime, popularMovies, popularTv, popularAnime, customShelves]) => {
+      const unique = new Map<string, MediaItem>();
+      [
+        ...trendingAll,
+        ...trendingMovies,
+        ...trendingTv,
+        ...trendingAnime,
+        ...popularMovies,
+        ...popularTv,
+        ...popularAnime,
+        ...customShelves.flatMap((shelf) => shelf.items),
+      ].forEach((item) => unique.set(`${item.type}:${item.id}`, item));
+
+      const items = [...unique.values()];
+      siteSearchCatalogCache = {
+        items,
+        expiresAt: Date.now() + 2 * 60 * 1000,
+      };
+      return items;
+    })
+    .finally(() => {
+      siteSearchCatalogRequest = null;
+    });
+
+  return siteSearchCatalogRequest;
+}
+
 export async function getMediaList({
   category = "all",
   query = "",
@@ -202,24 +252,21 @@ export async function getMediaList({
   const trimmedQuery = query.trim();
   let items: MediaItem[] = [];
 
-  // Global search must always query TMDB itself. Curated custom lists are
-  // homepage shelves and must never restrict what visitors can search for.
+  // Search only titles already present in SHUHART's visible catalogue shelves.
   if (trimmedQuery) {
-    const params = new URLSearchParams({ query: trimmedQuery, page: "1" });
-    const data = await requestTmdb<{ results?: MediaItem[] }>(
-      `/api/search?${params.toString()}`,
-    );
-    items = Array.isArray(data?.results) ? data.results : [];
-
-    if (category !== "all") {
-      items = items.filter((item) => item.type === category);
-    }
-    if (genre && genre !== "All") {
-      const selected = genre.toLocaleLowerCase();
-      items = items.filter((item) =>
-        item.genres.some((value) => value.toLocaleLowerCase().includes(selected)),
+    const catalogue = await getSiteSearchCatalog();
+    const needle = trimmedQuery.toLocaleLowerCase();
+    items = catalogue.filter((item) => {
+      const matchesCategory = category === "all" || category === "watchlist" || item.type === category;
+      const matchesTitle = [item.title, item.original_title || ""].some((value) =>
+        value.toLocaleLowerCase().includes(needle),
       );
-    }
+      const matchesGenre =
+        !genre ||
+        genre === "All" ||
+        item.genres.some((value) => value.toLocaleLowerCase().includes(genre.toLocaleLowerCase()));
+      return matchesCategory && matchesTitle && matchesGenre;
+    });
     return items;
   }
 
