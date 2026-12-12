@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useState,
   type FC,
 } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -89,6 +90,11 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
     () => (videoUrl ? getPCloudProxyUrl(videoUrl) : null),
     [videoUrl],
   );
+  const [isPlayerLoading, setIsPlayerLoading] = useState(Boolean(videoUrl));
+
+  useEffect(() => {
+    setIsPlayerLoading(Boolean(videoUrl));
+  }, [videoUrl]);
   const poster = getPosterUrl(item.backdrop_path || item.poster_path);
   const resumeKey =
     "shuhart-" +
@@ -154,15 +160,19 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       };
 
       logAudioDiagnostics("ready");
+      setIsPlayerLoading(false);
       for (const eventName of [
         "loadeddata",
         "playing",
         "audiotrackchange",
         "error",
       ]) {
-        host.addEventListener(eventName, () =>
-          logAudioDiagnostics(eventName),
-        );
+        host.addEventListener(eventName, () => {
+          if (eventName === "loadeddata" || eventName === "playing") {
+            setIsPlayerLoading(false);
+          }
+          logAudioDiagnostics(eventName);
+        });
       }
     },
     [item.title],
@@ -175,6 +185,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
         source: playerUrl,
         error,
       });
+      setIsPlayerLoading(false);
     },
     [item.title, playerUrl],
   );
@@ -191,6 +202,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
         mediaTitle: item.title,
         source: playerUrl,
       });
+      setIsPlayerLoading(false);
     },
     [item.title, playerUrl],
   );
@@ -263,8 +275,12 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
           <div className="relative flex h-full w-full max-w-[1800px] items-center justify-center overflow-hidden bg-black">
             <Suspense
               fallback={
-                <div className="flex h-full w-full items-center justify-center text-sm text-zinc-400">
-                  MoviPlayer yuklanmoqda…
+                <div
+                  className="flex h-full w-full items-center justify-center bg-black"
+                  role="status"
+                  aria-label="Video yuklanmoqda"
+                >
+                  <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/25 border-t-white" />
                 </div>
               }
             >
@@ -313,6 +329,15 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 ))}
               </MoviPlayer>
             </Suspense>
+            {isPlayerLoading && (
+              <div
+                className="absolute inset-0 z-20 flex items-center justify-center bg-black"
+                role="status"
+                aria-label="Video yuklanmoqda"
+              >
+                <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/25 border-t-white" />
+              </div>
+            )}
           </div>
         )}
       </main>
