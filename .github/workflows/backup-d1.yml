@@ -2,8 +2,8 @@ name: SHUHART encrypted D1 backup
 
 on:
   schedule:
-    # Daily at 02:30 UTC (07:30 Tashkent time).
-    - cron: "30 2 * * *"
+    # Daily at 21:30 UTC (02:30 Tashkent time, next day).
+    - cron: "30 21 * * *"
   workflow_dispatch:
 
 permissions:
