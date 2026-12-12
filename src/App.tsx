@@ -4,6 +4,7 @@ import { Navbar, type NavCategory } from "./components/Navbar.tsx";
 import { HeroBanner } from "./components/HeroBanner.tsx";
 import { MediaRow } from "./components/MediaRow.tsx";
 import { saveWatchHistory } from "./services/watchHistory.ts";
+import { getCurrentAccount } from "./services/accountAuth.ts";
 import { MediaGrid } from "./components/MediaGrid.tsx";
 import { ContinueWatchingPage } from "./components/ContinueWatchingPage.tsx";
 import { MediaDetailsPage } from "./components/MediaDetailsPage.tsx";
@@ -221,6 +222,16 @@ export function App() {
         /^\/watch\/(movie|tv|anime)\/(\d+)(?:\/(\d+)\/(\d+))?(?:\/([a-z0-9-]+))?$/,
       );
       if (watchMatch) {
+        const currentAccount = await getCurrentAccount();
+        if (cancelled) return;
+        if (!currentAccount) {
+          setActivePlayer(null);
+          window.dispatchEvent(
+            new CustomEvent("shuhart:open-sign-in", { detail: { nextPath: path } }),
+          );
+          return;
+        }
+
         const type = watchMatch[1] as MediaType;
         const id = Number(watchMatch[2]);
         const rawSeason = watchMatch[3] ? Number(watchMatch[3]) : undefined;
@@ -480,15 +491,20 @@ export function App() {
     const s = isSeries ? (season ?? 1) : undefined;
     const e = isSeries ? (episode ?? 1) : undefined;
     setDetailModalItem(null);
-    // Open the same SHUHART email sign-in modal used by the navbar, then
-    // resume this protected player URL after the email form is continued.
-    window.dispatchEvent(
-      new CustomEvent("shuhart:open-sign-in", {
-        detail: {
-          nextPath: buildWatchPath(item.type, item.id, s, e, item.title),
-        },
-      }),
-    );
+    const nextPath = buildWatchPath(item.type, item.id, s, e, item.title);
+
+    void getCurrentAccount().then((currentAccount) => {
+      if (currentAccount) {
+        saveWatchHistory(item, s, e);
+        window.location.assign(nextPath);
+        return;
+      }
+
+      // Use the same in-page username/password form as the navbar.
+      window.dispatchEvent(
+        new CustomEvent("shuhart:open-sign-in", { detail: { nextPath } }),
+      );
+    });
   };
 
   const handleNavigateEpisode = (newSeason: number, newEpisode: number) => {
