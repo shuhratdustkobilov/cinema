@@ -41,7 +41,7 @@ export function fetchTmdbBackdrops(item: ArtworkItem): Promise<string[]> {
 }
 
 const artworkCache = new Map<string, Promise<{poster?: string; artwork?: string}>>();
-export function fetchCatalogArtwork(item: ArtworkItem) {
+export function fetchCatalogArtwork(item: ArtworkItem): Promise<{poster?: string; artwork?: string}> {
   const type = item.media_type || (item.type === "tv" ? "tv" : "movie");
   const key = type + ":" + item.id;
   const cached = artworkCache.get(key);
