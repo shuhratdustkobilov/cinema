@@ -27,23 +27,39 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
 
+  const [backdropReady, setBackdropReady] = useState(false);
+  useEffect(() => {
+    setBackdropReady(false);
+    const el = anchorRef.current;
+    if (!el || !item.backdrop_path) return;
+    let active = true;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      const image = new Image();
+      image.src = item.backdrop_path;
+      image.decode().then(() => { if (active) setBackdropReady(true); }).catch(() => {});
+    }, { rootMargin: "300px" });
+    observer.observe(el);
+    return () => { active = false; observer.disconnect(); };
+  }, [item.backdrop_path]);
   const [expanded, setExpanded] = useState(false);
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
   const clearTimer = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
   const close = () => { clearTimer(); setPreview(null); setExpanded(false); };
-  const leave = () => { clearTimer(); timer.current = setTimeout(() => { setPreview(null); setExpanded(false); }, 180); };
+  const leave = () => { clearTimer(); timer.current = setTimeout(() => { setPreview(null); setExpanded(false); }, 80); };
   const enter = () => {
     clearTimer();
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    timer.current = setTimeout(() => {
+    {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
       if (variant !== "landscape" && anchorRef.current?.closest("[data-catalog-rail]")) { setExpanded(true); return; }
       const width = Math.min(460, Math.max(340, rect.width * 1.55), window.innerWidth - 24);
       setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 35, window.innerHeight - width * 9 / 16 - 220)) });
-    }, 180);
+    }
   };
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
   useEffect(() => {
@@ -61,6 +77,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
   return (
     <>
+    <style>{`@keyframes catalog-preview-enter { from { opacity: .65; transform: scale(.88); } to { opacity: 1; transform: scale(1); } } .catalog-preview-enter { animation: catalog-preview-enter 160ms cubic-bezier(.2,.75,.25,1) both; } @media (prefers-reduced-motion: reduce) { .catalog-preview-enter { animation: none; } }`}</style>
     <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={leave}
       href={mediaHref}
       onClick={(e) => {
@@ -77,9 +94,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       }}
 
     >
-      {expanded ? (
-        <div className="relative h-full w-full overflow-hidden bg-black text-white" style={{aspectRatio:"16/9"}}>
-          <img src={item.backdrop_path || item.poster_path} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
+      {variant !== "landscape" && (
+        <div aria-hidden={!expanded} inert={!expanded} className={`absolute inset-0 z-30 overflow-hidden bg-black text-white transition-opacity duration-150 motion-reduce:transition-none ${expanded ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+          <img src={backdropReady ? item.backdrop_path : item.poster_path} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/25 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/80 to-transparent p-4">
             <h3 className="text-xl font-bold line-clamp-2">{item.title}</h3>
@@ -90,7 +107,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             <p className="text-xs text-white/90">★ {item.vote_average.toFixed(1)} · {releaseYear} · {item.genres?.[0]}</p>
           </div>
         </div>
-      ) : <>
+      )}
       {/* Artwork */}
       <div
         className={`relative w-full overflow-hidden ${variant === "editorial" ? "aspect-[4/5]" : variant === "poster" ? "aspect-[2/3]" : "aspect-video"}`}
@@ -225,11 +242,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           </h3>
         </div>
       )}
-    </>}
     </a>
     {preview && createPortal(
       <div onMouseEnter={clearTimer} onMouseLeave={leave}
-        className="fixed z-[60] overflow-hidden rounded-xl bg-black text-white shadow-2xl"
+        className="fixed z-[60] overflow-hidden rounded-xl bg-black text-white shadow-2xl catalog-preview-enter"
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="block aspect-video overflow-hidden bg-zinc-900">
           <img src={item.backdrop_path || item.poster_path} alt={altText} className="h-full w-full object-cover" />

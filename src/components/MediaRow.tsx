@@ -72,6 +72,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       const distance = copy.offsetLeft - first.offsetLeft;
       if (distance <= 0) return;
       if (el.hasAttribute("data-preview-open")) return;
+      if (animation && Number(animation.effect?.getTiming().duration) === distance / 35 * 1000) return;
       const previous = Number(animation?.currentTime ?? 0);
       animation?.cancel();
       animation = track.animate(
@@ -148,7 +149,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   return (
     <section className={`${showRank ? "mb-12" : "mb-20"} animate-slideUp`}>
       <style>{`
-        [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 300ms ease; }
+        [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 160ms cubic-bezier(.2,.75,.25,1); }
         [data-catalog-rail] .poster-expand-slot:has([data-expanded-poster="true"]) { width: calc(var(--poster-width) * var(--poster-expand-ratio)); }
         [data-catalog-rail] .poster-expand-slot > a { height: calc(var(--poster-width) * var(--poster-height-ratio)); }
         @media (prefers-reduced-motion: reduce) { [data-catalog-rail] .poster-expand-slot { transition: none; } }
