@@ -48,8 +48,8 @@ async function queuedArtworkFetch(url: string): Promise<Response> {
   try { return await fetch(url, {signal: AbortSignal.timeout(10000)}); }
   finally { artworkActive--; artworkQueue.shift()?.(); }
 }
-const artworkCache = new Map<string, Promise<{poster?: string; artwork?: string}>>();
-export function fetchCatalogArtwork(item: ArtworkItem): Promise<{poster?: string; artwork?: string}> {
+const artworkCache = new Map<string, Promise<{poster?: string; artwork?: string; logo?: string}>>();
+export function fetchCatalogArtwork(item: ArtworkItem): Promise<{poster?: string; artwork?: string; logo?: string}> {
   const type = item.media_type || (item.type === "tv" ? "tv" : "movie");
   const key = type + ":" + item.id;
   const cached = artworkCache.get(key);
@@ -59,7 +59,7 @@ export function fetchCatalogArtwork(item: ArtworkItem): Promise<{poster?: string
       if (!response.ok) throw new Error("Artwork unavailable");
       const data = await response.json();
       const valid = (v: unknown): string | undefined => typeof v === "string" && v.startsWith("https://image.tmdb.org/") ? v : undefined;
-      return {poster: valid(data.poster), artwork: valid(data.artwork)};
+      return {poster: valid(data.poster), artwork: valid(data.artwork), logo: valid(data.logo)};
     }).catch(() => { artworkCache.delete(key); return {}; });
   artworkCache.set(key, request);
   return request;
