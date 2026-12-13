@@ -40,7 +40,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   const [loopEnabled, setLoopEnabled] = useState(false);
   useEffect(() => {
     const el = rowRef.current;
-    if (!el || !autoScroll) return;
+    if (!el || !autoScroll || variant === "landscape") { setLoopEnabled(false); return; }
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const measure = () => {
       const last = trackRef.current?.children[items.length - 1] as HTMLElement | undefined;
@@ -53,7 +53,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
     measure();
     motion.addEventListener("change", measure);
     return () => { observer.disconnect(); motion.removeEventListener("change", measure); };
-  }, [autoScroll, items]);
+  }, [autoScroll, items, variant]);
   useEffect(() => {
     const el = rowRef.current;
     const track = trackRef.current;
