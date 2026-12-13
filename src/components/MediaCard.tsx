@@ -52,6 +52,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
   }, [item.id, item.type, item.media_type]);
+  const [closing, setClosing] = useState(false);
   const [backdropReady, setBackdropReady] = useState(false);
   useEffect(() => {
     setBackdropReady(false);
@@ -73,10 +74,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
   const clearTimer = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
-  const close = () => { clearTimer(); setPreview(null); setExpanded(false); };
-  const leave = () => { clearTimer(); timer.current = setTimeout(() => { setPreview(null); setExpanded(false); }, 80); };
+  const close = () => { clearTimer(); setClosing(false); setPreview(null); setExpanded(false); };
+  const leave = () => { clearTimer(); timer.current = setTimeout(() => { setExpanded(false); setClosing(true); timer.current = setTimeout(() => { setPreview(null); setClosing(false); }, 120); }, 80); };
   const enter = () => {
-    clearTimer();
+    clearTimer(); setClosing(false);
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     {
       const rect = anchorRef.current?.getBoundingClientRect();
@@ -102,7 +103,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
   return (
     <>
-    <style>{`@keyframes catalog-preview-enter { from { opacity: .65; transform: scale(.88); } to { opacity: 1; transform: scale(1); } } .catalog-preview-enter { animation: catalog-preview-enter 160ms cubic-bezier(.2,.75,.25,1) both; } @media (prefers-reduced-motion: reduce) { .catalog-preview-enter { animation: none; } }`}</style>
+    <style>{`@keyframes catalog-preview-enter { from { opacity: .65; transform: scale(.88); } to { opacity: 1; transform: scale(1); } } .catalog-preview-exit { animation: catalog-preview-enter 120ms ease-in reverse both; pointer-events: none; } .catalog-preview-enter { animation: catalog-preview-enter 160ms cubic-bezier(.2,.75,.25,1) both; } @media (prefers-reduced-motion: reduce) { .catalog-preview-enter, .catalog-preview-exit { animation: none; } }`}</style>
     <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={leave}
       href={mediaHref}
       onClick={(e) => {
@@ -269,8 +270,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       )}
     </a>
     {preview && createPortal(
-      <div onMouseEnter={clearTimer} onMouseLeave={leave}
-        className="fixed z-[60] overflow-hidden rounded-xl bg-black text-white shadow-2xl catalog-preview-enter"
+      <div onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
+        className={`fixed z-[60] overflow-hidden rounded-xl bg-black text-white shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="block aspect-video overflow-hidden bg-zinc-900">
           <img src={backdropSrc || posterSrc} alt={altText} className="h-full w-full object-cover" />

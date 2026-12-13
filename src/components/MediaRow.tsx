@@ -104,7 +104,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
     const animation = animationRef.current;
     if (!animation) return;
     if (paused) animation.pause();
-    else animation.play();
+    else if (!rowRef.current?.matches(":hover") && !rowRef.current?.hasAttribute("data-preview-open") && !document.hidden) animation.play();
   }, [paused]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);

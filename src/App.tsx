@@ -4,7 +4,7 @@ import { Navbar, type NavCategory } from "./components/Navbar.tsx";
 import { HeroBanner } from "./components/HeroBanner.tsx";
 import { MediaRow } from "./components/MediaRow.tsx";
 import { saveWatchHistory } from "./services/watchHistory.ts";
-import { getCurrentAccount } from "./services/accountAuth.ts";
+import { getCurrentAccount, accountStorageKey } from "./services/accountAuth.ts";
 import { MediaGrid } from "./components/MediaGrid.tsx";
 import { ContinueWatchingPage } from "./components/ContinueWatchingPage.tsx";
 import { MediaDetailsPage } from "./components/MediaDetailsPage.tsx";
@@ -73,6 +73,13 @@ export function App() {
   );
 
 
+  useEffect(() => {
+    const refresh = () => { setWatchlistIds(getWatchlistIds()); };
+    window.addEventListener("shuhart:library-scope-changed", refresh);
+    void getCurrentAccount().then(refresh);
+    return () => window.removeEventListener("shuhart:library-scope-changed", refresh);
+  }, []);
+
   // ── Debounce search input (350ms) to avoid request spam on keystrokes ──────
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -84,6 +91,7 @@ export function App() {
   // ── Load category/search media grid ────────────────────────────────────────
   useEffect(() => {
     let isMounted = true;
+    setMediaList([]);
     getMediaList({
       category: currentCategory === "continue" ? "watchlist" : currentCategory,
       query: debouncedQuery,
@@ -473,6 +481,7 @@ export function App() {
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleToggleWatchlist = (id: number, item?: MediaItem) => {
+    if (!accountStorageKey("watchlist")) { window.dispatchEvent(new CustomEvent("shuhart:open-sign-in")); return; }
     const known =
       item ||
       mediaList.find((entry) => entry.id === id) ||

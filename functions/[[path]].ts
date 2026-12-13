@@ -251,7 +251,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         headers: { Cookie: cookie, Accept: "application/json" },
       });
       const verification = await env.VYLA_WORKER.fetch(verifyRequest);
-      if (!verification.ok) {
+      const identity = await verification.json().catch(() => null) as { authenticated?: boolean; user?: { id?: string } } | null;
+      if (!verification.ok || identity?.authenticated !== true || !identity.user?.id) {
         return new Response("Sign in required", { status: 401, headers: pcloudCorsHeaders() });
       }
     }
