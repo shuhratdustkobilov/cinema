@@ -777,19 +777,6 @@ export function App() {
 
                 <MediaRow
                   autoScroll
-                  title="Binge-Worthy TV Series"
-                  subtitle="Top-rated dramas and thrillers"
-                  icon={<Tv className="w-5 h-5 text-indigo-400" />}
-                  items={tvList}
-                  onPlay={handlePlayMedia}
-                  onSelectItem={handleOpenDetails}
-                  watchlistIds={watchlistIds}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  onSeeAll={() => handleSelectCategory("tv")}
-                />
-
-                <MediaRow
-                  autoScroll
                   title="Sci-Fi & Multiverse Epics"
                   subtitle="Space voyages, parallel worlds, dystopian adventures"
                   icon={<Compass className="w-5 h-5 text-cyan-400" />}
