@@ -207,21 +207,18 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       {heroList.length > 1 && (
         <>
 
-          <div className="absolute bottom-7 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2">
+          <div className="absolute bottom-5 left-1/2 z-30 flex h-8 -translate-x-1/2 items-center rounded-full bg-black/35 px-1.5 backdrop-blur-md">
             {heroList.map((item, index) => (
               <button
                 key={item.type + "-" + item.id + "-dot"}
                 type="button"
                 onClick={() => setCurrentIndex(index)}
-                className="h-1.5 rounded-full transition-all"
-                style={{
-                  width: index === safeIndex ? "22px" : "6px",
-                  background:
-                    index === safeIndex ? "#ffffff" : "rgba(255,255,255,0.45)",
-                }}
+                className="flex h-8 w-5 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-1 focus-visible:outline-white"
                 aria-label={"Go to featured title " + (index + 1)}
                 aria-current={index === safeIndex ? "true" : undefined}
-              />
+              >
+                <span aria-hidden="true" className={"h-2 w-2 rounded-full transition-colors duration-300 " + (index === safeIndex ? "bg-white" : "bg-white/35")} />
+              </button>
             ))}
           </div>
         </>
