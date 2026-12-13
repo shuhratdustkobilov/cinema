@@ -27,39 +27,41 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
 
+  const [expanded, setExpanded] = useState(false);
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
   const clearTimer = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
-  const close = () => { clearTimer(); setPreview(null); };
-  const leave = () => { clearTimer(); timer.current = setTimeout(() => setPreview(null), 180); };
+  const close = () => { clearTimer(); setPreview(null); setExpanded(false); };
+  const leave = () => { clearTimer(); timer.current = setTimeout(() => { setPreview(null); setExpanded(false); }, 180); };
   const enter = () => {
     clearTimer();
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     timer.current = setTimeout(() => {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
+      if (variant !== "landscape" && anchorRef.current?.closest("[data-catalog-rail]")) { setExpanded(true); return; }
       const width = Math.min(460, Math.max(340, rect.width * 1.55), window.innerWidth - 24);
       setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 35, window.innerHeight - width * 9 / 16 - 220)) });
     }, 180);
   };
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
   useEffect(() => {
-    if (!preview) return;
+    if (!preview && !expanded) return;
     const rail = anchorRef.current?.closest("[data-catalog-rail]");
     rail?.setAttribute("data-preview-open", "true");
     rail?.dispatchEvent(new Event("catalog-preview"));
-    const dismiss = () => setPreview(null);
+    const dismiss = () => { setPreview(null); setExpanded(false); };
     const key = (event: KeyboardEvent) => { if (event.key === "Escape") dismiss(); };
     window.addEventListener("resize", dismiss);
     window.addEventListener("scroll", dismiss, { passive: true });
     window.addEventListener("keydown", key);
     return () => { rail?.removeAttribute("data-preview-open"); rail?.dispatchEvent(new Event("catalog-preview")); window.removeEventListener("resize", dismiss); window.removeEventListener("scroll", dismiss); window.removeEventListener("keydown", key); };
-  }, [preview]);
+  }, [preview, expanded]);
 
   return (
     <>
-    <a ref={anchorRef} onMouseEnter={enter} onMouseLeave={leave}
+    <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={leave}
       href={mediaHref}
       onClick={(e) => {
         // Allow ctrl/cmd click to open in new tab
@@ -75,6 +77,20 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       }}
 
     >
+      {expanded ? (
+        <div className="relative h-full w-full overflow-hidden bg-black text-white" style={{aspectRatio:"16/9"}}>
+          <img src={item.backdrop_path || item.poster_path} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/25 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/80 to-transparent p-4">
+            <h3 className="text-xl font-bold line-clamp-2">{item.title}</h3>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); close(); onPlay(item); }} className="flex items-center gap-2 rounded-md bg-white px-4 py-2 font-bold text-black"><Play className="h-4 w-4 fill-current"/> Play</button>
+              <button type="button" aria-label="Watchlist" onClick={e => { e.preventDefault(); e.stopPropagation(); onToggleWatchlist(item.id,item); }} className="rounded-full bg-white/25 p-2">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</button>
+            </div>
+            <p className="text-xs text-white/90">★ {item.vote_average.toFixed(1)} · {releaseYear} · {item.genres?.[0]}</p>
+          </div>
+        </div>
+      ) : <>
       {/* Artwork */}
       <div
         className={`relative w-full overflow-hidden ${variant === "editorial" ? "aspect-[4/5]" : variant === "poster" ? "aspect-[2/3]" : "aspect-video"}`}
@@ -209,6 +225,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           </h3>
         </div>
       )}
+    </>}
     </a>
     {preview && createPortal(
       <div onMouseEnter={clearTimer} onMouseLeave={leave}
