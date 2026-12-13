@@ -24,6 +24,7 @@ const MoviTrack = lazy(() =>
 );
 
 interface VideoPlayerModalProps {
+  accountId: string;
   item: MediaItem;
   season?: number;
   episode?: number;
@@ -65,6 +66,7 @@ function getSubtitleFormat(url: string): "srt" | "vtt" | undefined {
 }
 
 export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
+  accountId,
   item,
   season,
   episode,
@@ -97,7 +99,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   }, [videoUrl]);
   const poster = getPosterUrl(item.backdrop_path || item.poster_path);
   const resumeKey =
-    "shuhart-" +
+    "shuhart-account-" + encodeURIComponent(accountId) + "-" + item.type + "-" +
     item.id +
     (isSeries ? "-s" + currentSeason + "-e" + currentEpisode : "");
 

@@ -1,3 +1,4 @@
+import { readAccountStorage, writeAccountStorage, getLibraryAccount } from "./accountStorage.ts";
 import type { MediaItem } from "../types/media.ts";
 
 export interface WatchHistoryItem {
@@ -19,7 +20,7 @@ function notifyHistoryChanged() {
 
 export function getWatchHistory(): WatchHistoryItem[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readAccountStorage(STORAGE_KEY);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -32,6 +33,7 @@ export function saveWatchHistory(
   episode?: number,
   progressPercent = 35,
 ) {
+  if (!getLibraryAccount()) return;
   try {
     const history = getWatchHistory();
     const existingIndex = history.findIndex(
@@ -53,7 +55,7 @@ export function saveWatchHistory(
     history.unshift(entry);
 
     // Keep top 12 items
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 12)));
+    writeAccountStorage(STORAGE_KEY, JSON.stringify(history.slice(0, 12)));
     notifyHistoryChanged();
   } catch {
     // Ignore storage quota
@@ -70,7 +72,7 @@ export function clearWatchHistoryItem(
       (h) =>
         !(h.item.id === id && h.season === season && h.episode === episode),
     );
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    writeAccountStorage(STORAGE_KEY, JSON.stringify(history));
     notifyHistoryChanged();
   } catch {
     // Ignore storage quota
