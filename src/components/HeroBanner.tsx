@@ -5,8 +5,6 @@ import {
   Info,
   Plus,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Star,
 } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
@@ -40,10 +38,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     setCurrentIndex((previous) => (previous + 1) % heroList.length);
   }, [heroList.length]);
 
-  const handlePrev = useCallback(() => {
-    if (heroList.length <= 1) return;
-    setCurrentIndex((previous) => (previous - 1 + heroList.length) % heroList.length);
-  }, [heroList.length]);
 
   useEffect(() => {
     if (isPaused || heroList.length <= 1) return;
@@ -212,22 +206,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
       {heroList.length > 1 && (
         <>
-          <button
-            type="button"
-            onClick={handlePrev}
-            className="absolute left-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/20 text-white/90 transition hover:bg-black/60 hover:text-white sm:left-5"
-            aria-label="Previous featured title"
-          >
-            <ChevronLeft className="h-8 w-8" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            className="absolute right-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/20 text-white/90 transition hover:bg-black/60 hover:text-white sm:right-5"
-            aria-label="Next featured title"
-          >
-            <ChevronRight className="h-8 w-8" />
-          </button>
 
           <div className="absolute bottom-7 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2">
             {heroList.map((item, index) => (
