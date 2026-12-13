@@ -101,7 +101,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <ArrowLeft className="h-4 w-4" />
             Back to catalogue
           </button>
-          <span className="text-xs font-semibold tracking-[0.22em] text-white/75">ART TV</span>
         </div>
 
         <div className="mx-auto flex w-full max-w-[1600px] items-end justify-start px-5 pb-7 pt-24 sm:px-8 sm:pb-8 lg:px-8">
