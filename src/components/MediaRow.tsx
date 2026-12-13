@@ -240,32 +240,32 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
         </div>
 
-        <div className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden md:flex items-center justify-between">
+        <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-20 hidden md:flex items-center justify-between">
           <button
             type="button"
             onClick={() => scroll("left")}
             disabled={!loopEnabled && !canScrollLeft}
             aria-label={`Scroll ${title} left`}
-            className={`pointer-events-auto -ml-3 flex h-12 w-9 items-center justify-center rounded-full text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all duration-200 ${
+            className={`pointer-events-auto -ml-3 flex h-16 w-7 items-center justify-center rounded-lg text-[#707070] transition-colors duration-200 ${
               (loopEnabled || canScrollLeft)
-                ? "bg-white/90 opacity-0 hover:bg-white hover:scale-105 group-hover/rail:opacity-100 focus-visible:opacity-100"
+                ? "bg-[#f2f2f2] hover:bg-[#e5e5e5] focus-visible:outline focus-visible:outline-2"
                 : "invisible opacity-0"
             }`}
           >
-            <ChevronLeft className="h-6 w-6" strokeWidth={1.8} />
+            <ChevronLeft className="h-8 w-5" strokeWidth={2.5} />
           </button>
           <button
             type="button"
             onClick={() => scroll("right")}
             disabled={!loopEnabled && !canScrollRight}
             aria-label={`Scroll ${title} right`}
-            className={`pointer-events-auto -mr-3 flex h-12 w-9 items-center justify-center rounded-full text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all duration-200 ${
+            className={`pointer-events-auto -mr-3 flex h-16 w-7 items-center justify-center rounded-lg text-[#707070] transition-colors duration-200 ${
               (loopEnabled || canScrollRight)
-                ? "bg-white/90 opacity-60 hover:bg-white hover:scale-105 group-hover/rail:opacity-100 focus-visible:opacity-100"
+                ? "bg-[#f2f2f2] hover:bg-[#e5e5e5] focus-visible:outline focus-visible:outline-2"
                 : "invisible opacity-0"
             }`}
           >
-            <ChevronRight className="h-6 w-6" strokeWidth={1.8} />
+            <ChevronRight className="h-8 w-5" strokeWidth={2.5} />
           </button>
         </div>
       </div>
