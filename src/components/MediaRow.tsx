@@ -240,32 +240,32 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
         </div>
 
-        <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-20 hidden md:flex items-center justify-between">
+        <div className="pointer-events-none absolute inset-y-0 -left-8 -right-8 z-20 hidden md:flex items-center justify-between">
           <button
             type="button"
             onClick={() => scroll("left")}
             disabled={!loopEnabled && !canScrollLeft}
             aria-label={`Scroll ${title} left`}
-            className={`pointer-events-auto -ml-3 flex h-16 w-7 items-center justify-center rounded-lg text-[#707070] transition-colors duration-200 ${
+            className={`pointer-events-auto flex h-16 w-7 items-center justify-center rounded-lg text-[#707070] transition-colors duration-200 ${
               (loopEnabled || canScrollLeft)
-                ? "bg-[#f2f2f2] hover:bg-[#e5e5e5] focus-visible:outline focus-visible:outline-2"
+                ? "bg-transparent hover:text-[#333333] focus-visible:outline focus-visible:outline-2"
                 : "invisible opacity-0"
             }`}
           >
-            <ChevronLeft className="h-8 w-5" strokeWidth={2.5} />
+            <ChevronLeft className="h-8 w-4" strokeWidth={2.2} />
           </button>
           <button
             type="button"
             onClick={() => scroll("right")}
             disabled={!loopEnabled && !canScrollRight}
             aria-label={`Scroll ${title} right`}
-            className={`pointer-events-auto -mr-3 flex h-16 w-7 items-center justify-center rounded-lg text-[#707070] transition-colors duration-200 ${
+            className={`pointer-events-auto flex h-16 w-7 items-center justify-center rounded-lg text-[#707070] transition-colors duration-200 ${
               (loopEnabled || canScrollRight)
-                ? "bg-[#f2f2f2] hover:bg-[#e5e5e5] focus-visible:outline focus-visible:outline-2"
+                ? "bg-transparent hover:text-[#333333] focus-visible:outline focus-visible:outline-2"
                 : "invisible opacity-0"
             }`}
           >
-            <ChevronRight className="h-8 w-5" strokeWidth={2.5} />
+            <ChevronRight className="h-8 w-4" strokeWidth={2.2} />
           </button>
         </div>
       </div>
