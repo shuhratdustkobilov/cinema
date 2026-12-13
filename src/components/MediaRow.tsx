@@ -33,15 +33,18 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   autoScroll = false,
 }) => {
   const rowRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const animationRef = useRef<Animation | null>(null);
   const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
   const [loopEnabled, setLoopEnabled] = useState(false);
   useEffect(() => {
     const el = rowRef.current;
     if (!el || !autoScroll) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const measure = () => {
-      const last = el.children[items.length - 1] as HTMLElement | undefined;
-      const first = el.children[0] as HTMLElement | undefined;
+      const last = trackRef.current?.children[items.length - 1] as HTMLElement | undefined;
+      const first = trackRef.current?.children[0] as HTMLElement | undefined;
       setLoopEnabled(!motion.matches && !!last && !!first &&
         last.offsetLeft + last.offsetWidth - first.offsetLeft > el.clientWidth);
     };
@@ -53,32 +56,54 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   }, [autoScroll, items]);
   useEffect(() => {
     const el = rowRef.current;
-    if (!el || !loopEnabled || paused) return;
-    let frame = 0;
-    let last = 0;
-    let remainder = 0;
+    const track = trackRef.current;
+    if (!el || !track || !loopEnabled) return;
+    let animation: Animation | null = null;
     let visible = false;
-    const observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false; });
-    observer.observe(el);
-    const tick = (now: number) => {
-      const dt = last ? Math.min(now - last, 50) : 0;
-      last = now;
-      if (visible && !document.hidden && !el.matches(":hover") && !el.contains(document.activeElement)) {
-        const first = el.children[0] as HTMLElement | undefined;
-        const copy = el.children[items.length] as HTMLElement | undefined;
-        if (first && copy) {
-          const width = copy.offsetLeft - first.offsetLeft;
-          remainder += dt * 0.035;
-          const pixels = Math.floor(remainder);
-          remainder -= pixels;
-          if (width > 0) el.scrollLeft = (el.scrollLeft + pixels) % width;
-        }
-      }
-      frame = requestAnimationFrame(tick);
+    const sync = () => {
+      if (!animation) return;
+      if (pausedRef.current || !visible || document.hidden || el.matches(":hover") || el.contains(document.activeElement)) animation.pause();
+      else animation.play();
     };
-    frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); };
-  }, [loopEnabled, paused, items.length]);
+    const measure = () => {
+      const first = track.children[0] as HTMLElement | undefined;
+      const copy = track.children[items.length] as HTMLElement | undefined;
+      if (!first || !copy) return;
+      const distance = copy.offsetLeft - first.offsetLeft;
+      if (distance <= 0) return;
+      const previous = Number(animation?.currentTime ?? 0);
+      animation?.cancel();
+      animation = track.animate(
+        [{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(-${distance}px,0,0)` }],
+        { duration: distance / 35 * 1000, iterations: Infinity, easing: "linear" }
+      );
+      animation.currentTime = previous;
+      animationRef.current = animation;
+      sync();
+    };
+    const observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false; sync(); });
+    observer.observe(el);
+    const resize = new ResizeObserver(measure);
+    resize.observe(track);
+    measure();
+    for (const event of ["mouseenter", "mouseleave", "focusin", "focusout"]) el.addEventListener(event, sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      animation?.cancel();
+      animationRef.current = null;
+      observer.disconnect();
+      resize.disconnect();
+      for (const event of ["mouseenter", "mouseleave", "focusin", "focusout"]) el.removeEventListener(event, sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [loopEnabled, items.length]);
+  useEffect(() => {
+    pausedRef.current = paused;
+    const animation = animationRef.current;
+    if (!animation) return;
+    if (paused) animation.pause();
+    else animation.play();
+  }, [paused]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
@@ -104,6 +129,12 @@ export const MediaRow: React.FC<MediaRowProps> = ({
 
   const scroll = (direction: "left" | "right") => {
     if (!rowRef.current) return;
+    if (loopEnabled && animationRef.current) {
+      const animation = animationRef.current;
+      const duration = Number(animation.effect?.getTiming().duration ?? 0);
+      if (duration > 0) animation.currentTime = ((Number(animation.currentTime ?? 0) + (direction === "left" ? -1 : 1) * rowRef.current.clientWidth * 0.75 / 35 * 1000) % duration + duration) % duration;
+      return;
+    }
     const amount =
       direction === "left"
         ? -rowRef.current.clientWidth * 0.75
@@ -167,8 +198,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       <div className="group/rail relative">
         <div
           ref={rowRef}
-          className={`flex items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"} overflow-x-auto pb-4 pt-1 px-1 scrollbar-none ${loopEnabled ? "" : "snap-x snap-mandatory"}`}
+          className={`pb-4 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
@@ -197,15 +229,16 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           </div>
         ))}
         </div>
+        </div>
 
         <div className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden md:flex items-center justify-between">
           <button
             type="button"
             onClick={() => scroll("left")}
-            disabled={!canScrollLeft}
+            disabled={!loopEnabled && !canScrollLeft}
             aria-label={`Scroll ${title} left`}
             className={`pointer-events-auto -ml-3 flex h-12 w-9 items-center justify-center rounded-full text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all duration-200 ${
-              canScrollLeft
+              (loopEnabled || canScrollLeft)
                 ? "bg-white/90 opacity-0 hover:bg-white hover:scale-105 group-hover/rail:opacity-100 focus-visible:opacity-100"
                 : "invisible opacity-0"
             }`}
@@ -215,10 +248,10 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           <button
             type="button"
             onClick={() => scroll("right")}
-            disabled={!canScrollRight}
+            disabled={!loopEnabled && !canScrollRight}
             aria-label={`Scroll ${title} right`}
             className={`pointer-events-auto -mr-3 flex h-12 w-9 items-center justify-center rounded-full text-[#1d1d1f] shadow-sm backdrop-blur-md transition-all duration-200 ${
-              canScrollRight
+              (loopEnabled || canScrollRight)
                 ? "bg-white/90 opacity-60 hover:bg-white hover:scale-105 group-hover/rail:opacity-100 focus-visible:opacity-100"
                 : "invisible opacity-0"
             }`}
