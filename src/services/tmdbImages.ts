@@ -39,3 +39,20 @@ export function fetchTmdbBackdrops(item: ArtworkItem): Promise<string[]> {
   backdropCache.set(cacheKey, request);
   return request;
 }
+
+const artworkCache = new Map<string, Promise<{poster?: string; artwork?: string}>>();
+export function fetchCatalogArtwork(item: ArtworkItem) {
+  const type = item.media_type || (item.type === "tv" ? "tv" : "movie");
+  const key = type + ":" + item.id;
+  const cached = artworkCache.get(key);
+  if (cached) return cached;
+  const request = fetch(API_BASE_URL + "/api/images?" + new URLSearchParams({id: String(item.id), type, artwork: "1"}), {signal: AbortSignal.timeout(10000)})
+    .then(async response => {
+      if (!response.ok) throw new Error("Artwork unavailable");
+      const data = await response.json();
+      const valid = (v: unknown): string | undefined => typeof v === "string" && v.startsWith("https://image.tmdb.org/") ? v : undefined;
+      return {poster: valid(data.poster), artwork: valid(data.artwork)};
+    }).catch(() => { artworkCache.delete(key); return {}; });
+  artworkCache.set(key, request);
+  return request;
+}

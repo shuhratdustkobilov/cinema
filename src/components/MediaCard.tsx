@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { fetchCatalogArtwork } from "../services/tmdbImages.ts";
 import { createPortal } from "react-dom";
 import { Star, Play, Bookmark, Check } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
@@ -27,22 +28,46 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
 
+  const [selectedArtwork, setSelectedArtwork] = useState<{poster?: string; artwork?: string}>({});
+  const posterSrc = selectedArtwork.poster || item.poster_path;
+  const backdropSrc = selectedArtwork.artwork || item.backdrop_path;
+  useEffect(() => {
+    setSelectedArtwork({});
+    const el = anchorRef.current;
+    if (!el) return;
+    let active = true;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      fetchCatalogArtwork(item).then(async result => {
+        const load = async (src?: string) => {
+          if (!src) return undefined;
+          const img = new Image(); img.src = src;
+          try { await img.decode(); return src; } catch { return undefined; }
+        };
+        const [poster, artwork] = await Promise.all([load(result.poster), load(result.artwork)]);
+        if (active) setSelectedArtwork({poster, artwork});
+      });
+    }, {rootMargin: "200px"});
+    observer.observe(el);
+    return () => { active = false; observer.disconnect(); };
+  }, [item.id, item.type, item.media_type]);
   const [backdropReady, setBackdropReady] = useState(false);
   useEffect(() => {
     setBackdropReady(false);
     const el = anchorRef.current;
-    if (!el || !item.backdrop_path) return;
+    if (!el || !backdropSrc) return;
     let active = true;
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       const image = new Image();
-      image.src = item.backdrop_path;
+      image.src = backdropSrc;
       image.decode().then(() => { if (active) setBackdropReady(true); }).catch(() => {});
     }, { rootMargin: "300px" });
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
-  }, [item.backdrop_path]);
+  }, [backdropSrc]);
   const [expanded, setExpanded] = useState(false);
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -96,7 +121,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     >
       {variant !== "landscape" && (
         <div aria-hidden={!expanded} inert={!expanded} className={`absolute inset-0 z-30 overflow-hidden bg-black text-white transition-opacity duration-150 motion-reduce:transition-none ${expanded ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-          <img src={backdropReady ? item.backdrop_path : item.poster_path} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={backdropReady ? backdropSrc : posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/25 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/80 to-transparent p-4">
             <h3 className="text-xl font-bold line-clamp-2">{item.title}</h3>
@@ -116,8 +141,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         {(() => {
           const imageSrc =
             variant === "landscape"
-              ? item.backdrop_path || item.poster_path
-              : item.poster_path;
+              ? backdropSrc || posterSrc
+              : posterSrc;
           return imageSrc ? (
             <img
               src={imageSrc}
@@ -126,11 +151,11 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                   ? (event) => {
                       const image = event.currentTarget;
                       if (
-                        item.poster_path &&
+                        posterSrc &&
                         image.dataset.posterFallback !== "true"
                       ) {
                         image.dataset.posterFallback = "true";
-                        image.src = item.poster_path;
+                        image.src = posterSrc;
                       }
                     }
                   : undefined
@@ -248,7 +273,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         className="fixed z-[60] overflow-hidden rounded-xl bg-black text-white shadow-2xl catalog-preview-enter"
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="block aspect-video overflow-hidden bg-zinc-900">
-          <img src={item.backdrop_path || item.poster_path} alt={altText} className="h-full w-full object-cover" />
+          <img src={backdropSrc || posterSrc} alt={altText} className="h-full w-full object-cover" />
         </a>
         <div className="space-y-3 p-4">
           <h3 className="text-xl font-bold leading-tight">{item.title}</h3>
