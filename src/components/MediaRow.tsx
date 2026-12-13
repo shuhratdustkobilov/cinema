@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { MediaCard } from "./MediaCard.tsx";
 
@@ -252,7 +252,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                 : "invisible opacity-0"
             }`}
           >
-            <ChevronLeft className="h-8 w-4" strokeWidth={2.2} />
+            <svg width="14" height="32" viewBox="0 0 14 32" fill="none" aria-hidden="true"><path d="M10 3 L4 16 L10 29" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           <button
             type="button"
@@ -265,7 +265,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                 : "invisible opacity-0"
             }`}
           >
-            <ChevronRight className="h-8 w-4" strokeWidth={2.2} />
+            <svg width="14" height="32" viewBox="0 0 14 32" fill="none" aria-hidden="true"><path d="M4 3 L10 16 L4 29" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
         </div>
       </div>
