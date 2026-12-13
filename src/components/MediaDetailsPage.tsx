@@ -1,3 +1,4 @@
+import { TitleLogo } from "./TitleLogo.tsx";
 import { useEffect, type FC } from "react";
 import {
   ArrowLeft,
@@ -140,7 +141,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               />
             ) : (
               <h1 className="mb-2 max-w-[350px] text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
-                {item.title}
+                <TitleLogo item={item} className="max-h-24 max-w-full" />
               </h1>
             )}
 

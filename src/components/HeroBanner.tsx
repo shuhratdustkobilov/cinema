@@ -1,3 +1,4 @@
+import { TitleLogo } from "./TitleLogo.tsx";
 import { useState, useEffect, useCallback } from "react";
 import {
   Play,
@@ -159,7 +160,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             className="font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"
             style={{ textShadow: "0 3px 26px rgba(0,0,0,0.8)" }}
           >
-            {currentItem.title}
+            <TitleLogo item={currentItem} className="max-h-28 max-w-full" />
           </h1>
 
           {currentItem.tagline && (

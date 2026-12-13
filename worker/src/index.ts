@@ -793,6 +793,7 @@ export default {
         );
 
         const chooseArtwork = (images: any[], landscape: boolean) => images.filter((image: any) => typeof image.file_path === "string" && image.file_path.startsWith("/") && (landscape ? Number(image.aspect_ratio) >= 1.6 && image.iso_639_1 === "en" : Number(image.aspect_ratio) < 1 && image.iso_639_1 === "en")).sort((a: any,b: any) => ((Number(b.vote_average)||0)* (Number(b.vote_count)||0)+ 6*5)/((Number(b.vote_count)||0)+5) - ((Number(a.vote_average)||0)*(Number(a.vote_count)||0)+6*5)/((Number(a.vote_count)||0)+5) || Number(b.width)-Number(a.width))[0];
+        const logo = (Array.isArray(data.logos) ? data.logos : []).filter((x: any) => x.iso_639_1 === "en" && typeof x.file_path === "string" && x.file_path.startsWith("/")).sort((a: any,b: any) => Number(b.vote_count || 0) - Number(a.vote_count || 0) || Number(b.vote_average || 0) - Number(a.vote_average || 0) || Number(b.width || 0) - Number(a.width || 0))[0];
         const poster = chooseArtwork(Array.isArray(data.posters) ? data.posters : [], false);
         const artwork = chooseArtwork(Array.isArray(data.backdrops) ? data.backdrops : [], true);
         const backdrops = ranked
@@ -800,7 +801,7 @@ export default {
           .map((image: any) => "https://image.tmdb.org/t/p/w1280" + image.filePath);
 
         return addCorsHeaders(
-          Response.json({ id: Number(id), type: mediaType, backdrops, poster: poster ? "https://image.tmdb.org/t/p/w500" + poster.file_path : null, artwork: artwork ? "https://image.tmdb.org/t/p/w1280" + artwork.file_path : null }),
+          Response.json({ id: Number(id), type: mediaType, backdrops, logo: logo ? "https://image.tmdb.org/t/p/w500" + logo.file_path : null, poster: poster ? "https://image.tmdb.org/t/p/w500" + poster.file_path : null, artwork: artwork ? "https://image.tmdb.org/t/p/w1280" + artwork.file_path : null }),
           {
             "Cache-Control":
               "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
