@@ -15,6 +15,7 @@ interface MediaRowProps {
   showRank?: boolean;
   variant?: "landscape" | "poster" | "editorial";
   onSeeAll?: () => void;
+  autoScroll?: boolean;
 }
 
 export const MediaRow: React.FC<MediaRowProps> = ({
@@ -29,8 +30,55 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   showRank = false,
   variant = showRank ? "poster" : "landscape",
   onSeeAll,
+  autoScroll = false,
 }) => {
   const rowRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [loopEnabled, setLoopEnabled] = useState(false);
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el || !autoScroll) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const measure = () => {
+      const last = el.children[items.length - 1] as HTMLElement | undefined;
+      const first = el.children[0] as HTMLElement | undefined;
+      setLoopEnabled(!motion.matches && !!last && !!first &&
+        last.offsetLeft + last.offsetWidth - first.offsetLeft > el.clientWidth);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    measure();
+    motion.addEventListener("change", measure);
+    return () => { observer.disconnect(); motion.removeEventListener("change", measure); };
+  }, [autoScroll, items]);
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el || !loopEnabled || paused) return;
+    let frame = 0;
+    let last = 0;
+    let remainder = 0;
+    let visible = false;
+    const observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false; });
+    observer.observe(el);
+    const tick = (now: number) => {
+      const dt = last ? Math.min(now - last, 50) : 0;
+      last = now;
+      if (visible && !document.hidden && !el.matches(":hover") && !el.contains(document.activeElement)) {
+        const first = el.children[0] as HTMLElement | undefined;
+        const copy = el.children[items.length] as HTMLElement | undefined;
+        if (first && copy) {
+          const width = copy.offsetLeft - first.offsetLeft;
+          remainder += dt * 0.035;
+          const pixels = Math.floor(remainder);
+          remainder -= pixels;
+          if (width > 0) el.scrollLeft = (el.scrollLeft + pixels) % width;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); };
+  }, [loopEnabled, paused, items.length]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
@@ -100,6 +148,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
 
         <div className="flex items-center gap-3">
+          {loopEnabled && <button type="button" onClick={() => setPaused(p => !p)} className="text-xs text-[#6e6e73]" aria-label={paused ? `Resume ${title} scrolling` : `Pause ${title} scrolling`}>{paused ? "Play" : "Pause"}</button>}
           {onSeeAll && !showRank && (
             <button
               onClick={onSeeAll}
@@ -118,11 +167,11 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       <div className="group/rail relative">
         <div
           ref={rowRef}
-          className={`flex items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"} overflow-x-auto pb-4 pt-1 px-1 scrollbar-none snap-x snap-mandatory`}
+          className={`flex items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"} overflow-x-auto pb-4 pt-1 px-1 scrollbar-none ${loopEnabled ? "" : "snap-x snap-mandatory"}`}
         >
-        {items.map((item, index) => (
+        {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
-            key={`${item.type}-${item.id}`}
+            key={`${item.type}-${item.id}-${index}`}
             className={`shrink-0 snap-start ${
               variant === "landscape"
                 ? "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]"
@@ -143,7 +192,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               isWatchlisted={watchlistIds.includes(item.id)}
               onToggleWatchlist={onToggleWatchlist}
               variant={variant}
-              rank={showRank ? index + 1 : undefined}
+              rank={showRank ? (index % items.length) + 1 : undefined}
             />
           </div>
         ))}
