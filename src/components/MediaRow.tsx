@@ -71,6 +71,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       if (!first || !copy) return;
       const distance = copy.offsetLeft - first.offsetLeft;
       if (distance <= 0) return;
+      if (el.hasAttribute("data-preview-open")) return;
       const previous = Number(animation?.currentTime ?? 0);
       animation?.cancel();
       animation = track.animate(
@@ -146,6 +147,12 @@ export const MediaRow: React.FC<MediaRowProps> = ({
 
   return (
     <section className={`${showRank ? "mb-12" : "mb-20"} animate-slideUp`}>
+      <style>{`
+        [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 300ms ease; }
+        [data-catalog-rail] .poster-expand-slot:has([data-expanded-poster="true"]) { width: calc(var(--poster-width) * var(--poster-expand-ratio)); }
+        [data-catalog-rail] .poster-expand-slot > a { height: calc(var(--poster-width) * var(--poster-height-ratio)); }
+        @media (prefers-reduced-motion: reduce) { [data-catalog-rail] .poster-expand-slot { transition: none; } }
+      `}</style>
       {/* Row Header */}
       <div className="flex items-center justify-between gap-4 mb-4 px-1">
         <div className="flex items-baseline gap-3">
@@ -205,16 +212,16 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
-            className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${
+            className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${variant !== "landscape" ? "poster-expand-slot" : ""} ${
               variant === "landscape"
                 ? "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]"
                 : ""
             }`}
             style={
               variant === "poster"
-                ? { width: "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)" }
+                ? { "--poster-width": "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : variant === "editorial"
-                  ? { width: "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)" }
+                  ? { "--poster-width": "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)", "--poster-expand-ratio": 2.222222, "--poster-height-ratio": 1.25 } as React.CSSProperties
                   : undefined
             }
           >
