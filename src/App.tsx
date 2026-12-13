@@ -85,7 +85,7 @@ export function App() {
   useEffect(() => {
     let isMounted = true;
     getMediaList({
-      category: currentCategory === "continue" ? "all" : currentCategory,
+      category: currentCategory === "continue" ? "watchlist" : currentCategory,
       query: debouncedQuery,
       genre: selectedGenre,
     }).then((items) => {
@@ -94,7 +94,7 @@ export function App() {
     return () => {
       isMounted = false;
     };
-  }, [currentCategory, debouncedQuery, selectedGenre]);
+  }, [currentCategory, debouncedQuery, selectedGenre, watchlistIds]);
 
   // Load all homepage shelves from live TMDB discovery endpoints.
   useEffect(() => {
@@ -599,6 +599,26 @@ export function App() {
               onSelectItem={handleOpenDetails}
               onBack={() => handleSelectCategory("all")}
             />
+            <div className="mt-10">
+              {mediaList.length > 0 ? (
+                <MediaGrid
+                  title="Watchlist"
+                  icon={<Bookmark className="w-5 h-5" />}
+                  items={mediaList}
+                  onPlay={handlePlayMedia}
+                  onSelectItem={handleOpenDetails}
+                  watchlistIds={watchlistIds}
+                  onToggleWatchlist={handleToggleWatchlist}
+                />
+              ) : (
+                <section>
+                  <h2 className="mb-4 text-2xl font-bold text-[#1d1d1f]">Watchlist</h2>
+                  <div className="rounded-2xl border border-[#e5e5ea] bg-[#fafafa] p-10 text-center text-[#6e6e73]">
+                    Your Watchlist is empty. Save titles to watch later.
+                  </div>
+                </section>
+              )}
+            </div>
           </div>
         ) : currentCategory === "watchlist" ? (
           /* ── Watchlist ── */
