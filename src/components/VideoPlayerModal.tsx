@@ -1,3 +1,4 @@
+import { accountStorageKey } from "../services/accountAuth.ts";
 import {
   lazy,
   Suspense,
@@ -97,7 +98,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
   }, [videoUrl]);
   const poster = getPosterUrl(item.backdrop_path || item.poster_path);
   const resumeKey =
-    "shuhart-" +
+    (accountStorageKey("shuhart-resume") || "shuhart-guest") + "-" + item.type + "-" +
     item.id +
     (isSeries ? "-s" + currentSeason + "-e" + currentEpisode : "");
 

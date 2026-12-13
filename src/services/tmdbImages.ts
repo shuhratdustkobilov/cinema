@@ -40,13 +40,21 @@ export function fetchTmdbBackdrops(item: ArtworkItem): Promise<string[]> {
   return request;
 }
 
+let artworkActive = 0;
+const artworkQueue: (() => void)[] = [];
+async function queuedArtworkFetch(url: string): Promise<Response> {
+  if (artworkActive >= 4) await new Promise<void>(resolve => artworkQueue.push(resolve));
+  artworkActive++;
+  try { return await fetch(url, {signal: AbortSignal.timeout(10000)}); }
+  finally { artworkActive--; artworkQueue.shift()?.(); }
+}
 const artworkCache = new Map<string, Promise<{poster?: string; artwork?: string}>>();
 export function fetchCatalogArtwork(item: ArtworkItem): Promise<{poster?: string; artwork?: string}> {
   const type = item.media_type || (item.type === "tv" ? "tv" : "movie");
   const key = type + ":" + item.id;
   const cached = artworkCache.get(key);
   if (cached) return cached;
-  const request = fetch(API_BASE_URL + "/api/images?" + new URLSearchParams({id: String(item.id), type, artwork: "1"}), {signal: AbortSignal.timeout(10000)})
+  const request = queuedArtworkFetch(API_BASE_URL + "/api/images?" + new URLSearchParams({id: String(item.id), type, artwork: "1"}))
     .then(async response => {
       if (!response.ok) throw new Error("Artwork unavailable");
       const data = await response.json();

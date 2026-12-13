@@ -3,6 +3,25 @@ export interface ShuhartAccount {
   username: string;
 }
 
+let activeAccount: ShuhartAccount | null = null;
+let accountEpoch = 0;
+export function accountStorageKey(key: string): string | null {
+  return activeAccount ? key + ":" + encodeURIComponent(activeAccount.id) : null;
+}
+function setActiveAccount(account: ShuhartAccount | null) {
+  if (activeAccount?.id === account?.id) return;
+  activeAccount = account;
+  window.dispatchEvent(new Event("shuhart:library-scope-changed"));
+  window.dispatchEvent(new Event("vplay_history_updated"));
+}
+export function readAccountStorage(key: string): string | null {
+  const scoped = accountStorageKey(key);
+  return scoped ? localStorage.getItem(scoped) : null;
+}
+export function writeAccountStorage(key: string, value: string): void {
+  const scoped = accountStorageKey(key);
+  if (scoped) localStorage.setItem(scoped, value);
+}
 interface AuthResponse {
   authenticated?: boolean;
   user?: ShuhartAccount;
@@ -96,6 +115,7 @@ async function getPasswordSalt(identifier: string): Promise<string> {
 }
 
 export async function getCurrentAccount(): Promise<ShuhartAccount | null> {
+  const epoch = accountEpoch;
   try {
     const response = await fetch("/api/auth/me", {
       method: "GET",
@@ -103,9 +123,12 @@ export async function getCurrentAccount(): Promise<ShuhartAccount | null> {
       cache: "no-store",
       headers: { Accept: "application/json" },
     });
-    if (!response.ok) return null;
+    if (!response.ok) { if (epoch === accountEpoch && response.status === 401) setActiveAccount(null); return null; }
     const data = (await response.json()) as AuthResponse;
-    return data.authenticated && data.user ? data.user : null;
+    const account = data.authenticated && data.user ? data.user : null;
+    if (epoch !== accountEpoch) return activeAccount;
+    setActiveAccount(account);
+    return account;
   } catch {
     return null;
   }
@@ -130,6 +153,8 @@ export async function registerAccount(
   });
   const data = await readResponse<AuthResponse>(response);
   if (!data.user) throw new Error("Akkaunt yaratilmadi. Qayta urinib ko‘ring.");
+  accountEpoch++;
+  setActiveAccount(data.user);
   return data.user;
 }
 
@@ -150,6 +175,8 @@ export async function loginAccount(
   });
   const data = await readResponse<AuthResponse>(response);
   if (!data.user) throw new Error("Kirish amalga oshmadi. Qayta urinib ko‘ring.");
+  accountEpoch++;
+  setActiveAccount(data.user);
   return data.user;
 }
 
@@ -163,4 +190,6 @@ export async function logoutAccount(): Promise<void> {
     const data = (await response.json().catch(() => ({}))) as AuthResponse;
     throw new Error(data.error || "Hisobdan chiqib bo‘lmadi.");
   }
+  accountEpoch++;
+  setActiveAccount(null);
 }

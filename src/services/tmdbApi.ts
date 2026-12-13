@@ -1,3 +1,4 @@
+import { readAccountStorage, writeAccountStorage, accountStorageKey } from "./accountAuth.ts";
 import type { MediaItem, MediaType, WatchProgress } from "../types/media.ts";
 import { API_BASE_URL } from "./vylaApi.ts";
 
@@ -42,7 +43,7 @@ const customCatalogRequests = new Map<string, Promise<MediaItem[]>>();
 
 function getStoredWatchlistItems(): Record<number, MediaItem> {
   try {
-    const raw = localStorage.getItem(WATCHLIST_ITEMS_KEY);
+    const raw = readAccountStorage(WATCHLIST_ITEMS_KEY);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
@@ -51,7 +52,7 @@ function getStoredWatchlistItems(): Record<number, MediaItem> {
 
 function saveStoredWatchlistItems(items: Record<number, MediaItem>): void {
   try {
-    localStorage.setItem(WATCHLIST_ITEMS_KEY, JSON.stringify(items));
+    writeAccountStorage(WATCHLIST_ITEMS_KEY, JSON.stringify(items));
   } catch {
     // Ignore quota errors
   }
@@ -353,7 +354,7 @@ export async function fetchShelf(
 // ── Watchlist helpers ─────────────────────────────────────────────────────────
 export function getWatchlistIds(): number[] {
   try {
-    const raw = localStorage.getItem(WATCHLIST_KEY);
+    const raw = readAccountStorage(WATCHLIST_KEY);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -365,6 +366,7 @@ export function isItemInWatchlist(id: number): boolean {
 }
 
 export function toggleWatchlist(id: number, item?: MediaItem): boolean {
+  if (!accountStorageKey(WATCHLIST_KEY)) return false;
   const ids = getWatchlistIds();
   const index = ids.indexOf(id);
   let isAdded = false;
@@ -380,7 +382,7 @@ export function toggleWatchlist(id: number, item?: MediaItem): boolean {
     isAdded = true;
   }
 
-  localStorage.setItem(WATCHLIST_KEY, JSON.stringify(ids));
+  writeAccountStorage(WATCHLIST_KEY, JSON.stringify(ids));
   saveStoredWatchlistItems(storedItems);
   return isAdded;
 }
@@ -388,7 +390,7 @@ export function toggleWatchlist(id: number, item?: MediaItem): boolean {
 // ── Watch history helpers ─────────────────────────────────────────────────────
 export function getWatchHistory(): WatchProgress[] {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY);
+    const raw = readAccountStorage(HISTORY_KEY);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -400,7 +402,7 @@ export function saveWatchProgress(progress: WatchProgress): void {
     (item) => item.mediaId !== progress.mediaId,
   );
   history.unshift(progress);
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 30)));
+  writeAccountStorage(HISTORY_KEY, JSON.stringify(history.slice(0, 30)));
 }
 
 /** Load TMDB recommendations for a title's Related shelf. */
