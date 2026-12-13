@@ -198,13 +198,13 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       <div className="group/rail relative">
         <div
           ref={rowRef}
-          className={`pb-4 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
+          className={`pb-8 pt-7 px-3 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
         <div ref={trackRef} className={`relative flex w-max items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
-            className={`shrink-0 snap-start ${
+            className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${
               variant === "landscape"
                 ? "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]"
                 : ""

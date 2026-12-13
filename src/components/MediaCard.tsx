@@ -35,27 +35,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           onClick(item);
         }
       }}
-      className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer transition-all duration-300 no-underline text-inherit"
+      className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out no-underline text-inherit hover:z-30 focus-within:z-30 motion-safe:[@media(hover:hover)]:hover:scale-[1.12] motion-safe:focus-within:scale-[1.12] hover:shadow-2xl focus-within:shadow-2xl"
       style={{
         background: "var(--color-surface)",
         border: "1px solid rgba(0,0,0,0.08)",
-        transform: "translateY(0)",
       }}
-      onMouseEnter={(e) => {
-        (e.currentTarget as HTMLAnchorElement).style.transform =
-          "translateY(-4px)";
-        (e.currentTarget as HTMLAnchorElement).style.borderColor =
-          "var(--color-accent)";
-        (e.currentTarget as HTMLAnchorElement).style.boxShadow =
-          "0 8px 32px var(--color-accent-glow)";
-      }}
-      onMouseLeave={(e) => {
-        (e.currentTarget as HTMLAnchorElement).style.transform =
-          "translateY(0)";
-        (e.currentTarget as HTMLAnchorElement).style.borderColor =
-          "rgba(0,0,0,0.08)";
-        (e.currentTarget as HTMLAnchorElement).style.boxShadow = "none";
-      }}
+
     >
       {/* Artwork */}
       <div
@@ -144,6 +129,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         >
           <button
             onClick={(e) => {
+              e.preventDefault();
               e.stopPropagation();
               onPlay(item);
             }}
