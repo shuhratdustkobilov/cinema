@@ -789,6 +789,20 @@ export function App() {
               </div>
             )}
 
+            {currentCategory === "movie" && (
+              <MediaRow
+                autoScroll
+                title={customShelves.find(shelf => shelf.key === "topMovies")?.title ?? "Top 10 Movies"}
+                items={customShelves.find(shelf => shelf.key === "topMovies")?.items ?? topMoviesList}
+                showRank={customShelves.find(shelf => shelf.key === "topMovies")?.showRank ?? true}
+                variant={customShelves.find(shelf => shelf.key === "topMovies")?.variant}
+                onPlay={handlePlayMedia}
+                onSelectItem={handleOpenDetails}
+                watchlistIds={watchlistIds}
+                onToggleWatchlist={handleToggleWatchlist}
+              />
+            )}
+
             {/* Category grids */}
             {currentCategory === "movie" && (
               <MediaGrid
