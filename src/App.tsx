@@ -1,3 +1,5 @@
+import { setLibraryAccount, getLibraryAccount } from "./services/accountStorage.ts";
+import { HISTORY_CHANGE_EVENT } from "./services/watchHistory.ts";
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Navbar, type NavCategory } from "./components/Navbar.tsx";
@@ -64,7 +66,33 @@ export function App() {
   const [sciFiList, setSciFiList] = useState<MediaItem[]>([]);
   const [heroItems, setHeroItems] = useState<MediaItem[]>([]);
   const [customShelves, setCustomShelves] = useState<TmdbCustomShelfData[]>([]);
-  const [watchlistIds, setWatchlistIds] = useState<number[]>(getWatchlistIds);
+  const [watchlistIds, setWatchlistIds] = useState<number[]>([]);
+  const [libraryAccount, setLibraryAccountState] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    let revision = 0;
+    const apply = (id: string | null) => {
+      if (!active) return;
+      setLibraryAccount(id);
+      setLibraryAccountState(id);
+      setWatchlistIds(getWatchlistIds());
+      window.dispatchEvent(new Event(HISTORY_CHANGE_EVENT));
+    };
+    const signedIn = (event: Event) => {
+      revision++;
+      apply((event as CustomEvent<{ user?: { id: string } }>).detail?.user?.id ?? null);
+    };
+    const signedOut = () => { revision++; apply(null); };
+    window.addEventListener("shuhart:account-updated", signedIn);
+    window.addEventListener("shuhart:account-logged-out", signedOut);
+    void getCurrentAccount().then(user => { if (revision === 0) apply(user?.id ?? null); });
+    return () => {
+      active = false;
+      window.removeEventListener("shuhart:account-updated", signedIn);
+      window.removeEventListener("shuhart:account-logged-out", signedOut);
+      setLibraryAccount(null);
+    };
+  }, []);
   const [detailModalItem, setDetailModalItem] = useState<MediaItem | null>(
     null,
   );
@@ -94,7 +122,7 @@ export function App() {
     return () => {
       isMounted = false;
     };
-  }, [currentCategory, debouncedQuery, selectedGenre]);
+  }, [currentCategory, debouncedQuery, selectedGenre, libraryAccount, watchlistIds]);
 
   // Load all homepage shelves from live TMDB discovery endpoints.
   useEffect(() => {
@@ -283,6 +311,7 @@ export function App() {
           Boolean(item.seasons?.length);
         const resolvedSeason = isSeries ? (rawSeason ?? 1) : undefined;
         const resolvedEpisode = isSeries ? (rawEpisode ?? 1) : undefined;
+        if (getLibraryAccount() !== currentAccount.id) return;
         saveWatchHistory(item, resolvedSeason, resolvedEpisode);
         setDetailModalItem(null);
         setActivePlayer({
@@ -347,7 +376,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [location.pathname, findKnownItem, navigate]);
+  }, [location.pathname, findKnownItem, navigate, libraryAccount]);
 
   // ── Dynamic SEO & Rich Snippet Injection ──────────────────────────────────
   const seoConfig = useMemo(() => {
@@ -473,6 +502,10 @@ export function App() {
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleToggleWatchlist = (id: number, item?: MediaItem) => {
+    if (!getLibraryAccount()) {
+      window.dispatchEvent(new CustomEvent("shuhart:open-sign-in"));
+      return;
+    }
     const known =
       item ||
       mediaList.find((entry) => entry.id === id) ||
@@ -518,7 +551,7 @@ export function App() {
 
     void getCurrentAccount().then((currentAccount) => {
       if (currentAccount) {
-        saveWatchHistory(item, s, e);
+        if (getLibraryAccount() === currentAccount.id) saveWatchHistory(item, s, e);
         window.location.assign(nextPath);
         return;
       }
@@ -816,8 +849,9 @@ export function App() {
       )}
 
       {/* Player Modal */}
-      {activePlayer && (
+      {activePlayer && libraryAccount && (
         <VideoPlayerModal
+          accountId={libraryAccount}
           key={`${activePlayer.item.id}-${activePlayer.season ?? 0}-${activePlayer.episode ?? 0}`}
           item={activePlayer.item}
           season={activePlayer.season}
