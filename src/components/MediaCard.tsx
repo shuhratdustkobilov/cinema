@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Star, Play, Bookmark, Check } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { buildMediaPath } from "../utils/slug.ts";
@@ -25,8 +27,39 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
 
+  const anchorRef = useRef<HTMLAnchorElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
+  const clearTimer = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
+  const close = () => { clearTimer(); setPreview(null); };
+  const leave = () => { clearTimer(); timer.current = setTimeout(() => setPreview(null), 180); };
+  const enter = () => {
+    clearTimer();
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    timer.current = setTimeout(() => {
+      const rect = anchorRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const width = Math.min(460, Math.max(340, rect.width * 1.55), window.innerWidth - 24);
+      setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 35, window.innerHeight - width * 9 / 16 - 220)) });
+    }, 180);
+  };
+  useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
+  useEffect(() => {
+    if (!preview) return;
+    const rail = anchorRef.current?.closest("[data-catalog-rail]");
+    rail?.setAttribute("data-preview-open", "true");
+    rail?.dispatchEvent(new Event("catalog-preview"));
+    const dismiss = () => setPreview(null);
+    const key = (event: KeyboardEvent) => { if (event.key === "Escape") dismiss(); };
+    window.addEventListener("resize", dismiss);
+    window.addEventListener("scroll", dismiss, { passive: true });
+    window.addEventListener("keydown", key);
+    return () => { rail?.removeAttribute("data-preview-open"); rail?.dispatchEvent(new Event("catalog-preview")); window.removeEventListener("resize", dismiss); window.removeEventListener("scroll", dismiss); window.removeEventListener("keydown", key); };
+  }, [preview]);
+
   return (
-    <a
+    <>
+    <a ref={anchorRef} onMouseEnter={enter} onMouseLeave={leave}
       href={mediaHref}
       onClick={(e) => {
         // Allow ctrl/cmd click to open in new tab
@@ -35,7 +68,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           onClick(item);
         }
       }}
-      className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out no-underline text-inherit hover:z-30 focus-within:z-30 motion-safe:[@media(hover:hover)]:hover:scale-[1.12] motion-safe:focus-within:scale-[1.12] hover:shadow-2xl focus-within:shadow-2xl"
+      className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out no-underline text-inherit hover:z-30 focus-within:z-30 hover:shadow-2xl focus-within:shadow-2xl"
       style={{
         background: "var(--color-surface)",
         border: "1px solid rgba(0,0,0,0.08)",
@@ -146,6 +179,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
           <button
             onClick={(e) => {
+              e.preventDefault();
               e.stopPropagation();
               onToggleWatchlist(item.id, item);
             }}
@@ -176,5 +210,31 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         </div>
       )}
     </a>
+    {preview && createPortal(
+      <div onMouseEnter={clearTimer} onMouseLeave={leave}
+        className="fixed z-[60] overflow-hidden rounded-xl bg-black text-white shadow-2xl"
+        style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
+        <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="block aspect-video overflow-hidden bg-zinc-900">
+          <img src={item.backdrop_path || item.poster_path} alt={altText} className="h-full w-full object-cover" />
+        </a>
+        <div className="space-y-3 p-4">
+          <h3 className="text-xl font-bold leading-tight">{item.title}</h3>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => { close(); onPlay(item); }} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-white py-3 font-bold text-black hover:bg-zinc-200"><Play className="h-5 w-5 fill-current" /> Play</button>
+            <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800 hover:bg-zinc-700">{isWatchlisted ? <Check /> : <Bookmark />}</button>
+            <button type="button" onClick={() => { close(); onClick(item); }} className="rounded-lg bg-zinc-800 px-3 py-3 text-sm font-semibold hover:bg-zinc-700">Details</button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-300">
+            <span className="text-amber-400">★ {item.vote_average.toFixed(1)}</span>
+            {releaseYear && <span>{releaseYear}</span>}
+            {item.runtime ? <span>{Math.floor(item.runtime / 60)}h {item.runtime % 60}m</span> : null}
+            {item.certification && <span>{item.certification}</span>}
+            {item.genres?.[0] && <span>{item.genres[0]}</span>}
+          </div>
+          {item.overview && <p className="line-clamp-3 text-sm leading-snug text-zinc-200">{item.overview}</p>}
+        </div>
+      </div>, document.body
+    )}
+    </>
   );
 };

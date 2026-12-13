@@ -62,7 +62,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
     let visible = false;
     const sync = () => {
       if (!animation) return;
-      if (pausedRef.current || !visible || document.hidden || el.matches(":hover") || el.contains(document.activeElement)) animation.pause();
+      if (pausedRef.current || el.hasAttribute("data-preview-open") || !visible || document.hidden || el.matches(":hover") || el.contains(document.activeElement)) animation.pause();
       else animation.play();
     };
     const measure = () => {
@@ -86,14 +86,14 @@ export const MediaRow: React.FC<MediaRowProps> = ({
     const resize = new ResizeObserver(measure);
     resize.observe(track);
     measure();
-    for (const event of ["mouseenter", "mouseleave", "focusin", "focusout"]) el.addEventListener(event, sync);
+    for (const event of ["mouseenter", "mouseleave", "focusin", "focusout", "catalog-preview"]) el.addEventListener(event, sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
       animation?.cancel();
       animationRef.current = null;
       observer.disconnect();
       resize.disconnect();
-      for (const event of ["mouseenter", "mouseleave", "focusin", "focusout"]) el.removeEventListener(event, sync);
+      for (const event of ["mouseenter", "mouseleave", "focusin", "focusout", "catalog-preview"]) el.removeEventListener(event, sync);
       document.removeEventListener("visibilitychange", sync);
     };
   }, [loopEnabled, items.length]);
@@ -198,7 +198,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       <div className="group/rail relative">
         <div
           ref={rowRef}
-          className={`pb-8 pt-7 px-3 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
+          data-catalog-rail
+          className={`pb-4 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
         <div ref={trackRef} className={`relative flex w-max items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
