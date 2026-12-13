@@ -215,12 +215,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="ml-auto flex items-center">
             {searchOpen ? (
-              <div className="flex w-52 items-center gap-2 border-b border-white/35 py-1.5 sm:w-64 lg:w-72">
+              <div className="flex h-7 w-[172px] max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5">
                 <Search className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
                 <input
                   autoFocus
                   type="search"
-                  placeholder="Search movies, shows, anime"
+                  placeholder="Search"
                   value={searchQuery}
                   onChange={(event) => onSearchChange(event.target.value)}
                   onKeyDown={(event) => {
@@ -229,7 +229,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setSearchOpen(false);
                     }
                   }}
-                  className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/45"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/55"
                   aria-label="Search movies, shows and anime"
                 />
                 <button
@@ -249,11 +249,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="rounded-full p-2 text-white transition hover:bg-white/[0.08]"
+                className="flex h-7 w-[172px] max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5 text-sm text-white/55 transition hover:border-white"
                 aria-label="Open search"
                 title="Search"
               >
-                <Search className="h-5 w-5" />
+                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Search</span>
               </button>
             )}
 
