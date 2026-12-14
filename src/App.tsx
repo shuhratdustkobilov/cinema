@@ -12,6 +12,8 @@ import { VideoPlayerModal } from "./components/VideoPlayerModal.tsx";
 import type { MediaItem, MediaType } from "./types/media.ts";
 import {
   fetchShelf,
+  readCachedShelf,
+  readCachedCustomShelves,
   getMediaDetails,
   getMediaList,
   getWatchlistIds,
@@ -61,15 +63,15 @@ export function App() {
   const cachedGrid = publicGrid ? publicGridCache.current.get(gridKey) : undefined;
   const mediaList = gridResult.key === gridKey ? gridResult.items : cachedGrid && cachedGrid.expires > Date.now() ? cachedGrid.items : [];
   const pageRef = useRef<HTMLDivElement>(null);
-  const [topMoviesList, setTopMoviesList] = useState<MediaItem[]>([]);
-  const [topTvList, setTopTvList] = useState<MediaItem[]>([]);
-  const [topAnimeList, setTopAnimeList] = useState<MediaItem[]>([]);
-  const [moviesList, setMoviesList] = useState<MediaItem[]>([]);
-  const [tvList, setTvList] = useState<MediaItem[]>([]);
-  const [animeList, setAnimeList] = useState<MediaItem[]>([]);
-  const [sciFiList, setSciFiList] = useState<MediaItem[]>([]);
-  const [heroItems, setHeroItems] = useState<MediaItem[]>([]);
-  const [customShelves, setCustomShelves] = useState<TmdbCustomShelfData[]>([]);
+  const [topMoviesList, setTopMoviesList] = useState<MediaItem[]>(() => readCachedShelf("trending","movie").filter(item => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id)).sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
+  const [topTvList, setTopTvList] = useState<MediaItem[]>(() => [...readCachedShelf("trending","tv")].sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
+  const [topAnimeList, setTopAnimeList] = useState<MediaItem[]>(() => [...readCachedShelf("trending","anime")].sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
+  const [moviesList, setMoviesList] = useState<MediaItem[]>(() => readCachedShelf("popular","movie"));
+  const [tvList, setTvList] = useState<MediaItem[]>(() => readCachedShelf("popular","tv"));
+  const [animeList, setAnimeList] = useState<MediaItem[]>(() => readCachedShelf("popular","anime"));
+  const sciFiList = useMemo(() => [...moviesList, ...tvList].filter(item => item.genres.some(genre => /sci-fi|science fiction|fantasy|supernatural/i.test(genre))), [moviesList, tvList]);
+  const [heroItems, setHeroItems] = useState<MediaItem[]>(() => readCachedShelf("trending","all").filter(item => item.backdrop_path).slice(0,8));
+  const [customShelves, setCustomShelves] = useState<TmdbCustomShelfData[]>(readCachedCustomShelves);
   const [watchlistIds, setWatchlistIds] = useState<number[]>(getWatchlistIds);
   const [detailModalItem, setDetailModalItem] = useState<MediaItem | null>(
     null,
@@ -119,40 +121,16 @@ export function App() {
   // Load all homepage shelves from live TMDB discovery endpoints.
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetchShelf("trending", "all", 20),
-      fetchShelf("trending", "movie", 20),
-      fetchShelf("trending", "tv", 20),
-      fetchShelf("trending", "anime", 20),
-      fetchShelf("popular", "movie", 20),
-      fetchShelf("popular", "tv", 20),
-      fetchShelf("popular", "anime", 20),
-    ]).then(([trendingAll, trendingMovies, trendingTv, trendingAnime, popularMovies, popularTv, popularAnime]) => {
-      if (!active) return;
-      setHeroItems(trendingAll.filter((item) => item.backdrop_path).slice(0, 8));
-      setTopMoviesList(
-        trendingMovies
-          .filter((item) => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id))
-          .sort((a, b) => b.vote_average - a.vote_average)
-          .slice(0, 10),
-      );
-      setTopTvList(
-        [...trendingTv].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10),
-      );
-      setTopAnimeList(
-        [...trendingAnime].sort((a, b) => b.vote_average - a.vote_average).slice(0, 10),
-      );
-      setMoviesList(popularMovies);
-      setTvList(popularTv);
-      setAnimeList(popularAnime);
-      setSciFiList(
-        [...popularMovies, ...popularTv].filter((item) =>
-          item.genres.some((genre) => /sci-fi|science fiction|fantasy|supernatural/i.test(genre)),
-        ),
-      );
-    }).catch((error) => {
-      console.error("[SHUHART] Could not load TMDB home shelves:", error);
-    });
+    const load = (type: "trending" | "popular", category: "all" | "movie" | "tv" | "anime", apply: (items: MediaItem[]) => void) => {
+      void fetchShelf(type, category, 20).then(items => { if (active) apply(items); }).catch(error => console.error("[SHUHART] Shelf loading failed:", error));
+    };
+    load("trending", "all", items => setHeroItems(items.filter(item => item.backdrop_path).slice(0,8)));
+    load("trending", "movie", items => setTopMoviesList(items.filter(item => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id)).sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
+    load("trending", "tv", items => setTopTvList([...items].sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
+    load("trending", "anime", items => setTopAnimeList([...items].sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
+    load("popular", "movie", setMoviesList);
+    load("popular", "tv", setTvList);
+    load("popular", "anime", setAnimeList);
     return () => {
       active = false;
     };
