@@ -1,7 +1,6 @@
 import { readAccountStorage, writeAccountStorage, accountStorageKey } from "./accountAuth.ts";
 import type { MediaItem, MediaType, WatchProgress } from "../types/media.ts";
 import { API_BASE_URL } from "./vylaApi.ts";
-import { fetchCatalogArtwork } from "./tmdbImages.ts";
 
 const WATCHLIST_KEY = "vplay_watchlist";
 const WATCHLIST_ITEMS_KEY = "vplay_watchlist_items";
@@ -242,7 +241,7 @@ async function getSiteSearchCatalog(): Promise<MediaItem[]> {
 
 // Fixed editorial Home selection, in display order (TMDB movie IDs).
 const HOME_HERO_IDS = [278, 62, 238, 103, 78, 496243, 603, 389];
-const HOME_HERO_KEY = "editorial-home-hero-v5";
+const HOME_HERO_KEY = "editorial-home-hero-v6";
 export function readCachedHomeHero(): MediaItem[] {
   const cached = readPublicCatalog(HOME_HERO_KEY) || [];
   return HOME_HERO_IDS.flatMap(id => cached.filter(item => item.id === id && item.backdrop_path).slice(0, 1));
@@ -255,9 +254,9 @@ export async function fetchHomeHero(): Promise<MediaItem[]> {
       if (item && id === 603) return { ...item, backdrop_path: "https://image.tmdb.org/t/p/original/gWKuriZ4IUTwFoKoa39wl8c9LRk.jpg" };
       if (item && id === 78) return { ...item, backdrop_path: "https://image.tmdb.org/t/p/original/5iPXoOd5OvHy7e1h2EQIWYVt7PO.jpg" };
       if (item && id === 103) return { ...item, backdrop_path: "https://image.tmdb.org/t/p/original/yHmOzqpGv8YH6Db8YDU4EwqqqFv.jpg" };
-      if (!item || id !== 278) return item;
-      const { artwork } = await fetchCatalogArtwork(item);
-      return artwork ? { ...item, backdrop_path: artwork.replace("/t/p/w1280/", "/t/p/original/") } : item;
+      if (item && id === 278) return { ...item, backdrop_path: "https://image.tmdb.org/t/p/original/qEULn1hjODqVzJwlKFT1iUs7M7Y.jpg" };
+      if (item && id === 62) return { ...item, backdrop_path: "https://image.tmdb.org/t/p/original/ac99D0t8uGtIfwJmYX0gMZBdMJS.jpg" };
+      return item;
     }
   ));
   const items = results.filter((item): item is MediaItem => Boolean(item?.backdrop_path));
