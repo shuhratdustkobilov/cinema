@@ -34,45 +34,24 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const backdropSrc = selectedArtwork.artwork || item.backdrop_path;
   useEffect(() => {
     setSelectedArtwork({});
+    setVisible(false);
     const el = anchorRef.current;
     if (!el) return;
     let active = true;
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
-      fetchCatalogArtwork(item).then(async result => {
-        const load = async (src?: string) => {
-          if (!src) return undefined;
-          const img = new Image(); img.fetchPriority = "low"; img.src = src;
-          try { await img.decode(); return src; } catch { return undefined; }
-        };
-        const poster = load(result.poster).then(poster => { if (active && poster) setSelectedArtwork(old => ({...old, poster})); });
-        const artwork = load(result.artwork).then(artwork => { if (active && artwork) setSelectedArtwork(old => ({...old, artwork})); });
-        await Promise.all([poster, artwork]);
+      setVisible(true);
+      fetchCatalogArtwork(item).then(result => {
+        if (active) setSelectedArtwork({poster: result.poster, artwork: result.artwork});
       });
-    }, {rootMargin: "200px"});
+    }, {rootMargin: "0px"});
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
   }, [item.id, item.type, item.media_type]);
   const [closing, setClosing] = useState(false);
-  const [backdropReady, setBackdropReady] = useState(false);
-  useEffect(() => {
-    setBackdropReady(false);
-    const el = anchorRef.current;
-    if (!el || !backdropSrc || variant === "landscape") return;
-    let active = true;
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      observer.disconnect();
-      const image = new Image();
-      image.fetchPriority = "low";
-      image.src = backdropSrc;
-      image.decode().then(() => { if (active) setBackdropReady(true); }).catch(() => {});
-    }, { rootMargin: "300px" });
-    observer.observe(el);
-    return () => { active = false; observer.disconnect(); };
-  }, [backdropSrc, variant]);
   const [expanded, setExpanded] = useState(false);
+  const [visible, setVisible] = useState(false);
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
@@ -125,10 +104,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     >
       {variant !== "landscape" && (
         <div aria-hidden={!expanded} inert={!expanded} className={`absolute inset-0 z-30 overflow-hidden bg-black text-white transition-opacity duration-150 motion-reduce:transition-none ${expanded ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-          <img loading="lazy" decoding="async" src={backdropReady ? backdropSrc : posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
+          {(expanded || closing) && <img decoding="async" src={backdropSrc || posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />}
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/25 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/80 to-transparent p-4">
-            <h3 className="text-xl font-bold line-clamp-2"><TitleLogo item={item} className="max-h-12 max-w-full" /></h3>
+            <h3 className="text-xl font-bold line-clamp-2">{expanded || closing ? <TitleLogo item={item} className="max-h-12 max-w-full" /> : item.title}</h3>
             <div className="flex items-center gap-2">
               <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); close(); onPlay(item); }} className="flex items-center gap-2 rounded-md bg-white px-4 py-2 font-bold text-black"><Play className="h-4 w-4 fill-current"/> Play</button>
               <button type="button" aria-label="Watchlist" onClick={e => { e.preventDefault(); e.stopPropagation(); onToggleWatchlist(item.id,item); }} className="rounded-full bg-white/25 p-2">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</button>
@@ -168,7 +147,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                   : undefined
               }
               alt={altText}
-              loading="lazy"
+              fetchPriority={visible ? "auto" : "low"}
+              loading={visible ? "eager" : "lazy"}
               decoding="async"
               width={variant !== "landscape" ? 500 : 1280}
               height={variant !== "landscape" ? 750 : 720}
