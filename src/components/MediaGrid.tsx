@@ -74,7 +74,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           </div>
         )}
         {/* Genre chips */}
-        {genres.length > 0 && onSelectGenre && (
+        {!horizontal && genres.length > 0 && onSelectGenre && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
             {["All", ...genres].map((g) => (
               <button
