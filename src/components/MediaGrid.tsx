@@ -13,6 +13,9 @@ interface MediaGridProps {
   selectedGenre?: string;
   onSelectGenre?: (genre: string) => void;
   horizontal?: boolean;
+  hideHeader?: boolean;
+  totalCount?: number;
+  afterGrid?: React.ReactNode;
   posterDensity?: "standard" | "compact";
 }
 
@@ -28,13 +31,16 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
   selectedGenre = "All",
   onSelectGenre,
   horizontal = false,
+  hideHeader = false,
+  totalCount,
+  afterGrid,
   posterDensity = "standard",
   isPageHeading = true,
 }: MediaGridProps & { isPageHeading?: boolean }) => {
   return (
     <section className="mb-12 animate-slideUp">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      {!hideHeader && <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-2.5">
           <div
             className="w-1 h-6 rounded-full shrink-0"
@@ -57,7 +63,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
               border: "1px solid #E5E5EA",
             }}
           >
-            {items.length}
+            {totalCount ?? items.length}
           </span>
         </div>
 
@@ -88,7 +94,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Grid */}
       {items.length === 0 ? (
@@ -128,6 +134,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           ))}
         </div>
       )}
+      {afterGrid && <div className="mt-10">{afterGrid}</div>}
     </section>
   );
 };
