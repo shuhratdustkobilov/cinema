@@ -1,6 +1,7 @@
 import { readAccountStorage, writeAccountStorage, accountStorageKey } from "./accountAuth.ts";
 import type { MediaItem, MediaType, WatchProgress } from "../types/media.ts";
 import { API_BASE_URL } from "./vylaApi.ts";
+import { fetchCatalogArtwork } from "./tmdbImages.ts";
 
 const WATCHLIST_KEY = "vplay_watchlist";
 const WATCHLIST_ITEMS_KEY = "vplay_watchlist_items";
@@ -241,7 +242,7 @@ async function getSiteSearchCatalog(): Promise<MediaItem[]> {
 
 // Fixed editorial Home selection, in display order (TMDB movie IDs).
 const HOME_HERO_IDS = [278, 62, 238, 103, 78, 496243, 603, 389];
-const HOME_HERO_KEY = "editorial-home-hero-v1";
+const HOME_HERO_KEY = "editorial-home-hero-v2";
 export function readCachedHomeHero(): MediaItem[] {
   const cached = readPublicCatalog(HOME_HERO_KEY) || [];
   return HOME_HERO_IDS.flatMap(id => cached.filter(item => item.id === id && item.backdrop_path).slice(0, 1));
@@ -249,7 +250,12 @@ export function readCachedHomeHero(): MediaItem[] {
 export async function fetchHomeHero(): Promise<MediaItem[]> {
   const cached = readCachedHomeHero();
   const results = await Promise.all(HOME_HERO_IDS.map(async id =>
-    (await getMediaDetails(id, "movie")) || cached.find(item => item.id === id) || null
+    {
+      const item = (await getMediaDetails(id, "movie")) || cached.find(item => item.id === id) || null;
+      if (!item || ![278, 103, 78].includes(id)) return item;
+      const { artwork } = await fetchCatalogArtwork(item);
+      return artwork ? { ...item, backdrop_path: artwork.replace("/t/p/w1280/", "/t/p/original/") } : item;
+    }
   ));
   const items = results.filter((item): item is MediaItem => Boolean(item?.backdrop_path));
   if (items.length === HOME_HERO_IDS.length) {
