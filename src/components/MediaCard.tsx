@@ -150,7 +150,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           return imageSrc ? (
             <img
               src={imageSrc}
-              srcSet={imageSrc.startsWith("https://image.tmdb.org/t/p/") ? (variant === "landscape" && backdropSrc ? [300,780,1280] : [185,342,500]).map(w => imageSrc.replace(/\/t\/p\/[^/]+\//, "/t/p/w" + w + "/") + " " + w + "w").join(", ") : undefined}
+              srcSet={imageSrc.startsWith("https://image.tmdb.org/t/p/") ? (variant === "landscape" && backdropSrc ? [300,780,1280] : [500,780]).map(w => imageSrc.replace(/\/t\/p\/[^/]+\//, "/t/p/w" + w + "/") + " " + w + "w").join(", ") : undefined}
               sizes={variant === "landscape" ? "(max-width: 640px) 65vw, 340px" : variant === "editorial" ? "(max-width: 640px) 50vw, 310px" : "(max-width: 640px) 50vw, 190px"}
               onError={
                 variant === "landscape"
@@ -181,9 +181,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           );
         })()}
 
-        {variant !== "landscape" && (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/15" />
-        )}
 
         {variant === "poster" && rank !== undefined && (
           <span
@@ -206,23 +203,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           {item.vote_average.toFixed(1)}
         </span>
 
-        {variant !== "landscape" && (
-          <div className="absolute inset-x-0 bottom-0 z-10 px-3 pb-3 pt-10 text-white">
-            <h3 className="line-clamp-2 text-[14px] font-bold leading-[1.15] tracking-[-0.02em] drop-shadow-md">
-              {item.title}
-            </h3>
-            <p className="mt-1 text-[11px] font-medium text-white/80 drop-shadow">
-              {item.genres?.[0] || (item.type === "anime" ? "Anime" : item.type === "tv" ? "TV" : "Movie")}
-            </p>
-          </div>
-        )}
 
         {/* Hover / focus overlay with play + watchlist */}
         <div
           className="absolute inset-0 z-20 flex items-center justify-center gap-2.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
           style={{
-            background:
-              "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 50%, transparent 100%)",
+            background: variant === "landscape" ? "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 50%, transparent 100%)" : "transparent",
           }}
         >
           <button
