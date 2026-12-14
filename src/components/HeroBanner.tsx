@@ -2,7 +2,6 @@ import { TitleLogo } from "./TitleLogo.tsx";
 import { useState, useEffect, useCallback } from "react";
 import {
   Play,
-  Info,
   Plus,
   Check,
   Star,
@@ -20,7 +19,6 @@ interface HeroBannerProps {
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   items,
   onPlay,
-  onOpenDetails,
   watchlistIds,
   onToggleWatchlist,
 }) => {
@@ -192,15 +190,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => onOpenDetails(currentItem)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.17] text-white backdrop-blur-md transition hover:bg-white/25"
-              aria-label={"More information about " + currentItem.title}
-              title="More information"
-            >
-              <Info className="h-6 w-6" aria-hidden="true" />
-            </button>
           </div>
         </div>
       </div>
