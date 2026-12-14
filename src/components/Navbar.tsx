@@ -176,7 +176,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 bg-[#000000] sm:h-[52px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Arial, sans-serif', letterSpacing: "-0.015em" }}>
+      <header className="sticky top-0 z-40 h-14 bg-[#000000] sm:h-[52px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
         <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: "min(92vw, 1920px)" }}>
           <a
             href="/"
@@ -188,9 +188,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             className="flex h-10 w-auto shrink-0 items-center gap-2 whitespace-nowrap text-white/80 no-underline transition-colors hover:text-white select-none"
             style={{
-              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
-              fontSize: "15px",
-              fontWeight: 500,
+              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif',
+              fontSize: "14px",
+              fontWeight: 400,
               letterSpacing: "-0.015em",
             }}
             aria-label="ART TV Home"
@@ -214,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }
                   }}
                   className={
-                    "rounded-lg px-3.5 py-2 text-[17px] font-semibold leading-tight no-underline transition-colors lg:px-4 " +
+                    "rounded-lg px-3.5 py-2 text-[14px] font-normal leading-tight no-underline transition-colors lg:px-4 " +
                     (active
                       ? "bg-white/[0.14] text-white shadow-inner shadow-white/[0.04]"
                       : "text-white/75 hover:bg-white/[0.08] hover:text-white")
@@ -243,7 +243,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setSearchOpen(false);
                     }
                   }}
-                  className="min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/55"
+                  className="min-w-0 flex-1 bg-transparent text-[14px] text-white outline-none placeholder:text-white/55"
                   aria-label="Search movies, shows and anime"
                 />
                 <button
@@ -263,7 +263,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { selectCategory("browse"); setSearchOpen(true); }}
-                className="flex h-7 w-[172px] max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5 text-[15px] text-white/55 transition hover:border-white"
+                className="flex h-7 w-[172px] max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5 text-[14px] text-white/55 transition hover:border-white"
                 aria-label="Open search"
                 title="Search"
               >
