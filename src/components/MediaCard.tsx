@@ -42,13 +42,26 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       setVisible(true);
-      fetchCatalogArtwork(item).then(result => {
+      fetchCatalogArtwork(item).then(async result => {
+        if (!active) return;
+        const candidate = variant === "landscape" ? result.artwork || result.poster : result.poster;
+        const original = variant === "landscape" ? item.backdrop_path || item.poster_path : item.poster_path;
+        if (candidate && candidate !== original) {
+          const image = new Image();
+          const widths = variant === "landscape" && (result.artwork || item.backdrop_path) ? [300,780,1280] : [500,780];
+          if (candidate.startsWith("https://image.tmdb.org/t/p/")) {
+            image.sizes = variant === "landscape" ? "(max-width: 640px) 65vw, 340px" : variant === "editorial" ? "(max-width: 640px) 50vw, 310px" : "(max-width: 640px) 50vw, 190px";
+            image.srcset = widths.map(w => candidate.replace(/\/t\/p\/[^/]+\//, "/t/p/w" + w + "/") + " " + w + "w").join(", ");
+          }
+          image.src = candidate;
+          try { await image.decode(); } catch { return; }
+        }
         if (active) setSelectedArtwork({poster: result.poster, artwork: result.artwork});
       });
     }, {rootMargin: "0px"});
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
-  }, [item.id, item.type, item.media_type]);
+  }, [item.id, item.type, item.media_type, variant, item.poster_path, item.backdrop_path]);
   const [closing, setClosing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [visible, setVisible] = useState(false);
