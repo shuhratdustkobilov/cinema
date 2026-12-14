@@ -19,6 +19,8 @@ import {
   getWatchlistIds,
   getTmdbCustomShelves,
   toggleWatchlist,
+  readCachedHomeHero,
+  fetchHomeHero,
   type TmdbCustomShelfData,
 } from "./services/tmdbApi.ts";
 import { Film, Tv, Sparkles, Bookmark, Compass } from "lucide-react";
@@ -71,7 +73,7 @@ export function App() {
   const [tvList, setTvList] = useState<MediaItem[]>(() => readCachedShelf("popular","tv"));
   const [animeList, setAnimeList] = useState<MediaItem[]>(() => readCachedShelf("popular","anime"));
   const sciFiList = useMemo(() => [...moviesList, ...tvList].filter(item => item.genres.some(genre => /sci-fi|science fiction|fantasy|supernatural/i.test(genre))), [moviesList, tvList]);
-  const [heroItems, setHeroItems] = useState<MediaItem[]>(() => readCachedShelf("trending","all").filter(item => item.backdrop_path).slice(0,8));
+  const [heroItems, setHeroItems] = useState<MediaItem[]>(readCachedHomeHero);
   const [customShelves, setCustomShelves] = useState<TmdbCustomShelfData[]>(readCachedCustomShelves);
   const [watchlistIds, setWatchlistIds] = useState<number[]>(getWatchlistIds);
   const [detailModalItem, setDetailModalItem] = useState<MediaItem | null>(
@@ -125,7 +127,7 @@ export function App() {
     const load = (type: "trending" | "popular", category: "all" | "movie" | "tv" | "anime", apply: (items: MediaItem[]) => void) => {
       void fetchShelf(type, category, 20).then(items => { if (active) apply(items); }).catch(error => console.error("[SHUHART] Shelf loading failed:", error));
     };
-    load("trending", "all", items => setHeroItems(items.filter(item => item.backdrop_path).slice(0,8)));
+    void fetchHomeHero().then(items => { if (active && items.length) setHeroItems(items); }).catch(error => console.error("[SHUHART] Home hero loading failed:", error));
     load("trending", "movie", items => setTopMoviesList(items.filter(item => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id)).sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
     load("trending", "tv", items => setTopTvList([...items].sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
     load("trending", "anime", items => setTopAnimeList([...items].sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
