@@ -176,7 +176,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 bg-[#000000] sm:h-[52px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
+      <header className="sticky top-0 z-40 h-14 bg-[#000000] sm:h-[52px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
         <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: "min(92vw, 1920px)" }}>
           <a
             href="/"
@@ -188,7 +188,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             className="flex h-10 w-auto shrink-0 items-center gap-2 whitespace-nowrap text-white/80 no-underline transition-colors hover:text-white select-none"
             style={{
-              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif',
+              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif',
               fontSize: "14px",
               fontWeight: 400,
               letterSpacing: "-0.015em",
@@ -214,9 +214,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }
                   }}
                   className={
-                    "rounded-lg px-3.5 py-2 text-[16px] font-medium leading-tight no-underline transition-colors lg:px-4 " +
+                    "rounded-lg px-3.5 py-2 text-[15px] font-normal leading-tight no-underline transition-colors lg:px-4 " +
                     (active
-                      ? "bg-white/[0.14] font-semibold text-white shadow-inner shadow-white/[0.04]"
+                      ? "bg-white/[0.14] font-medium text-white shadow-inner shadow-white/[0.04]"
                       : "text-white/75 hover:bg-white/[0.08] hover:text-white")
                   }
                   aria-current={active ? "page" : undefined}
@@ -326,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }
                   }}
                   className={
-                    "block rounded-lg px-4 py-3 text-[17px] font-semibold no-underline transition-colors " +
+                    "block rounded-lg px-4 py-3 text-[15px] font-normal no-underline transition-colors " +
                     (active
                       ? "bg-white/[0.14] text-white"
                       : "text-white/75 hover:bg-white/[0.08] hover:text-white")
