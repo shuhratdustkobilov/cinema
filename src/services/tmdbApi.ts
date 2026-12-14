@@ -240,7 +240,7 @@ async function getSiteSearchCatalog(): Promise<MediaItem[]> {
 }
 
 // Fixed editorial Home selection, in display order (TMDB movie IDs).
-const HOME_HERO_IDS = [278, 62, 238, 103, 78, 496243, 603, 389];
+const HOME_HERO_IDS = [238, 78, 496243, 389];
 const HOME_HERO_KEY = "editorial-home-hero-v7";
 export function readCachedHomeHero(): MediaItem[] {
   const cached = readPublicCatalog(HOME_HERO_KEY) || [];
