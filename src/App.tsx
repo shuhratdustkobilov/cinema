@@ -796,7 +796,14 @@ export function App() {
             )}
 
             {currentCategory === "movie" && (
-              <MediaRow
+              <MediaGrid
+                title="All Movies"
+                horizontal
+                icon={<Film className="w-5 h-5 text-sky-400" />}
+                items={mediaList.slice(0, 6)}
+                totalCount={mediaList.length}
+                afterGrid={<>
+                  <MediaRow
                 autoScroll
                 title={customShelves.find(shelf => shelf.key === "topMovies")?.title ?? "Top 10 Movies"}
                 items={customShelves.find(shelf => shelf.key === "topMovies")?.items ?? topMoviesList}
@@ -807,15 +814,24 @@ export function App() {
                 watchlistIds={watchlistIds}
                 onToggleWatchlist={handleToggleWatchlist}
               />
-            )}
-
-            {/* Category grids */}
-            {currentCategory === "movie" && (
-              <MediaGrid
+                  {mediaList.length > 6 && (
+                    <MediaGrid
                 title="All Movies"
                 horizontal
                 icon={<Film className="w-5 h-5 text-sky-400" />}
-                items={mediaList}
+                items={mediaList.slice(6)}
+                hideHeader
+                onPlay={handlePlayMedia}
+                onSelectItem={handleOpenDetails}
+                watchlistIds={watchlistIds}
+                onToggleWatchlist={handleToggleWatchlist}
+                genres={currentGenres}
+                selectedGenre={selectedGenre}
+                onSelectGenre={setSelectedGenre}
+                posterDensity="compact"
+              />
+                  )}
+                </>}
                 onPlay={handlePlayMedia}
                 onSelectItem={handleOpenDetails}
                 watchlistIds={watchlistIds}
