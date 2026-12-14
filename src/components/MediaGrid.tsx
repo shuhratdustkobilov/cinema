@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { MediaItem } from "../types/media.ts";
 import { MediaCard } from "./MediaCard.tsx";
 
@@ -12,6 +13,7 @@ interface MediaGridProps {
   genres?: string[];
   selectedGenre?: string;
   onSelectGenre?: (genre: string) => void;
+  horizontal?: boolean;
   posterDensity?: "standard" | "compact";
 }
 
@@ -26,9 +28,15 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
   genres = [],
   selectedGenre = "All",
   onSelectGenre,
+  horizontal = false,
   posterDensity = "standard",
   isPageHeading = true,
 }: MediaGridProps & { isPageHeading?: boolean }) => {
+  const railRef = useRef<HTMLDivElement>(null);
+  const scroll = (direction: number) => {
+    const rail = railRef.current;
+    if (rail) rail.scrollBy({ left: direction * rail.clientWidth * 0.8, behavior: "smooth" });
+  };
   return (
     <section className="mb-12 animate-slideUp">
       {/* Header */}
@@ -59,6 +67,12 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           </span>
         </div>
 
+        {horizontal && items.length > 0 && (
+          <div className="flex gap-2 ml-auto">
+            <button type="button" aria-label={`Scroll ${title} left`} onClick={() => scroll(-1)} className="px-3 py-1 text-xl text-[#6e6e73] hover:text-[#1d1d1f]">‹</button>
+            <button type="button" aria-label={`Scroll ${title} right`} onClick={() => scroll(1)} className="px-3 py-1 text-xl text-[#6e6e73] hover:text-[#1d1d1f]">›</button>
+          </div>
+        )}
         {/* Genre chips */}
         {genres.length > 0 && onSelectGenre && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
@@ -105,15 +119,17 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
         </div>
       ) : (
         <div
+          ref={railRef}
           className={
+            horizontal ? "flex min-w-0 overflow-x-auto snap-x snap-mandatory gap-2.5 sm:gap-3 pb-4 scrollbar-none" :
             posterDensity === "compact"
               ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-9 gap-2.5 sm:gap-3"
               : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"
           }
         >
           {items.map((item) => (
+            <div key={`${item.type}-${item.id}`} className={horizontal ? "shrink-0 snap-start w-[clamp(130px,10vw,190px)]" : "min-w-0"}>
             <MediaCard
-              key={`${item.type}-${item.id}`}
               item={item}
               onPlay={onPlay}
               onClick={onSelectItem}
@@ -121,6 +137,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
               onToggleWatchlist={onToggleWatchlist}
               variant="poster"
             />
+            </div>
           ))}
         </div>
       )}
