@@ -519,13 +519,16 @@ export function App() {
       Boolean(item.seasons_count && item.seasons_count > 0);
     const s = isSeries ? (season ?? 1) : undefined;
     const e = isSeries ? (episode ?? 1) : undefined;
-    setDetailModalItem(null);
     const nextPath = buildWatchPath(item.type, item.id, s, e, item.title);
 
     void getCurrentAccount().then((currentAccount) => {
       if (currentAccount) {
         saveWatchHistory(item, s, e);
-        window.location.assign(nextPath);
+        const player = { item, season: s, episode: e };
+        activePlayerRef.current = player;
+        setActivePlayer(player);
+        setDetailModalItem(null);
+        navigate(nextPath);
         return;
       }
 
