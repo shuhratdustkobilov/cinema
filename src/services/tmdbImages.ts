@@ -43,7 +43,7 @@ export function fetchTmdbBackdrops(item: ArtworkItem): Promise<string[]> {
 let artworkActive = 0;
 const artworkQueue: (() => void)[] = [];
 async function queuedArtworkFetch(url: string): Promise<Response> {
-  if (artworkActive >= 8) await new Promise<void>(resolve => artworkQueue.push(resolve));
+  if (artworkActive >= 12) await new Promise<void>(resolve => artworkQueue.push(resolve));
   else artworkActive++;
   try { return await fetch(url, {signal: AbortSignal.timeout(10000)}); }
   finally { const next = artworkQueue.shift(); if (next) next(); else artworkActive--; }
@@ -59,6 +59,9 @@ function readArtwork(key: string): CatalogArtwork | undefined {
 function saveArtwork(key: string, data: CatalogArtwork) {
   if (!data.poster && !data.artwork && !data.logo) return;
   try { localStorage.setItem("shuhart-artwork-v1:" + key, JSON.stringify({...data, expires: Date.now() + 86400000})); } catch { /* storage unavailable */ }
+}
+export function readCachedArtwork(item: ArtworkItem): CatalogArtwork | undefined {
+  return readArtwork((item.media_type || (item.type === "tv" ? "tv" : "movie")) + ":" + item.id);
 }
 export function fetchCatalogArtwork(item: ArtworkItem): Promise<{poster?: string; artwork?: string; logo?: string}> {
   const type = item.media_type || (item.type === "tv" ? "tv" : "movie");
