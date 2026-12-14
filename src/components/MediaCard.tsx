@@ -43,11 +43,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       fetchCatalogArtwork(item).then(async result => {
         const load = async (src?: string) => {
           if (!src) return undefined;
-          const img = new Image(); img.src = src;
+          const img = new Image(); img.fetchPriority = "low"; img.src = src;
           try { await img.decode(); return src; } catch { return undefined; }
         };
-        const [poster, artwork] = await Promise.all([load(result.poster), load(result.artwork)]);
-        if (active) setSelectedArtwork({poster, artwork});
+        const poster = load(result.poster).then(poster => { if (active && poster) setSelectedArtwork(old => ({...old, poster})); });
+        const artwork = load(result.artwork).then(artwork => { if (active && artwork) setSelectedArtwork(old => ({...old, artwork})); });
+        await Promise.all([poster, artwork]);
       });
     }, {rootMargin: "200px"});
     observer.observe(el);
@@ -58,18 +59,19 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   useEffect(() => {
     setBackdropReady(false);
     const el = anchorRef.current;
-    if (!el || !backdropSrc) return;
+    if (!el || !backdropSrc || variant === "landscape") return;
     let active = true;
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       const image = new Image();
+      image.fetchPriority = "low";
       image.src = backdropSrc;
       image.decode().then(() => { if (active) setBackdropReady(true); }).catch(() => {});
     }, { rootMargin: "300px" });
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
-  }, [backdropSrc]);
+  }, [backdropSrc, variant]);
   const [expanded, setExpanded] = useState(false);
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -123,7 +125,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     >
       {variant !== "landscape" && (
         <div aria-hidden={!expanded} inert={!expanded} className={`absolute inset-0 z-30 overflow-hidden bg-black text-white transition-opacity duration-150 motion-reduce:transition-none ${expanded ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
-          <img src={backdropReady ? backdropSrc : posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
+          <img loading="lazy" decoding="async" src={backdropReady ? backdropSrc : posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/25 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/80 to-transparent p-4">
             <h3 className="text-xl font-bold line-clamp-2"><TitleLogo item={item} className="max-h-12 max-w-full" /></h3>
@@ -148,6 +150,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           return imageSrc ? (
             <img
               src={imageSrc}
+              srcSet={imageSrc.startsWith("https://image.tmdb.org/t/p/") ? (variant === "landscape" && backdropSrc ? [300,780,1280] : [185,342,500]).map(w => imageSrc.replace(/\/t\/p\/[^/]+\//, "/t/p/w" + w + "/") + " " + w + "w").join(", ") : undefined}
+              sizes={variant === "landscape" ? "(max-width: 640px) 65vw, 340px" : variant === "editorial" ? "(max-width: 640px) 50vw, 310px" : "(max-width: 640px) 50vw, 190px"}
               onError={
                 variant === "landscape"
                   ? (event) => {
@@ -157,6 +161,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                         image.dataset.posterFallback !== "true"
                       ) {
                         image.dataset.posterFallback = "true";
+                        image.removeAttribute("srcset");
                         image.src = posterSrc;
                       }
                     }
