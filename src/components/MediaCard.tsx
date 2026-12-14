@@ -119,7 +119,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out no-underline text-inherit hover:z-30 focus-within:z-30 hover:shadow-2xl focus-within:shadow-2xl"
       style={{
         background: "var(--color-surface)",
-        border: "1px solid rgba(0,0,0,0.08)",
+        border: variant === "landscape" ? "1px solid rgba(0,0,0,0.08)" : "none",
       }}
 
     >
@@ -172,7 +172,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               decoding="async"
               width={variant !== "landscape" ? 500 : 1280}
               height={variant !== "landscape" ? 750 : 720}
-              className={`h-full w-full object-center ${variant === "landscape" ? "object-cover transition-transform duration-500 ease-out group-hover:scale-105" : "object-contain"}`}
+              className={`h-full w-full object-center ${variant === "landscape" ? "object-cover transition-transform duration-500 ease-out group-hover:scale-105" : "object-cover"}`}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#f5f5f7] to-[#e8e8ed] px-4 text-center text-sm font-semibold text-[#6e6e73]">
@@ -253,7 +253,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         </div>
       </div>
 
-      {variant !== "poster" && (
+      {variant === "landscape" && (
         <div className="px-1.5 py-2" style={{ background: "var(--color-bg)" }}>
           <h3 className="line-clamp-1 text-[13px] font-semibold text-[#1d1d1f] transition-colors group-hover:text-[#007aff]">
             {item.title}
