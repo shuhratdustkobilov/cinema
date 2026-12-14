@@ -37,9 +37,53 @@ export const TMDB_CUSTOM_LISTS: TmdbCustomShelfConfig[] = [
 
 export const TMDB_CUSTOM_LIST_ID = "";
 
+type PublicCatalogEntry = {items: MediaItem[]; savedAt: number};
+const publicCatalogMemory = new Map<string, PublicCatalogEntry>();
+const publicCatalogPending = new Map<string, Promise<MediaItem[]>>();
+const PUBLIC_TTL = 5 * 60 * 1000;
+const PUBLIC_MAX_AGE = 24 * 60 * 60 * 1000;
+export function readPublicCatalog(key: string): MediaItem[] | undefined {
+  return readPublicEntry(key)?.items;
+}
+function readPublicEntry(key: string): PublicCatalogEntry | undefined {
+  let entry = publicCatalogMemory.get(key);
+  if (!entry) {
+    try {
+      const stored = JSON.parse(localStorage.getItem("shuhart-public-v1:" + key) || "null");
+      if (stored && Array.isArray(stored.items) && typeof stored.savedAt === "number") {
+        entry = stored;
+        publicCatalogMemory.set(key, stored);
+      }
+    } catch { /* storage unavailable */ }
+  }
+  return entry && Date.now() - entry.savedAt < PUBLIC_MAX_AGE ? entry : undefined;
+}
+async function loadPublicCatalog(key: string, path: string, force = false): Promise<MediaItem[]> {
+  const cached = readPublicEntry(key);
+  if (!force && cached && Date.now() - cached.savedAt < PUBLIC_TTL) return cached.items;
+  const pending = publicCatalogPending.get(key);
+  if (pending) return pending;
+  const request = requestTmdb<{results?: MediaItem[]}>(path).then(data => {
+    if (!Array.isArray(data?.results)) return cached?.items || [];
+    const items = cached && JSON.stringify(cached.items) === JSON.stringify(data.results) ? cached.items : data.results;
+    const entry = {items, savedAt: Date.now()};
+    publicCatalogMemory.set(key, entry);
+    try { localStorage.setItem("shuhart-public-v1:" + key, JSON.stringify(entry)); } catch { /* storage unavailable */ }
+    return items;
+  }).finally(() => publicCatalogPending.delete(key));
+  publicCatalogPending.set(key, request);
+  return request;
+}
+export function readCachedShelf(type: "trending" | "popular", mediaType: "movie" | "tv" | "anime" | "all"): MediaItem[] {
+  return (readPublicCatalog(type + ":" + mediaType) || []).slice(0, 20);
+}
+export function readCachedCustomShelves(): TmdbCustomShelfData[] {
+  return TMDB_CUSTOM_LISTS.filter(s => s.listId.trim()).flatMap(s => {
+    const items = readPublicCatalog("custom:" + s.listId.trim());
+    return items ? [{...s, items: items.filter(item => !s.mediaType || s.mediaType === "all" || item.type === s.mediaType).slice(0, s.limit)}] : [];
+  });
+}
 const detailsCache = new Map<string, Promise<MediaItem | null>>();
-const customCatalogCache = new Map<string, { items: MediaItem[]; expiresAt: number }>();
-const customCatalogRequests = new Map<string, Promise<MediaItem[]>>();
 
 function getStoredWatchlistItems(): Record<number, MediaItem> {
   try {
@@ -82,38 +126,8 @@ export async function getTmdbCustomList(
   const id = listId.trim();
   if (!id) return [];
 
-  const cached = customCatalogCache.get(id);
-  if (!forceRefresh && cached && cached.expiresAt > Date.now()) {
-    return cached.items;
-  }
-
-  const inFlight = customCatalogRequests.get(id);
-  if (!forceRefresh && inFlight) return inFlight;
-
-  const params = new URLSearchParams({
-    id,
-    language: "en-US",
-    all: "1",
-  });
-  const request = requestTmdb<{ results?: MediaItem[] }>(
-    `/api/custom-list?${params.toString()}`,
-  )
-    .then((data) => {
-      const items = Array.isArray(data?.results) ? data.results : [];
-      if (data) {
-        customCatalogCache.set(id, {
-          items,
-          expiresAt: Date.now() + 5 * 60 * 1000,
-        });
-      }
-      return items;
-    })
-    .finally(() => {
-      customCatalogRequests.delete(id);
-    });
-
-  customCatalogRequests.set(id, request);
-  return request;
+  const params = new URLSearchParams({id, language: "en-US", all: "1"});
+  return loadPublicCatalog("custom:" + id, "/api/custom-list?" + params.toString(), forceRefresh);
 }
 
 /** Load every configured public Custom List in the order defined above. */
@@ -344,10 +358,7 @@ export async function fetchShelf(
     return filtered.slice(0, limit);
   }
 
-  const data = await requestTmdb<{ results?: MediaItem[] }>(
-    `/api/${type}?type=${encodeURIComponent(mediaType)}&page=1`,
-  );
-  const results = Array.isArray(data?.results) ? data.results : [];
+  const results = await loadPublicCatalog(type + ":" + mediaType, `/api/${type}?type=${encodeURIComponent(mediaType)}&page=1`);
   return results.slice(0, limit);
 }
 
