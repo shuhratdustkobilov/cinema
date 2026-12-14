@@ -35,8 +35,6 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
-  const [paused, setPaused] = useState(false);
-  const pausedRef = useRef(false);
   const [loopEnabled, setLoopEnabled] = useState(false);
   useEffect(() => {
     const el = rowRef.current;
@@ -62,7 +60,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
     let visible = false;
     const sync = () => {
       if (!animation) return;
-      if (pausedRef.current || el.hasAttribute("data-preview-open") || !visible || document.hidden || el.matches(":hover") || el.contains(document.activeElement)) animation.pause();
+      if (el.hasAttribute("data-preview-open") || !visible || document.hidden || el.matches(":hover") || el.contains(document.activeElement)) animation.pause();
       else animation.play();
     };
     const measure = () => {
@@ -99,13 +97,6 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       document.removeEventListener("visibilitychange", sync);
     };
   }, [loopEnabled, items.length]);
-  useEffect(() => {
-    pausedRef.current = paused;
-    const animation = animationRef.current;
-    if (!animation) return;
-    if (paused) animation.pause();
-    else if (!rowRef.current?.matches(":hover") && !rowRef.current?.hasAttribute("data-preview-open") && !document.hidden) animation.play();
-  }, [paused]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
@@ -187,7 +178,6 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
 
         <div className="flex items-center gap-3">
-          {loopEnabled && <button type="button" onClick={() => setPaused(p => !p)} className="text-xs text-[#6e6e73]" aria-label={paused ? `Resume ${title} scrolling` : `Pause ${title} scrolling`}>{paused ? "Play" : "Pause"}</button>}
           {onSeeAll && !showRank && (
             <button
               onClick={onSeeAll}
@@ -207,6 +197,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         <div
           ref={rowRef}
           data-catalog-rail
+          style={autoScroll ? { containerType: "inline-size" } : undefined}
           className={`pb-4 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
         <div ref={trackRef} className={`relative flex w-max items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
@@ -220,9 +211,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             }`}
             style={
               variant === "poster"
-                ? { "--poster-width": "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
+                ? { "--poster-width": autoScroll ? "max(130px, calc((100cqw - 100px) / 6))" : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : variant === "editorial"
-                  ? { "--poster-width": "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
+                  ? { "--poster-width": autoScroll ? "max(130px, calc((100cqw - 100px) / 6))" : "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                   : undefined
             }
           >
