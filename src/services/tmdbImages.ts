@@ -43,23 +43,38 @@ export function fetchTmdbBackdrops(item: ArtworkItem): Promise<string[]> {
 let artworkActive = 0;
 const artworkQueue: (() => void)[] = [];
 async function queuedArtworkFetch(url: string): Promise<Response> {
-  if (artworkActive >= 4) await new Promise<void>(resolve => artworkQueue.push(resolve));
-  artworkActive++;
+  if (artworkActive >= 8) await new Promise<void>(resolve => artworkQueue.push(resolve));
+  else artworkActive++;
   try { return await fetch(url, {signal: AbortSignal.timeout(10000)}); }
-  finally { artworkActive--; artworkQueue.shift()?.(); }
+  finally { const next = artworkQueue.shift(); if (next) next(); else artworkActive--; }
 }
-const artworkCache = new Map<string, Promise<{poster?: string; artwork?: string; logo?: string}>>();
+type CatalogArtwork = {poster?: string; artwork?: string; logo?: string};
+const artworkCache = new Map<string, Promise<CatalogArtwork>>();
+const validArtwork = (v: unknown): string | undefined => typeof v === "string" && v.startsWith("https://image.tmdb.org/") ? v : undefined;
+function readArtwork(key: string): CatalogArtwork | undefined {
+  try { const entry = JSON.parse(localStorage.getItem("shuhart-artwork-v1:" + key) || "null");
+    if (entry && entry.expires > Date.now()) return {poster: validArtwork(entry.poster), artwork: validArtwork(entry.artwork), logo: validArtwork(entry.logo)};
+  } catch { /* storage unavailable */ }
+}
+function saveArtwork(key: string, data: CatalogArtwork) {
+  if (!data.poster && !data.artwork && !data.logo) return;
+  try { localStorage.setItem("shuhart-artwork-v1:" + key, JSON.stringify({...data, expires: Date.now() + 86400000})); } catch { /* storage unavailable */ }
+}
 export function fetchCatalogArtwork(item: ArtworkItem): Promise<{poster?: string; artwork?: string; logo?: string}> {
   const type = item.media_type || (item.type === "tv" ? "tv" : "movie");
   const key = type + ":" + item.id;
   const cached = artworkCache.get(key);
   if (cached) return cached;
+  const stored = readArtwork(key);
+  if (stored) return Promise.resolve(stored);
   const request = queuedArtworkFetch(API_BASE_URL + "/api/images?" + new URLSearchParams({id: String(item.id), type, artwork: "1"}))
     .then(async response => {
       if (!response.ok) throw new Error("Artwork unavailable");
       const data = await response.json();
       const valid = (v: unknown): string | undefined => typeof v === "string" && v.startsWith("https://image.tmdb.org/") ? v : undefined;
-      return {poster: valid(data.poster), artwork: valid(data.artwork), logo: valid(data.logo)};
+      const result = {poster: valid(data.poster), artwork: valid(data.artwork), logo: valid(data.logo)};
+      saveArtwork(key, result);
+      return result;
     }).catch(() => { artworkCache.delete(key); return {}; });
   artworkCache.set(key, request);
   return request;
