@@ -800,38 +800,7 @@ export function App() {
                 title="All Movies"
                 horizontal
                 icon={<Film className="w-5 h-5 text-sky-400" />}
-                items={mediaList.slice(0, 4)}
-                totalCount={mediaList.length}
-                afterGrid={<>
-                  <MediaRow
-                autoScroll
-                title={customShelves.find(shelf => shelf.key === "topMovies")?.title ?? "Top 10 Movies"}
-                items={customShelves.find(shelf => shelf.key === "topMovies")?.items ?? topMoviesList}
-                showRank={customShelves.find(shelf => shelf.key === "topMovies")?.showRank ?? true}
-                variant={customShelves.find(shelf => shelf.key === "topMovies")?.variant}
-                onPlay={handlePlayMedia}
-                onSelectItem={handleOpenDetails}
-                watchlistIds={watchlistIds}
-                onToggleWatchlist={handleToggleWatchlist}
-              />
-                  {mediaList.length > 4 && (
-                    <MediaGrid
-                title="All Movies"
-                horizontal
-                icon={<Film className="w-5 h-5 text-sky-400" />}
-                items={mediaList.slice(4)}
-                hideHeader
-                onPlay={handlePlayMedia}
-                onSelectItem={handleOpenDetails}
-                watchlistIds={watchlistIds}
-                onToggleWatchlist={handleToggleWatchlist}
-                genres={currentGenres}
-                selectedGenre={selectedGenre}
-                onSelectGenre={setSelectedGenre}
-                posterDensity="compact"
-              />
-                  )}
-                </>}
+                items={mediaList}
                 onPlay={handlePlayMedia}
                 onSelectItem={handleOpenDetails}
                 watchlistIds={watchlistIds}
