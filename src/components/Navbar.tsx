@@ -175,8 +175,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 border-b border-white/[0.10] bg-[#000000] backdrop-blur-xl sm:h-[60px]">
-        <div className="shuhart-content-shell relative flex h-full items-center gap-6">
+      <header className="sticky top-0 z-40 h-14 bg-[#000000] sm:h-[52px]">
+        <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: "min(92vw, 1920px)" }}>
           <a
             href="/"
             onClick={(event) => {
@@ -199,7 +199,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>TV</span>
           </a>
 
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex" aria-label="Main Navigation">
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex" aria-label="Main Navigation">
             {categories.map((cat) => {
               const active = currentCategory === cat.id && !searchQuery;
               return (
@@ -292,7 +292,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="ml-2 rounded-lg p-2 text-white transition hover:bg-white/[0.08] md:hidden"
+              className="ml-2 rounded-lg p-2 text-white transition hover:bg-white/[0.08] lg:hidden"
               aria-label="Toggle menu"
               aria-expanded={mobileMenuOpen}
             >
