@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Search, X, Menu, Bookmark, UserRound, LogOut } from "lucide-react";
+import { Search, X, Menu, Bookmark, UserRound, LogOut, Check, Clock } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 import {
   getCurrentAccount,
@@ -278,13 +278,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {account ? account.username.trim().split(/[\s_.-]+/).map(part => part[0]).join("").slice(0,2).toUpperCase() || "U" : <UserRound className="h-4 w-4" />}
               </button>
               {profileOpen && (
-                <div id="profile-menu" className="absolute right-0 top-full z-50 mt-3 w-56 rounded-xl border border-white/10 bg-[#242426] p-1.5 text-white shadow-xl">
+                <div id="profile-menu" className="absolute right-0 top-full z-50 mt-2 w-[210px] overflow-hidden rounded-[14px] border border-black/10 bg-white/75 p-1 text-[#252525] shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl backdrop-saturate-150">
                   {account ? <>
-                    <div className="truncate border-b border-white/10 px-3 py-2.5 text-sm font-semibold">{account.username}</div>
-                    <button type="button" onClick={() => selectCategory("watchlist")} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10"><Bookmark className="h-4 w-4"/>Watchlist</button>
-                    <button type="button" onClick={() => selectCategory("continue")} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10">Continue Watching</button>
-                    <button type="button" onClick={() => void handleSignOut()} className="flex w-full items-center gap-3 rounded-lg border-t border-white/10 px-3 py-2.5 text-left text-sm hover:bg-white/10"><LogOut className="h-4 w-4"/>Sign Out</button>
-                  </> : <button type="button" onClick={openSignIn} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10"><UserRound className="h-4 w-4"/>Sign In</button>}
+                    <div className="flex items-center gap-2.5 border-b border-black/10 px-2.5 py-3">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#8295bc] text-[10px] font-semibold text-white">{account.username.trim().split(/[\s_.-]+/).map(part => part[0]).join("").slice(0,2).toUpperCase() || "U"}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{account.username}</span>
+                      <span aria-label="Active account" className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#30c85a] text-white"><Check className="h-3 w-3" strokeWidth={3}/></span>
+                    </div>
+                    <button type="button" onClick={() => selectCategory("watchlist")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Bookmark className="h-4 w-4"/>Watchlist</button>
+                    <button type="button" onClick={() => selectCategory("continue")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Clock className="h-4 w-4"/>Continue Watching</button>
+                    <div className="border-t border-black/10">
+                      <button type="button" onClick={() => void handleSignOut()} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm text-[#c52232] hover:bg-black/5"><LogOut className="h-4 w-4"/>Sign Out</button>
+                    </div>
+                  </> : <button type="button" onClick={openSignIn} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><UserRound className="h-4 w-4"/>Sign In</button>}
                 </div>
               )}
             </div>
