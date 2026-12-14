@@ -128,14 +128,14 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           }
         >
           {items.map((item) => (
-            <div key={`${item.type}-${item.id}`} className={horizontal ? "shrink-0 snap-start w-[clamp(130px,10vw,190px)]" : "min-w-0"}>
+            <div key={`${item.type}-${item.id}`} className={horizontal ? "shrink-0 snap-start w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]" : "min-w-0"}>
             <MediaCard
               item={item}
               onPlay={onPlay}
               onClick={onSelectItem}
               isWatchlisted={watchlistIds.includes(item.id)}
               onToggleWatchlist={onToggleWatchlist}
-              variant="poster"
+              variant={horizontal ? "landscape" : "poster"}
             />
             </div>
           ))}
