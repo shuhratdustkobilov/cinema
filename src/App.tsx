@@ -706,7 +706,7 @@ export function App() {
               <div className="space-y-0">
                 {customShelves.map((shelf) => (
                   <MediaRow
-                  autoScroll
+                  autoScroll={shelf.key === "topMovies"}
                     key={shelf.key}
                     title={shelf.title}
                     items={shelf.items}
@@ -736,7 +736,6 @@ export function App() {
                 )}
                 {!customShelfKeys.has("topTv") && (
                 <MediaRow
-                  autoScroll
                   title="Top 10 TV Shows"
                   showRank={true}
                   items={topTvList}
@@ -750,7 +749,6 @@ export function App() {
                 )}
                 {!customShelfKeys.has("topAnime") && (
                 <MediaRow
-                  autoScroll
                   title="Top 10 Anime"
                   showRank={true}
                   items={topAnimeList}
@@ -763,7 +761,6 @@ export function App() {
 
                 )}
                 <MediaRow
-                  autoScroll
                   title="Popular Movies"
                   subtitle="Blockbusters and acclaimed cinema"
                   icon={<Film className="w-5 h-5 text-sky-400" />}
@@ -776,7 +773,6 @@ export function App() {
                 />
 
                 <MediaRow
-                  autoScroll
                   title="Sci-Fi & Multiverse Epics"
                   subtitle="Space voyages, parallel worlds, dystopian adventures"
                   icon={<Compass className="w-5 h-5 text-cyan-400" />}
