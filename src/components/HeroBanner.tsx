@@ -63,12 +63,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       onMouseLeave={() => setIsPaused(false)}
       className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
       style={{
-        width: "100%",
-        height: "clamp(430px, 42vw, 720px)",
-        marginLeft: "auto",
-        marginRight: "auto",
+        width: "min(92vw, 1920px)",
+        left: "50%",
+        transform: "translateX(-50%)",
+        height: "max(430px, calc(100svh - 64px))",
+        marginLeft: 0,
+        marginRight: 0,
         maxWidth: "calc(100vw - 32px)",
-        borderRadius: "12px",
+        borderRadius: "4px",
       }}
     >
       {heroList.map((item, index) => {
@@ -77,8 +79,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <div
             key={item.type + "-" + item.id}
             className={
-              "absolute inset-0 transition-opacity duration-1000 ease-in-out " +
-              (active ? "z-0 opacity-100" : "pointer-events-none z-0 opacity-0")
+              "absolute inset-0 transition-opacity duration-300 ease-in-out " +
+              (active ? "z-[1] opacity-100" : "pointer-events-none z-0 opacity-0")
             }
             aria-hidden={!active}
           >
@@ -88,8 +90,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               fetchPriority={index === safeIndex ? "high" : "low"}
               loading={index === safeIndex ? "eager" : "lazy"}
               decoding="async"
-              className="h-full w-full object-cover object-center"
-              style={{ transform: "scale(1.015)" }}
+              className="h-full w-full object-contain object-center"
             />
           </div>
         );
@@ -100,20 +101,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, rgba(0,6,13,0.96) 0%, rgba(0,6,13,0.82) 24%, rgba(0,6,13,0.48) 47%, rgba(0,6,13,0.12) 76%, rgba(0,6,13,0.02) 100%)",
+              "linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)",
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(0deg, #00060d 0%, rgba(0,6,13,0.68) 12%, rgba(0,6,13,0.18) 45%, transparent 72%)",
+              "linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)",
           }}
         />
         <div
           className="absolute inset-x-0 top-0 h-32"
           style={{
-            background: "linear-gradient(180deg, rgba(0,6,13,0.62), transparent)",
+            background: "linear-gradient(180deg, rgba(0,6,13,0.15), transparent)",
           }}
         />
       </div>
