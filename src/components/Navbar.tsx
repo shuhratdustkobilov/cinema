@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Search, X, Menu, Bookmark, UserRound, LogOut, Check, Clock } from "lucide-react";
+import { Search, X, Bookmark, UserRound, LogOut, Check, Clock } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 import {
   getCurrentAccount,
@@ -35,7 +35,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     document.addEventListener("keydown", escape);
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
   }, [profileOpen]);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery) || currentCategory === "browse");
   useEffect(() => { if (currentCategory === "browse") setSearchOpen(true); }, [currentCategory]);
   const [signInOpen, setSignInOpen] = useState(false);
@@ -48,16 +47,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [pendingSignInPath, setPendingSignInPath] = useState<string | null>(null);
   const [account, setAccount] = useState<ShuhartAccount | null>(null);
 
-  const categories: {
-    id: NavCategory;
-    label: string;
-    href: string;
-  }[] = [
-    { id: "all", label: "Home", href: "/" },
-    { id: "movie", label: "Movies", href: "/movies" },
-    { id: "tv", label: "TV Shows", href: "/tv" },
-    { id: "anime", label: "Anime", href: "/anime" },
-  ];
 
   useEffect(() => {
     let active = true;
@@ -170,7 +159,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     setProfileOpen(false);
     onSelectCategory(cat);
     onSearchChange("");
-    setMobileMenuOpen(false);
     setSearchOpen(false);
   };
 
@@ -200,36 +188,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>TV</span>
           </a>
 
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex" aria-label="Main Navigation">
-            {categories.map((cat) => {
-              const active = currentCategory === cat.id && !searchQuery;
-              return (
-                <a
-                  key={cat.id}
-                  href={cat.href}
-                  onClick={(event) => {
-                    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-                      event.preventDefault();
-                      selectCategory(cat.id);
-                    }
-                  }}
-                  className={
-                    "rounded-lg px-3.5 py-2 text-[15px] font-normal leading-tight no-underline transition-colors lg:px-4 " +
-                    (active
-                      ? "bg-white/[0.14] font-medium text-white shadow-inner shadow-white/[0.04]"
-                      : "text-white/75 hover:bg-white/[0.08] hover:text-white")
-                  }
-                  aria-current={active ? "page" : undefined}
-                >
-                  {cat.label}
-                </a>
-              );
-            })}
+          <nav className="absolute left-1/2 flex -translate-x-1/2 items-center" aria-label="Main Navigation">
+            <a href="/movies" onClick={(event) => {
+              if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault();
+                selectCategory("movie");
+              }
+            }} className="whitespace-nowrap text-[13px] font-semibold leading-tight text-white no-underline transition-opacity hover:opacity-80 sm:text-[17px]" aria-current={currentCategory === "movie" ? "page" : undefined}>
+              Now Showing
+            </a>
           </nav>
 
           <div className="ml-auto flex items-center">
             {searchOpen ? (
-              <div className="flex h-7 w-[172px] max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5">
+              <div className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5">
                 <Search className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
                 <input
                   autoFocus
@@ -263,7 +235,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { selectCategory("browse"); setSearchOpen(true); }}
-                className="flex h-7 w-[172px] max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5 text-[15px] font-normal text-white/55 transition hover:border-white"
+                className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5 text-[15px] font-normal text-white/55 transition hover:border-white"
                 aria-label="Open search"
                 title="Search"
               >
@@ -296,49 +268,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              className="ml-2 rounded-lg p-2 text-white transition hover:bg-white/[0.08] lg:hidden"
-              aria-label="Toggle menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+
           </div>
         </div>
 
-        {mobileMenuOpen && (
-          <nav
-            className="space-y-1 border-b border-white/[0.10] bg-[#000000] px-4 py-3 shadow-xl md:hidden"
-            aria-label="Mobile Navigation"
-          >
-            {categories.map((cat) => {
-              const active = currentCategory === cat.id && !searchQuery;
-              return (
-                <a
-                  key={cat.id}
-                  href={cat.href}
-                  onClick={(event) => {
-                    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
-                      event.preventDefault();
-                      selectCategory(cat.id);
-                    }
-                  }}
-                  className={
-                    "block rounded-lg px-4 py-3 text-[15px] font-normal no-underline transition-colors " +
-                    (active
-                      ? "bg-white/[0.14] text-white"
-                      : "text-white/75 hover:bg-white/[0.08] hover:text-white")
-                  }
-                  aria-current={active ? "page" : undefined}
-                >
-                  {cat.label}
-                </a>
-              );
-            })}
-          </nav>
-        )}
+
       </header>
 
       {signInOpen && createPortal((
