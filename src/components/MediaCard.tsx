@@ -1,10 +1,24 @@
 import { TitleLogo } from "./TitleLogo.tsx";
 import { useEffect, useRef, useState } from "react";
-import { fetchCatalogArtwork } from "../services/tmdbImages.ts";
+import { fetchCatalogArtwork, readCachedArtwork } from "../services/tmdbImages.ts";
 import { createPortal } from "react-dom";
 import { Star, Play, Bookmark, Check } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { buildMediaPath } from "../utils/slug.ts";
+
+// Reveal decoded posters together on a short, shared frame window.
+const pendingReveals = new Set<() => void>();
+let revealTimer: ReturnType<typeof setTimeout> | undefined;
+function queueReveal(callback: () => void) {
+  pendingReveals.add(callback);
+  if (revealTimer !== undefined) return;
+  revealTimer = setTimeout(() => {
+    revealTimer = undefined;
+    const batch = [...pendingReveals];
+    pendingReveals.clear();
+    requestAnimationFrame(() => batch.forEach(reveal => reveal()));
+  }, 90);
+}
 
 interface MediaCardProps {
   item: MediaItem;
@@ -29,11 +43,17 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
 
-  const [selectedArtwork, setSelectedArtwork] = useState<{poster?: string; artwork?: string}>({});
+  const [selectedArtwork, setSelectedArtwork] = useState<{poster?: string; artwork?: string}>(() => readCachedArtwork(item) || {});
+  const [readyImage, setReadyImage] = useState("");
+  const primaryImageRef = useRef<HTMLImageElement>(null);
   const posterSrc = selectedArtwork.poster || item.poster_path;
   const backdropSrc = selectedArtwork.artwork || item.backdrop_path;
   useEffect(() => {
-    setSelectedArtwork({});
+    const image = primaryImageRef.current;
+    if (image?.complete && image.naturalWidth) setReadyImage(image.currentSrc || image.src);
+  }, [item.id, posterSrc, backdropSrc]);
+  useEffect(() => {
+    setSelectedArtwork(readCachedArtwork(item) || {});
     setVisible(false);
     const el = anchorRef.current;
     if (!el) return;
@@ -56,9 +76,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           image.src = candidate;
           try { await image.decode(); } catch { return; }
         }
-        if (active) setSelectedArtwork({poster: result.poster, artwork: result.artwork});
+        if (active) queueReveal(() => { if (active) setSelectedArtwork({poster: result.poster, artwork: result.artwork}); });
       });
-    }, {rootMargin: "0px"});
+    }, {rootMargin: "240px 320px"});
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
   }, [item.id, item.type, item.media_type, variant, item.poster_path, item.backdrop_path]);
@@ -141,7 +161,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               : posterSrc;
           return imageSrc ? (
             <img
+              ref={primaryImageRef}
               src={imageSrc}
+              onLoad={event => {
+                const image = event.currentTarget;
+                void image.decode().catch(() => {}).then(() => queueReveal(() => {
+                  if (primaryImageRef.current === image && image.complete && image.naturalWidth) setReadyImage(imageSrc);
+                }));
+              }}
               srcSet={imageSrc.startsWith("https://image.tmdb.org/t/p/") ? (variant === "landscape" && backdropSrc ? [300,780,1280] : [500,780]).map(w => imageSrc.replace(/\/t\/p\/[^/]+\//, "/t/p/w" + w + "/") + " " + w + "w").join(", ") : undefined}
               sizes={variant === "landscape" ? "(max-width: 640px) 65vw, 340px" : variant === "editorial" ? "(max-width: 640px) 50vw, 310px" : "(max-width: 640px) 50vw, 190px"}
               onError={
@@ -160,11 +187,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                   : undefined
               }
               alt={altText}
-              fetchPriority={visible ? "auto" : "low"}
+              fetchPriority={visible ? "high" : "auto"}
               loading={visible ? "eager" : "lazy"}
               decoding="async"
               width={variant !== "landscape" ? 500 : 1280}
               height={variant !== "landscape" ? 750 : 720}
+              style={{opacity: readyImage ? 1 : 0, transition: "opacity 150ms ease-out"}}
               className={`h-full w-full object-center ${variant === "landscape" ? "object-cover transition-transform duration-500 ease-out group-hover:scale-105" : "object-cover"}`}
             />
           ) : (
