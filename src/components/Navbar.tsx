@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search, X, Menu, Bookmark, UserRound, LogOut } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
@@ -25,6 +25,16 @@ export const Navbar: React.FC<NavbarProps> = ({
   searchQuery,
   onSearchChange,
 }) => {
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!profileOpen) return;
+    const outside = (event: PointerEvent) => { if (!profileRef.current?.contains(event.target as Node)) setProfileOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") { setProfileOpen(false); profileRef.current?.querySelector("button")?.focus(); } };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
+  }, [profileOpen]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery));
   const [signInOpen, setSignInOpen] = useState(false);
@@ -98,6 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [signInOpen, authBusy]);
 
   const openSignIn = () => {
+    setProfileOpen(false);
     setPendingSignInPath(null);
     setAuthMode("login");
     setEmail("");
@@ -144,6 +155,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const handleSignOut = async () => {
+    setProfileOpen(false);
     try {
       await logoutAccount();
       setAccount(null);
@@ -154,6 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const selectCategory = (cat: NavCategory) => {
+    setProfileOpen(false);
     onSelectCategory(cat);
     onSearchChange("");
     setMobileMenuOpen(false);
@@ -258,49 +271,23 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            {account && (
-              <button
-                type="button"
-                onClick={() => selectCategory("continue")}
-                className={
-                  "ml-1 rounded-full p-2 transition hover:bg-white/[0.08] " +
-                  (currentCategory === "continue" ? "text-white bg-white/[0.14]" : "text-white/75 hover:text-white")
-                }
-                aria-label="Continue Watching"
-                title="Continue Watching"
-                aria-current={currentCategory === "continue" ? "page" : undefined}
-              >
-                <Bookmark className="h-5 w-5" />
+            <div ref={profileRef} className="relative ml-3 shrink-0">
+              <button type="button" aria-label="Profile" aria-expanded={profileOpen} aria-controls="profile-menu" title="Profile"
+                onClick={() => setProfileOpen(open => !open)}
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-[#8295bc] text-[11px] font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                {account ? account.username.trim().split(/[\s_.-]+/).map(part => part[0]).join("").slice(0,2).toUpperCase() || "U" : <UserRound className="h-4 w-4" />}
               </button>
-            )}
-
-            {account ? (
-              <div className="ml-3 flex items-center gap-2">
-                <span className="hidden max-w-[120px] truncate text-[13px] font-medium text-white/85 sm:block">
-                  {account.username}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/20 px-3 text-[13px] font-semibold text-white transition hover:bg-white/10"
-                  title="Sign Out"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span className="hidden sm:inline">Sign Out</span>
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={openSignIn}
-                className="ml-3 inline-flex h-9 items-center gap-1.5 rounded-md bg-[#007AFF] px-3.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1685ff] active:bg-[#0066cc]"
-                aria-label="Sign In"
-                title="Sign In"
-              >
-                <UserRound className="h-4 w-4" aria-hidden="true" />
-                <span>Sign In</span>
-              </button>
-            )}
+              {profileOpen && (
+                <div id="profile-menu" className="absolute right-0 top-full z-50 mt-3 w-56 rounded-xl border border-white/10 bg-[#242426] p-1.5 text-white shadow-xl">
+                  {account ? <>
+                    <div className="truncate border-b border-white/10 px-3 py-2.5 text-sm font-semibold">{account.username}</div>
+                    <button type="button" onClick={() => selectCategory("watchlist")} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10"><Bookmark className="h-4 w-4"/>Watchlist</button>
+                    <button type="button" onClick={() => selectCategory("continue")} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10">Continue Watching</button>
+                    <button type="button" onClick={() => void handleSignOut()} className="flex w-full items-center gap-3 rounded-lg border-t border-white/10 px-3 py-2.5 text-left text-sm hover:bg-white/10"><LogOut className="h-4 w-4"/>Sign Out</button>
+                  </> : <button type="button" onClick={openSignIn} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10"><UserRound className="h-4 w-4"/>Sign In</button>}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -343,27 +330,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </a>
               );
             })}
-            {account && (
-              <button
-                type="button"
-                onClick={() => selectCategory("continue")}
-                className={
-                  "flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-colors " +
-                  (currentCategory === "continue" ? "bg-white/[0.14] text-white" : "text-white/75 hover:bg-white/[0.08] hover:text-white")
-                }
-              >
-                <Bookmark className="h-4 w-4" />
-                Continue Watching
-              </button>
-            )}
-            {account && (
-              <div className="flex items-center justify-between px-4 py-3 text-sm text-white/80">
-                <span>{account.username}</span>
-                <button type="button" onClick={() => void handleSignOut()} className="font-semibold">
-                  Sign Out
-                </button>
-              </div>
-            )}
           </nav>
         )}
       </header>
