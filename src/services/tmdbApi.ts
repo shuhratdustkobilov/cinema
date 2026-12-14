@@ -209,8 +209,9 @@ async function getSiteSearchCatalog(): Promise<MediaItem[]> {
     fetchShelf("popular", "tv", 20),
     fetchShelf("popular", "anime", 20),
     getTmdbCustomShelves(),
+    fetchHomeHero(),
   ])
-    .then(([trendingAll, trendingMovies, trendingTv, trendingAnime, popularMovies, popularTv, popularAnime, customShelves]) => {
+    .then(([trendingAll, trendingMovies, trendingTv, trendingAnime, popularMovies, popularTv, popularAnime, customShelves, homeHero]) => {
       const unique = new Map<string, MediaItem>();
       [
         ...trendingAll,
@@ -221,6 +222,7 @@ async function getSiteSearchCatalog(): Promise<MediaItem[]> {
         ...popularTv,
         ...popularAnime,
         ...customShelves.flatMap((shelf) => shelf.items),
+        ...homeHero,
       ].forEach((item) => unique.set(`${item.type}:${item.id}`, item));
 
       const items = [...unique.values()];
@@ -235,6 +237,27 @@ async function getSiteSearchCatalog(): Promise<MediaItem[]> {
     });
 
   return siteSearchCatalogRequest;
+}
+
+// Fixed editorial Home selection, in display order (TMDB movie IDs).
+const HOME_HERO_IDS = [278, 62, 238, 103, 78, 496243, 603, 389];
+const HOME_HERO_KEY = "editorial-home-hero-v1";
+export function readCachedHomeHero(): MediaItem[] {
+  const cached = readPublicCatalog(HOME_HERO_KEY) || [];
+  return HOME_HERO_IDS.flatMap(id => cached.filter(item => item.id === id && item.backdrop_path).slice(0, 1));
+}
+export async function fetchHomeHero(): Promise<MediaItem[]> {
+  const cached = readCachedHomeHero();
+  const results = await Promise.all(HOME_HERO_IDS.map(async id =>
+    (await getMediaDetails(id, "movie")) || cached.find(item => item.id === id) || null
+  ));
+  const items = results.filter((item): item is MediaItem => Boolean(item?.backdrop_path));
+  if (items.length === HOME_HERO_IDS.length) {
+    const entry = {items, savedAt: Date.now()};
+    publicCatalogMemory.set(HOME_HERO_KEY, entry);
+    try { localStorage.setItem("shuhart-public-v1:" + HOME_HERO_KEY, JSON.stringify(entry)); } catch { /* storage unavailable */ }
+  }
+  return items;
 }
 
 export async function getMediaList({
