@@ -214,9 +214,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }
                   }}
                   className={
-                    "rounded-lg px-3.5 py-2 text-[14px] font-normal leading-tight no-underline transition-colors lg:px-4 " +
+                    "rounded-lg px-3.5 py-2 text-[16px] font-medium leading-tight no-underline transition-colors lg:px-4 " +
                     (active
-                      ? "bg-white/[0.14] text-white shadow-inner shadow-white/[0.04]"
+                      ? "bg-white/[0.14] font-semibold text-white shadow-inner shadow-white/[0.04]"
                       : "text-white/75 hover:bg-white/[0.08] hover:text-white")
                   }
                   aria-current={active ? "page" : undefined}
@@ -243,7 +243,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setSearchOpen(false);
                     }
                   }}
-                  className="min-w-0 flex-1 bg-transparent text-[14px] text-white outline-none placeholder:text-white/55"
+                  className="min-w-0 flex-1 bg-transparent text-[15px] font-normal text-white outline-none placeholder:text-white/55"
                   aria-label="Search movies, shows and anime"
                 />
                 <button
@@ -263,7 +263,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { selectCategory("browse"); setSearchOpen(true); }}
-                className="flex h-7 w-[172px] max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5 text-[14px] text-white/55 transition hover:border-white"
+                className="flex h-7 w-[172px] max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5 text-[15px] font-normal text-white/55 transition hover:border-white"
                 aria-label="Open search"
                 title="Search"
               >
