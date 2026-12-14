@@ -800,7 +800,7 @@ export function App() {
                 title="All Movies"
                 horizontal
                 icon={<Film className="w-5 h-5 text-sky-400" />}
-                items={mediaList.slice(0, 6)}
+                items={mediaList.slice(0, 4)}
                 totalCount={mediaList.length}
                 afterGrid={<>
                   <MediaRow
@@ -814,12 +814,12 @@ export function App() {
                 watchlistIds={watchlistIds}
                 onToggleWatchlist={handleToggleWatchlist}
               />
-                  {mediaList.length > 6 && (
+                  {mediaList.length > 4 && (
                     <MediaGrid
                 title="All Movies"
                 horizontal
                 icon={<Film className="w-5 h-5 text-sky-400" />}
-                items={mediaList.slice(6)}
+                items={mediaList.slice(4)}
                 hideHeader
                 onPlay={handlePlayMedia}
                 onSelectItem={handleOpenDetails}
