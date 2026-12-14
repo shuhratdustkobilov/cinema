@@ -139,7 +139,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       )}
       {/* Artwork */}
       <div
-        className={`relative w-full overflow-hidden ${variant === "editorial" ? "aspect-[4/5]" : variant === "poster" ? "aspect-[2/3]" : "aspect-video"}`}
+        className={`relative w-full overflow-hidden ${variant !== "landscape" ? "aspect-[2/3]" : "aspect-video"}`}
         style={{ background: "#F5F5F7" }}
       >
         {(() => {
@@ -171,8 +171,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               loading="lazy"
               decoding="async"
               width={variant !== "landscape" ? 500 : 1280}
-              height={variant === "editorial" ? 625 : variant === "poster" ? 750 : 720}
-              className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+              height={variant !== "landscape" ? 750 : 720}
+              className={`h-full w-full object-center ${variant === "landscape" ? "object-cover transition-transform duration-500 ease-out group-hover:scale-105" : "object-contain"}`}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#f5f5f7] to-[#e8e8ed] px-4 text-center text-sm font-semibold text-[#6e6e73]">
