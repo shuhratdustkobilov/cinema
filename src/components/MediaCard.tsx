@@ -121,6 +121,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     <style>{`@keyframes catalog-preview-enter { from { opacity: .65; transform: scale(.88); } to { opacity: 1; transform: scale(1); } } .catalog-preview-exit { animation: catalog-preview-enter 120ms ease-in reverse both; pointer-events: none; } .catalog-preview-enter { animation: catalog-preview-enter 160ms cubic-bezier(.2,.75,.25,1) both; } @media (prefers-reduced-motion: reduce) { .catalog-preview-enter, .catalog-preview-exit { animation: none; } }`}</style>
     <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={leave}
       href={mediaHref}
+      aria-label={altText}
       onClick={(e) => {
         // Allow ctrl/cmd click to open in new tab
         if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
@@ -274,13 +275,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         </div>
       </div>
 
-      {variant === "landscape" && (
-        <div className="px-1.5 py-2" style={{ background: "var(--color-bg)" }}>
-          <h3 className="line-clamp-1 text-[13px] font-semibold text-[#1d1d1f] transition-colors group-hover:text-[#007aff]">
-            {item.title}
-          </h3>
-        </div>
-      )}
     </a>
     {preview && createPortal(
       <div onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
