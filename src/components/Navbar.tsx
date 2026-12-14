@@ -244,12 +244,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
 
             <div ref={profileRef} className="relative ml-3 shrink-0">
+              {account ? (
               <button type="button" aria-label="Profile" aria-expanded={profileOpen} aria-controls="profile-menu" title="Profile"
                 onClick={() => setProfileOpen(open => !open)}
                 className="flex h-7 w-7 items-center justify-center rounded-full bg-[#8295bc] text-[11px] font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
                 {account ? account.username.trim().split(/[\s_.-]+/).map(part => part[0]).join("").slice(0,2).toUpperCase() || "U" : <UserRound className="h-4 w-4" />}
               </button>
-              {profileOpen && (
+              ) : (
+                <button type="button" onClick={openSignIn} className="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[6px] bg-[#007aff] px-3 text-[13px] font-semibold text-white transition hover:bg-[#1685ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><circle cx="8" cy="4.5" r="2.7"/><path d="M2.5 13c0-3 2.4-4.7 5.5-4.7s5.5 1.7 5.5 4.7v.7h-11z"/></svg>
+                  <span className="whitespace-nowrap">Sign In</span>
+                </button>
+              )}
+              {account && profileOpen && (
                 <div id="profile-menu" className="absolute right-0 top-full z-50 mt-2 w-[210px] overflow-hidden rounded-[14px] border border-black/10 bg-white/75 p-1 text-[#252525] shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl backdrop-saturate-150">
                   {account ? <>
                     <div className="flex items-center gap-2.5 border-b border-black/10 px-2.5 py-3">
