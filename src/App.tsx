@@ -33,6 +33,7 @@ interface ActivePlayerState {
 
 function getCategoryPath(cat: NavCategory): string {
   switch (cat) {
+    case "browse": return "/search";
     case "movie":
       return "/movies";
     case "tv":
@@ -59,7 +60,7 @@ export function App() {
   const [gridResult, setGridResult] = useState<{key: string; items: MediaItem[]}>({key: "", items: []});
   const publicGridCache = useRef(new Map<string, {items: MediaItem[]; expires: number}>());
   const gridKey = JSON.stringify([currentCategory, debouncedQuery, selectedGenre]);
-  const publicGrid = ["all", "movie", "tv", "anime"].includes(currentCategory);
+  const publicGrid = ["all", "movie", "tv", "anime", "browse"].includes(currentCategory);
   const cachedGrid = publicGrid ? publicGridCache.current.get(gridKey) : undefined;
   const mediaList = gridResult.key === gridKey ? gridResult.items : cachedGrid && cachedGrid.expires > Date.now() ? cachedGrid.items : [];
   const pageRef = useRef<HTMLDivElement>(null);
@@ -100,7 +101,7 @@ export function App() {
   useEffect(() => {
     let isMounted = true;
     getMediaList({
-      category: currentCategory === "continue" ? "watchlist" : currentCategory,
+      category: currentCategory === "continue" ? "watchlist" : currentCategory === "browse" || debouncedQuery ? "all" : currentCategory,
       query: debouncedQuery,
       genre: selectedGenre,
     }).then((items) => {
@@ -321,7 +322,9 @@ export function App() {
       setActivePlayer(null);
       setDetailModalItem(null);
 
-      if (path === "/movies" || path === "/movie") {
+      if (path === "/search") {
+        setCurrentCategory("browse");
+      } else if (path === "/movies" || path === "/movie") {
         setCurrentCategory("movie");
       } else if (path === "/tv") {
         setCurrentCategory("tv");
@@ -423,6 +426,7 @@ export function App() {
     }
 
     switch (currentCategory) {
+      case "browse": return { title: "Browse", description: "Browse the SHUHART catalogue.", canonicalPath: "/search" };
       case "movie":
         return {
           title: "Watch Free Movies Online in HD",
@@ -582,7 +586,7 @@ export function App() {
       ) : (
       <main
         className={`shuhart-content-shell flex-1 ${
-          currentCategory === "watchlist" || currentCategory === "continue" || searchQuery.trim()
+          currentCategory === "watchlist" || currentCategory === "continue" || currentCategory === "browse" || searchQuery.trim()
             ? "pt-6"
             : "pt-0"
         } pb-12`}
@@ -598,6 +602,12 @@ export function App() {
               watchlistIds={watchlistIds}
               onToggleWatchlist={handleToggleWatchlist}
             />
+          </div>
+        ) : currentCategory === "browse" ? (
+          <div className="py-4">
+            <MediaGrid title="Browse" items={mediaList} posterDensity="compact"
+              onPlay={handlePlayMedia} onSelectItem={handleOpenDetails}
+              watchlistIds={watchlistIds} onToggleWatchlist={handleToggleWatchlist} />
           </div>
         ) : currentCategory === "continue" ? (
           <div className="py-8">

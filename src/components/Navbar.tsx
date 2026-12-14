@@ -10,7 +10,7 @@ import {
   type ShuhartAccount,
 } from "../services/accountAuth.ts";
 
-export type NavCategory = "all" | MediaType | "watchlist" | "continue";
+export type NavCategory = "all" | MediaType | "watchlist" | "continue" | "browse";
 
 interface NavbarProps {
   currentCategory: NavCategory;
@@ -36,7 +36,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
   }, [profileOpen]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery));
+  const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery) || currentCategory === "browse");
+  useEffect(() => { if (currentCategory === "browse") setSearchOpen(true); }, [currentCategory]);
   const [signInOpen, setSignInOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -261,7 +262,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : (
               <button
                 type="button"
-                onClick={() => setSearchOpen(true)}
+                onClick={() => { selectCategory("browse"); setSearchOpen(true); }}
                 className="flex h-7 w-[172px] max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5 text-sm text-white/55 transition hover:border-white"
                 aria-label="Open search"
                 title="Search"
