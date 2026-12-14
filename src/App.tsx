@@ -775,6 +775,7 @@ export function App() {
                 )}
                 <MediaRow
                   title="Popular Movies"
+                  variant="poster"
                   subtitle="Blockbusters and acclaimed cinema"
                   icon={<Film className="w-5 h-5 text-sky-400" />}
                   items={moviesList}
@@ -787,6 +788,7 @@ export function App() {
 
                 <MediaRow
                   title="Sci-Fi & Multiverse Epics"
+                  variant="poster"
                   subtitle="Space voyages, parallel worlds, dystopian adventures"
                   icon={<Compass className="w-5 h-5 text-cyan-400" />}
                   items={sciFiList}
