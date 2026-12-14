@@ -54,7 +54,13 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
-  const [mediaList, setMediaList] = useState<MediaItem[]>([]);
+  const [gridResult, setGridResult] = useState<{key: string; items: MediaItem[]}>({key: "", items: []});
+  const publicGridCache = useRef(new Map<string, {items: MediaItem[]; expires: number}>());
+  const gridKey = JSON.stringify([currentCategory, debouncedQuery, selectedGenre]);
+  const publicGrid = ["all", "movie", "tv", "anime"].includes(currentCategory);
+  const cachedGrid = publicGrid ? publicGridCache.current.get(gridKey) : undefined;
+  const mediaList = gridResult.key === gridKey ? gridResult.items : cachedGrid && cachedGrid.expires > Date.now() ? cachedGrid.items : [];
+  const pageRef = useRef<HTMLDivElement>(null);
   const [topMoviesList, setTopMoviesList] = useState<MediaItem[]>([]);
   const [topTvList, setTopTvList] = useState<MediaItem[]>([]);
   const [topAnimeList, setTopAnimeList] = useState<MediaItem[]>([]);
@@ -91,18 +97,24 @@ export function App() {
   // ── Load category/search media grid ────────────────────────────────────────
   useEffect(() => {
     let isMounted = true;
-    setMediaList([]);
     getMediaList({
       category: currentCategory === "continue" ? "watchlist" : currentCategory,
       query: debouncedQuery,
       genre: selectedGenre,
     }).then((items) => {
-      if (isMounted) setMediaList(items);
+      if (!isMounted) return;
+      if (publicGrid) {
+        if (publicGridCache.current.size >= 40) publicGridCache.current.delete(publicGridCache.current.keys().next().value!);
+        publicGridCache.current.set(gridKey, {items, expires: Date.now() + 60000});
+      }
+      setGridResult({key: gridKey, items});
+    }).catch(error => {
+      console.error("[SHUHART] Catalog loading failed:", error);
     });
     return () => {
       isMounted = false;
     };
-  }, [currentCategory, debouncedQuery, selectedGenre, watchlistIds]);
+  }, [currentCategory, debouncedQuery, selectedGenre, watchlistIds, gridKey, publicGrid]);
 
   // Load all homepage shelves from live TMDB discovery endpoints.
   useEffect(() => {
@@ -500,6 +512,7 @@ export function App() {
     setCurrentCategory(cat);
     setSelectedGenre("All");
     setSearchQuery("");
+    setDebouncedQuery("");
     navigate(getCategoryPath(cat));
   };
 
@@ -558,6 +571,12 @@ export function App() {
     navigate(getCategoryPath(currentCategory), { replace: true });
   };
 
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = pageRef.current?.animate([{opacity: 0.88}, {opacity: 1}], {duration: 220, easing: "ease-out"});
+    return () => animation?.cancel();
+  }, [location.pathname, currentCategory, Boolean(detailModalItem)]);
+
   return (
     <div
       className="min-h-screen text-[#1d1d1f] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
@@ -572,6 +591,7 @@ export function App() {
         onSearchChange={setSearchQuery}
       />
 
+      <div ref={pageRef} className="flex flex-1 flex-col">
       {/* Catalogue or full TMDB title page */}
       {detailModalItem && !searchQuery.trim() ? (
         <MediaDetailsPage
@@ -848,6 +868,7 @@ export function App() {
       </main>
       )}
 
+      </div>
       {/* Player Modal */}
       {activePlayer && (
         <VideoPlayerModal
