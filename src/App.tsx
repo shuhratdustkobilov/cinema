@@ -813,6 +813,7 @@ export function App() {
             {currentCategory === "movie" && (
               <MediaGrid
                 title="All Movies"
+                horizontal
                 icon={<Film className="w-5 h-5 text-sky-400" />}
                 items={mediaList}
                 onPlay={handlePlayMedia}
