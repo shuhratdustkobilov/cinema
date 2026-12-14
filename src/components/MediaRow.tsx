@@ -32,6 +32,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   onSeeAll,
   autoScroll = false,
 }) => {
+  const isTopMovies = title.trim().toLowerCase() === "top 10 movies";
+  const autoPosterWidth = isTopMovies ? "max(130px, calc((100cqw - 48px) / 4))" : "max(130px, calc((100cqw - 100px) / 6))";
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
@@ -211,9 +213,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             }`}
             style={
               variant === "poster"
-                ? { "--poster-width": autoScroll ? "max(130px, calc((100cqw - 100px) / 6))" : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
+                ? { "--poster-width": autoScroll ? autoPosterWidth : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : variant === "editorial"
-                  ? { "--poster-width": autoScroll ? "max(130px, calc((100cqw - 100px) / 6))" : "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
+                  ? { "--poster-width": autoScroll ? autoPosterWidth : "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                   : undefined
             }
           >
