@@ -205,7 +205,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           style={autoScroll || isTopMovies || mubiPoster ? { containerType: "inline-size" } : undefined}
           className={`pb-1 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${mubiPoster ? "gap-1" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
@@ -216,7 +216,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             }`}
             style={
               mubiPoster
-                ? { "--poster-width": "max(150px, calc((100cqw - 12px) / 4))", "--poster-expand-ratio": 1.6, "--poster-height-ratio": 1.125 } as React.CSSProperties
+                ? { "--poster-width": "max(120px, calc((100cqw - 50px) / 6))", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : cardVariant === "poster"
                 ? { "--poster-width": autoScroll && !isTopMovies ? autoPosterWidth : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : variant === "editorial"
