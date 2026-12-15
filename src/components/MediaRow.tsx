@@ -228,9 +228,10 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               onToggleWatchlist={onToggleWatchlist}
               variant={cardVariant}
               mubiPoster={mubiPoster}
+              mubiCatalog={isTopMovies}
               rank={ranked && !isTopMovies ? (index % items.length) + 1 : undefined}
             />
-            {isTopMovies && <div className="mt-2 px-0.5"><div className="truncate text-sm font-semibold text-white">{item.title}</div><div className="mt-1 flex justify-between text-xs text-zinc-400"><span>{item.release_date?.slice(0, 4)}</span>{!!item.runtime && <span>{Math.floor(item.runtime / 60)} hr {item.runtime % 60} min</span>}</div></div>}
+
           </div>
         ))}
         </div>
