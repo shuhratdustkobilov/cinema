@@ -6,7 +6,7 @@ import {
   Check,
   Star,
 } from "lucide-react";
-import { accountStorageKey } from "../services/accountAuth.ts";
+import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
 
 interface HeroBannerProps {
@@ -23,9 +23,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   watchlistIds,
   onToggleWatchlist,
 }) => {
-  const [signedIn, setSignedIn] = useState(() => accountStorageKey("watch") !== null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(() => isAccountResolved() ? accountStorageKey("watch") !== null : null);
   useEffect(() => {
-    const refresh = () => setSignedIn(accountStorageKey("watch") !== null);
+    const refresh = () => setSignedIn(isAccountResolved() ? accountStorageKey("watch") !== null : null);
     window.addEventListener("shuhart:library-scope-changed", refresh);
     refresh();
     return () => window.removeEventListener("shuhart:library-scope-changed", refresh);
@@ -178,6 +178,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => onPlay(currentItem)}
+              style={{ visibility: signedIn === null ? "hidden" : "visible" }}
+              disabled={signedIn === null}
               className={signedIn ? "inline-flex h-11 items-center justify-center gap-3 rounded-full bg-white px-5 text-[14px] font-bold text-black transition hover:bg-zinc-200 active:scale-[0.98]" : "inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#b68a25] px-8 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition hover:bg-[#c69a32] active:scale-[0.98]"}
             >
               {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
