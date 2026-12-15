@@ -33,9 +33,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   autoScroll = false,
 }) => {
   const isTopMovies = title.trim().toLowerCase() === "top 10 movies";
-  const mubiPoster = isTopMovies || variant !== "landscape";
+  const mubiPoster = !isTopMovies && variant !== "landscape";
   const ranked = showRank || isTopMovies;
-  const cardVariant = isTopMovies ? "poster" : variant;
+  const cardVariant = isTopMovies ? "landscape" : variant;
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
@@ -204,13 +204,13 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           style={autoScroll || isTopMovies || mubiPoster ? { containerType: "inline-size" } : undefined}
           className={`pb-1 pt-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-5" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
             className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" ? "poster-expand-slot" : ""} ${
               cardVariant === "landscape"
-                ? "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]"
+                ? (isTopMovies ? "w-[max(220px,calc((100cqw_-_80px)/4.35))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
                 : ""
             }`}
             style={
@@ -227,8 +227,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               onToggleWatchlist={onToggleWatchlist}
               variant={cardVariant}
               mubiPoster={mubiPoster}
-              rank={ranked ? (index % items.length) + 1 : undefined}
+              rank={ranked && !isTopMovies ? (index % items.length) + 1 : undefined}
             />
+            {isTopMovies && <div className="mt-2 px-0.5"><div className="truncate text-sm font-semibold text-white">{item.title}</div><div className="mt-1 flex justify-between text-xs text-zinc-400"><span>{item.release_date?.slice(0, 4)}</span>{!!item.runtime && <span>{Math.floor(item.runtime / 60)} hr {item.runtime % 60} min</span>}</div></div>}
           </div>
         ))}
         </div>
