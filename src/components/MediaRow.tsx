@@ -33,14 +33,14 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   autoScroll = false,
 }) => {
   const isTopMovies = title.trim().toLowerCase() === "top 10 movies";
-  const autoPosterWidth = isTopMovies ? "max(130px, calc((100cqw - 48px) / 4))" : "max(130px, calc((100cqw - 100px) / 6))";
+  const autoPosterWidth = "max(130px, calc((100cqw - 100px) / 6))";
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
   const [loopEnabled, setLoopEnabled] = useState(false);
   useEffect(() => {
     const el = rowRef.current;
-    if (!el || !autoScroll || variant === "landscape") { setLoopEnabled(false); return; }
+    if (!el || !autoScroll || isTopMovies || variant === "landscape") { setLoopEnabled(false); return; }
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const measure = () => {
       const last = trackRef.current?.children[items.length - 1] as HTMLElement | undefined;
@@ -53,7 +53,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
     measure();
     motion.addEventListener("change", measure);
     return () => { observer.disconnect(); motion.removeEventListener("change", measure); };
-  }, [autoScroll, items, variant]);
+  }, [autoScroll, items, variant, isTopMovies]);
   useEffect(() => {
     const el = rowRef.current;
     const track = trackRef.current;
@@ -159,7 +159,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               />
             )}
             {icon && <div className="text-[#6e6e73] shrink-0">{icon}</div>}
-            <h2 className="text-[21px] sm:text-[22px] font-bold text-[#1d1d1f] tracking-[-0.035em]">
+            <h2 className={`${isTopMovies ? "text-[17px] font-semibold tracking-normal" : "text-[21px] sm:text-[22px] font-bold tracking-[-0.035em]"} text-[#1d1d1f]`}>
               {title}
             </h2>
             {showRank && onSeeAll && (
@@ -199,10 +199,10 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         <div
           ref={rowRef}
           data-catalog-rail
-          style={autoScroll ? { containerType: "inline-size" } : undefined}
+          style={autoScroll || isTopMovies ? { containerType: "inline-size" } : undefined}
           className={`pb-4 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-5" : showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
@@ -213,7 +213,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             }`}
             style={
               variant === "poster"
-                ? { "--poster-width": autoScroll ? autoPosterWidth : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
+                ? { "--poster-width": isTopMovies ? "max(130px, calc((100cqw - 140px) / 8))" : autoScroll ? autoPosterWidth : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : variant === "editorial"
                   ? { "--poster-width": autoScroll ? autoPosterWidth : "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                   : undefined
@@ -226,6 +226,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               isWatchlisted={watchlistIds.includes(item.id)}
               onToggleWatchlist={onToggleWatchlist}
               variant={variant}
+              topMoviesStyle={isTopMovies}
               rank={showRank ? (index % items.length) + 1 : undefined}
             />
           </div>
