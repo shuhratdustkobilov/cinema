@@ -147,7 +147,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       <style>{`
         [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 160ms cubic-bezier(.2,.75,.25,1); }
         [data-catalog-rail] .poster-expand-slot:has([data-expanded-poster="true"]) { width: calc(var(--poster-width) * var(--poster-expand-ratio)); }
-        [data-catalog-rail] .poster-expand-slot > a { height: calc(var(--poster-width) * var(--poster-height-ratio)); }
+        [data-catalog-rail] .poster-expand-slot a { height: calc(var(--poster-width) * var(--poster-height-ratio)); }
         @media (prefers-reduced-motion: reduce) { [data-catalog-rail] .poster-expand-slot { transition: none; } }
       `}</style>
       {/* Row Header */}
@@ -220,8 +220,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                 : undefined
             }
           >
-            <div className={isTopMovies ? "flex items-center gap-3 px-2" : undefined}>
-            <div className={isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
+            <div style={isTopMovies ? undefined : {display:"contents"}} className={isTopMovies ? "flex items-center gap-3 px-2" : undefined}>
+            <div style={isTopMovies ? undefined : {display:"contents"}} className={isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
             <MediaCard
               item={item}
               onPlay={onPlay}
