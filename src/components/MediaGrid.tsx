@@ -112,13 +112,13 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           </p>
         </div>
       ) : horizontal && title === "All Movies" ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-12 overflow-hidden pb-7">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-20 overflow-hidden pb-7">
           {items.map((item, index) => (
             <div key={`${item.type}-${item.id}`} className="relative min-w-0">
               <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem}
                 isWatchlisted={watchlistIds.includes(item.id)} onToggleWatchlist={onToggleWatchlist}
                 variant="landscape" />
-              <div aria-hidden="true" className={`pointer-events-none absolute top-full mt-6 h-px bg-white/[0.06] left-0 right-[-1rem] ${index >= Math.floor((items.length - 1) / 2) * 2 ? "hidden" : "block"} ${index >= Math.floor((items.length - 1) / 3) * 3 ? "sm:hidden" : "sm:block"} ${index >= Math.floor((items.length - 1) / 4) * 4 ? "lg:hidden" : "lg:block"}`} />
+              <div aria-hidden="true" className={`pointer-events-none absolute top-full mt-10 h-px bg-white/[0.06] left-0 right-[-1rem] ${index >= Math.floor((items.length - 1) / 2) * 2 ? "hidden" : "block"} ${index >= Math.floor((items.length - 1) / 3) * 3 ? "sm:hidden" : "sm:block"} ${index >= Math.floor((items.length - 1) / 4) * 4 ? "lg:hidden" : "lg:block"}`} />
             </div>
           ))}
         </div>
