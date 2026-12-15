@@ -33,6 +33,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   autoScroll = false,
 }) => {
   const isTopMovies = title.trim().toLowerCase() === "top 10 movies";
+  const mubiPoster = title === "Sci-Fi & Multiverse Epics";
   const ranked = showRank || isTopMovies;
   const cardVariant = isTopMovies ? "poster" : variant;
   const autoPosterWidth = "max(130px, calc((100cqw - 100px) / 6))";
@@ -201,10 +202,10 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         <div
           ref={rowRef}
           data-catalog-rail
-          style={autoScroll || isTopMovies ? { containerType: "inline-size" } : undefined}
+          style={autoScroll || isTopMovies || mubiPoster ? { containerType: "inline-size" } : undefined}
           className={`pb-1 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${mubiPoster ? "gap-1" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
@@ -214,7 +215,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                 : ""
             }`}
             style={
-              cardVariant === "poster"
+              mubiPoster
+                ? { "--poster-width": "max(150px, calc((100cqw - 12px) / 4))", "--poster-expand-ratio": 1.6, "--poster-height-ratio": 1.125 } as React.CSSProperties
+                : cardVariant === "poster"
                 ? { "--poster-width": autoScroll && !isTopMovies ? autoPosterWidth : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : variant === "editorial"
                   ? { "--poster-width": autoScroll ? autoPosterWidth : "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
@@ -228,6 +231,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               isWatchlisted={watchlistIds.includes(item.id)}
               onToggleWatchlist={onToggleWatchlist}
               variant={cardVariant}
+              mubiPoster={mubiPoster}
               rank={ranked ? (index % items.length) + 1 : undefined}
             />
           </div>
