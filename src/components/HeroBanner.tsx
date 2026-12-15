@@ -1,7 +1,6 @@
 import { TitleLogo } from "./TitleLogo.tsx";
 import { useState, useEffect, useCallback } from "react";
 import {
-  Play,
   LockKeyhole,
   Plus,
   Check,
