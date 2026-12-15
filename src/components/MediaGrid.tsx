@@ -111,6 +111,17 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
             No titles found in this category.
           </p>
         </div>
+      ) : horizontal && title === "All Movies" ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-12 overflow-hidden pb-7">
+          {items.map((item) => (
+            <div key={`${item.type}-${item.id}`} className="relative min-w-0">
+              <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem}
+                isWatchlisted={watchlistIds.includes(item.id)} onToggleWatchlist={onToggleWatchlist}
+                variant="landscape" />
+              <div aria-hidden="true" className="pointer-events-none absolute top-full mt-6 h-px bg-white/20 left-0 right-[-1rem]" />
+            </div>
+          ))}
+        </div>
       ) : (
         <div
           className={
