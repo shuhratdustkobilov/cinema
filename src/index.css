@@ -4,7 +4,7 @@
 :root {
   color-scheme: light;
   /* Apple TV-inspired light canvas and neutral surfaces */
-  --color-bg: #FFFFFF;
+  --color-bg: #333333;
   --color-surface: #FFFFFF;
   --color-surface-2: #FAFAFA;
   --color-surface-3: #F5F5F7;
