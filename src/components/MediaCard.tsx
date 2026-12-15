@@ -361,6 +361,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             {item.certification && <span>{item.certification}</span>}
             {item.genres?.[0] && <span>{item.genres[0]}</span>}
           </div>
+          {variant !== "landscape" && item.overview && <p className="line-clamp-5 text-[13px] leading-relaxed text-zinc-700">{item.overview}</p>}
         </div>
       </div>, document.body
     )}
