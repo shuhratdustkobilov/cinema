@@ -9,6 +9,21 @@ import { buildMediaPath } from "../utils/slug.ts";
 
 // Reveal decoded posters together on a short, shared frame window.
 let activePreviewOwner: object | null = null;
+const previewImages = new Map<string, HTMLImageElement>();
+function warmPreview(src: string) {
+  if (previewImages.has(src)) return;
+  const image = new Image();
+  image.decoding = "async";
+  image.fetchPriority = "low";
+  previewImages.set(src, image);
+  image.onerror = () => previewImages.delete(src);
+  image.src = src;
+  void image.decode().catch(() => {});
+  if (previewImages.size > 160) {
+    const oldest = previewImages.keys().next().value;
+    if (oldest !== undefined) previewImages.delete(oldest);
+  }
+}
 const pendingReveals = new Set<() => void>();
 let revealTimer: ReturnType<typeof setTimeout> | undefined;
 function queueReveal(callback: () => void) {
@@ -104,6 +119,20 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
   }, [item.id, item.type, item.media_type, variant, item.poster_path, item.backdrop_path]);
+  const previewSource = item.backdrop_path || backdropSrc || posterSrc;
+  const previewSrc = previewSource?.replace(/(https:\/\/image\.tmdb\.org\/t\/p\/)[^/]+\//, "$1w780/");
+  useEffect(() => {
+    const el = anchorRef.current;
+    if (!el || !previewSrc) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        warmPreview(previewSrc);
+        observer.disconnect();
+      }
+    }, { rootMargin: "600px 800px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [previewSrc]);
   const previewOwner = useRef({});
   const [closing, setClosing] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -351,7 +380,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         className={`fixed z-[60] flex flex-col overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block shrink-0 overflow-hidden bg-zinc-900">
-          <img src={item.backdrop_path || backdropSrc || posterSrc} alt={altText} className="block w-full h-auto object-contain" style={{ width: "100%", height: "auto", objectFit: "contain", transform: "none" }} />
+          <img src={previewSrc} loading="eager" decoding="async" fetchPriority="high" alt={altText} className="block w-full h-auto object-contain" style={{ width: "100%", height: "auto", objectFit: "contain", transform: "none" }} />
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
         <div className="flex-1 space-y-2 p-3">
