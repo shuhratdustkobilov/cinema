@@ -151,7 +151,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         @media (prefers-reduced-motion: reduce) { [data-catalog-rail] .poster-expand-slot { transition: none; } }
       `}</style>
       {/* Row Header */}
-      <div className="flex items-center justify-between gap-4 mb-2">
+      {!isTopMovies && <div className="flex items-center justify-between gap-4 mb-2">
         <div className="flex items-baseline gap-3">
           <div className="flex items-center gap-2.5">
             {/* Red left-accent bar */}
@@ -195,7 +195,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
 
 
         </div>
-      </div>
+      </div>}
 
       {/* Apple TV-style side navigation */}
       <div className="group/rail relative" style={isTopMovies ? { width: "100vw", marginInline: "calc((100% - 100vw) / 2)" } : undefined}>
@@ -236,7 +236,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
         </div>
 
-        <div className={`pointer-events-none absolute inset-y-0 z-20 hidden md:flex items-center justify-between ${isTopMovies ? "left-[9vw] right-[9vw]" : "-left-8 -right-8"}`}>
+        {!isTopMovies && <div className="pointer-events-none absolute inset-y-0 z-20 hidden md:flex items-center justify-between -left-8 -right-8">
           <button
             type="button"
             onClick={() => scroll("left")}
@@ -263,7 +263,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           >
             <svg width="14" height="32" viewBox="0 0 14 32" fill="none" aria-hidden="true"><path d="M4 3 L10 16 L4 29" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
-        </div>
+        </div>}
       </div>
     </section>
   );
