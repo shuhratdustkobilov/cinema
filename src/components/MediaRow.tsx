@@ -216,7 +216,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             }`}
             style={
               mubiPoster
-                ? { "--poster-width": "max(120px, calc((100cqw - 50px) / 6))", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
+                ? { "--poster-width": "max(100px, calc((100cqw - 70px) / 8))", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : cardVariant === "poster"
                 ? { "--poster-width": autoScroll && !isTopMovies ? autoPosterWidth : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : variant === "editorial"
