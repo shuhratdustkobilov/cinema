@@ -31,6 +31,7 @@ interface MediaCardProps {
   rank?: number;
   topMoviesStyle?: boolean;
   mubiCatalog?: boolean;
+  mubiPoster?: boolean;
 }
 
 export const MediaCard: React.FC<MediaCardProps> = ({
@@ -43,6 +44,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   rank,
   topMoviesStyle = false,
   mubiCatalog = false,
+  mubiPoster = false,
 }) => {
   const [signedIn, setSignedIn] = useState<boolean | null>(() => isAccountResolved() ? accountStorageKey("watch") !== null : null);
   useEffect(() => {
@@ -83,7 +85,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           const image = new Image();
           const widths = variant === "landscape" && (result.artwork || item.backdrop_path) ? [300,780,1280] : [500,780];
           if (candidate.startsWith("https://image.tmdb.org/t/p/")) {
-            image.sizes = variant === "landscape" ? "(max-width: 640px) 65vw, 340px" : variant === "editorial" ? "(max-width: 640px) 50vw, 310px" : "(max-width: 640px) 50vw, 190px";
+            image.sizes = variant === "landscape" ? "(max-width: 640px) 65vw, 340px" : mubiPoster ? "(max-width: 640px) 50vw, 25vw" : variant === "editorial" ? "(max-width: 640px) 50vw, 310px" : "(max-width: 640px) 50vw, 190px";
             image.srcset = widths.map(w => candidate.replace(/\/t\/p\/[^/]+\//, "/t/p/w" + w + "/") + " " + w + "w").join(", ");
           }
           image.src = candidate;
@@ -145,7 +147,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out no-underline text-inherit hover:z-30 focus-within:z-30 hover:shadow-2xl focus-within:shadow-2xl"
       style={{
         background: "var(--color-surface)",
-        borderRadius: mubiCatalog ? 0 : undefined,
+        borderRadius: mubiCatalog || mubiPoster ? 0 : undefined,
         border: mubiCatalog ? "none" : variant === "landscape" ? "1px solid rgba(0,0,0,0.08)" : "none",
       }}
 
@@ -166,7 +168,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       )}
       {/* Artwork */}
       <div
-        className={`relative w-full overflow-hidden ${variant !== "landscape" ? "aspect-[2/3]" : "aspect-video"}`}
+        className={`relative w-full overflow-hidden ${mubiPoster ? "aspect-[8/9]" : variant !== "landscape" ? "aspect-[2/3]" : "aspect-video"}`}
         style={{ background: "#F5F5F7" }}
       >
         {(() => {
@@ -228,8 +230,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         )}
 
         {topMoviesStyle && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[48%] flex-col items-center justify-end gap-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-6 text-center text-white"><TitleLogo item={item} className="max-h-12 max-w-full" />{item.genres?.[0] && <span className="text-[13px] font-medium text-white/75">{item.genres[0]}</span>}</div>}
+        {mubiPoster && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-4 pb-4 pt-16 text-white"><TitleLogo item={item} className="max-h-24 max-w-full" /><p className="mt-2 text-xs font-semibold uppercase leading-tight">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         {mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className="text-base lg:text-xl font-semibold uppercase leading-tight line-clamp-2">{item.title}</h3><p className="text-[11px] lg:text-xs font-semibold uppercase leading-tight">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
-        {!topMoviesStyle && !mubiCatalog && <span
+        {!topMoviesStyle && !mubiCatalog && !mubiPoster && <span
           className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold text-amber-400"
           style={{
             background: "rgba(0,0,0,0.80)",
