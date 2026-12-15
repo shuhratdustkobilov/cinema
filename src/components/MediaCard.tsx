@@ -2,8 +2,9 @@ import { TitleLogo } from "./TitleLogo.tsx";
 import { useEffect, useRef, useState } from "react";
 import { fetchCatalogArtwork, readCachedArtwork } from "../services/tmdbImages.ts";
 import { createPortal } from "react-dom";
-import { Star, Play, Bookmark, Check } from "lucide-react";
+import { Star, Play, Bookmark, Check, LockKeyhole } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
+import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import { buildMediaPath } from "../utils/slug.ts";
 
 // Reveal decoded posters together on a short, shared frame window.
@@ -41,6 +42,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   rank,
   topMoviesStyle = false,
 }) => {
+  const [signedIn, setSignedIn] = useState<boolean | null>(() => isAccountResolved() ? accountStorageKey("watch") !== null : null);
+  useEffect(() => {
+    const refresh = () => setSignedIn(isAccountResolved() ? accountStorageKey("watch") !== null : null);
+    window.addEventListener("shuhart:library-scope-changed", refresh);
+    refresh();
+    return () => window.removeEventListener("shuhart:library-scope-changed", refresh);
+  }, []);
+  const watchIcon = signedIn === null ? <span className="h-4 w-4" aria-hidden="true" /> : signedIn ? <Play className="h-4 w-4 fill-current" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />;
   const mediaHref = buildMediaPath(item.type, item.id, item.title);
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
@@ -145,7 +154,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/80 to-transparent p-4">
             <h3 className="text-xl font-bold line-clamp-2">{expanded || closing ? <TitleLogo item={item} className="max-h-12 max-w-full" /> : item.title}</h3>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); close(); onPlay(item); }} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"><Play className="h-4 w-4 fill-current"/> WATCH</button>
+              <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); close(); onPlay(item); }} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white">{watchIcon} WATCH</button>
               <button type="button" aria-label="Watchlist" onClick={e => { e.preventDefault(); e.stopPropagation(); onToggleWatchlist(item.id,item); }} className="rounded-full bg-white/25 p-2">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</button>
             </div>
             <p className="text-xs text-white/90">★ {item.vote_average.toFixed(1)} · {releaseYear} · {item.genres?.[0]}</p>
@@ -246,7 +255,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             title="Watch"
             aria-label={`Watch ${item.title}`}
           >
-            <Play className="h-4 w-4 fill-current" aria-hidden="true" /> WATCH
+            {watchIcon} WATCH
           </button>
 
           <button
@@ -285,7 +294,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         <div className="space-y-3 p-4">
           <h3 className="text-xl font-bold leading-tight"><TitleLogo item={item} className="max-h-12 max-w-full" /></h3>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => { close(); onPlay(item); }} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"><Play className="h-4 w-4 fill-current" /> WATCH</button>
+            <button type="button" onClick={() => { close(); onPlay(item); }} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white">{watchIcon} WATCH</button>
             <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800 hover:bg-zinc-700">{isWatchlisted ? <Check /> : <Bookmark />}</button>
             <button type="button" onClick={() => { close(); onClick(item); }} className="rounded-lg bg-zinc-800 px-3 py-3 text-sm font-semibold hover:bg-zinc-700">Details</button>
           </div>
