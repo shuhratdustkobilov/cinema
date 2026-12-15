@@ -97,6 +97,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
   }, [item.id, item.type, item.media_type, variant, item.poster_path, item.backdrop_path]);
+  const previewOwner = useRef({});
   const [closing, setClosing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -105,7 +106,18 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
   const clearTimer = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
   const close = () => { clearTimer(); setClosing(false); setPreview(null); setExpanded(false); };
-  const leave = () => { clearTimer(); timer.current = setTimeout(() => { setExpanded(false); setClosing(true); timer.current = setTimeout(() => { setPreview(null); setClosing(false); }, 120); }, 80); };
+  const leave = () => { clearTimer(); timer.current = setTimeout(() => { setExpanded(false); setPreview(null); setClosing(false); }, 100); };
+  const announcePreview = () => window.dispatchEvent(new CustomEvent("art:preview-open", { detail: previewOwner.current }));
+  useEffect(() => {
+    const dismissOther = (event: Event) => {
+      if ((event as CustomEvent).detail === previewOwner.current) return;
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+      setPreview(null); setExpanded(false); setClosing(false);
+    };
+    window.addEventListener("art:preview-open", dismissOther);
+    return () => window.removeEventListener("art:preview-open", dismissOther);
+  }, []);
   const enter = () => {
     clearTimer(); setClosing(false);
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -113,6 +125,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
       const width = Math.min(variant === "landscape" ? rect.width * 1.06 : 380, window.innerWidth - 24);
+      announcePreview();
       setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 10, window.innerHeight - width * 9 / 16 - 230)) });
     }
   };
@@ -148,7 +161,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             if (!rect) return;
             clearTimer(); setClosing(false);
             const width = Math.min(380, window.innerWidth - 24);
-            setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 12, window.innerHeight - width * 9 / 16 - 240)) });
+            announcePreview();
+      setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 12, window.innerHeight - width * 9 / 16 - 240)) });
           } else onClick(item);
         }
       }}
