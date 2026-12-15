@@ -146,7 +146,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const width = Math.min(rect.width, window.innerWidth - 24);
+      const width = Math.min(rect.width * (variant === "landscape" ? 1 : 1.15), window.innerWidth - 24);
       const open = () => {
         if (!anchorRef.current?.matches(":hover")) return;
         announcePreview();
@@ -186,7 +186,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             const rect = anchorRef.current?.getBoundingClientRect();
             if (!rect) return;
             clearTimer(); setClosing(false);
-            const width = Math.min(rect.width, window.innerWidth - 24);
+            const width = Math.min(rect.width * (variant === "landscape" ? 1 : 1.15), window.innerWidth - 24);
             announcePreview();
       setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top) });
           } else onClick(item);
@@ -342,8 +342,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       <div ref={previewRef} data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
         className={`fixed z-[60] overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
-        <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className={`relative block overflow-hidden bg-zinc-900 ${variant === "landscape" ? "aspect-video" : "aspect-[4/3]"}`}>
-          <img src={backdropSrc || posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-contain" />
+        <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block aspect-video overflow-hidden bg-zinc-900">
+          <img src={backdropSrc || posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
         <div className="space-y-2 p-3">
