@@ -28,6 +28,7 @@ interface MediaCardProps {
   onToggleWatchlist: (id: number, item?: MediaItem) => void;
   variant?: "landscape" | "poster" | "editorial";
   rank?: number;
+  topMoviesStyle?: boolean;
 }
 
 export const MediaCard: React.FC<MediaCardProps> = ({
@@ -38,6 +39,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   onToggleWatchlist,
   variant = "landscape",
   rank,
+  topMoviesStyle = false,
 }) => {
   const mediaHref = buildMediaPath(item.type, item.id, item.title);
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
@@ -206,14 +208,15 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
         {variant === "poster" && rank !== undefined && (
           <span
-            className="absolute left-3 top-2 z-10 font-display text-[38px] font-extrabold leading-none text-white"
+            className={`absolute left-3 top-2 z-10 font-display leading-none text-white ${topMoviesStyle ? "text-[40px] font-bold" : "text-[38px] font-extrabold"}`}
             style={{ textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}
           >
             {rank}
           </span>
         )}
 
-        <span
+        {topMoviesStyle && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[48%] flex-col items-center justify-end gap-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-6 text-center text-white"><TitleLogo item={item} className="max-h-12 max-w-full" />{item.genres?.[0] && <span className="text-[13px] font-medium text-white/75">{item.genres[0]}</span>}</div>}
+        {!topMoviesStyle && <span
           className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold text-amber-400"
           style={{
             background: "rgba(0,0,0,0.80)",
@@ -223,7 +226,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         >
           <Star className="h-2.5 w-2.5 fill-amber-400" aria-hidden="true" />
           {item.vote_average.toFixed(1)}
-        </span>
+        </span>}
 
 
         {/* Hover / focus overlay with play + watchlist */}
