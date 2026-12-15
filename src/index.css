@@ -23,7 +23,7 @@
 body {
   margin: 0;
   padding: 0;
-  background-color: #FFFFFF;
+  background-color: #333333;
   color: #1D1D1F;
   font-family:
     -apple-system,
@@ -154,3 +154,11 @@ body {
   min-height: 240px;
   background: #000;
 }
+
+/* Dark catalog canvas; keep dialogs and film detail surfaces unchanged. */
+.shuhart-content-shell { color: #f5f5f7; }
+.shuhart-content-shell :is(h1,h2,h3)[class*="text-[#1d1d1f]"] { color: #f5f5f7; }
+.shuhart-content-shell :is(span,p,div)[class*="text-[#6e6e73]"]:not([class*="bg-[#fafafa]"]) { color: #b5b5b5; }
+.shuhart-content-shell button[class*="text-[#707070]"], .shuhart-content-shell button[class*="text-[#86868b]"] { color: #b5b5b5; }
+.shuhart-content-shell button[class*="text-[#707070]"]:hover, .shuhart-content-shell button[class*="text-[#86868b]"]:hover { color: #ffffff; }
+::-webkit-scrollbar-track { background: #333333; }
