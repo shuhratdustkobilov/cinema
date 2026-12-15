@@ -209,7 +209,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/80 to-transparent p-4">
             <h3 className="text-xl font-bold line-clamp-2">{expanded || closing ? <TitleLogo item={item} className="max-h-12 max-w-full" /> : item.title}</h3>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); close(); onPlay(item); }} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#b68a25] px-4 text-[13px] font-bold text-white hover:bg-[#c49a35] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
+              <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#b68a25] px-4 text-[13px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
               <button type="button" aria-label="Watchlist" onClick={e => { e.preventDefault(); e.stopPropagation(); onToggleWatchlist(item.id,item); }} className="rounded-full bg-white/25 p-2">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</button>
             </div>
             <p className="text-xs text-white/90">★ {item.vote_average.toFixed(1)} · {releaseYear} · {item.genres?.[0]}</p>
@@ -307,7 +307,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               e.stopPropagation();
               onPlay(item);
             }}
-            className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#b68a25] px-4 text-[13px] font-bold text-white hover:bg-[#c49a35] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}
+            style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#b68a25] px-4 text-[13px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}
             title="Watch"
             aria-label={`Watch ${item.title}`}
           >
@@ -350,7 +350,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         </a>
         <div className="shrink-0 space-y-2 p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => { close(); onPlay(item); }} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#b68a25] px-4 text-[13px] font-bold text-white hover:bg-[#c49a35] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
+            <button type="button" onClick={() => { close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#b68a25] px-4 text-[13px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
             <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-700 hover:bg-zinc-100">{isWatchlisted ? <Check size={16}/> : <Plus size={16}/>}</button>
             <button type="button" onClick={() => { close(); onClick(item); }} className="rounded-full border border-zinc-700 px-3 h-8 text-xs hover:bg-zinc-100">Details</button>
           </div>
