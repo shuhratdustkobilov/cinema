@@ -120,16 +120,19 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     return () => window.removeEventListener("art:preview-open", dismissOther);
   }, []);
   const enter = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (variant !== "landscape") return;
     if (!event.currentTarget.matches(":hover")) return;
     clearTimer(); setClosing(false);
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const width = Math.min(rect.width * 1.06, window.innerWidth - 24);
-      announcePreview();
-      setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 10, window.innerHeight - width * 9 / 16 - 230)) });
+      const width = Math.min(variant === "landscape" ? rect.width * 1.06 : 380, window.innerWidth - 24);
+      const open = () => {
+        if (!anchorRef.current?.matches(":hover")) return;
+        announcePreview();
+        setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 10, window.innerHeight - width * 9 / 16 - 230)) });
+      };
+      if (variant === "landscape") open(); else timer.current = setTimeout(open, 220);
     }
   };
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
@@ -151,14 +154,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   return (
     <>
     <style>{`@keyframes catalog-preview-enter { from { opacity: .65; transform: scale(.88); } to { opacity: 1; transform: scale(1); } } .catalog-preview-exit { animation: catalog-preview-enter 120ms ease-in reverse both; pointer-events: none; } .catalog-preview-enter { animation: catalog-preview-enter 160ms cubic-bezier(.2,.75,.25,1) both; } @media (prefers-reduced-motion: reduce) { .catalog-preview-enter, .catalog-preview-exit { animation: none; } }`}</style>
-    <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={variant === "landscape" ? leave : undefined}
+    <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={leave}
       href={mediaHref}
       aria-label={altText}
       onClick={(e) => {
         // Allow ctrl/cmd click to open in new tab
         if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
           e.preventDefault();
-          if (variant !== "landscape") {
+          if (variant !== "landscape" && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
             if (preview) return;
             const rect = anchorRef.current?.getBoundingClientRect();
             if (!rect) return;
@@ -316,7 +319,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
     </a>
     {preview && activePreviewOwner === previewOwner.current && createPortal(
-      <div data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={variant === "landscape" ? leave : undefined}
+      <div data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
         className={`fixed z-[60] overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block aspect-video overflow-hidden bg-zinc-900">
