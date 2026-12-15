@@ -85,7 +85,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           const image = new Image();
           const widths = variant === "landscape" && (result.artwork || item.backdrop_path) ? [300,780,1280] : [500,780];
           if (candidate.startsWith("https://image.tmdb.org/t/p/")) {
-            image.sizes = variant === "landscape" ? "(max-width: 640px) 65vw, 340px" : mubiPoster ? "(max-width: 640px) 50vw, 17vw" : variant === "editorial" ? "(max-width: 640px) 50vw, 310px" : "(max-width: 640px) 50vw, 190px";
+            image.sizes = variant === "landscape" ? "(max-width: 640px) 65vw, 340px" : mubiPoster ? "(max-width: 640px) 50vw, 13vw" : variant === "editorial" ? "(max-width: 640px) 50vw, 310px" : "(max-width: 640px) 50vw, 190px";
             image.srcset = widths.map(w => candidate.replace(/\/t\/p\/[^/]+\//, "/t/p/w" + w + "/") + " " + w + "w").join(", ");
           }
           image.src = candidate;
@@ -146,9 +146,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       }}
       className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out no-underline text-inherit hover:z-30 focus-within:z-30 hover:shadow-2xl focus-within:shadow-2xl"
       style={{
-        background: "var(--color-surface)",
+        background: mubiPoster ? "#333333" : "var(--color-surface)",
         borderRadius: mubiCatalog ? 0 : mubiPoster ? 6 : undefined,
-        border: mubiPoster ? "1px solid rgba(255,255,255,0.18)" : mubiCatalog ? "none" : variant === "landscape" ? "1px solid rgba(0,0,0,0.08)" : "none",
+        border: mubiPoster ? "none" : mubiCatalog ? "none" : variant === "landscape" ? "1px solid rgba(0,0,0,0.08)" : "none",
       }}
 
     >
@@ -169,7 +169,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       {/* Artwork */}
       <div
         className={`relative w-full overflow-hidden ${variant !== "landscape" ? "aspect-[2/3]" : "aspect-video"}`}
-        style={{ background: "#F5F5F7" }}
+        style={{ background: mubiPoster ? "#333333" : "#F5F5F7", ...(mubiPoster ? { flex: "1 1 0", minHeight: 0 } : {}) }}
       >
         {(() => {
           const imageSrc =
@@ -210,7 +210,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               width={variant !== "landscape" ? 500 : 1280}
               height={variant !== "landscape" ? 750 : 720}
               style={{opacity: readyImage ? 1 : 0, transition: "opacity 150ms ease-out"}}
-              className={`h-full w-full object-center ${variant === "landscape" ? "object-cover transition-transform duration-500 ease-out group-hover:scale-105" : "object-cover"}`}
+              className={`h-full w-full object-center ${mubiPoster ? "absolute inset-0 block" : ""} ${variant === "landscape" ? "object-cover transition-transform duration-500 ease-out group-hover:scale-105" : "object-cover"}`}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#f5f5f7] to-[#e8e8ed] px-4 text-center text-sm font-semibold text-[#6e6e73]">
