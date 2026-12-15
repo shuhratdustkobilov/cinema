@@ -8,6 +8,7 @@ import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts
 import { buildMediaPath } from "../utils/slug.ts";
 
 // Reveal decoded posters together on a short, shared frame window.
+let activePreviewOwner: object | null = null;
 const pendingReveals = new Set<() => void>();
 let revealTimer: ReturnType<typeof setTimeout> | undefined;
 function queueReveal(callback: () => void) {
@@ -107,7 +108,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const clearTimer = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
   const close = () => { clearTimer(); setClosing(false); setPreview(null); setExpanded(false); };
   const leave = () => { clearTimer(); timer.current = setTimeout(() => { setExpanded(false); setPreview(null); setClosing(false); }, 100); };
-  const announcePreview = () => window.dispatchEvent(new CustomEvent("art:preview-open", { detail: previewOwner.current }));
+  const announcePreview = () => { activePreviewOwner = previewOwner.current; window.dispatchEvent(new CustomEvent("art:preview-open", { detail: previewOwner.current })); };
   useEffect(() => {
     const dismissOther = (event: Event) => {
       if ((event as CustomEvent).detail === previewOwner.current) return;
@@ -118,13 +119,15 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     window.addEventListener("art:preview-open", dismissOther);
     return () => window.removeEventListener("art:preview-open", dismissOther);
   }, []);
-  const enter = () => {
+  const enter = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (variant !== "landscape") return;
+    if (!event.currentTarget.matches(":hover")) return;
     clearTimer(); setClosing(false);
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const width = Math.min(variant === "landscape" ? rect.width * 1.06 : 380, window.innerWidth - 24);
+      const width = Math.min(rect.width * 1.06, window.innerWidth - 24);
       announcePreview();
       setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 10, window.innerHeight - width * 9 / 16 - 230)) });
     }
@@ -148,7 +151,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   return (
     <>
     <style>{`@keyframes catalog-preview-enter { from { opacity: .65; transform: scale(.88); } to { opacity: 1; transform: scale(1); } } .catalog-preview-exit { animation: catalog-preview-enter 120ms ease-in reverse both; pointer-events: none; } .catalog-preview-enter { animation: catalog-preview-enter 160ms cubic-bezier(.2,.75,.25,1) both; } @media (prefers-reduced-motion: reduce) { .catalog-preview-enter, .catalog-preview-exit { animation: none; } }`}</style>
-    <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={leave}
+    <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={variant === "landscape" ? leave : undefined}
       href={mediaHref}
       aria-label={altText}
       onClick={(e) => {
@@ -312,7 +315,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       </div>
 
     </a>
-    {preview && createPortal(
+    {preview && activePreviewOwner === previewOwner.current && createPortal(
       <div data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={variant === "landscape" ? leave : undefined}
         className={`fixed z-[60] overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
