@@ -112,8 +112,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
-      if (variant !== "landscape") return;
-      const width = Math.min(rect.width * 1.06, window.innerWidth - 24);
+      const width = Math.min(variant === "landscape" ? rect.width * 1.06 : 380, window.innerWidth - 24);
       setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 10, window.innerHeight - width * 9 / 16 - 230)) });
     }
   };
@@ -136,7 +135,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   return (
     <>
     <style>{`@keyframes catalog-preview-enter { from { opacity: .65; transform: scale(.88); } to { opacity: 1; transform: scale(1); } } .catalog-preview-exit { animation: catalog-preview-enter 120ms ease-in reverse both; pointer-events: none; } .catalog-preview-enter { animation: catalog-preview-enter 160ms cubic-bezier(.2,.75,.25,1) both; } @media (prefers-reduced-motion: reduce) { .catalog-preview-enter, .catalog-preview-exit { animation: none; } }`}</style>
-    <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={variant === "landscape" ? leave : undefined}
+    <a data-expanded-poster={expanded ? "true" : undefined} ref={anchorRef} onMouseEnter={enter} onMouseLeave={leave}
       href={mediaHref}
       aria-label={altText}
       onClick={(e) => {
@@ -144,7 +143,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
           e.preventDefault();
           if (variant !== "landscape") {
-            if (preview) { close(); return; }
+            if (preview) return;
             const rect = anchorRef.current?.getBoundingClientRect();
             if (!rect) return;
             clearTimer(); setClosing(false);
@@ -254,10 +253,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
 
         {/* Hover / focus overlay with play + watchlist */}
-        <div
-          className={`absolute inset-0 z-20 flex items-center justify-center gap-2.5 opacity-0 transition-opacity duration-300 ${variant === "landscape" ? "group-focus-within:opacity-100" : "group-hover:opacity-100 group-focus-within:opacity-100"}`}
+        {variant === "landscape" && <div
+          className={`absolute inset-0 z-20 flex items-center justify-center gap-2.5 opacity-0 transition-opacity duration-300 group-focus-within:opacity-100`}
           style={{
-            background: variant === "landscape" ? "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 50%, transparent 100%)" : "transparent",
+            background: "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 50%, transparent 100%)",
           }}
         >
           <button
@@ -295,7 +294,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               <Bookmark className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
-        </div>
+        </div>}
       </div>
 
     </a>
