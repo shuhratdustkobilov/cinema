@@ -113,12 +113,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     if (!panel || !anchor) return;
     const center = () => {
       const rect = anchor.getBoundingClientRect();
-      const height = panel.offsetHeight;
-      const top = Math.max(12, Math.min(rect.top + (rect.height - height) / 2, window.innerHeight - height - 12));
+      const top = Math.max(12, rect.top);
       const left = Math.max(12, Math.min(rect.left + (rect.width - panel.offsetWidth) / 2, window.innerWidth - panel.offsetWidth - 12));
       panel.style.top = `${top}px`;
+      panel.style.maxHeight = `${Math.max(1, window.innerHeight - top - 12)}px`;
       panel.style.left = `${left}px`;
-      panel.style.transformOrigin = `${rect.left + rect.width / 2 - left}px ${rect.top + rect.height / 2 - top}px`;
+      panel.style.transformOrigin = "50% 0%";
     };
     center();
     const observer = new ResizeObserver(center);
@@ -150,7 +150,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       const open = () => {
         if (!anchorRef.current?.matches(":hover")) return;
         announcePreview();
-        setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top + (rect.height - width * 9 / 16 - 230) / 2) });
+        setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top) });
       };
       if (variant === "landscape") open(); else timer.current = setTimeout(open, 220);
     }
@@ -188,7 +188,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             clearTimer(); setClosing(false);
             const width = Math.min(rect.width, window.innerWidth - 24);
             announcePreview();
-      setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top + (rect.height - width * 9 / 16 - 240) / 2) });
+      setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top) });
           } else onClick(item);
         }
       }}
