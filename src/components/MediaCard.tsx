@@ -2,7 +2,7 @@ import { TitleLogo } from "./TitleLogo.tsx";
 import { useEffect, useRef, useState } from "react";
 import { fetchCatalogArtwork, readCachedArtwork } from "../services/tmdbImages.ts";
 import { createPortal } from "react-dom";
-import { Star, Play, Bookmark, Check, LockKeyhole } from "lucide-react";
+import { Star, Play, Bookmark, Check, LockKeyhole, Plus } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import { buildMediaPath } from "../utils/slug.ts";
@@ -109,8 +109,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
       if (variant !== "landscape" && anchorRef.current?.closest("[data-catalog-rail]")) { setExpanded(true); return; }
-      const width = Math.min(460, Math.max(340, rect.width * 1.55), window.innerWidth - 24);
-      setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 35, window.innerHeight - width * 9 / 16 - 220)) });
+      const width = variant === "landscape" ? Math.min(rect.width * 1.06, window.innerWidth - 24) : Math.min(460, Math.max(340, rect.width * 1.55), window.innerWidth - 24);
+      setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - (variant === "landscape" ? 10 : 35), window.innerHeight - width * 9 / 16 - 230)) });
     }
   };
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
@@ -240,7 +240,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
         {/* Hover / focus overlay with play + watchlist */}
         <div
-          className="absolute inset-0 z-20 flex items-center justify-center gap-2.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+          className={`absolute inset-0 z-20 flex items-center justify-center gap-2.5 opacity-0 transition-opacity duration-300 ${variant === "landscape" ? "group-focus-within:opacity-100" : "group-hover:opacity-100 group-focus-within:opacity-100"}`}
           style={{
             background: variant === "landscape" ? "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 50%, transparent 100%)" : "transparent",
           }}
@@ -286,26 +286,28 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     </a>
     {preview && createPortal(
       <div onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
-        className={`fixed z-[60] overflow-hidden rounded-xl bg-black text-white shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
+        className={`fixed z-[60] overflow-hidden ${variant === "landscape" ? "rounded-md bg-white text-[#252525]" : "rounded-xl bg-black text-white"} shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
-        <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="block aspect-video overflow-hidden bg-zinc-900">
+        <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block aspect-video overflow-hidden bg-zinc-900">
           <img src={backdropSrc || posterSrc} alt={altText} className="h-full w-full object-cover" />
+          {variant === "landscape" && <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{releaseYear} {item.genres?.[0]}</p></div>}
         </a>
         <div className="space-y-3 p-4">
-          <h3 className="text-xl font-bold leading-tight"><TitleLogo item={item} className="max-h-12 max-w-full" /></h3>
+          {variant !== "landscape" && <h3 className="text-xl font-bold leading-tight"><TitleLogo item={item} className="max-h-12 max-w-full" /></h3>}
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => { close(); onPlay(item); }} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white">{watchIcon} WATCH</button>
-            <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800 hover:bg-zinc-700">{isWatchlisted ? <Check /> : <Bookmark />}</button>
-            <button type="button" onClick={() => { close(); onClick(item); }} className="rounded-lg bg-zinc-800 px-3 py-3 text-sm font-semibold hover:bg-zinc-700">Details</button>
+            <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className={variant === "landscape" ? "flex h-8 w-8 items-center justify-center rounded-full border border-zinc-700 hover:bg-zinc-100" : "flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800 hover:bg-zinc-700"}>{isWatchlisted ? <Check size={16}/> : variant === "landscape" ? <Plus size={16}/> : <Bookmark />}</button>
+            <button type="button" onClick={() => { close(); onClick(item); }} className={variant === "landscape" ? "rounded-full border border-zinc-700 px-3 h-8 text-xs hover:bg-zinc-100" : "rounded-lg bg-zinc-800 px-3 py-3 text-sm font-semibold hover:bg-zinc-700"}>Details</button>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-300">
+          {variant === "landscape" && item.overview && <p className="line-clamp-5 text-[13px] leading-relaxed text-zinc-700">{item.overview}</p>}
+          <div className={`flex flex-wrap items-center gap-2 text-xs ${variant === "landscape" ? "text-zinc-600" : "font-semibold text-zinc-300"}`}>
             <span className="text-amber-400">★ {item.vote_average.toFixed(1)}</span>
             {releaseYear && <span>{releaseYear}</span>}
             {item.runtime ? <span>{Math.floor(item.runtime / 60)}h {item.runtime % 60}m</span> : null}
             {item.certification && <span>{item.certification}</span>}
             {item.genres?.[0] && <span>{item.genres[0]}</span>}
           </div>
-          {item.overview && <p className="line-clamp-3 text-sm leading-snug text-zinc-200">{item.overview}</p>}
+          {variant !== "landscape" && item.overview && <p className="line-clamp-3 text-sm leading-snug text-zinc-200">{item.overview}</p>}
         </div>
       </div>, document.body
     )}
