@@ -112,8 +112,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   };
 
   useEffect(() => {
-    checkScroll();
     const el = rowRef.current;
+    if (isTopMovies && el && el.scrollLeft === 0) el.scrollLeft = el.clientWidth * 0.1;
+    checkScroll();
     if (el) {
       el.addEventListener("scroll", checkScroll, { passive: true });
       window.addEventListener("resize", checkScroll);
@@ -122,7 +123,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       if (el) el.removeEventListener("scroll", checkScroll);
       window.removeEventListener("resize", checkScroll);
     };
-  }, [items]);
+  }, [items, isTopMovies]);
 
   const scroll = (direction: "left" | "right") => {
     if (!rowRef.current) return;
@@ -197,20 +198,20 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       </div>
 
       {/* Apple TV-style side navigation */}
-      <div className="group/rail relative">
+      <div className="group/rail relative" style={isTopMovies ? { width: "100vw", marginInline: "calc((100% - 100vw) / 2)" } : undefined}>
         <div
           ref={rowRef}
           data-catalog-rail
           style={autoScroll || isTopMovies || mubiPoster ? { containerType: "inline-size" } : undefined}
           className={`pb-1 pt-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-5" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-1" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={isTopMovies ? { paddingInline: "10vw" } : loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
             className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" ? "poster-expand-slot" : ""} ${
               cardVariant === "landscape"
-                ? (isTopMovies ? "w-[max(220px,calc((100cqw_-_80px)/4.35))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
+                ? (isTopMovies ? "w-[max(220px,calc((100cqw_-_16px)/5.1))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
                 : ""
             }`}
             style={
@@ -235,7 +236,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
         </div>
 
-        <div className="pointer-events-none absolute inset-y-0 -left-8 -right-8 z-20 hidden md:flex items-center justify-between">
+        <div className={`pointer-events-none absolute inset-y-0 z-20 hidden md:flex items-center justify-between ${isTopMovies ? "left-[9vw] right-[9vw]" : "-left-8 -right-8"}`}>
           <button
             type="button"
             onClick={() => scroll("left")}
