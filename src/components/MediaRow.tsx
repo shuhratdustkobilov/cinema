@@ -142,7 +142,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   if (items.length === 0) return null;
 
   return (
-    <section className="mb-6 border-b border-white/[0.06] pb-6 animate-slideUp">
+    <section className="mb-5 border-b border-white/[0.06] pb-5 animate-slideUp">
       <style>{`
         [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 160ms cubic-bezier(.2,.75,.25,1); }
         [data-catalog-rail] .poster-expand-slot:has([data-expanded-poster="true"]) { width: calc(var(--poster-width) * var(--poster-expand-ratio)); }
@@ -150,7 +150,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         @media (prefers-reduced-motion: reduce) { [data-catalog-rail] .poster-expand-slot { transition: none; } }
       `}</style>
       {/* Row Header */}
-      <div className="flex items-center justify-between gap-4 mb-4 px-1">
+      <div className="flex items-center justify-between gap-4 mb-2 px-1">
         <div className="flex items-baseline gap-3">
           <div className="flex items-center gap-2.5">
             {/* Red left-accent bar */}
@@ -202,7 +202,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           ref={rowRef}
           data-catalog-rail
           style={autoScroll || isTopMovies ? { containerType: "inline-size" } : undefined}
-          className={`pb-4 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
+          className={`pb-1 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
         <div ref={trackRef} className={`relative flex w-max items-stretch ${ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
