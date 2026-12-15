@@ -33,7 +33,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   autoScroll = false,
 }) => {
   const isTopMovies = title.trim().toLowerCase() === "top 10 movies";
-  const mubiPoster = title === "Sci-Fi & Multiverse Epics";
+  const mubiPoster = isTopMovies || variant !== "landscape";
   const ranked = showRank || isTopMovies;
   const cardVariant = isTopMovies ? "poster" : variant;
   const autoPosterWidth = "max(130px, calc((100cqw - 100px) / 6))";
