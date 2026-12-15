@@ -566,7 +566,7 @@ export function App() {
 
   return (
     <div
-      className="min-h-screen text-[#1d1d1f] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
+      className="min-h-screen text-[#e5e9ed] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
       style={{ background: "var(--color-bg)" }}
     >
       
@@ -634,7 +634,7 @@ export function App() {
                 />
               ) : (
                 <section>
-                  <h2 className="mb-4 text-2xl font-bold text-[#1d1d1f]">Watchlist</h2>
+                  <h2 className="mb-4 text-2xl font-bold text-[#e5e9ed]">Watchlist</h2>
                   <div className="rounded-2xl border border-[#e5e5ea] bg-[#fafafa] p-10 text-center text-[#6e6e73]">
                     Your Watchlist is empty. Save titles to watch later.
                   </div>
