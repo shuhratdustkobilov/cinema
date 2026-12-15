@@ -112,7 +112,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           </p>
         </div>
       ) : horizontal && title === "All Movies" ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-12 overflow-hidden pb-7">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-12 overflow-hidden pb-7">
           {items.map((item) => (
             <div key={`${item.type}-${item.id}`} className="relative min-w-0">
               <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem}
