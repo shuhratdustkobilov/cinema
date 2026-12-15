@@ -30,6 +30,7 @@ interface MediaCardProps {
   variant?: "landscape" | "poster" | "editorial";
   rank?: number;
   topMoviesStyle?: boolean;
+  mubiCatalog?: boolean;
 }
 
 export const MediaCard: React.FC<MediaCardProps> = ({
@@ -41,6 +42,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   variant = "landscape",
   rank,
   topMoviesStyle = false,
+  mubiCatalog = false,
 }) => {
   const [signedIn, setSignedIn] = useState<boolean | null>(() => isAccountResolved() ? accountStorageKey("watch") !== null : null);
   useEffect(() => {
@@ -58,7 +60,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const [readyImage, setReadyImage] = useState("");
   const primaryImageRef = useRef<HTMLImageElement>(null);
   const posterSrc = selectedArtwork.poster || item.poster_path;
-  const backdropSrc = selectedArtwork.artwork || item.backdrop_path;
+  const backdropSrc = mubiCatalog ? item.backdrop_path || selectedArtwork.artwork : selectedArtwork.artwork || item.backdrop_path;
   useEffect(() => {
     const image = primaryImageRef.current;
     if (image?.complete && image.naturalWidth) setReadyImage(image.currentSrc || image.src);
@@ -143,7 +145,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out no-underline text-inherit hover:z-30 focus-within:z-30 hover:shadow-2xl focus-within:shadow-2xl"
       style={{
         background: "var(--color-surface)",
-        border: variant === "landscape" ? "1px solid rgba(0,0,0,0.08)" : "none",
+        borderRadius: mubiCatalog ? 0 : undefined,
+        border: mubiCatalog ? "none" : variant === "landscape" ? "1px solid rgba(0,0,0,0.08)" : "none",
       }}
 
     >
@@ -225,7 +228,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         )}
 
         {topMoviesStyle && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[48%] flex-col items-center justify-end gap-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-6 text-center text-white"><TitleLogo item={item} className="max-h-12 max-w-full" />{item.genres?.[0] && <span className="text-[13px] font-medium text-white/75">{item.genres[0]}</span>}</div>}
-        {!topMoviesStyle && <span
+        {mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className="text-base lg:text-xl font-semibold uppercase leading-tight line-clamp-2">{item.title}</h3><p className="text-[11px] lg:text-xs font-semibold uppercase leading-tight">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
+        {!topMoviesStyle && !mubiCatalog && <span
           className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold text-amber-400"
           style={{
             background: "rgba(0,0,0,0.80)",
