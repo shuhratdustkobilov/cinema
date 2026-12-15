@@ -2,10 +2,12 @@ import { TitleLogo } from "./TitleLogo.tsx";
 import { useState, useEffect, useCallback } from "react";
 import {
   Play,
+  LockKeyhole,
   Plus,
   Check,
   Star,
 } from "lucide-react";
+import { accountStorageKey } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
 
 interface HeroBannerProps {
@@ -22,6 +24,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   watchlistIds,
   onToggleWatchlist,
 }) => {
+  const [signedIn, setSignedIn] = useState(() => accountStorageKey("watch") !== null);
+  useEffect(() => {
+    const refresh = () => setSignedIn(accountStorageKey("watch") !== null);
+    window.addEventListener("shuhart:library-scope-changed", refresh);
+    refresh();
+    return () => window.removeEventListener("shuhart:library-scope-changed", refresh);
+  }, []);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -170,9 +179,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => onPlay(currentItem)}
-              className="flex min-h-10 items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-[13px] font-semibold text-black shadow-lg shadow-black/20 transition hover:bg-zinc-200 active:scale-[0.98]"
+              className={signedIn ? "flex min-h-10 items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-[13px] font-semibold text-black shadow-lg shadow-black/20 transition hover:bg-zinc-200 active:scale-[0.98]" : "inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#b68a25] px-8 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition hover:bg-[#c69a32] active:scale-[0.98]"}
             >
-              <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+              {signedIn ? <Play className="h-5 w-5 fill-current" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
               Watch now
             </button>
 
