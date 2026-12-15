@@ -235,9 +235,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             />
             </div>
             {isTopMovies && <div className="min-w-0 flex-1 pr-2">
-              <p className="mb-1 text-xs uppercase text-[#86868b]">{item.genres?.[0]}</p>
-              <h3 className="mb-1 text-base font-semibold leading-tight" style={{color:"var(--color-text)"}}>{item.title}</h3>
-              <p className="line-clamp-3 text-xs leading-relaxed text-[#86868b]">{item.overview}</p>
+              <p className="mb-1 text-xs uppercase text-[#666666]">{item.genres?.[0]}</p>
+              <h3 className="mb-1 text-base font-semibold leading-tight" style={{color:"#292929"}}>{item.title}</h3>
+              <p className="line-clamp-3 text-xs leading-relaxed text-[#555555]">{item.overview}</p>
             </div>}
             </div>
 
@@ -246,7 +246,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
         </div>
 
-        {<div className={`pointer-events-none absolute inset-y-0 z-20 hidden md:flex items-center justify-between ${isTopMovies ? "left-0 right-0" : "-left-8 -right-8"}`}>
+        {!isTopMovies && <div className="pointer-events-none absolute inset-y-0 z-20 hidden md:flex items-center justify-between -left-8 -right-8">
           <button
             type="button"
             onClick={() => scroll("left")}
