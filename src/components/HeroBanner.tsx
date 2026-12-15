@@ -69,14 +69,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       onMouseLeave={() => setIsPaused(false)}
       className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
       style={{
-        width: "min(92vw, 1920px)",
+        width: "100vw",
         left: "50%",
         transform: "translateX(-50%)",
         height: "max(430px, calc(100svh - 64px))",
         marginLeft: 0,
         marginRight: 0,
-        maxWidth: "calc(100vw - 32px)",
-        borderRadius: "4px",
+        maxWidth: "none",
+        borderRadius: "0",
       }}
     >
       {heroList.map((item, index) => {
