@@ -42,7 +42,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   const [loopEnabled, setLoopEnabled] = useState(false);
   useEffect(() => {
     const el = rowRef.current;
-    if (!el || !autoScroll || isTopMovies || variant === "landscape") { setLoopEnabled(false); return; }
+    if (!el || (!isTopMovies && (!autoScroll || variant === "landscape"))) { setLoopEnabled(false); return; }
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const measure = () => {
       const last = trackRef.current?.children[items.length - 1] as HTMLElement | undefined;
@@ -81,7 +81,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         [{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(-${distance}px,0,0)` }],
         { duration: distance / 35 * 1000, iterations: Infinity, easing: "linear" }
       );
-      animation.currentTime = previous;
+      animation.currentTime = previous || (isTopMovies ? el.clientWidth * 0.1 / 35 * 1000 : 0);
       animationRef.current = animation;
       sync();
     };
@@ -100,7 +100,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       for (const event of ["mouseenter", "mouseleave", "focusin", "focusout", "catalog-preview"]) el.removeEventListener(event, sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [loopEnabled, items.length]);
+  }, [loopEnabled, items.length, isTopMovies]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
@@ -113,7 +113,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
 
   useEffect(() => {
     const el = rowRef.current;
-    if (isTopMovies && el && el.scrollLeft === 0) el.scrollLeft = el.clientWidth * 0.1;
+    if (isTopMovies && el) el.scrollLeft = 0;
     checkScroll();
     if (el) {
       el.addEventListener("scroll", checkScroll, { passive: true });
@@ -205,7 +205,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           style={autoScroll || isTopMovies || mubiPoster ? { containerType: "inline-size" } : undefined}
           className={`pb-1 pt-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-1" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={isTopMovies ? { paddingInline: "10vw" } : loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-1" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={isTopMovies ? { paddingInline: loopEnabled ? "0" : "10vw", willChange: loopEnabled ? "transform" : undefined } : loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
