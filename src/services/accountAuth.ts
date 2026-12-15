@@ -118,25 +118,41 @@ async function getPasswordSalt(identifier: string): Promise<string> {
   return data.salt.toLowerCase();
 }
 
-export async function getCurrentAccount(): Promise<ShuhartAccount | null> {
+let accountRequest: { epoch: number; promise: Promise<ShuhartAccount | null> } | null = null;
+
+export function getCurrentAccount(): Promise<ShuhartAccount | null> {
   const epoch = accountEpoch;
-  try {
-    const response = await fetch("/api/auth/me", {
-      method: "GET",
-      credentials: "same-origin",
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-    });
-    if (!response.ok) { if (epoch === accountEpoch && (response.status === 401 || !accountResolved)) setActiveAccount(null); return null; }
-    const data = (await response.json()) as AuthResponse;
-    const account = data.authenticated && data.user ? data.user : null;
-    if (epoch !== accountEpoch) return activeAccount;
-    setActiveAccount(account);
-    return account;
-  } catch {
-    if (epoch === accountEpoch && !accountResolved) setActiveAccount(null);
-    return null;
-  }
+  if (accountRequest?.epoch === epoch) return accountRequest.promise;
+  const promise = (async () => {
+    try {
+      const response = await fetch("/api/auth/me", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (epoch !== accountEpoch) return activeAccount;
+      if (!response.ok) {
+        if (response.status === 401) setActiveAccount(null);
+        return null;
+      }
+      const data = (await response.json()) as AuthResponse;
+      if (epoch !== accountEpoch) return activeAccount;
+      if (data.authenticated === true && data.user) {
+        setActiveAccount(data.user);
+        return data.user;
+      }
+      if (data.authenticated === false) setActiveAccount(null);
+      return null;
+    } catch {
+      return null;
+    }
+  })();
+  accountRequest = { epoch, promise };
+  void promise.finally(() => {
+    if (accountRequest?.promise === promise) accountRequest = null;
+  });
+  return promise;
 }
 
 export async function registerAccount(
