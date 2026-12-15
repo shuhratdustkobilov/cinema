@@ -79,7 +79,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       setVisible(true);
       const refreshArtwork = () => fetchCatalogArtwork(item).then(async result => {
         if (!active) return;
-        const candidate = variant === "landscape" ? result.artwork || result.poster : result.poster;
+        const candidate = variant === "landscape" ? (mubiCatalog && item.backdrop_path ? undefined : result.artwork || result.poster) : result.poster;
         const original = variant === "landscape" ? item.backdrop_path || item.poster_path : item.poster_path;
         if (candidate && candidate !== original) {
           const image = new Image();
@@ -260,12 +260,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                   : undefined
               }
               alt={altText}
-              fetchPriority="auto"
-              loading={visible ? "eager" : "lazy"}
+              fetchPriority={mubiCatalog ? "high" : "auto"}
+              loading={mubiCatalog || visible ? "eager" : "lazy"}
               decoding="async"
               width={variant !== "landscape" ? 500 : 1280}
               height={variant !== "landscape" ? 750 : 720}
-              style={{opacity: readyImage ? 1 : 0, transition: "opacity 80ms ease-out"}}
+              style={{opacity: mubiCatalog || readyImage ? 1 : 0, transition: mubiCatalog ? "none" : "opacity 80ms ease-out"}}
               className={`h-full w-full object-center ${mubiPoster ? "absolute inset-0 block" : ""} ${variant === "landscape" ? "object-cover transition-transform duration-500 ease-out group-hover:scale-105" : "object-cover"}`}
             />
           ) : (
