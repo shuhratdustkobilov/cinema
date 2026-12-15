@@ -1,5 +1,5 @@
 import { TitleLogo } from "./TitleLogo.tsx";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fetchCatalogArtwork, readCachedArtwork } from "../services/tmdbImages.ts";
 import { createPortal } from "react-dom";
 import { Star, Play, Bookmark, Check, LockKeyhole, Plus } from "lucide-react";
@@ -105,6 +105,26 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!preview) return;
+    const panel = previewRef.current;
+    const anchor = anchorRef.current;
+    if (!panel || !anchor) return;
+    const center = () => {
+      const rect = anchor.getBoundingClientRect();
+      const height = panel.offsetHeight;
+      const top = Math.max(12, Math.min(rect.top + (rect.height - height) / 2, window.innerHeight - height - 12));
+      const left = Math.max(12, Math.min(rect.left + (rect.width - panel.offsetWidth) / 2, window.innerWidth - panel.offsetWidth - 12));
+      panel.style.top = `${top}px`;
+      panel.style.left = `${left}px`;
+      panel.style.transformOrigin = `${rect.left + rect.width / 2 - left}px ${rect.top + rect.height / 2 - top}px`;
+    };
+    center();
+    const observer = new ResizeObserver(center);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [preview]);
   const clearTimer = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
   const close = () => { clearTimer(); setClosing(false); setPreview(null); setExpanded(false); };
   const leave = () => { clearTimer(); timer.current = setTimeout(() => { setExpanded(false); setPreview(null); setClosing(false); }, 100); };
@@ -130,7 +150,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       const open = () => {
         if (!anchorRef.current?.matches(":hover")) return;
         announcePreview();
-        setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 10, window.innerHeight - width * 9 / 16 - 230)) });
+        setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top + (rect.height - width * 9 / 16 - 230) / 2) });
       };
       if (variant === "landscape") open(); else timer.current = setTimeout(open, 220);
     }
@@ -168,7 +188,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             clearTimer(); setClosing(false);
             const width = Math.min(380, window.innerWidth - 24);
             announcePreview();
-      setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.top - 12, window.innerHeight - width * 9 / 16 - 240)) });
+      setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top + (rect.height - width * 9 / 16 - 240) / 2) });
           } else onClick(item);
         }
       }}
@@ -319,7 +339,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
     </a>
     {preview && activePreviewOwner === previewOwner.current && createPortal(
-      <div data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
+      <div ref={previewRef} data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
         className={`fixed z-[60] overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block aspect-video overflow-hidden bg-zinc-900">
