@@ -181,10 +181,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <button
                 type="button"
                 onClick={play}
-                className={signedIn ? "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3 py-2 text-[11px] font-bold text-black shadow-lg transition hover:scale-[1.02] hover:bg-zinc-100" : "inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#b68a25] px-8 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition hover:bg-[#c69a32] active:scale-[0.98]"}
+                className={signedIn ? "inline-flex h-11 items-center justify-center gap-3 rounded-full bg-white px-5 text-[14px] font-bold text-black transition hover:bg-zinc-200 active:scale-[0.98]" : "inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#b68a25] px-8 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition hover:bg-[#c69a32] active:scale-[0.98]"}
               >
-                {signedIn ? <Play className="h-4 w-4 fill-current" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
-                {isSeries ? "Watch episode" : "Watch now"}
+                {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
+                {signedIn ? "WATCH" : "Watch now"}
               </button>
               <button
                 type="button"
