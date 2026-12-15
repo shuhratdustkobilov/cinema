@@ -36,7 +36,6 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   const mubiPoster = isTopMovies || variant !== "landscape";
   const ranked = showRank || isTopMovies;
   const cardVariant = isTopMovies ? "poster" : variant;
-  const autoPosterWidth = "max(130px, calc((100cqw - 100px) / 6))";
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
@@ -217,11 +216,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             style={
               mubiPoster
                 ? { "--poster-width": "max(100px, calc((100cqw - 70px) / 8))", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
-                : cardVariant === "poster"
-                ? { "--poster-width": autoScroll && !isTopMovies ? autoPosterWidth : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
-                : variant === "editorial"
-                  ? { "--poster-width": autoScroll ? autoPosterWidth : "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
-                  : undefined
+                : undefined
             }
           >
             <MediaCard
