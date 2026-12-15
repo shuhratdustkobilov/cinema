@@ -19,7 +19,7 @@ function queueReveal(callback: () => void) {
     const batch = [...pendingReveals];
     pendingReveals.clear();
     requestAnimationFrame(() => batch.forEach(reveal => reveal()));
-  }, 90);
+  }, 24);
 }
 
 interface MediaCardProps {
@@ -70,7 +70,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   }, [item.id, posterSrc, backdropSrc]);
   useEffect(() => {
     setSelectedArtwork(readCachedArtwork(item) || {});
-    setVisible(false);
     const el = anchorRef.current;
     if (!el) return;
     let active = true;
@@ -78,12 +77,13 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       setVisible(true);
-      fetchCatalogArtwork(item).then(async result => {
+      const refreshArtwork = () => fetchCatalogArtwork(item).then(async result => {
         if (!active) return;
         const candidate = variant === "landscape" ? result.artwork || result.poster : result.poster;
         const original = variant === "landscape" ? item.backdrop_path || item.poster_path : item.poster_path;
         if (candidate && candidate !== original) {
           const image = new Image();
+          image.fetchPriority = "low";
           const widths = variant === "landscape" && (result.artwork || item.backdrop_path) ? [300,780,1280] : [500,780];
           if (candidate.startsWith("https://image.tmdb.org/t/p/")) {
             image.sizes = variant === "landscape" ? "(max-width: 640px) 65vw, 340px" : mubiPoster ? "(max-width: 640px) 50vw, 13vw" : variant === "editorial" ? "(max-width: 640px) 50vw, 310px" : "(max-width: 640px) 50vw, 190px";
@@ -94,7 +94,13 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         }
         if (active) queueReveal(() => { if (active) setSelectedArtwork({poster: result.poster, artwork: result.artwork}); });
       });
-    }, {rootMargin: "240px 320px"});
+      const primary = primaryImageRef.current;
+      if (primary && !primary.complete) {
+        const refresh = () => { if (active) void refreshArtwork(); };
+        primary.addEventListener("load", refresh, { once: true });
+        primary.addEventListener("error", refresh, { once: true });
+      } else if (active) void refreshArtwork();
+    }, {rootMargin: "900px 1000px"});
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
   }, [item.id, item.type, item.media_type, variant, item.poster_path, item.backdrop_path]);
@@ -254,12 +260,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                   : undefined
               }
               alt={altText}
-              fetchPriority={visible ? "high" : "auto"}
+              fetchPriority="auto"
               loading={visible ? "eager" : "lazy"}
               decoding="async"
               width={variant !== "landscape" ? 500 : 1280}
               height={variant !== "landscape" ? 750 : 720}
-              style={{opacity: readyImage ? 1 : 0, transition: "opacity 150ms ease-out"}}
+              style={{opacity: readyImage ? 1 : 0, transition: "opacity 80ms ease-out"}}
               className={`h-full w-full object-center ${mubiPoster ? "absolute inset-0 block" : ""} ${variant === "landscape" ? "object-cover transition-transform duration-500 ease-out group-hover:scale-105" : "object-cover"}`}
             />
           ) : (
