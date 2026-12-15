@@ -161,14 +161,14 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                 style={{ background: "var(--color-accent)" }}
               />
             )}
-            {icon && <div className="text-[#6e6e73] shrink-0">{icon}</div>}
-            <h2 className={`text-[21px] sm:text-[22px] font-bold tracking-[-0.035em] text-[#1d1d1f]`}>
+            {icon && <div className="text-[#99aabb] shrink-0">{icon}</div>}
+            <h2 className={`text-[21px] sm:text-[22px] font-bold tracking-[-0.035em] text-[#e5e9ed]`}>
               {title}
             </h2>
             {ranked && onSeeAll && (
               <button
                 onClick={onSeeAll}
-                className="group/btn -ml-1 flex items-center text-[#86868b] transition-colors hover:text-[#1d1d1f]"
+                className="group/btn -ml-1 flex items-center text-[#86868b] transition-colors hover:text-[#e5e9ed]"
                 aria-label={`See all ${title}`}
               >
                 <ChevronRight className="h-5 w-5 transition-transform group-hover/btn:translate-x-0.5" aria-hidden="true" />
@@ -176,7 +176,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             )}
           </div>
           {subtitle && (
-            <span className="hidden sm:inline-block text-xs font-medium text-[#6e6e73]">
+            <span className="hidden sm:inline-block text-xs font-medium text-[#99aabb]">
               {subtitle}
             </span>
           )}
@@ -235,9 +235,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             />
             </div>
             {isTopMovies && <div className="min-w-0 flex-1 pr-2">
-              <p className="mb-1 text-xs uppercase text-[#666666]">{item.genres?.[0]}</p>
-              <h3 className="mb-1 text-base font-semibold leading-tight" style={{color:"#292929"}}>{item.title}</h3>
-              <p className="line-clamp-3 text-xs leading-relaxed text-[#555555]">{item.overview}</p>
+              <p className="mb-1 text-xs uppercase text-[#99aabb]">{item.genres?.[0]}</p>
+              <h3 className="mb-1 text-base font-semibold leading-tight" style={{color:"#e5e9ed"}}>{item.title}</h3>
+              <p className="line-clamp-3 text-xs leading-relaxed text-[#aabbcc]">{item.overview}</p>
             </div>}
             </div>
 
@@ -252,9 +252,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             onClick={() => scroll("left")}
             disabled={!loopEnabled && !canScrollLeft}
             aria-label={`Scroll ${title} left`}
-            className={`pointer-events-auto flex h-16 w-7 items-center justify-center rounded-lg text-[#707070] transition-colors duration-200 ${
+            className={`pointer-events-auto flex h-16 w-7 items-center justify-center rounded-lg text-[#99aabb] transition-colors duration-200 ${
               (loopEnabled || canScrollLeft)
-                ? "bg-transparent hover:text-[#333333] focus-visible:outline focus-visible:outline-2"
+                ? "bg-transparent hover:text-[#dde5ed] focus-visible:outline focus-visible:outline-2"
                 : "invisible opacity-0"
             }`}
           >
@@ -265,9 +265,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             onClick={() => scroll("right")}
             disabled={!loopEnabled && !canScrollRight}
             aria-label={`Scroll ${title} right`}
-            className={`pointer-events-auto flex h-16 w-7 items-center justify-center rounded-lg text-[#707070] transition-colors duration-200 ${
+            className={`pointer-events-auto flex h-16 w-7 items-center justify-center rounded-lg text-[#99aabb] transition-colors duration-200 ${
               (loopEnabled || canScrollRight)
-                ? "bg-transparent hover:text-[#333333] focus-visible:outline focus-visible:outline-2"
+                ? "bg-transparent hover:text-[#dde5ed] focus-visible:outline focus-visible:outline-2"
                 : "invisible opacity-0"
             }`}
           >
