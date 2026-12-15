@@ -142,7 +142,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   if (items.length === 0) return null;
 
   return (
-    <section className="mb-6 border-b border-white/20 pb-6 animate-slideUp">
+    <section className="mb-6 border-b border-white/[0.06] pb-6 animate-slideUp">
       <style>{`
         [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 160ms cubic-bezier(.2,.75,.25,1); }
         [data-catalog-rail] .poster-expand-slot:has([data-expanded-poster="true"]) { width: calc(var(--poster-width) * var(--poster-expand-ratio)); }
