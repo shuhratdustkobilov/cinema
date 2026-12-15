@@ -345,7 +345,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         className={`fixed z-[60] flex flex-col overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className={`relative block aspect-video overflow-hidden bg-zinc-900 ${variant === "landscape" ? "shrink-0" : "flex-1 min-h-0"}`}>
-          <img src={backdropSrc || posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={backdropSrc || posterSrc} alt={altText} className={`absolute inset-0 h-full w-full ${variant === "landscape" ? "object-cover" : "object-contain"}`} />
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
         <div className="shrink-0 space-y-2 p-3">
