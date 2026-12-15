@@ -217,19 +217,8 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
     <div className="fixed inset-0 z-[100] flex h-[100dvh] flex-col overflow-hidden bg-black text-white">
       <header className="relative z-10 flex h-16 shrink-0 items-center justify-between border-b border-white/10 bg-[#08090e] px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
-            aria-label="Close player"
-            title="Close player (Esc)"
-          >
-            <X className="h-5 w-5" />
-          </button>
+
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold sm:text-base">
-              {item.title}
-            </h2>
             {isSeries && (
               <p className="text-xs text-sky-300">
                 Season {currentSeason} · Episode {currentEpisode}
@@ -271,6 +260,15 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 <ChevronRight className="h-4 w-4" />
               </button>
             )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
+            aria-label="Close player"
+            title="Close player (Esc)"
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
       </header>
 
@@ -299,7 +297,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 renderer="canvas"
                 theme="dark"
                 themecolor="#00A8E1"
-                showtitle
+
                 playsinline
                 objectfit="contain"
                 preload="metadata"
