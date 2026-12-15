@@ -147,7 +147,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const width = Math.min((variant === "landscape" ? rect.width : rect.width * 1.5), window.innerWidth - 24);
+      const width = Math.min(variant === "landscape" ? rect.width : rect.width * 2 + 10, window.innerWidth - 24);
       const open = () => {
         if (!anchorRef.current?.matches(":hover")) return;
         announcePreview();
@@ -187,7 +187,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             const rect = anchorRef.current?.getBoundingClientRect();
             if (!rect) return;
             clearTimer(); setClosing(false);
-            const width = Math.min(rect.width * 1.5, window.innerWidth - 24);
+            const width = Math.min(rect.width * 2 + 10, window.innerWidth - 24);
             announcePreview();
       setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top) });
           } else onClick(item);
