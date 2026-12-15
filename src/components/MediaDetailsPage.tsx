@@ -1,5 +1,5 @@
 import { TitleLogo } from "./TitleLogo.tsx";
-import { useEffect, type FC } from "react";
+import { useEffect, useState, type FC } from "react";
 import {
   ArrowLeft,
   Bookmark,
@@ -8,10 +8,12 @@ import {
   Clapperboard,
   Clock3,
   Play,
+  LockKeyhole,
   Star,
   Tv,
   Globe2,
 } from "lucide-react";
+import { accountStorageKey } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
 
 interface MediaDetailsPageProps {
@@ -60,6 +62,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   isWatchlisted,
   onToggleWatchlist,
 }) => {
+  const [signedIn, setSignedIn] = useState(() => accountStorageKey("watch") !== null);
+  useEffect(() => {
+    const refresh = () => setSignedIn(accountStorageKey("watch") !== null);
+    window.addEventListener("shuhart:library-scope-changed", refresh);
+    refresh();
+    return () => window.removeEventListener("shuhart:library-scope-changed", refresh);
+  }, []);
   const isSeries = item.media_type === "tv" || item.type === "tv";
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
@@ -172,9 +181,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <button
                 type="button"
                 onClick={play}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3 py-2 text-[11px] font-bold text-black shadow-lg transition hover:scale-[1.02] hover:bg-zinc-100"
+                className={signedIn ? "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3 py-2 text-[11px] font-bold text-black shadow-lg transition hover:scale-[1.02] hover:bg-zinc-100" : "inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#b68a25] px-8 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition hover:bg-[#c69a32] active:scale-[0.98]"}
               >
-                <Play className="h-4 w-4 fill-current" />
+                {signedIn ? <Play className="h-4 w-4 fill-current" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
                 {isSeries ? "Watch episode" : "Watch now"}
               </button>
               <button
