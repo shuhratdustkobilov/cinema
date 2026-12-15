@@ -205,13 +205,13 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           style={autoScroll || isTopMovies || mubiPoster ? { containerType: "inline-size" } : undefined}
           className={`pb-1 pt-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-1" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={isTopMovies ? { paddingInline: loopEnabled ? "0" : "10vw", willChange: loopEnabled ? "transform" : undefined } : loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-4" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={isTopMovies ? { paddingInline: loopEnabled ? "0" : "10vw", willChange: loopEnabled ? "transform" : undefined } : loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
             className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" ? "poster-expand-slot" : ""} ${
               cardVariant === "landscape"
-                ? (isTopMovies ? "w-[max(220px,calc((100cqw_-_16px)/5.1))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
+                ? (isTopMovies ? "w-[max(300px,calc((100cqw_-_48px)/3))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
                 : ""
             }`}
             style={
@@ -220,6 +220,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                 : undefined
             }
           >
+            <div className={isTopMovies ? "flex items-center gap-3 px-2" : undefined}>
+            <div className={isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
             <MediaCard
               item={item}
               onPlay={onPlay}
@@ -231,13 +233,20 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               mubiCatalog={isTopMovies}
               rank={ranked && !isTopMovies ? (index % items.length) + 1 : undefined}
             />
+            </div>
+            {isTopMovies && <div className="min-w-0 flex-1 pr-2">
+              <p className="mb-1 text-xs uppercase text-[#86868b]">{item.genres?.[0]}</p>
+              <h3 className="mb-1 text-base font-semibold leading-tight" style={{color:"var(--color-text)"}}>{item.title}</h3>
+              <p className="line-clamp-3 text-xs leading-relaxed text-[#86868b]">{item.overview}</p>
+            </div>}
+            </div>
 
           </div>
         ))}
         </div>
         </div>
 
-        {!isTopMovies && <div className="pointer-events-none absolute inset-y-0 z-20 hidden md:flex items-center justify-between -left-8 -right-8">
+        {<div className={`pointer-events-none absolute inset-y-0 z-20 hidden md:flex items-center justify-between ${isTopMovies ? "left-0 right-0" : "-left-8 -right-8"}`}>
           <button
             type="button"
             onClick={() => scroll("left")}
