@@ -5,11 +5,15 @@ export interface ShuhartAccount {
 
 let activeAccount: ShuhartAccount | null = null;
 let accountEpoch = 0;
+let accountResolved = false;
+export function isAccountResolved(): boolean { return accountResolved; }
 export function accountStorageKey(key: string): string | null {
   return activeAccount ? key + ":" + encodeURIComponent(activeAccount.id) : null;
 }
 function setActiveAccount(account: ShuhartAccount | null) {
-  if (activeAccount?.id === account?.id) return;
+  const firstResolution = !accountResolved;
+  accountResolved = true;
+  if (!firstResolution && activeAccount?.id === account?.id) return;
   activeAccount = account;
   window.dispatchEvent(new Event("shuhart:library-scope-changed"));
   window.dispatchEvent(new Event("vplay_history_updated"));
@@ -123,13 +127,14 @@ export async function getCurrentAccount(): Promise<ShuhartAccount | null> {
       cache: "no-store",
       headers: { Accept: "application/json" },
     });
-    if (!response.ok) { if (epoch === accountEpoch && response.status === 401) setActiveAccount(null); return null; }
+    if (!response.ok) { if (epoch === accountEpoch && (response.status === 401 || !accountResolved)) setActiveAccount(null); return null; }
     const data = (await response.json()) as AuthResponse;
     const account = data.authenticated && data.user ? data.user : null;
     if (epoch !== accountEpoch) return activeAccount;
     setActiveAccount(account);
     return account;
   } catch {
+    if (epoch === accountEpoch && !accountResolved) setActiveAccount(null);
     return null;
   }
 }
