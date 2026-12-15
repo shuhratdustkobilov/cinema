@@ -113,10 +113,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     if (!panel || !anchor) return;
     const center = () => {
       const rect = anchor.getBoundingClientRect();
-      const top = Math.max(12, rect.top);
+      const top = Math.max(12, rect.top - (variant === "landscape" ? 0 : rect.height * 0.045));
       const left = Math.max(12, Math.min(rect.left + (rect.width - panel.offsetWidth) / 2, window.innerWidth - panel.offsetWidth - 12));
       panel.style.top = `${top}px`;
-      panel.style.minHeight = "0px";
+      panel.style.minHeight = variant === "landscape" ? "0px" : `${Math.min(rect.height * 1.15, Math.max(1, window.innerHeight - top - 12))}px`;
       panel.style.maxHeight = `${Math.max(1, window.innerHeight - top - 12)}px`;
       panel.style.left = `${left}px`;
       panel.style.transformOrigin = "50% 0%";
@@ -125,7 +125,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     const observer = new ResizeObserver(center);
     observer.observe(panel);
     return () => observer.disconnect();
-  }, [preview]);
+  }, [preview, variant]);
   const clearTimer = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
   const close = () => { clearTimer(); setClosing(false); setPreview(null); setExpanded(false); };
   const leave = () => { clearTimer(); timer.current = setTimeout(() => { setExpanded(false); setPreview(null); setClosing(false); }, 100); };
@@ -147,7 +147,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const width = Math.min(variant === "landscape" ? rect.width : rect.width * 2 + 10, window.innerWidth - 24);
+      const width = Math.min(variant === "landscape" ? rect.width : rect.width * 1.52, window.innerWidth - 24);
       const open = () => {
         if (!anchorRef.current?.matches(":hover")) return;
         announcePreview();
@@ -187,7 +187,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             const rect = anchorRef.current?.getBoundingClientRect();
             if (!rect) return;
             clearTimer(); setClosing(false);
-            const width = Math.min(rect.width * 2 + 10, window.innerWidth - 24);
+            const width = Math.min(rect.width * 1.52, window.innerWidth - 24);
             announcePreview();
       setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top) });
           } else onClick(item);
@@ -344,7 +344,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       <div ref={previewRef} data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
         className={`fixed z-[60] flex flex-col overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
-        <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block aspect-video shrink-0 overflow-hidden bg-zinc-900">
+        <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className={`relative block aspect-video overflow-hidden bg-zinc-900 ${variant === "landscape" ? "shrink-0" : "flex-1 min-h-0"}`}>
           <img src={backdropSrc || posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
