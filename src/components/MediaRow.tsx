@@ -33,6 +33,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   autoScroll = false,
 }) => {
   const isTopMovies = title.trim().toLowerCase() === "top 10 movies";
+  const ranked = showRank || isTopMovies;
+  const cardVariant = isTopMovies ? "poster" : variant;
   const autoPosterWidth = "max(130px, calc((100cqw - 100px) / 6))";
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -152,17 +154,17 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         <div className="flex items-baseline gap-3">
           <div className="flex items-center gap-2.5">
             {/* Red left-accent bar */}
-            {!showRank && (
+            {!ranked && (
               <div
                 className="w-1 h-6 rounded-full flex-shrink-0"
                 style={{ background: "var(--color-accent)" }}
               />
             )}
             {icon && <div className="text-[#6e6e73] shrink-0">{icon}</div>}
-            <h2 className={`${isTopMovies ? "text-[17px] font-semibold tracking-normal" : "text-[21px] sm:text-[22px] font-bold tracking-[-0.035em]"} text-[#1d1d1f]`}>
+            <h2 className={`text-[21px] sm:text-[22px] font-bold tracking-[-0.035em] text-[#1d1d1f]`}>
               {title}
             </h2>
-            {showRank && onSeeAll && (
+            {ranked && onSeeAll && (
               <button
                 onClick={onSeeAll}
                 className="group/btn -ml-1 flex items-center text-[#86868b] transition-colors hover:text-[#1d1d1f]"
@@ -180,7 +182,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
 
         <div className="flex items-center gap-3">
-          {onSeeAll && !showRank && (
+          {onSeeAll && !ranked && (
             <button
               onClick={onSeeAll}
               className="flex items-center gap-1.5 text-xs font-semibold transition-colors group/btn cursor-pointer"
@@ -202,18 +204,18 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           style={autoScroll || isTopMovies ? { containerType: "inline-size" } : undefined}
           className={`pb-4 pt-1 px-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-5" : showRank ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
-            className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${variant !== "landscape" ? "poster-expand-slot" : ""} ${
-              variant === "landscape"
+            className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" ? "poster-expand-slot" : ""} ${
+              cardVariant === "landscape"
                 ? "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]"
                 : ""
             }`}
             style={
-              variant === "poster"
-                ? { "--poster-width": isTopMovies ? "max(130px, calc((100cqw - 140px) / 8))" : autoScroll ? autoPosterWidth : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
+              cardVariant === "poster"
+                ? { "--poster-width": autoScroll && !isTopMovies ? autoPosterWidth : "clamp(130px, calc((min(84vw, 1600px) - 112px) / 8), 190px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                 : variant === "editorial"
                   ? { "--poster-width": autoScroll ? autoPosterWidth : "clamp(190px, calc((min(84vw, 1600px) - 56px) / 4), 310px)", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
                   : undefined
@@ -225,9 +227,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               onClick={onSelectItem}
               isWatchlisted={watchlistIds.includes(item.id)}
               onToggleWatchlist={onToggleWatchlist}
-              variant={variant}
-              topMoviesStyle={isTopMovies}
-              rank={showRank ? (index % items.length) + 1 : undefined}
+              variant={cardVariant}
+              rank={ranked ? (index % items.length) + 1 : undefined}
             />
           </div>
         ))}
