@@ -146,7 +146,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const width = Math.min(variant === "landscape" ? rect.width * 1.06 : 380, window.innerWidth - 24);
+      const width = Math.min(rect.width, window.innerWidth - 24);
       const open = () => {
         if (!anchorRef.current?.matches(":hover")) return;
         announcePreview();
@@ -186,7 +186,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             const rect = anchorRef.current?.getBoundingClientRect();
             if (!rect) return;
             clearTimer(); setClosing(false);
-            const width = Math.min(380, window.innerWidth - 24);
+            const width = Math.min(rect.width, window.innerWidth - 24);
             announcePreview();
       setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top + (rect.height - width * 9 / 16 - 240) / 2) });
           } else onClick(item);
@@ -346,8 +346,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           <img src={backdropSrc || posterSrc} alt={altText} className="h-full w-full object-cover" />
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
-        <div className="space-y-3 p-4">
-          <div className="flex items-center gap-2">
+        <div className="space-y-3 p-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => { close(); onPlay(item); }} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white">{watchIcon} WATCH</button>
             <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-700 hover:bg-zinc-100">{isWatchlisted ? <Check size={16}/> : <Plus size={16}/>}</button>
             <button type="button" onClick={() => { close(); onClick(item); }} className="rounded-full border border-zinc-700 px-3 h-8 text-xs hover:bg-zinc-100">Details</button>
