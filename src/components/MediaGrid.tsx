@@ -112,18 +112,18 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           </p>
         </div>
       ) : horizontal && title === "All Movies" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-6 pb-7">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-8 pb-7">
           {items.map((item) => (
-            <div key={`${item.type}-${item.id}`} className="relative min-w-0 grid grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] items-center gap-3">
-              <div className="min-w-0 [&>a]:!rounded-lg [&>a>div]:rounded-lg [&_img]:rounded-lg [&_img]:object-cover [&_div.pointer-events-none.absolute.inset-x-0.bottom-0]:hidden">
+            <div key={`${item.type}-${item.id}`} className="relative min-w-0 grid grid-cols-2 items-center gap-3">
+              <div className="min-w-0 rounded-lg">
               <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem}
                 isWatchlisted={watchlistIds.includes(item.id)} onToggleWatchlist={onToggleWatchlist}
                 variant="landscape" mubiCatalog />
               </div>
               <div className="min-w-0">
-                <p className="mb-1 text-[11px] uppercase text-[#99aabb]">{item.genres?.[0]}</p>
-                <button type="button" onClick={() => onSelectItem(item)} className="mb-1 block text-left text-base font-semibold leading-tight text-[#e5e9ed]">{item.title}</button>
-                <p className="line-clamp-3 text-xs leading-snug text-[#99aabb]">{item.overview}</p>
+                <p className="mb-1 text-xs uppercase text-[#99aabb]">{item.genres?.[0]}</p>
+                <button type="button" onClick={() => onSelectItem(item)} className="mb-1 block text-left text-sm font-semibold text-[#e5e9ed]">{item.title}</button>
+                <p className="line-clamp-3 text-xs leading-relaxed text-[#aabbcc]">{item.overview}</p>
               </div>
             </div>
           ))}
