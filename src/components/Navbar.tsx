@@ -185,6 +185,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             title="ART TV"
           >
             <img src="/art-tv-mark.svg" alt="" aria-hidden="true" className="h-[29px] w-[36px] shrink-0 object-contain" />
+            <span className="text-[14px] font-normal text-white/70">Open TV</span>
           </a>
 
           <nav className="absolute left-1/2 flex -translate-x-1/2 items-center" aria-label="Main Navigation">
