@@ -139,7 +139,7 @@ export function App() {
     };
   }, []);
   const [topMoviesList, setTopMoviesList] = useState<MediaItem[]>(() => readCachedShelf("trending","movie").filter(item => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id)).sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
-  const [topTvList, setTopTvList] = useState<MediaItem[]>(() => [...readCachedShelf("trending","tv")].sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
+  const [topTvList, setTopTvList] = useState<MediaItem[]>([]);
   const [topAnimeList, setTopAnimeList] = useState<MediaItem[]>(() => [...readCachedShelf("trending","anime")].sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
   const [moviesList, setMoviesList] = useState<MediaItem[]>(() => readCachedShelf("popular","movie"));
   const [tvList, setTvList] = useState<MediaItem[]>(() => readCachedShelf("popular","tv"));
@@ -201,7 +201,7 @@ export function App() {
     };
     void fetchHomeHero().then(items => { if (active && items.length) setHeroItems(items); }).catch(error => console.error("[SHUHART] Home hero loading failed:", error));
     load("trending", "movie", items => setTopMoviesList(items.filter(item => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id)).sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
-    load("trending", "tv", items => setTopTvList([...items].sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
+    void Promise.allSettled([1920, 1398, 1396, 1438, 1399, 60059, 19885, 87108, 1405, 46648].map(id => getMediaDetails(id, "tv"))).then(results => { if (active) setTopTvList(results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : [])); });
     load("trending", "anime", items => setTopAnimeList([...items].sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
     load("popular", "movie", setMoviesList);
     load("popular", "tv", setTvList);
@@ -251,7 +251,7 @@ export function App() {
   }, [currentCategory]);
 
   const customShelfKeys = useMemo(
-    () => new Set(customShelves.map((shelf) => shelf.key)),
+    () => new Set(customShelves.filter(shelf => shelf.key !== "topTv").map((shelf) => shelf.key)),
     [customShelves],
   );
 
@@ -795,7 +795,7 @@ export function App() {
             {currentCategory === "all" && (
               <div className={`space-y-0 ${lightGuestHome ? "guest-home-shelves" : ""}`}>
                 {lightGuestHome && <style>{`.guest-home-shelves h2 { color: #1d1d1f; } .guest-home-shelves [class*="text-[#99aabb]"], .guest-home-shelves [class*="text-[#aabbcc]"] { color: #55555a; } .guest-home-shelves h3[style*="color"] { color: #1d1d1f !important; }`}</style>}
-                {customShelves.map((shelf) => (
+                {customShelves.filter(shelf => shelf.key !== "topTv").map((shelf) => (
                   <div key={shelf.key}>
                   <MediaRow
                   autoScroll={shelf.key === "topMovies"}
