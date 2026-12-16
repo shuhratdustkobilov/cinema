@@ -82,7 +82,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
       style={{
         width: isNowShowing ? "100vw" : "min(var(--catalog-width, 78vw), 1600px)",
-        height: isNowShowing ? "calc(100svh - 64px)" : "max(430px, calc(100svh - 64px))",
+        height: isNowShowing ? "max(440px, calc(100svh - 64px))" : "max(430px, calc(100svh - 64px))",
         marginLeft: isNowShowing ? "calc(50% - 50vw)" : "auto",
         marginRight: isNowShowing ? "calc(50% - 50vw)" : "auto",
         maxWidth: isNowShowing ? "none" : "100%",
@@ -95,7 +95,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <div
             key={item.type + "-" + item.id}
             className={
-              "absolute inset-0 transition-opacity duration-300 ease-in-out " +
+              (isNowShowing ? "absolute inset-x-0 top-0 bottom-[12%] " : "absolute inset-0 ") + "transition-opacity duration-300 ease-in-out " +
               (active ? "z-[1] opacity-100" : "pointer-events-none z-0 opacity-0")
             }
             aria-hidden={!active}
@@ -138,13 +138,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       <div
         className={(isNowShowing ? "absolute inset-0" : "relative") + " z-20 flex h-full items-end"}
         style={{
-          paddingLeft: "clamp(1.5rem, 3.35vw, 4rem)",
+          paddingLeft: isNowShowing ? "clamp(1.5rem, 13vw, 15rem)" : "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingTop: "0",
-          paddingBottom: "54px",
+          paddingBottom: isNowShowing ? "clamp(140px, 25vh, 280px)" : "54px",
         }}
       >
-        <div className={"w-full max-w-[24rem] space-y-2 " + (hasTicker ? "max-md:mb-28 md:max-w-[42%]" : "")}>
+        <div className={"w-full max-w-[24rem] space-y-2 " + (hasTicker ? "md:max-w-[42%]" : "")}>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/90">
             <span className="rounded-sm bg-white/15 px-2.5 py-1 uppercase tracking-wider backdrop-blur-sm">
               {typeLabel}
@@ -214,11 +214,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
       </div>
       {hasTicker && (
-        <div className="absolute bottom-12 right-[3%] z-30 flex w-[48%] items-center gap-2 max-md:bottom-3 max-md:left-[3%] max-md:w-[94%]">
+        <div className="absolute bottom-[4%] left-1/2 z-30 flex w-[72%] max-w-[1400px] -translate-x-1/2 items-center gap-3 max-md:w-[96%] max-md:gap-1">
           <button type="button" aria-label="Previous featured movie" onClick={() => setCurrentIndex((safeIndex + heroList.length - 1) % heroList.length)} className="shrink-0 text-white hover:text-white/70"><ChevronLeft className="h-6 w-6" /></button>
-          <div className="grid min-w-0 flex-1 grid-cols-4 gap-2">
+          <div className="grid min-w-0 flex-1 grid-cols-4 gap-3 md:gap-6">
             {heroList.map((item, index) => (
-              <button key={item.id} type="button" onClick={() => setCurrentIndex(index)} aria-label={item.title} aria-current={index === safeIndex ? "true" : undefined} className={"relative aspect-video min-w-0 overflow-hidden rounded-lg border-2 transition-colors " + (index === safeIndex ? "border-white" : "border-transparent hover:border-white/60")}>
+              <button key={item.id} type="button" onClick={() => setCurrentIndex(index)} aria-label={item.title} aria-current={index === safeIndex ? "true" : undefined} className={"relative aspect-video min-w-0 overflow-hidden rounded-lg border-2 shadow-lg transition-colors " + (index === safeIndex ? "border-white" : "border-transparent hover:border-white/60")}>
                 <img src={item.backdrop_path || item.poster_path} alt={item.title} loading="eager" decoding="async" className="h-full w-full object-cover" />
               </button>
             ))}
