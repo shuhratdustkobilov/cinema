@@ -1,7 +1,6 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Navbar, type NavCategory } from "./components/Navbar.tsx";
-import { TitleLogo } from "./components/TitleLogo.tsx";
 import { HeroBanner } from "./components/HeroBanner.tsx";
 import { MediaRow } from "./components/MediaRow.tsx";
 import { saveWatchHistory } from "./services/watchHistory.ts";
@@ -24,7 +23,7 @@ import {
   fetchHomeHero,
   type TmdbCustomShelfData,
 } from "./services/tmdbApi.ts";
-import { Film, Tv, Sparkles, Bookmark, Compass } from "lucide-react";
+import { Film, Tv, Sparkles, Bookmark, Compass, LockKeyhole, Plus, Check } from "lucide-react";
 import { useSEO } from "./hooks/useSEO.ts";
 import { buildMediaPath, buildWatchPath } from "./utils/slug.ts";
 
@@ -52,7 +51,7 @@ function getCategoryPath(cat: NavCategory): string {
   }
 }
 
-function ShawshankFeature({ onPlay, onDetails, light }: { onPlay: (item: MediaItem) => void; onDetails: (item: MediaItem) => void; light: boolean }) {
+function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: MediaItem) => void; onToggle: (id: number, item: MediaItem) => void; saved: boolean; light: boolean }) {
   const [item, setItem] = useState<MediaItem | null>(null);
   useEffect(() => {
     let active = true;
@@ -60,19 +59,18 @@ function ShawshankFeature({ onPlay, onDetails, light }: { onPlay: (item: MediaIt
     return () => { active = false; };
   }, []);
   if (!item) return null;
-  const trailer = item.videos?.filter(v => v.site === "YouTube" && v.type === "Trailer" && /^[A-Za-z0-9_-]{11}$/.test(v.key)).sort((a,b) => Number(Boolean(b.official)) - Number(Boolean(a.official)))[0];
   return (
     <section className="mx-auto my-8 grid items-center gap-8 md:grid-cols-[1.15fr_1fr] md:gap-12" style={{width: "min(var(--catalog-width, 78vw), 1600px)", color: light ? "#1d1d1f" : "#fff"}}>
       <div className="aspect-video overflow-hidden rounded-md bg-black">
-        {trailer ? <iframe className="h-full w-full border-0" src={`https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${trailer.key}`} title="The Shawshank Redemption trailer" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /> : <img src={item.backdrop_path || item.poster_path} alt={item.title} className="h-full w-full object-cover" loading="lazy" />}
+        <img src="https://image.tmdb.org/t/p/original/2YYOTdAI7vN4Iid3ckvtfr4NhTE.jpg" alt={item.title} className="h-full w-full object-cover" loading="lazy" />
       </div>
       <div className="space-y-5">
-        <h2 className="text-3xl font-semibold"><TitleLogo item={item} className="max-h-28 max-w-full" /></h2>
+        <h2 className="text-3xl font-semibold">{item.title}</h2>
         <p className="text-sm opacity-80">★ {item.vote_average.toFixed(1)} · {item.release_date?.slice(0,4)}{item.runtime ? ` · ${Math.floor(item.runtime / 60)}h ${item.runtime % 60}m` : ""}{item.certification ? ` · ${item.certification}` : ""}</p>
         <p className="text-sm leading-relaxed opacity-80">{item.overview}</p>
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => onPlay(item)} className="rounded-full px-7 py-3 text-sm font-semibold" style={{background: light ? "#b68a25" : "#fff", color: light ? "#fff" : "#000"}}>{light ? "Watch now" : "▶ Watch"}</button>
-          <button type="button" onClick={() => onDetails(item)} className="rounded-full border border-current px-6 py-3 text-sm font-semibold">Detail</button>
+          <button type="button" onClick={() => onPlay(item)} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-8 py-3 text-[13px] font-bold uppercase tracking-wide" style={{background: light ? "#b68a25" : "#fff", color: light ? "#fff" : "#000"}}>{light ? <LockKeyhole className="h-4 w-4" /> : <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor"><path d="M2 1l13 7-13 7z"/></svg>}{light ? "WATCH NOW" : "WATCH"}</button>
+          <button type="button" onClick={() => onToggle(item.id, item)} aria-label={saved ? "Remove from watchlist" : "Add to watchlist"} className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#303338] text-white">{saved ? <Check className="h-7 w-7" /> : <Plus className="h-7 w-7" />}</button>
         </div>
       </div>
     </section>
@@ -786,7 +784,7 @@ export function App() {
                     showRank={shelf.showRank}
                     variant={shelf.variant}
                   />
-                  {shelf.key === "topMovies" && <ShawshankFeature onPlay={handlePlayMedia} onDetails={handleOpenDetails} light={lightGuestHome} />}
+                  {shelf.key === "topMovies" && <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />}
                   </div>
                 ))}
 
@@ -804,7 +802,7 @@ export function App() {
                   onToggleWatchlist={handleToggleWatchlist}
                   onSeeAll={() => handleSelectCategory("movie")}
                 />
-                <ShawshankFeature onPlay={handlePlayMedia} onDetails={handleOpenDetails} light={lightGuestHome} />
+                <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />
                 </>
                 )}
                 {!customShelfKeys.has("topTv") && (
