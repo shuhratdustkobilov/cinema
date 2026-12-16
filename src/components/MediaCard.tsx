@@ -149,8 +149,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     if (!panel || !anchor) return;
     const center = () => {
       const rect = anchor.getBoundingClientRect();
-      const naturalHeight = variant === "landscape" ? panel.scrollHeight : panel.scrollHeight;
-      const top = Math.max(12, variant === "landscape" ? rect.top + (rect.height - naturalHeight) / 2 : rect.top - rect.height * 0.045);
+      const naturalHeight = panel.scrollHeight;
+      const preferredTop = variant === "landscape" ? rect.top + (rect.height - naturalHeight) / 2 : rect.top - rect.height * 0.045;
+      const top = Math.max(12, Math.min(preferredTop, window.innerHeight - naturalHeight - 12));
       const left = Math.max(12, Math.min(rect.left + (rect.width - panel.offsetWidth) / 2, window.innerWidth - panel.offsetWidth - 12));
       panel.style.top = `${top}px`;
       panel.style.minHeight = variant === "landscape" ? "0px" : `${Math.min(rect.height * 1.15, Math.max(1, window.innerHeight - top - 12))}px`;
@@ -380,7 +381,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     {preview && activePreviewOwner === previewOwner.current && createPortal(
       <div ref={previewRef} data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
         className={`fixed z-[60] flex flex-col overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
-        style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
+        style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: variant === "landscape" ? "hidden" : "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block shrink-0 overflow-hidden bg-zinc-900">
           <img src={previewSrc} loading="eager" decoding="async" fetchPriority="high" alt={altText} className="block w-full h-auto object-contain" style={{ width: "100%", height: "auto", aspectRatio: variant === "landscape" ? undefined : "16 / 9", objectFit: variant === "landscape" ? "contain" : "cover", transform: "none" }} />
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
