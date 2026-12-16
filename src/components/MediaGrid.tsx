@@ -38,9 +38,10 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
   isPageHeading = true,
 }: MediaGridProps & { isPageHeading?: boolean }) => {
   return (
-    <section className={horizontal && title === "All Movies" ? "mb-12" : "mb-12 animate-slideUp"} style={horizontal && title === "All Movies" ? { width: "min(var(--catalog-width, 78vw), 1600px)", marginInline: "calc((100% - min(var(--catalog-width, 78vw), 1600px)) / 2)" } : undefined}>
+    <section className={horizontal && (title === "All Movies" || title === "Great Movies Now") ? "mb-12" : "mb-12 animate-slideUp"} style={horizontal && (title === "All Movies" || title === "Great Movies Now") ? { width: "min(var(--catalog-width, 78vw), 1600px)", marginInline: "calc((100% - min(var(--catalog-width, 78vw), 1600px)) / 2)" } : undefined}>
       {/* Header */}
-      {!hideHeader && <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      {!hideHeader && horizontal && title === "Great Movies Now" && <h1 className="mb-6 text-[22px] font-semibold leading-tight tracking-[-0.025em]" style={{fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif', color: "inherit"}}>{title}</h1>}
+      {!hideHeader && !(horizontal && title === "Great Movies Now") && <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-2.5">
           <div
             className="w-1 h-6 rounded-full shrink-0"
@@ -111,7 +112,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
             No titles found in this category.
           </p>
         </div>
-      ) : horizontal && title === "All Movies" ? (
+      ) : horizontal && (title === "All Movies" || title === "Great Movies Now") ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-1 gap-y-9 pb-7">
           {items.map((item) => (
             <div key={`${item.type}-${item.id}`} className="relative min-w-0">
