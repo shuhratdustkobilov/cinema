@@ -567,7 +567,7 @@ export function App() {
   return (
     <div
       className="min-h-screen text-[#e5e9ed] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
-      style={{ background: "var(--color-bg)" }}
+      style={{ background: "var(--page-background)" }}
     >
       
       {/* Main Glass Navbar */}
