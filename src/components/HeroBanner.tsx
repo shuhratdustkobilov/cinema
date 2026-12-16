@@ -82,7 +82,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
       style={{
         width: isNowShowing ? "100vw" : "min(var(--catalog-width, 78vw), 1600px)",
-        height: "max(430px, calc(100svh - 64px))",
+        height: isNowShowing ? "auto" : "max(430px, calc(100svh - 64px))",
+        aspectRatio: isNowShowing ? "16 / 9" : undefined,
+        minHeight: isNowShowing ? "430px" : undefined,
         marginLeft: isNowShowing ? "calc(50% - 50vw)" : "auto",
         marginRight: isNowShowing ? "calc(50% - 50vw)" : "auto",
         maxWidth: isNowShowing ? "none" : "100%",
@@ -100,13 +102,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             }
             aria-hidden={!active}
           >
+            {isNowShowing && <img src={item.backdrop_path || item.poster_path} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />}
             <img
               src={item.backdrop_path || item.poster_path}
               alt={item.title + (item.release_date ? " (" + item.release_date.slice(0, 4) + ")" : "")}
               fetchPriority={index === safeIndex ? "high" : "low"}
               loading={isNowShowing || index === safeIndex ? "eager" : "lazy"}
               decoding="async"
-              className={"h-full w-full object-center " + (isNowShowing ? "object-contain" : "object-cover")}
+              className={"relative h-full w-full object-center " + (isNowShowing ? "object-contain" : "object-cover")}
             />
           </div>
         );
@@ -136,7 +139,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       </div>
 
       <div
-        className="relative z-20 flex h-full items-end"
+        className={(isNowShowing ? "absolute inset-0" : "relative") + " z-20 flex h-full items-end"}
         style={{
           paddingLeft: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: "clamp(1.5rem, 3.35vw, 4rem)",
