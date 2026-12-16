@@ -1,4 +1,3 @@
-import { MediaRow } from "./MediaRow.tsx";
 import { TitleLogo } from "./TitleLogo.tsx";
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -21,8 +20,6 @@ interface HeroBannerProps {
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   items,
-  tickerItems = [],
-  onOpenDetails,
   onPlay,
   watchlistIds,
   onToggleWatchlist,
@@ -57,7 +54,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   if (!currentItem) return null;
 
-  const hasTicker = tickerItems.length > 0;
   const isWatchlisted = watchlistIds.includes(currentItem.id);
   const typeLabel =
     currentItem.type === "anime"
@@ -74,12 +70,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       onMouseLeave={() => setIsPaused(false)}
       className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
       style={{
-        width: hasTicker ? "100vw" : "min(var(--catalog-width, 78vw), 1600px)",
-        height: hasTicker ? "max(650px, calc(100svh - 64px))" : "max(430px, calc(100svh - 64px))",
-        marginLeft: hasTicker ? "calc(50% - 50vw)" : "auto",
-        marginRight: hasTicker ? "calc(50% - 50vw)" : "auto",
-        maxWidth: hasTicker ? "none" : "100%",
-        borderRadius: hasTicker ? "0" : "4px",
+        width: "min(var(--catalog-width, 78vw), 1600px)",
+        height: "max(430px, calc(100svh - 64px))",
+        marginLeft: "auto",
+        marginRight: "auto",
+        maxWidth: "100%",
+        borderRadius: "4px",
       }}
     >
       {heroList.map((item, index) => {
@@ -134,7 +130,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           paddingLeft: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingTop: "0",
-          paddingBottom: hasTicker ? "clamp(190px, 15vw, 300px)" : "54px",
+          paddingBottom: "54px",
         }}
       >
         <div className="w-full max-w-[24rem] space-y-2">
@@ -206,19 +202,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
         </div>
       </div>
-
-      {hasTicker && (
-        <div className="absolute inset-x-0 bottom-10 z-30 px-4 sm:px-6" style={{background: "linear-gradient(transparent, rgba(0,6,13,.85))"}}>
-          <style>{`.hero-ticker > section { width: 100% !important; margin: 0 !important; padding-bottom: 0 !important; border: 0 !important; }`}</style>
-          <div className="hero-ticker">
-            <MediaRow title="Top 10 Movies" heroRail autoScroll items={tickerItems} onPlay={onPlay} onSelectItem={onOpenDetails} watchlistIds={watchlistIds} onToggleWatchlist={onToggleWatchlist} />
-          </div>
-        </div>
-      )}
       {heroList.length > 1 && (
         <>
 
-          <div style={{bottom: hasTicker ? "4px" : "20px"}} className="absolute left-1/2 z-30 flex h-8 -translate-x-1/2 items-center rounded-full bg-black/35 px-1.5 backdrop-blur-md">
+          <div style={{bottom: "20px"}} className="absolute left-1/2 z-30 flex h-8 -translate-x-1/2 items-center rounded-full bg-black/35 px-1.5 backdrop-blur-md">
             {heroList.map((item, index) => (
               <button
                 key={item.type + "-" + item.id + "-dot"}
