@@ -58,11 +58,29 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
     void getMediaDetails(278, "movie").then(result => { if (active) setItem(result); }).catch(() => {});
     return () => { active = false; };
   }, []);
+  const artworkRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const trailer = item?.videos?.filter(video => video.site === "YouTube" && video.type === "Trailer" && /^[\w-]{11}$/.test(video.key)).sort((a,b) => Number(!!b.official) - Number(!!a.official))[0]?.key;
+  useEffect(() => {
+    const el = artworkRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.6), {threshold: 0.6});
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [item]);
+  useEffect(() => {
+    setPlaying(false);
+    if (!inView || !trailer) return;
+    const timer = window.setTimeout(() => setPlaying(true), 7000);
+    return () => window.clearTimeout(timer);
+  }, [inView, trailer]);
   if (!item) return null;
   return (
     <section className="mx-auto my-8 grid items-center gap-8 md:grid-cols-[1.15fr_1fr] md:gap-12" style={{width: "min(var(--catalog-width, 78vw), 1600px)", color: light ? "#1d1d1f" : "#fff"}}>
-      <div className="aspect-video overflow-hidden rounded-md bg-black">
+      <div ref={artworkRef} className="relative aspect-video overflow-hidden rounded-md bg-black">
         <img src="https://image.tmdb.org/t/p/original/2YYOTdAI7vN4Iid3ckvtfr4NhTE.jpg" alt={item.title} className="h-full w-full object-cover" loading="lazy" />
+        {playing && inView && trailer && <iframe className="absolute inset-0 h-full w-full border-0" src={`https://www.youtube-nocookie.com/embed/${trailer}?autoplay=1&mute=1&playsinline=1&rel=0`} title={`${item.title} trailer`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /> }
       </div>
       <div className="space-y-5">
         <h2 className="text-3xl font-semibold">{item.title}</h2>
