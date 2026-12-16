@@ -914,6 +914,14 @@ export function App() {
       )}
 
       </div>
+      <footer className="mt-auto bg-[#090c11] text-[#a1a7b5]">
+        <div className="mx-auto flex min-h-[56px] flex-wrap items-center justify-between gap-3 py-3 text-[13px]" style={{ width: "var(--catalog-width, 90%)", maxWidth: "calc(100vw - 32px)" }}>
+          <span>Copyright © 2026, ART. All Rights Reserved.</span>
+          <button type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex h-9 w-10 items-center justify-center rounded-sm bg-[#15536b] text-white hover:bg-[#206c86]">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 15 7-7 7 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        </div>
+      </footer>
       {/* Player Modal */}
       {activePlayer && (
         <VideoPlayerModal
