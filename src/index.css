@@ -4,7 +4,8 @@
 :root {
   color-scheme: light;
   /* Letterboxd-inspired dark blue-gray canvas; light modal surfaces retained. */
-  --color-bg: #14181C;
+  --color-bg: #14181B;
+  --page-background: linear-gradient(180deg, #202830 0px, #14181B 320px);
   --color-surface: #FFFFFF;
   --color-surface-2: #FAFAFA;
   --color-surface-3: #F5F5F7;
@@ -23,7 +24,7 @@
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--color-bg);
+  background: var(--page-background);
   color: var(--color-text);
   font-family:
     -apple-system,
