@@ -37,7 +37,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   const isTopMovies = title.trim().toLowerCase() === "top 10 movies";
   const mubiPoster = !isTopMovies && variant !== "landscape";
   const ranked = showRank || isTopMovies;
-  const cardVariant = isTopMovies ? "landscape" : variant;
+  const floatingRank = isTopMovies && !heroRail;
+  const cardVariant = floatingRank ? "poster" : isTopMovies ? "landscape" : variant;
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
@@ -83,7 +84,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         [{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(-${distance}px,0,0)` }],
         { duration: distance / 35 * 1000, iterations: Infinity, easing: "linear" }
       );
-      animation.currentTime = previous || (isTopMovies ? el.clientWidth * 0.1 / 35 * 1000 : 0);
+      animation.currentTime = previous;
       animationRef.current = animation;
       sync();
     };
@@ -200,7 +201,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       </div>}
 
       {/* Apple TV-style side navigation */}
-      <div className="group/rail relative" style={isTopMovies ? { width: "100%", marginInline: "0" } : undefined}>
+      <div className="group/rail relative" style={isTopMovies ? { width: "100%", marginInline: "0", ...(floatingRank ? {background:"#111620"} : {}) } : undefined}>
         <div
           ref={rowRef}
           data-catalog-rail
@@ -211,8 +212,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
-            className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" ? "poster-expand-slot" : ""} ${
-              cardVariant === "landscape"
+            className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" && !floatingRank ? "poster-expand-slot" : ""} ${
+              floatingRank ? "w-[max(190px,calc((100cqw_-_48px)/4))]" : cardVariant === "landscape"
                 ? (heroRail ? "w-[max(160px,calc((100cqw_-_64px)/5))]" : isTopMovies ? "w-[max(300px,calc((100cqw_-_48px)/3))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
                 : ""
             }`}
@@ -222,8 +223,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                 : undefined
             }
           >
-            <div style={isTopMovies ? undefined : {display:"contents"}} className={heroRail ? "block" : isTopMovies ? "flex items-center gap-3 px-2" : undefined}>
-            <div style={isTopMovies ? undefined : {display:"contents"}} className={heroRail ? "w-full overflow-hidden rounded-xl" : isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
+            <div style={isTopMovies ? undefined : {display:"contents"}} className={floatingRank ? "relative flex items-center justify-end py-2" : heroRail ? "block" : isTopMovies ? "flex items-center gap-3 px-2" : undefined}>
+            {floatingRank && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex w-[48%] items-center justify-center font-bold leading-none" style={{fontSize:"clamp(72px, 10cqw, 170px)", color:"transparent", WebkitTextStroke:"1.5px #ddd6fe", background:"radial-gradient(ellipse at center, rgba(112,72,255,.48), transparent 70%)"}}>{index % items.length + 1}</span>}
+            <div style={isTopMovies ? undefined : {display:"contents"}} className={floatingRank ? "relative w-[62%] shrink-0 overflow-hidden rounded-sm" : heroRail ? "w-full overflow-hidden rounded-xl" : isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
             <MediaCard
               item={item}
               onPlay={onPlay}
@@ -231,12 +233,12 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               isWatchlisted={watchlistIds.includes(item.id)}
               onToggleWatchlist={onToggleWatchlist}
               variant={cardVariant}
-              mubiPoster={mubiPoster}
-              mubiCatalog={isTopMovies}
+              mubiPoster={mubiPoster || floatingRank}
+              mubiCatalog={isTopMovies && !floatingRank}
               rank={ranked && !isTopMovies ? (index % items.length) + 1 : undefined}
             />
             </div>
-            {isTopMovies && !heroRail && <div className="min-w-0 flex-1 pr-2">
+            {isTopMovies && !heroRail && !floatingRank && <div className="min-w-0 flex-1 pr-2">
               <p className="mb-1 text-xs uppercase text-[#99aabb]">{item.genres?.[0]}</p>
               <h3 className="mb-1 text-base font-semibold leading-tight" style={{color:"#e5e9ed"}}>{item.title}</h3>
               <p className="line-clamp-3 text-xs leading-relaxed text-[#aabbcc]">{item.overview}</p>
