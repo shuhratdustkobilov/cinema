@@ -38,7 +38,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
   isPageHeading = true,
 }: MediaGridProps & { isPageHeading?: boolean }) => {
   return (
-    <section className={horizontal && title === "All Movies" ? "mb-12" : "mb-12 animate-slideUp"} style={horizontal && title === "All Movies" ? { width: "min(92vw, 1920px, calc(100vw - 32px))", marginInline: "calc((100% - min(92vw, 1920px, calc(100vw - 32px))) / 2)" } : undefined}>
+    <section className={horizontal && title === "All Movies" ? "mb-12" : "mb-12 animate-slideUp"} style={horizontal && title === "All Movies" ? { width: "min(var(--catalog-width, 78vw), 1600px)", marginInline: "calc((100% - min(var(--catalog-width, 78vw), 1600px)) / 2)" } : undefined}>
       {/* Header */}
       {!hideHeader && <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-2.5">
