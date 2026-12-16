@@ -143,6 +143,37 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   };
 
   if (items.length === 0) return null;
+ 
+  if (title === "Popular Movies") return (
+    <section className="popular-movies-grid mx-auto mb-8 pb-5" style={{width:"min(var(--catalog-width, 78vw), 1600px)"}}>
+      <style>{`
+        .popular-movies-grid .popular-layout { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:32px 18px; }
+        .popular-movies-grid .popular-intro { grid-column:span 2; }
+        .popular-movies-grid .popular-art { aspect-ratio:2/3; display:flex; flex-direction:column; position:relative; }
+        .popular-movies-grid .popular-art > a { flex:1; min-height:0; height:100%; border-radius:0 !important; }
+        @media(max-width:900px){ .popular-movies-grid .popular-layout {grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px 12px;} }
+        @media(max-width:540px){ .popular-movies-grid .popular-layout {grid-template-columns:repeat(2,minmax(0,1fr));} }
+      `}</style>
+      <div className="popular-layout">
+        <div className="popular-intro flex flex-col justify-center pr-4">
+          <div className="mb-5 h-px w-10 bg-current opacity-25" />
+          <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">Popular Movies<br/>to Watch Now</h2>
+          <p className="mt-4 text-sm opacity-70">Blockbusters and acclaimed cinema</p>
+          {onSeeAll && <button type="button" onClick={onSeeAll} className="mt-6 flex items-center gap-1 border-t border-current/20 pt-2 text-left text-xs opacity-75">VIEW ALL <ChevronRight size={14}/></button>}
+        </div>
+        {items.slice(0,12).map(item => (
+          <div key={`${item.type}-${item.id}`} className="relative min-w-0 hover:z-30 focus-within:z-30">
+            <div className="popular-art">
+              <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem} isWatchlisted={watchlistIds.includes(item.id)} onToggleWatchlist={onToggleWatchlist} variant="poster" mubiPoster />
+            </div>
+            <p className="mt-2 truncate text-xs opacity-65">{item.release_date?.slice(0,4) || item.year}{item.genres?.length ? ", " + item.genres.join(", ") : ""}</p>
+            <button type="button" onClick={() => onSelectItem(item)} className="mt-1 block w-full truncate text-left text-sm font-semibold">{item.title}</button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
 
   return (
     <section className="mb-5 border-b border-white/[0.06] pb-5 animate-slideUp" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", marginInline: "calc((100% - min(var(--catalog-width, 78vw), 1600px)) / 2)" }}>
