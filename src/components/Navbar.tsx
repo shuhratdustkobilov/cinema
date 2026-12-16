@@ -165,7 +165,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header className="sticky top-0 z-40 h-14 bg-[#14181B] sm:h-[52px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
-        <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: "var(--catalog-width)", maxWidth: "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: "clamp(0px, calc((100vw - 768px) * 0.035), 40px)" }}>
+        <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: "var(--catalog-width)", maxWidth: "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: "0px" }}>
           <a
             href="/"
             onClick={(event) => {
