@@ -61,7 +61,8 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
   const artworkRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const trailer = item?.videos?.filter(video => video.site === "YouTube" && video.type === "Trailer" && /^[\w-]{11}$/.test(video.key)).sort((a,b) => Number(!!b.official) - Number(!!a.official))[0]?.key;
+  const trailer = "https://filedn.eu/lGxlm8dyiEOBTlplyDHTnef/The%20Shawshank%20Redemption.mp4";
+  const [videoReady, setVideoReady] = useState(false);
   useEffect(() => {
     const el = artworkRef.current;
     if (!el) return;
@@ -71,6 +72,7 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
   }, [item]);
   useEffect(() => {
     setPlaying(false);
+    setVideoReady(false);
     if (!inView || !trailer) return;
     const timer = window.setTimeout(() => setPlaying(true), 7000);
     return () => window.clearTimeout(timer);
@@ -80,7 +82,12 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
     <section className="mx-auto my-8 grid items-center gap-8 md:grid-cols-[1.15fr_1fr] md:gap-12" style={{width: "min(var(--catalog-width, 78vw), 1600px)", color: light ? "#1d1d1f" : "#fff"}}>
       <div ref={artworkRef} className="relative aspect-video overflow-hidden rounded-md bg-black">
         <img src="https://image.tmdb.org/t/p/original/2YYOTdAI7vN4Iid3ckvtfr4NhTE.jpg" alt={item.title} className="h-full w-full object-cover" loading="lazy" />
-        {playing && inView && trailer && <iframe className="pointer-events-none absolute inset-0 h-full w-full border-0" tabIndex={-1} src={`https://www.youtube-nocookie.com/embed/${trailer}?autoplay=1&mute=1&playsinline=1&rel=0&controls=0&disablekb=1&fs=0&iv_load_policy=3`} title={`${item.title} trailer`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /> }
+        {playing && inView && <video src={trailer} autoPlay muted playsInline preload="auto" disablePictureInPicture disableRemotePlayback
+          aria-label={`${item.title} trailer`} className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
+          style={{opacity: videoReady ? 1 : 0}}
+          onPlaying={() => setVideoReady(true)}
+          onEnded={() => { setVideoReady(false); setPlaying(false); }}
+          onError={() => { setVideoReady(false); setPlaying(false); }} />}
       </div>
       <div className="space-y-5">
         <h2 className="text-3xl font-semibold">{item.title}</h2>
