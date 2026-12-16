@@ -74,12 +74,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       onMouseLeave={() => setIsPaused(false)}
       className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
       style={{
-        width: "min(var(--catalog-width, 78vw), 1600px)",
+        width: hasTicker ? "100vw" : "min(var(--catalog-width, 78vw), 1600px)",
         height: hasTicker ? "max(650px, calc(100svh - 64px))" : "max(430px, calc(100svh - 64px))",
-        marginLeft: "auto",
-        marginRight: "auto",
-        maxWidth: "100%",
-        borderRadius: "4px",
+        marginLeft: hasTicker ? "calc(50% - 50vw)" : "auto",
+        marginRight: hasTicker ? "calc(50% - 50vw)" : "auto",
+        maxWidth: hasTicker ? "none" : "100%",
+        borderRadius: hasTicker ? "0" : "4px",
       }}
     >
       {heroList.map((item, index) => {
@@ -134,7 +134,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           paddingLeft: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingTop: "0",
-          paddingBottom: hasTicker ? "clamp(190px, 15vw, 260px)" : "54px",
+          paddingBottom: hasTicker ? "clamp(190px, 15vw, 300px)" : "54px",
         }}
       >
         <div className="w-full max-w-[24rem] space-y-2">
