@@ -66,6 +66,27 @@ export function App() {
   const cachedGrid = publicGrid ? publicGridCache.current.get(gridKey) : undefined;
   const mediaList = gridResult.key === gridKey ? gridResult.items : cachedGrid && cachedGrid.expires > Date.now() ? cachedGrid.items : [];
   const pageRef = useRef<HTMLDivElement>(null);
+  const [guestHomeAccount, setGuestHomeAccount] = useState<boolean | null>(null);
+  useEffect(() => {
+    let active = true;
+    let revision = 0;
+    const refresh = () => {
+      const request = ++revision;
+      void getCurrentAccount().then(account => {
+        if (active && request === revision) setGuestHomeAccount(Boolean(account));
+      }).catch(() => {});
+    };
+    const signedIn = () => { revision++; setGuestHomeAccount(true); };
+    const signedOut = () => { revision++; setGuestHomeAccount(false); };
+    refresh();
+    window.addEventListener("shuhart:account-updated", signedIn);
+    window.addEventListener("shuhart:account-logged-out", signedOut);
+    return () => {
+      active = false;
+      window.removeEventListener("shuhart:account-updated", signedIn);
+      window.removeEventListener("shuhart:account-logged-out", signedOut);
+    };
+  }, []);
   const [topMoviesList, setTopMoviesList] = useState<MediaItem[]>(() => readCachedShelf("trending","movie").filter(item => ![419430, 496243, 694, 769, 78, 103, 28, 238, 62].includes(item.id)).sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
   const [topTvList, setTopTvList] = useState<MediaItem[]>(() => [...readCachedShelf("trending","tv")].sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
   const [topAnimeList, setTopAnimeList] = useState<MediaItem[]>(() => [...readCachedShelf("trending","anime")].sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
@@ -564,10 +585,12 @@ export function App() {
     return () => animation?.cancel();
   }, [location.pathname, currentCategory, Boolean(detailModalItem)]);
 
+  const lightGuestHome = guestHomeAccount === false && currentCategory === "all" && location.pathname === "/" && !searchQuery.trim() && !detailModalItem;
+
   return (
     <div
       className="min-h-screen text-[#e5e9ed] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
-      style={{ background: "var(--page-background)" }}
+      style={{ background: lightGuestHome ? "#FFFFFF" : "var(--page-background)" }}
     >
       
       {/* Main Glass Navbar */}
@@ -716,7 +739,8 @@ export function App() {
 
             {/* Home shelves */}
             {currentCategory === "all" && (
-              <div className="space-y-0">
+              <div className={`space-y-0 ${lightGuestHome ? "guest-home-shelves" : ""}`}>
+                {lightGuestHome && <style>{`.guest-home-shelves h2 { color: #1d1d1f; } .guest-home-shelves [class*="text-[#99aabb]"], .guest-home-shelves [class*="text-[#aabbcc]"] { color: #55555a; } .guest-home-shelves h3[style*="color"] { color: #1d1d1f !important; }`}</style>}
                 {customShelves.map((shelf) => (
                   <MediaRow
                   autoScroll={shelf.key === "topMovies"}
