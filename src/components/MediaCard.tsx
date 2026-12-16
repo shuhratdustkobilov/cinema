@@ -150,6 +150,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     const center = () => {
       const rect = anchor.getBoundingClientRect();
       const naturalHeight = panel.scrollHeight;
+      if (variant === "landscape" && rect.top + (rect.height + naturalHeight) / 2 > window.innerHeight - 12) {
+        setPreview(null);
+        return;
+      }
       const preferredTop = variant === "landscape" ? rect.top + (rect.height - naturalHeight) / 2 : rect.top - rect.height * 0.045;
       const top = Math.max(12, Math.min(preferredTop, window.innerHeight - naturalHeight - 12));
       const left = Math.max(12, Math.min(rect.left + (rect.width - panel.offsetWidth) / 2, window.innerWidth - panel.offsetWidth - 12));
@@ -188,6 +192,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       const width = Math.min(variant === "landscape" ? Math.max(272, rect.width * 1.08) : rect.width * 1.52, window.innerWidth - 24);
       const open = () => {
         if (!anchorRef.current?.matches(":hover")) return;
+        if (variant === "landscape") {
+          const image = previewSrc ? previewImages.get(previewSrc) : undefined;
+          const ratio = image?.naturalWidth && image.naturalHeight ? image.naturalHeight / image.naturalWidth : 9 / 16;
+          const estimatedHeight = width * ratio + 48;
+          if (rect.top + (rect.height + estimatedHeight) / 2 > window.innerHeight - 12) return;
+        }
         announcePreview();
         setPreview({ width, left: Math.max(12, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 12)), top: Math.max(12, rect.top) });
       };
