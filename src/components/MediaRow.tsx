@@ -155,8 +155,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         @media(max-width:540px){ .popular-movies-grid .popular-layout {grid-template-columns:repeat(2,minmax(0,1fr));} }
       `}</style>
       <div className="popular-layout">
-        <div className="popular-intro flex flex-col justify-center pr-4">
-          <div className="mb-5 h-px w-10 bg-current opacity-25" />
+        <div className="popular-intro flex flex-col items-center justify-center text-center">
+          
           <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">Popular Movies<br/>to Watch Now</h2>
           {onSeeAll && <button type="button" onClick={onSeeAll} className="mt-6 flex items-center gap-1 border-t border-current/20 pt-2 text-left text-xs opacity-75">VIEW ALL <ChevronRight size={14}/></button>}
         </div>
