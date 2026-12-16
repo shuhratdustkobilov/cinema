@@ -225,7 +225,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           >
             <div style={isTopMovies ? undefined : {display:"contents"}} className={floatingRank ? "relative flex items-center justify-end py-2" : heroRail ? "block" : isTopMovies ? "flex items-center gap-3 px-2" : undefined}>
             {floatingRank && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex w-[48%] items-center justify-center font-bold leading-none" style={{fontSize:"clamp(72px, 10cqw, 170px)", color:"transparent", WebkitTextStroke:"1.5px #ddd6fe", background:"radial-gradient(ellipse at center, rgba(112,72,255,.48), transparent 70%)"}}>{index % items.length + 1}</span>}
-            <div style={isTopMovies ? undefined : {display:"contents"}} className={floatingRank ? "relative w-[62%] shrink-0 overflow-hidden rounded-sm" : heroRail ? "w-full overflow-hidden rounded-xl" : isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
+            <div style={isTopMovies ? undefined : {display:"contents"}} className={floatingRank ? "relative w-[62%] shrink-0 overflow-hidden rounded-sm aspect-[2/3] [&>a]:h-full" : heroRail ? "w-full overflow-hidden rounded-xl" : isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
             <MediaCard
               item={item}
               onPlay={onPlay}
