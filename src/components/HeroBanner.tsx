@@ -5,6 +5,8 @@ import {
   Plus,
   Check,
   Star,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
@@ -20,8 +22,7 @@ interface HeroBannerProps {
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   items,
-  tickerItems = [],
-  onOpenDetails,
+  tickerItems,
   onPlay,
   watchlistIds,
   onToggleWatchlist,
@@ -36,8 +37,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const heroList = items;
-  const hasTicker = tickerItems.length > 0;
+  const isNowShowing = tickerItems !== undefined;
+  const heroList = isNowShowing
+    ? [/avengers.*doomsday/i, /dune.*(three|3|messiah)/i, /spider.man.*brand new day/i, /^(the )?odyssey$/i]
+        .flatMap(pattern => {
+          const match = items.find(item => pattern.test(item.title));
+          return match ? [match] : [];
+        })
+    : items;
+  const hasTicker = isNowShowing && heroList.length > 0;
   const safeIndex = heroList.length
     ? Math.min(Math.max(0, currentIndex), heroList.length - 1)
     : 0;
@@ -96,7 +104,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               src={item.backdrop_path || item.poster_path}
               alt={item.title + (item.release_date ? " (" + item.release_date.slice(0, 4) + ")" : "")}
               fetchPriority={index === safeIndex ? "high" : "low"}
-              loading={index === safeIndex ? "eager" : "lazy"}
+              loading={isNowShowing || index === safeIndex ? "eager" : "lazy"}
               decoding="async"
               className="h-full w-full object-cover object-center"
             />
@@ -206,26 +214,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
       </div>
       {hasTicker && (
-        <div className="absolute bottom-12 right-[3%] z-30 w-[48%] max-md:bottom-3 max-md:left-[3%] max-md:w-[94%]">
-          <style>{`
-            @keyframes hero-mini-ticker { to { transform: translateX(-50%); } }
-            .hero-mini-track { animation: hero-mini-ticker 42s linear infinite; }
-            .hero-mini-track:hover, .hero-mini-track:focus-within { animation-play-state: paused; }
-            @media (prefers-reduced-motion: reduce) { .hero-mini-track { animation: none; } }
-          `}</style>
-          <div className="overflow-hidden">
-            <div className="hero-mini-track flex w-max" style={{ "--mini-width": "clamp(100px, 10vw, 190px)" } as React.CSSProperties}>
-              {[0, 1].map(copy => (
-                <div key={copy} className="flex shrink-0 gap-2 pr-2" aria-hidden={copy === 1}>
-                  {tickerItems.map(item => (
-                    <button key={item.type + "-" + item.id} type="button" tabIndex={copy ? -1 : 0} onClick={() => onOpenDetails(item)} aria-label={item.title} className="relative aspect-video shrink-0 overflow-hidden rounded-lg border border-white/20 bg-black/30 hover:border-white focus-visible:outline focus-visible:outline-white" style={{ width: "var(--mini-width)" }}>
-                      <img src={item.backdrop_path || item.poster_path} alt={item.title} loading="eager" decoding="async" className="h-full w-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
+        <div className="absolute bottom-12 right-[3%] z-30 flex w-[48%] items-center gap-2 max-md:bottom-3 max-md:left-[3%] max-md:w-[94%]">
+          <button type="button" aria-label="Previous featured movie" onClick={() => setCurrentIndex((safeIndex + heroList.length - 1) % heroList.length)} className="shrink-0 text-white hover:text-white/70"><ChevronLeft className="h-6 w-6" /></button>
+          <div className="grid min-w-0 flex-1 grid-cols-4 gap-2">
+            {heroList.map((item, index) => (
+              <button key={item.id} type="button" onClick={() => setCurrentIndex(index)} aria-label={item.title} aria-current={index === safeIndex ? "true" : undefined} className={"relative aspect-video min-w-0 overflow-hidden rounded-lg border-2 transition-colors " + (index === safeIndex ? "border-white" : "border-transparent hover:border-white/60")}>
+                <img src={item.backdrop_path || item.poster_path} alt={item.title} loading="eager" decoding="async" className="h-full w-full object-cover" />
+              </button>
+            ))}
           </div>
+          <button type="button" aria-label="Next featured movie" onClick={() => setCurrentIndex((safeIndex + 1) % heroList.length)} className="shrink-0 text-white hover:text-white/70"><ChevronRight className="h-6 w-6" /></button>
         </div>
       )}
       {!hasTicker && heroList.length > 1 && (
