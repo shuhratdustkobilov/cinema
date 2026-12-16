@@ -74,7 +74,7 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
     setPlaying(false);
     setVideoReady(false);
     if (!inView || !trailer) return;
-    const timer = window.setTimeout(() => setPlaying(true), 4000);
+    const timer = window.setTimeout(() => setPlaying(true), 2000);
     return () => window.clearTimeout(timer);
   }, [inView, trailer]);
   if (!item) return null;
