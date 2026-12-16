@@ -158,7 +158,6 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         <div className="popular-intro flex flex-col justify-center pr-4">
           <div className="mb-5 h-px w-10 bg-current opacity-25" />
           <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">Popular Movies<br/>to Watch Now</h2>
-          <p className="mt-4 text-sm opacity-70">Blockbusters and acclaimed cinema</p>
           {onSeeAll && <button type="button" onClick={onSeeAll} className="mt-6 flex items-center gap-1 border-t border-current/20 pt-2 text-left text-xs opacity-75">VIEW ALL <ChevronRight size={14}/></button>}
         </div>
         {items.slice(0,12).map(item => (
@@ -166,8 +165,6 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             <div className="popular-art">
               <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem} isWatchlisted={watchlistIds.includes(item.id)} onToggleWatchlist={onToggleWatchlist} variant="poster" mubiPoster />
             </div>
-            <p className="mt-2 truncate text-xs opacity-65">{item.release_date?.slice(0,4) || item.year}{item.genres?.length ? ", " + item.genres.join(", ") : ""}</p>
-            <button type="button" onClick={() => onSelectItem(item)} className="mt-1 block w-full truncate text-left text-sm font-semibold">{item.title}</button>
           </div>
         ))}
       </div>
