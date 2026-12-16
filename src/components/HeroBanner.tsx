@@ -45,7 +45,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           return match ? [match] : [];
         })
     : items;
-  const hasTicker = isNowShowing && heroList.length > 0;
+  const hasTicker = false;
   const safeIndex = heroList.length
     ? Math.min(Math.max(0, currentIndex), heroList.length - 1)
     : 0;
@@ -81,12 +81,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       onMouseLeave={() => setIsPaused(false)}
       className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
       style={{
-        width: isNowShowing ? "100vw" : "min(var(--catalog-width, 78vw), 1600px)",
-        height: isNowShowing ? "max(440px, calc(100svh - 64px))" : "max(430px, calc(100svh - 64px))",
-        marginLeft: isNowShowing ? "calc(50% - 50vw)" : "auto",
-        marginRight: isNowShowing ? "calc(50% - 50vw)" : "auto",
-        maxWidth: isNowShowing ? "none" : "100%",
-        borderRadius: isNowShowing ? "0" : "4px",
+        width: "min(var(--catalog-width, 78vw), 1600px)",
+        height: "max(430px, calc(100svh - 64px))",
+        marginLeft: "auto",
+        marginRight: "auto",
+        maxWidth: "100%",
+        borderRadius: "4px",
       }}
     >
       {heroList.map((item, index) => {
@@ -95,7 +95,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <div
             key={item.type + "-" + item.id}
             className={
-              (isNowShowing ? "absolute inset-x-0 top-0 bottom-[12%] " : "absolute inset-0 ") + "transition-opacity duration-300 ease-in-out " +
+              "absolute inset-0 " + "transition-opacity duration-300 ease-in-out " +
               (active ? "z-[1] opacity-100" : "pointer-events-none z-0 opacity-0")
             }
             aria-hidden={!active}
@@ -106,7 +106,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               fetchPriority={index === safeIndex ? "high" : "low"}
               loading={isNowShowing || index === safeIndex ? "eager" : "lazy"}
               decoding="async"
-              className={"relative h-full w-full " + (isNowShowing ? "object-cover object-top" : "object-cover object-center")}
+              className={"relative h-full w-full " + "object-cover object-center"}
             />
           </div>
         );
@@ -136,12 +136,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       </div>
 
       <div
-        className={(isNowShowing ? "absolute inset-0" : "relative") + " z-20 flex h-full items-end"}
+        className={"relative" + " z-20 flex h-full items-end"}
         style={{
-          paddingLeft: isNowShowing ? "clamp(1.5rem, 13vw, 15rem)" : "clamp(1.5rem, 3.35vw, 4rem)",
+          paddingLeft: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingTop: "0",
-          paddingBottom: isNowShowing ? "clamp(140px, 25vh, 280px)" : "54px",
+          paddingBottom: "54px",
         }}
       >
         <div className={"w-full max-w-[24rem] space-y-2 " + (hasTicker ? "md:max-w-[42%]" : "")}>
