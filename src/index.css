@@ -161,3 +161,7 @@ body {
 .shuhart-content-shell :is(span,p,div)[class*="text-[#6e6e73]"]:not([class*="bg-[#fafafa]"]) { color: var(--color-muted); }
 .shuhart-content-shell button[class*="text-[#707070]"], .shuhart-content-shell button[class*="text-[#86868b]"] { color: #99AABB; }
 .shuhart-content-shell button[class*="text-[#707070]"]:hover, .shuhart-content-shell button[class*="text-[#86868b]"]:hover { color: #DDE5ED; }
+
+/* Catalog gutters follow the MUBI reference; mobile retains 16px margins. */
+:root { --catalog-width: 78vw; }
+@media (max-width: 767px) { :root { --catalog-width: calc(100vw - 32px); } }
