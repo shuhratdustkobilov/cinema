@@ -301,6 +301,8 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
   }
 
   const isRegister = url.pathname === "/api/auth/register";
+  // Temporary registration pause; existing accounts remain active.
+  if (isRegister && request.method === "POST") return authJson({ error: "Ro‘yxatdan o‘tish vaqtincha yopilgan." }, 403);
   const isLogin = url.pathname === "/api/auth/login";
   if ((!isRegister && !isLogin) || request.method !== "POST") {
     return authJson({ error: "Auth route not found." }, 404);
