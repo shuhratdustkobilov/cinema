@@ -142,6 +142,7 @@ export function App() {
   const [topTvList, setTopTvList] = useState<MediaItem[]>([]);
   const [topAnimeList, setTopAnimeList] = useState<MediaItem[]>(() => [...readCachedShelf("trending","anime")].sort((a,b) => b.vote_average - a.vote_average).slice(0,10));
   const [moviesList, setMoviesList] = useState<MediaItem[]>(() => readCachedShelf("popular","movie"));
+  const [curatedPopularMovies, setCuratedPopularMovies] = useState<MediaItem[]>([]);
   const [tvList, setTvList] = useState<MediaItem[]>(() => readCachedShelf("popular","tv"));
   const [animeList, setAnimeList] = useState<MediaItem[]>(() => readCachedShelf("popular","anime"));
   const sciFiList = useMemo(() => [...moviesList, ...tvList].filter(item => item.genres.some(genre => /sci-fi|science fiction|fantasy|supernatural/i.test(genre))), [moviesList, tvList]);
@@ -204,6 +205,7 @@ export function App() {
     void Promise.allSettled([1920, 1398, 1396, 1438, 1399, 60059, 19885, 87108, 1405, 46648].map(id => getMediaDetails(id, "tv"))).then(results => { if (active) setTopTvList(results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : [])); });
     load("trending", "anime", items => setTopAnimeList([...items].sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
     load("popular", "movie", setMoviesList);
+    void Promise.allSettled([13, 424, 238, 122, 550, 101, 680, 120, 155, 240, 603, 280].map(id => getMediaDetails(id, "movie"))).then(results => { if (active) setCuratedPopularMovies(results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : [])); });
     load("popular", "tv", setTvList);
     load("popular", "anime", setAnimeList);
     return () => {
@@ -848,7 +850,7 @@ export function App() {
                   variant="poster"
                   subtitle="Blockbusters and acclaimed cinema"
                   icon={<Film className="w-5 h-5 text-sky-400" />}
-                  items={moviesList}
+                  items={curatedPopularMovies}
                   onPlay={handlePlayMedia}
                   onSelectItem={handleOpenDetails}
                   watchlistIds={watchlistIds}
