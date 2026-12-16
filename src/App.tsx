@@ -23,7 +23,7 @@ import {
   fetchHomeHero,
   type TmdbCustomShelfData,
 } from "./services/tmdbApi.ts";
-import { Film, Tv, Sparkles, Bookmark, Compass, LockKeyhole, Plus, Check } from "lucide-react";
+import { Film, Tv, Sparkles, Bookmark, LockKeyhole, Plus, Check } from "lucide-react";
 import { useSEO } from "./hooks/useSEO.ts";
 import { buildMediaPath, buildWatchPath } from "./utils/slug.ts";
 
