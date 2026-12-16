@@ -730,6 +730,7 @@ export function App() {
             {categoryHeroItems.length > 0 && (
               <HeroBanner
                 items={categoryHeroItems}
+                tickerItems={currentCategory === "movie" ? (customShelves.find(shelf => shelf.key === "topMovies")?.items ?? topMoviesList) : undefined}
                 onPlay={handlePlayMedia}
                 onOpenDetails={handleOpenDetails}
                 watchlistIds={watchlistIds}
