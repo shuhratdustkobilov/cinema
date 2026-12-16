@@ -80,7 +80,7 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
     <section className="mx-auto my-8 grid items-center gap-8 md:grid-cols-[1.15fr_1fr] md:gap-12" style={{width: "min(var(--catalog-width, 78vw), 1600px)", color: light ? "#1d1d1f" : "#fff"}}>
       <div ref={artworkRef} className="relative aspect-video overflow-hidden rounded-md bg-black">
         <img src="https://image.tmdb.org/t/p/original/2YYOTdAI7vN4Iid3ckvtfr4NhTE.jpg" alt={item.title} className="h-full w-full object-cover" loading="lazy" />
-        {playing && inView && trailer && <iframe className="absolute inset-0 h-full w-full border-0" src={`https://www.youtube-nocookie.com/embed/${trailer}?autoplay=1&mute=1&playsinline=1&rel=0`} title={`${item.title} trailer`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /> }
+        {playing && inView && trailer && <iframe className="pointer-events-none absolute inset-0 h-full w-full border-0" tabIndex={-1} src={`https://www.youtube-nocookie.com/embed/${trailer}?autoplay=1&mute=1&playsinline=1&rel=0&controls=0&disablekb=1&fs=0&iv_load_policy=3`} title={`${item.title} trailer`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /> }
       </div>
       <div className="space-y-5">
         <h2 className="text-3xl font-semibold">{item.title}</h2>
