@@ -69,7 +69,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       onMouseLeave={() => setIsPaused(false)}
       className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
       style={{
-        width: "100%",
+        width: "min(var(--catalog-width, 78vw), 1600px)",
         height: "max(430px, calc(100svh - 64px))",
         marginLeft: "auto",
         marginRight: "auto",
