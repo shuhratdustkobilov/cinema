@@ -119,7 +119,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
   }, [item.id, item.type, item.media_type, variant, item.poster_path, item.backdrop_path]);
-  const verticalTicker = mubiCatalog && variant === "landscape";
+  
   const previewSource = item.backdrop_path || backdropSrc || posterSrc;
   const previewSrc = previewSource?.replace(/(https:\/\/image\.tmdb\.org\/t\/p\/)[^/]+\//, "$1w780/");
   useEffect(() => {
@@ -183,7 +183,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const width = Math.min(variant === "landscape" ? rect.width : rect.width * 1.52, window.innerWidth - 24);
+      const width = Math.min(variant === "landscape" ? Math.max(272, rect.width * 1.08) : rect.width * 1.52, window.innerWidth - 24);
       const open = () => {
         if (!anchorRef.current?.matches(":hover")) return;
         announcePreview();
@@ -378,26 +378,26 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     </a>
     {preview && activePreviewOwner === previewOwner.current && createPortal(
       <div ref={previewRef} data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
-        className={`fixed z-[60] flex flex-col overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${verticalTicker ? "" : closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
+        className={`fixed z-[60] flex flex-col overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block shrink-0 overflow-hidden bg-zinc-900">
-          <img src={previewSrc} loading="eager" decoding="async" fetchPriority="high" alt={altText} className="block w-full h-auto object-contain" style={{ width: "100%", height: "auto", aspectRatio: verticalTicker ? "16 / 9" : undefined, objectFit: verticalTicker ? "cover" : "contain", transform: "none" }} />
+          <img src={previewSrc} loading="eager" decoding="async" fetchPriority="high" alt={altText} className="block w-full h-auto object-contain" style={{ width: "100%", height: "auto", aspectRatio: "16 / 9", objectFit: "cover", transform: "none" }} />
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
-        <div className={`flex-1 space-y-2 ${verticalTicker ? "p-2" : "p-3"}`}>
+        <div className={`flex-1 space-y-2 p-3`}>
           <div className={`flex flex-nowrap items-center justify-start gap-[5px]`}>
             <button type="button" onClick={() => { close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#b68a25] px-[10px] text-[12px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
             <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 hover:bg-zinc-100">{isWatchlisted ? <Check size={16}/> : <Plus size={16}/>}</button>
             <button type="button" onClick={() => { close(); onClick(item); }} className="ml-[5px] shrink-0 whitespace-nowrap rounded-full border border-zinc-700 px-[9px] h-8 text-xs hover:bg-zinc-100">Details</button>
           </div>
-          <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 ${verticalTicker ? "hidden" : ""}`}>
+          <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
             <span className="text-amber-400">★ {item.vote_average.toFixed(1)}</span>
             {releaseYear && <span>{releaseYear}</span>}
             {item.runtime ? <span>{Math.floor(item.runtime / 60)}h {item.runtime % 60}m</span> : null}
             {item.certification && <span>{item.certification}</span>}
             {item.genres?.[0] && <span>{item.genres[0]}</span>}
           </div>
-          {variant !== "landscape" && item.overview && <p className="line-clamp-5 text-[13px] leading-relaxed text-zinc-700">{item.overview}</p>}
+          {item.overview && <p className="line-clamp-5 text-[13px] leading-relaxed text-zinc-700">{item.overview}</p>}
         </div>
       </div>, document.body
     )}
