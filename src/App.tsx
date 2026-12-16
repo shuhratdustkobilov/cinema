@@ -844,17 +844,6 @@ export function App() {
                   onSeeAll={() => handleSelectCategory("movie")}
                 />
 
-                <MediaRow
-                  title="Sci-Fi & Multiverse Epics"
-                  variant="poster"
-                  subtitle="Space voyages, parallel worlds, dystopian adventures"
-                  icon={<Compass className="w-5 h-5 text-cyan-400" />}
-                  items={sciFiList}
-                  onPlay={handlePlayMedia}
-                  onSelectItem={handleOpenDetails}
-                  watchlistIds={watchlistIds}
-                  onToggleWatchlist={handleToggleWatchlist}
-                />
               </div>
             )}
 
