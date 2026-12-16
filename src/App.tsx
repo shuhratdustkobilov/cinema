@@ -587,10 +587,12 @@ export function App() {
 
   const lightGuestHome = guestHomeAccount === false && currentCategory === "all" && location.pathname === "/" && !searchQuery.trim() && !detailModalItem;
 
+  const lightGuestMovies = guestHomeAccount === false && currentCategory === "movie" && location.pathname === "/movies" && !searchQuery.trim() && !detailModalItem;
+
   return (
     <div
       className="min-h-screen text-[#e5e9ed] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
-      style={{ background: lightGuestHome ? "#FFFFFF" : "var(--page-background)" }}
+      style={{ background: (lightGuestHome || lightGuestMovies) ? "#FFFFFF" : "var(--page-background)" }}
     >
       
       {/* Main Glass Navbar */}
@@ -826,6 +828,8 @@ export function App() {
             )}
 
             {currentCategory === "movie" && (
+              <div className={lightGuestMovies ? "guest-movies-grid" : undefined}>
+                {lightGuestMovies && <style>{`.guest-movies-grid h2 { color: #1d1d1f; } .guest-movies-grid [class*="text-[#99aabb]"], .guest-movies-grid [class*="text-[#aabbcc]"] { color: #55555a; }`}</style>}
               <MediaGrid
                 title="All Movies"
                 horizontal
@@ -840,6 +844,7 @@ export function App() {
                 onSelectGenre={setSelectedGenre}
                 posterDensity="compact"
               />
+              </div>
             )}
             {currentCategory === "tv" && (
               <MediaGrid
