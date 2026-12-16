@@ -329,22 +329,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : "Add your email, choose a username and create a password."}
               </p>
 
-              <div className="mx-auto mt-5 grid w-full grid-cols-2 rounded-lg bg-[#f1f2f4] p-1">
-                <button
-                  type="button"
-                  onClick={() => { setAuthMode("login"); setAuthError(""); }}
-                  className={"rounded-md py-2.5 text-sm font-semibold transition " + (authMode === "login" ? "bg-white text-[#1d1d1f] shadow-sm" : "text-[#77777d]")}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setAuthMode("register"); setAuthError(""); }}
-                  className={"rounded-md py-2.5 text-sm font-semibold transition " + (authMode === "register" ? "bg-white text-[#1d1d1f] shadow-sm" : "text-[#77777d]")}
-                >
-                  Sign Up
-                </button>
-              </div>
+
 
               <form
                 onSubmit={handleAuthSubmit}
