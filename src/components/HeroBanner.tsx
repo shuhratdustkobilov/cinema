@@ -20,6 +20,8 @@ interface HeroBannerProps {
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   items,
+  tickerItems = [],
+  onOpenDetails,
   onPlay,
   watchlistIds,
   onToggleWatchlist,
@@ -35,6 +37,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const [isPaused, setIsPaused] = useState(false);
 
   const heroList = items;
+  const hasTicker = tickerItems.length > 0;
   const safeIndex = heroList.length
     ? Math.min(Math.max(0, currentIndex), heroList.length - 1)
     : 0;
@@ -133,7 +136,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           paddingBottom: "54px",
         }}
       >
-        <div className="w-full max-w-[24rem] space-y-2">
+        <div className={"w-full max-w-[24rem] space-y-2 " + (hasTicker ? "max-md:mb-28 md:max-w-[42%]" : "")}>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/90">
             <span className="rounded-sm bg-white/15 px-2.5 py-1 uppercase tracking-wider backdrop-blur-sm">
               {typeLabel}
@@ -202,7 +205,30 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
         </div>
       </div>
-      {heroList.length > 1 && (
+      {hasTicker && (
+        <div className="absolute bottom-12 right-[3%] z-30 w-[48%] max-md:bottom-3 max-md:left-[3%] max-md:w-[94%]">
+          <style>{`
+            @keyframes hero-mini-ticker { to { transform: translateX(-50%); } }
+            .hero-mini-track { animation: hero-mini-ticker 42s linear infinite; }
+            .hero-mini-track:hover, .hero-mini-track:focus-within { animation-play-state: paused; }
+            @media (prefers-reduced-motion: reduce) { .hero-mini-track { animation: none; } }
+          `}</style>
+          <div className="overflow-hidden">
+            <div className="hero-mini-track flex w-max" style={{ "--mini-width": "clamp(100px, 10vw, 190px)" } as React.CSSProperties}>
+              {[0, 1].map(copy => (
+                <div key={copy} className="flex shrink-0 gap-2 pr-2" aria-hidden={copy === 1}>
+                  {tickerItems.map(item => (
+                    <button key={item.type + "-" + item.id} type="button" tabIndex={copy ? -1 : 0} onClick={() => onOpenDetails(item)} aria-label={item.title} className="relative aspect-video shrink-0 overflow-hidden rounded-lg border border-white/20 bg-black/30 hover:border-white focus-visible:outline focus-visible:outline-white" style={{ width: "var(--mini-width)" }}>
+                      <img src={item.backdrop_path || item.poster_path} alt={item.title} loading="eager" decoding="async" className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      {!hasTicker && heroList.length > 1 && (
         <>
 
           <div style={{bottom: "20px"}} className="absolute left-1/2 z-30 flex h-8 -translate-x-1/2 items-center rounded-full bg-black/35 px-1.5 backdrop-blur-md">
