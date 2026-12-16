@@ -818,19 +818,6 @@ export function App() {
                 />
 
                 )}
-                {!customShelfKeys.has("topAnime") && (
-                <MediaRow
-                  title="Top 10 Anime"
-                  showRank={true}
-                  items={topAnimeList}
-                  onPlay={handlePlayMedia}
-                  onSelectItem={handleOpenDetails}
-                  watchlistIds={watchlistIds}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  onSeeAll={() => handleSelectCategory("anime")}
-                />
-
-                )}
                 <MediaRow
                   title="Popular Movies"
                   variant="poster"
