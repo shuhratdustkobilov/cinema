@@ -149,7 +149,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     if (!panel || !anchor) return;
     const center = () => {
       const rect = anchor.getBoundingClientRect();
-      const top = Math.max(12, rect.top - (variant === "landscape" ? 0 : rect.height * 0.045));
+      const naturalHeight = panel.scrollHeight;
+      const top = Math.max(12, variant === "landscape" ? rect.top + (rect.height - naturalHeight) / 2 : rect.top - rect.height * 0.045);
       const left = Math.max(12, Math.min(rect.left + (rect.width - panel.offsetWidth) / 2, window.innerWidth - panel.offsetWidth - 12));
       panel.style.top = `${top}px`;
       panel.style.minHeight = variant === "landscape" ? "0px" : `${Math.min(rect.height * 1.15, Math.max(1, window.innerHeight - top - 12))}px`;
