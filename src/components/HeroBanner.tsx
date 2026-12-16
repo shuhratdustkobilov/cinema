@@ -208,10 +208,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       </div>
 
       {hasTicker && (
-        <div className="absolute inset-x-0 bottom-10 z-30" style={{background: "linear-gradient(transparent, rgba(0,6,13,.85))"}}>
+        <div className="absolute inset-x-0 bottom-10 z-30 px-4 sm:px-6" style={{background: "linear-gradient(transparent, rgba(0,6,13,.85))"}}>
           <style>{`.hero-ticker > section { width: 100% !important; margin: 0 !important; padding-bottom: 0 !important; border: 0 !important; }`}</style>
           <div className="hero-ticker">
-            <MediaRow title="Top 10 Movies" autoScroll items={tickerItems} onPlay={onPlay} onSelectItem={onOpenDetails} watchlistIds={watchlistIds} onToggleWatchlist={onToggleWatchlist} />
+            <MediaRow title="Top 10 Movies" heroRail autoScroll items={tickerItems} onPlay={onPlay} onSelectItem={onOpenDetails} watchlistIds={watchlistIds} onToggleWatchlist={onToggleWatchlist} />
           </div>
         </div>
       )}
