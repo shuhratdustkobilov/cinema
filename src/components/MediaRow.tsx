@@ -16,6 +16,7 @@ interface MediaRowProps {
   variant?: "landscape" | "poster" | "editorial";
   onSeeAll?: () => void;
   autoScroll?: boolean;
+  heroRail?: boolean;
 }
 
 export const MediaRow: React.FC<MediaRowProps> = ({
@@ -31,6 +32,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   variant = showRank ? "poster" : "landscape",
   onSeeAll,
   autoScroll = false,
+  heroRail = false,
 }) => {
   const isTopMovies = title.trim().toLowerCase() === "top 10 movies";
   const mubiPoster = !isTopMovies && variant !== "landscape";
@@ -205,13 +207,13 @@ export const MediaRow: React.FC<MediaRowProps> = ({
           style={autoScroll || isTopMovies || mubiPoster ? { containerType: "inline-size" } : undefined}
           className={`pb-1 pt-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopMovies ? "gap-4" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={isTopMovies ? { paddingInline: loopEnabled ? "0" : "10vw", willChange: loopEnabled ? "transform" : undefined } : loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${heroRail ? "gap-4" : isTopMovies ? "gap-4" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={isTopMovies ? { paddingInline: heroRail ? "0" : loopEnabled ? "0" : "10vw", willChange: loopEnabled ? "transform" : undefined } : loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
             className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" ? "poster-expand-slot" : ""} ${
               cardVariant === "landscape"
-                ? (isTopMovies ? "w-[max(300px,calc((100cqw_-_48px)/3))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
+                ? (heroRail ? "w-[max(160px,calc((100cqw_-_64px)/5))]" : isTopMovies ? "w-[max(300px,calc((100cqw_-_48px)/3))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
                 : ""
             }`}
             style={
@@ -220,8 +222,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                 : undefined
             }
           >
-            <div style={isTopMovies ? undefined : {display:"contents"}} className={isTopMovies ? "flex items-center gap-3 px-2" : undefined}>
-            <div style={isTopMovies ? undefined : {display:"contents"}} className={isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
+            <div style={isTopMovies ? undefined : {display:"contents"}} className={heroRail ? "block" : isTopMovies ? "flex items-center gap-3 px-2" : undefined}>
+            <div style={isTopMovies ? undefined : {display:"contents"}} className={heroRail ? "w-full overflow-hidden rounded-xl" : isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
             <MediaCard
               item={item}
               onPlay={onPlay}
@@ -234,7 +236,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               rank={ranked && !isTopMovies ? (index % items.length) + 1 : undefined}
             />
             </div>
-            {isTopMovies && <div className="min-w-0 flex-1 pr-2">
+            {isTopMovies && !heroRail && <div className="min-w-0 flex-1 pr-2">
               <p className="mb-1 text-xs uppercase text-[#99aabb]">{item.genres?.[0]}</p>
               <h3 className="mb-1 text-base font-semibold leading-tight" style={{color:"#e5e9ed"}}>{item.title}</h3>
               <p className="line-clamp-3 text-xs leading-relaxed text-[#aabbcc]">{item.overview}</p>
