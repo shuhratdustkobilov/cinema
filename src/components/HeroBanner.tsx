@@ -106,7 +106,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               fetchPriority={index === safeIndex ? "high" : "low"}
               loading={isNowShowing || index === safeIndex ? "eager" : "lazy"}
               decoding="async"
-              className="h-full w-full object-cover object-center"
+              className={"h-full w-full object-center " + (isNowShowing ? "object-contain" : "object-cover")}
             />
           </div>
         );
