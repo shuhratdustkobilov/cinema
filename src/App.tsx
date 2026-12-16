@@ -89,10 +89,10 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
           onEnded={() => { setVideoReady(false); setPlaying(false); }}
           onError={() => { setVideoReady(false); setPlaying(false); }} />}
       </div>
-      <div className="flex flex-col gap-5 md:self-stretch md:justify-between">
-        <h2 className="text-3xl font-semibold">{item.title}</h2>
+      <div className="flex flex-col gap-4 md:self-stretch">
+        <h2 className="text-3xl font-semibold leading-tight">The Shawshank<br />Redemption</h2>
         <p className="text-sm opacity-80">★ {item.vote_average.toFixed(1)} · {item.release_date?.slice(0,4)}{item.runtime ? ` · ${Math.floor(item.runtime / 60)}h ${item.runtime % 60}m` : ""}{item.certification ? ` · ${item.certification}` : ""}</p>
-        <p className="text-sm leading-relaxed opacity-80">{item.overview}</p>
+        <p className="text-sm leading-relaxed opacity-80 md:mt-8 md:max-w-[90%]">{item.overview}</p>
         <div className="flex flex-wrap gap-3 md:mt-auto">
           <button type="button" onClick={() => onPlay(item)} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-8 py-3 text-[13px] font-bold uppercase tracking-wide" style={{background: light ? "#b68a25" : "#fff", color: light ? "#fff" : "#000"}}>{light ? <LockKeyhole className="h-4 w-4" /> : <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor"><path d="M2 1l13 7-13 7z"/></svg>}{light ? "WATCH NOW" : "WATCH"}</button>
           <button type="button" onClick={() => onToggle(item.id, item)} aria-label={saved ? "Remove from watchlist" : "Add to watchlist"} className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#303338] text-white">{saved ? <Check className="h-7 w-7" /> : <Plus className="h-7 w-7" />}</button>
