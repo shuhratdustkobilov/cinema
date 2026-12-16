@@ -801,7 +801,6 @@ export function App() {
             )}
 
             {currentCategory === "movie" && (
-              <div style={{ background: "#FCFCFC", color: "#1d1d1f", paddingTop: 20, paddingBottom: 24, boxShadow: "0 0 0 100vmax #FCFCFC", clipPath: "inset(0 -100vmax)" }}>
               <MediaGrid
                 title="All Movies"
                 horizontal
@@ -816,7 +815,6 @@ export function App() {
                 onSelectGenre={setSelectedGenre}
                 posterDensity="compact"
               />
-              </div>
             )}
             {currentCategory === "tv" && (
               <MediaGrid
