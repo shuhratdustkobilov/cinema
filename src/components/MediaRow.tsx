@@ -150,7 +150,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         .popular-movies-grid .popular-layout { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:32px 18px; }
         .popular-movies-grid .popular-intro { grid-column:span 2; }
         .popular-movies-grid .popular-art { aspect-ratio:2/3; display:flex; flex-direction:column; position:relative; }
-        .popular-movies-grid .popular-art > a { flex:1; min-height:0; height:100%; border-radius:0 !important; }
+        .popular-movies-grid .popular-art > a { flex:1; min-height:0; height:100%; border-radius:6px !important; overflow:hidden; }
         @media(max-width:900px){ .popular-movies-grid .popular-layout {grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px 12px;} }
         @media(max-width:540px){ .popular-movies-grid .popular-layout {grid-template-columns:repeat(2,minmax(0,1fr));} }
       `}</style>
