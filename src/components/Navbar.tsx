@@ -331,6 +331,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
 
 
+              <div className="mx-auto mt-5 grid w-full grid-cols-1 rounded-lg bg-[#f1f2f4] p-1">
+                <button type="button" onClick={() => { setAuthMode("login"); setAuthError(""); }} className="rounded-md py-2.5 text-sm font-semibold bg-white text-[#1d1d1f] shadow-sm">
+                  Sign In
+                </button>
+              </div>
+
               <form
                 onSubmit={handleAuthSubmit}
                 className="mx-auto mt-4 flex w-full max-w-none flex-col gap-3"
