@@ -863,9 +863,9 @@ export function App() {
 
             {currentCategory === "movie" && (
               <div className={lightGuestMovies ? "guest-movies-grid" : undefined}>
-                {lightGuestMovies && <style>{`.guest-movies-grid h2 { color: #1d1d1f; } .guest-movies-grid [class*="text-[#99aabb]"], .guest-movies-grid [class*="text-[#aabbcc]"] { color: #55555a; }`}</style>}
+                {lightGuestMovies && <style>{`.guest-movies-grid h1, .guest-movies-grid h2 { color: #1d1d1f !important; } .guest-movies-grid [class*="text-[#99aabb]"], .guest-movies-grid [class*="text-[#aabbcc]"] { color: #55555a; }`}</style>}
               <MediaGrid
-                title="All Movies"
+                title="Great Movies Now"
                 horizontal
                 icon={<Film className="w-5 h-5 text-sky-400" />}
                 items={mediaList}
