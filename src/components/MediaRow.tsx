@@ -143,7 +143,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   if (items.length === 0) return null;
 
   return (
-    <section className="mb-5 border-b border-white/[0.06] pb-5 animate-slideUp" style={{ width: "min(92vw, 1920px, calc(100vw - 32px))", marginInline: "calc((100% - min(92vw, 1920px, calc(100vw - 32px))) / 2)" }}>
+    <section className="mb-5 border-b border-white/[0.06] pb-5 animate-slideUp" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", marginInline: "calc((100% - min(var(--catalog-width, 78vw), 1600px)) / 2)" }}>
       <style>{`
         [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 160ms cubic-bezier(.2,.75,.25,1); }
         [data-catalog-rail] .poster-expand-slot:has([data-expanded-poster="true"]) { width: calc(var(--poster-width) * var(--poster-expand-ratio)); }
@@ -198,7 +198,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       </div>}
 
       {/* Apple TV-style side navigation */}
-      <div className="group/rail relative" style={isTopMovies ? { width: "100vw", marginInline: "calc((100% - 100vw) / 2)" } : undefined}>
+      <div className="group/rail relative" style={isTopMovies ? { width: "100%", marginInline: "0" } : undefined}>
         <div
           ref={rowRef}
           data-catalog-rail
