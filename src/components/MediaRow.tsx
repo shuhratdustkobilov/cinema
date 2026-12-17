@@ -246,7 +246,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             }`}
             style={
               mubiPoster
-                ? { "--poster-width": "max(100px, calc((100cqw - 70px) / 8))", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": 1.5 } as React.CSSProperties
+                ? { "--poster-width": title === "Top 10 TV Shows" ? "max(100px, calc((100cqw - 60px) / 7))" : "max(100px, calc((100cqw - 70px) / 8))", "--poster-expand-ratio": 2.666667, "--poster-height-ratio": title === "Top 10 TV Shows" ? 1 : 1.5 } as React.CSSProperties
                 : undefined
             }
           >
