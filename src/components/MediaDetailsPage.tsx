@@ -97,7 +97,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <section className="relative isolate mx-auto flex h-[min(66vw,760px)] min-h-[430px] max-h-[760px] w-full items-end overflow-hidden bg-[#111820] sm:min-h-[520px]">
+      <section className="relative isolate mx-auto flex items-end overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", height: "max(430px, calc(100svh - 64px))", maxWidth: "100%", borderRadius: "4px" }}>
         <div className="absolute inset-0 -z-30 bg-[#111820]">
           {item.backdrop_path && (
             <img
@@ -109,8 +109,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             />
           )}
         </div>
-        <div className="absolute inset-0 -z-20 bg-gradient-to-r from-black/75 via-black/35 to-black/5" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/10 to-black/15" />
+        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)"}} />
+        <div className="absolute inset-0 -z-10 " style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
         <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-5 sm:px-10">
           <button
             type="button"
@@ -122,8 +122,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </button>
         </div>
 
-        <div className="mx-auto flex w-full max-w-[1600px] items-end justify-start px-5 pb-7 pt-24 sm:px-8 sm:pb-8 lg:px-8">
-          <div className="w-full max-w-[370px]">
+        <div className="relative flex w-full items-end justify-start" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"54px"}}>
+          <div className="w-full max-w-[24rem]">
             <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-white/90">
               <span className="rounded-full border border-white/30 bg-black/30 px-2 py-0.5 uppercase tracking-wider backdrop-blur">
                 {isSeries ? <Tv className="mr-1 inline h-3.5 w-3.5" /> : null}
@@ -154,7 +154,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <img
                 src={item.logo_path}
                 alt={item.title}
-                className="mb-2 max-h-[76px] max-w-[340px] object-contain object-left drop-shadow-2xl"
+                className="mb-2 max-h-28 max-w-full object-contain object-left drop-shadow-2xl"
                 loading="eager"
               />
             ) : (
@@ -182,7 +182,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 “{item.tagline}”
               </p>
             )}
-            <p className="max-w-[360px] line-clamp-3 text-xs leading-[1.15rem] text-white/90">
+            <p className="max-w-[24rem] line-clamp-3 text-[13px] leading-[1.35] text-zinc-200">
               {item.overview}
             </p>
 
