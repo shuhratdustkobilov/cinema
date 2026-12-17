@@ -38,13 +38,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const [isPaused, setIsPaused] = useState(false);
 
   const isNowShowing = tickerItems !== undefined;
-  const heroList = isNowShowing
-    ? [/avengers.*doomsday/i, /dune.*(three|3|messiah)/i, /spider.man.*brand new day/i, /^(the )?odyssey$/i]
-        .flatMap(pattern => {
-          const match = items.find(item => pattern.test(item.title));
-          return match ? [match] : [];
-        })
-    : items;
+  const heroList = items;
   const hasTicker = false;
   const safeIndex = heroList.length
     ? Math.min(Math.max(0, currentIndex), heroList.length - 1)
