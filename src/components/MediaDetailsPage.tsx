@@ -67,7 +67,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   onToggleWatchlist,
 }) => {
   const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(null);
-  const [profile, setProfile] = useState<{biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[]} | null>(null);
+  const [profile, setProfile] = useState<{biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
   const [personError, setPersonError] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [credit, setCredit] = useState<MediaItem | null>(null);
@@ -140,10 +140,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             ].filter(([,value]) => Boolean(value)).map(([label,value]) => <div key={label} className="contents"><dt className="font-semibold">{label}</dt><dd className="text-zinc-600">{value}</dd></div>)}
           </dl>
         </section>}
-        {(["movie","tv"] as const).map(type => {
-          const titles = (profile?.results || []).filter(x => (x.media_type || x.type) === type);
-          return titles.length > 0 && <section key={type}><h2 className="mb-4 text-lg font-semibold">{type === "movie" ? "Movies" : "TV Shows"}</h2><div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">{titles.map(x => <button key={x.id} type="button" onClick={async () => setCredit(await getMediaDetails(x.id,x.type,x.media_type) || x)} className="overflow-hidden rounded-xl text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}</div></section>;
-        })}
+        {(profile?.groups || (["movie","tv"] as const).map(type => ({title:type==="movie"?"Movies":"Shows",items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===type)}))).filter(g=>g.items.length).map(group => (
+          <section key={group.title}>
+            <h2 className="mb-4 text-lg font-semibold">{group.title}</h2>
+            <div className="flex gap-4 overflow-x-auto pb-2">
+              {group.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={async () => setCredit(await getMediaDetails(x.id,x.type,x.media_type) || x)} className="w-[calc((100%-32px)/3)] shrink-0 overflow-hidden rounded-xl text-left sm:w-[calc((100%-64px)/5)] lg:w-[calc((100%-112px)/8)]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );
