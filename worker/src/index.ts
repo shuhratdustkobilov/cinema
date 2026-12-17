@@ -654,6 +654,7 @@ export default {
       url.pathname.startsWith("/api/search") ||
       url.pathname.startsWith("/api/details") ||
       url.pathname === "/api/related" ||
+      url.pathname === "/api/person" ||
       url.pathname.startsWith("/api/season") ||
       url.pathname === "/api/images" ||
       url.pathname === "/api/genres" ||
@@ -1942,6 +1943,19 @@ export default {
           { "Cache-Control": "no-store" },
         );
       }
+    }
+
+    if (url.pathname === "/api/person" && request.method === "GET") {
+      const id = url.searchParams.get("id") || "";
+      if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid person ID"}, {status:400}));
+      try {
+        const response = await fetch(`https://api.themoviedb.org/3/person/${id}?api_key=${tmdbKey}&language=en-US&append_to_response=combined_credits`, {signal:AbortSignal.timeout(8000)});
+        if (!response.ok) throw new Error("Person request failed");
+        const p = await response.json() as any;
+        const credits = [...(p.combined_credits?.cast || []), ...(p.combined_credits?.crew || [])];
+        const unique = [...new Map(credits.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+        return addCorsHeaders(Response.json({name:p.name, biography:p.biography, profile_path:p.profile_path ? "https://image.tmdb.org/t/p/w500"+p.profile_path : null, results:mapTmdbResults(unique,"all")}), {"Cache-Control":"public, max-age=3600"});
+      } catch { return addCorsHeaders(Response.json({error:"Person information unavailable"}, {status:502}), {"Cache-Control":"no-store"}); }
     }
 
     // Default 404
