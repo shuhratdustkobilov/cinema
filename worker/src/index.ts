@@ -1954,14 +1954,11 @@ export default {
         const p = await response.json() as any;
         const cast: any[] = p.combined_credits?.cast || [];
         const crew: any[] = p.combined_credits?.crew || [];
-        const family = (x: any) => x.genre_ids?.some((id: number) => id === 10751 || id === 10762);
         const group = (items: any[]) => mapTmdbResults([...new Map(items.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0)), "all");
         const groups = [
-          {title:"Movies",items:group(cast.filter(x=>x.media_type==="movie"&&!family(x)))},
-          {title:"Kids & Family",items:group(cast.filter(family))},
-          {title:"Producer",items:group(crew.filter(x=>/producer/i.test(x.job||"")))},
-          {title:"Shows",items:group(cast.filter(x=>x.media_type==="tv"&&!family(x)))},
+          {title:"Actor",items:group(cast)},
           {title:"Director",items:group(crew.filter(x=>x.job==="Director"))},
+          {title:"Producer",items:group(crew.filter(x=>/producer/i.test(x.job||"")))},
           {title:"Writer",items:group(crew.filter(x=>x.department==="Writing"||x.job==="Creator"))},
           {title:"Composer",items:group(crew.filter(x=>["Original Music Composer","Composer","Music"].includes(x.job)))}
         ].filter(g=>g.items.length);
