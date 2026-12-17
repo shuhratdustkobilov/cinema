@@ -655,6 +655,7 @@ export default {
       url.pathname.startsWith("/api/details") ||
       url.pathname === "/api/related" ||
       url.pathname === "/api/person" ||
+      url.pathname === "/api/person-awards" ||
       url.pathname.startsWith("/api/season") ||
       url.pathname === "/api/images" ||
       url.pathname === "/api/genres" ||
@@ -1942,6 +1943,25 @@ export default {
           Response.json({ error: String(err), results: [] }, { status: 502 }),
           { "Cache-Control": "no-store" },
         );
+      }
+    }
+
+    if (url.pathname === "/api/person-awards" && request.method === "GET") {
+      const id = url.searchParams.get("id") || "";
+      if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid person ID"}, {status:400}));
+      try {
+        const page = await fetch(`https://www.themoviedb.org/person/${id}?language=en-US`, {signal:AbortSignal.timeout(8000), headers:{Accept:"text/html","Accept-Language":"en-US"}});
+        if (!page.ok) throw Error("TMDB page unavailable");
+        const html = await page.text();
+        const plain = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/\s+/g," ");
+        const match = plain.match(/\bAwards\s+(\d[\d,]*)\s+Wins?\s*(?:[|·•–-]\s*)?(\d[\d,]*)\s+Nominations?\b/i);
+        if (!match) throw Error("TMDB awards not published in page");
+        const wins = Number(match[1].replace(/,/g,""));
+        const nominations = Number(match[2].replace(/,/g,""));
+        if (!Number.isSafeInteger(wins) || !Number.isSafeInteger(nominations)) throw Error("Invalid awards");
+        return addCorsHeaders(Response.json({id:Number(id),wins,nominations,source:"TMDB"}), {"Cache-Control":"public, max-age=3600"});
+      } catch {
+        return addCorsHeaders(Response.json({error:"TMDB awards unavailable"}, {status:502}), {"Cache-Control":"no-store"});
       }
     }
 
