@@ -252,6 +252,10 @@ export function App() {
     return [];
   }, [currentCategory]);
 
+  const customShelfKeys = useMemo(
+    () => new Set(customShelves.filter(shelf => shelf.key !== "topTv").map((shelf) => shelf.key)),
+    [customShelves],
+  );
 
   const activePlayerRef = useRef(activePlayer);
   const detailModalItemRef = useRef(detailModalItem);
@@ -793,6 +797,42 @@ export function App() {
             {currentCategory === "all" && (
               <div className={`space-y-0 ${lightGuestHome ? "guest-home-shelves" : ""}`}>
                 {lightGuestHome && <style>{`.guest-home-shelves h2 { color: #1d1d1f; } .guest-home-shelves [class*="text-[#99aabb]"], .guest-home-shelves [class*="text-[#aabbcc]"] { color: #55555a; } .guest-home-shelves h3[style*="color"] { color: #1d1d1f !important; }`}</style>}
+                {customShelves.filter(shelf => shelf.key !== "topTv").map((shelf) => (
+                  <div key={shelf.key}>
+                  <MediaRow
+                  autoScroll={shelf.key === "topMovies"}
+                    key={shelf.key}
+                    title={shelf.title}
+                    items={shelf.items}
+                    onPlay={handlePlayMedia}
+                    onSelectItem={handleOpenDetails}
+                    watchlistIds={watchlistIds}
+                    onToggleWatchlist={handleToggleWatchlist}
+                    showRank={shelf.showRank}
+                    variant={shelf.variant}
+                  />
+                  {shelf.key === "topMovies" && <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />}
+                  </div>
+                ))}
+
+
+                {!customShelfKeys.has("topMovies") && (
+                <>
+                <MediaRow
+                  autoScroll
+                  title="Top 10 Movies"
+                  showRank={true}
+                  items={topMoviesList}
+                  onPlay={handlePlayMedia}
+                  onSelectItem={handleOpenDetails}
+                  watchlistIds={watchlistIds}
+                  onToggleWatchlist={handleToggleWatchlist}
+                  onSeeAll={() => handleSelectCategory("movie")}
+                />
+                <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />
+                </>
+                )}
+                {!customShelfKeys.has("topTv") && (
                 <MediaRow
                   title="Top 10 TV Shows"
                   autoScroll
@@ -804,32 +844,8 @@ export function App() {
                   onToggleWatchlist={handleToggleWatchlist}
                   onSeeAll={() => handleSelectCategory("tv")}
                 />
-                {customShelves.filter(shelf => shelf.key !== "topTv" && shelf.key !== "topMovies").map(shelf => (
-                  <MediaRow
-                    key={shelf.key}
-                    title={shelf.title}
-                    items={shelf.items}
-                    onPlay={handlePlayMedia}
-                    onSelectItem={handleOpenDetails}
-                    watchlistIds={watchlistIds}
-                    onToggleWatchlist={handleToggleWatchlist}
-                    showRank={shelf.showRank}
-                    variant={shelf.variant}
-                  />
-                ))}
-                <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />
-                <MediaRow
-                  autoScroll
-                  title={customShelves.find(shelf => shelf.key === "topMovies")?.title ?? "Top 10 Movies"}
-                  showRank={customShelves.find(shelf => shelf.key === "topMovies")?.showRank ?? true}
-                  items={customShelves.find(shelf => shelf.key === "topMovies")?.items ?? topMoviesList}
-                  variant={customShelves.find(shelf => shelf.key === "topMovies")?.variant}
-                  onPlay={handlePlayMedia}
-                  onSelectItem={handleOpenDetails}
-                  watchlistIds={watchlistIds}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  onSeeAll={() => handleSelectCategory("movie")}
-                />
+
+                )}
                 <MediaRow
                   title="Popular Movies"
                   variant="poster"
