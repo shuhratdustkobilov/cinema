@@ -146,6 +146,7 @@ export function App() {
   const [tvList, setTvList] = useState<MediaItem[]>(() => readCachedShelf("popular","tv"));
   const [animeList, setAnimeList] = useState<MediaItem[]>(() => readCachedShelf("popular","anime"));
   const sciFiList = useMemo(() => [...moviesList, ...tvList].filter(item => item.genres.some(genre => /sci-fi|science fiction|fantasy|supernatural/i.test(genre))), [moviesList, tvList]);
+  const [nowShowingHero, setNowShowingHero] = useState<MediaItem[]>([]);
   const [heroItems, setHeroItems] = useState<MediaItem[]>(readCachedHomeHero);
   const [customShelves, setCustomShelves] = useState<TmdbCustomShelfData[]>(readCachedCustomShelves);
   const [watchlistIds, setWatchlistIds] = useState<number[]>(getWatchlistIds);
@@ -205,6 +206,8 @@ export function App() {
     void Promise.allSettled([1920, 1398, 1396, 1438, 1399, 60059, 19885, 87108, 1405, 46648].map(id => getMediaDetails(id, "tv"))).then(results => { if (active) setTopTvList(results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : [])); });
     load("trending", "anime", items => setTopAnimeList([...items].sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
     load("popular", "movie", setMoviesList);
+    const featuredMovies = [{id: 15, backdrop: "https://image.tmdb.org/t/p/original/9Y85oA1y6toL2OACXdaC6iTl7eQ.jpg"}, {id: 426, backdrop: "https://image.tmdb.org/t/p/original/rtVwkTqllcmyY4TVOycgVBHppWf.jpg"}, {id: 120, backdrop: "https://image.tmdb.org/t/p/original/2u7zbn8EudG6kLlBzUYqP8RyFU4.jpg"}];
+    void Promise.allSettled(featuredMovies.map(async ({id, backdrop}) => { const item = await getMediaDetails(id, "movie"); return item ? {...item, backdrop_path: backdrop} : null; })).then(results => { if (active) setNowShowingHero(results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : [])); });
     void Promise.allSettled([13, 424, 238, 122, 550, 101, 680, 120, 155, 240, 603, 280].map(id => getMediaDetails(id, "movie"))).then(results => { if (active) setCuratedPopularMovies(results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : [])); });
     load("popular", "tv", setTvList);
     load("popular", "anime", setAnimeList);
@@ -235,9 +238,9 @@ export function App() {
     if (currentCategory === "tv")
       return tvList.filter((item) => item.backdrop_path).slice(0, 8);
     if (currentCategory === "movie")
-      return moviesList.filter((item) => item.backdrop_path).slice(0, 8);
+      return nowShowingHero;
     return heroItems;
-  }, [currentCategory, animeList, tvList, moviesList, heroItems]);
+  }, [currentCategory, animeList, tvList, nowShowingHero, heroItems]);
 
   const currentGenres = useMemo(() => {
     if (currentCategory === "movie") {
