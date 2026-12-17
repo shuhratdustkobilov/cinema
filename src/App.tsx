@@ -835,18 +835,6 @@ export function App() {
 
 
                 <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />
-                <MediaRow
-                  title="Popular Movies"
-                  variant="poster"
-                  subtitle="Blockbusters and acclaimed cinema"
-                  icon={<Film className="w-5 h-5 text-sky-400" />}
-                  items={curatedPopularMovies}
-                  onPlay={handlePlayMedia}
-                  onSelectItem={handleOpenDetails}
-                  watchlistIds={watchlistIds}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  
-                />
                 {!customShelfKeys.has("topTv") && (
                 <MediaRow
                   title="Top 10 TV Shows"
@@ -861,6 +849,19 @@ export function App() {
                 />
 
                 )}
+
+                <MediaRow
+                  title="Popular Movies"
+                  variant="poster"
+                  subtitle="Blockbusters and acclaimed cinema"
+                  icon={<Film className="w-5 h-5 text-sky-400" />}
+                  items={curatedPopularMovies}
+                  onPlay={handlePlayMedia}
+                  onSelectItem={handleOpenDetails}
+                  watchlistIds={watchlistIds}
+                  onToggleWatchlist={handleToggleWatchlist}
+                  
+                />
               </div>
             )}
 
