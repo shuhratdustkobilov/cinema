@@ -75,6 +75,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [credit, setCredit] = useState<MediaItem | null>(null);
   const castRail = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (!person || credit) return;
+    const style = document.createElement("style");
+    style.textContent = "html, body { scrollbar-width: none !important; } html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; }";
+    document.head.appendChild(style);
+    return () => style.remove();
+  }, [person, credit]);
+  useEffect(() => {
     if (!person) return;
     const controller = new AbortController();
     setProfile(null); setPersonError(false); setExpanded(false);
