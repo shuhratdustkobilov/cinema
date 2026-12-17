@@ -304,7 +304,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         </div>
         </div>
 
-        {!isTopMovies && <div className="pointer-events-none absolute inset-y-0 z-20 hidden md:flex items-center justify-between -left-8 -right-8">
+        {!isTopMovies && !isTopTv && <div className="pointer-events-none absolute inset-y-0 z-20 hidden md:flex items-center justify-between -left-8 -right-8">
           <button
             type="button"
             onClick={() => scroll("left")}
