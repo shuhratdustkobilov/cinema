@@ -252,10 +252,6 @@ export function App() {
     return [];
   }, [currentCategory]);
 
-  const customShelfKeys = useMemo(
-    () => new Set(customShelves.filter(shelf => shelf.key !== "topTv").map((shelf) => shelf.key)),
-    [customShelves],
-  );
 
   const activePlayerRef = useRef(activePlayer);
   const detailModalItemRef = useRef(detailModalItem);
