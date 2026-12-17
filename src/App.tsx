@@ -811,7 +811,7 @@ export function App() {
                     showRank={shelf.showRank}
                     variant={shelf.variant}
                   />
-                  {shelf.key === "topMovies" && <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />}
+                  
                   </div>
                 ))}
 
@@ -829,7 +829,7 @@ export function App() {
                   onToggleWatchlist={handleToggleWatchlist}
                   onSeeAll={() => handleSelectCategory("movie")}
                 />
-                <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />
+                
                 </>
                 )}
                 {!customShelfKeys.has("topTv") && (
@@ -859,6 +859,7 @@ export function App() {
                   
                 />
 
+                <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />
               </div>
             )}
 
