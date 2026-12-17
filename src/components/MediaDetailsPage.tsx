@@ -137,7 +137,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
       </section>
       <div className="mx-auto max-w-[1600px] space-y-10 px-6 py-10">
-        {profile && <section className="max-w-[850px]">
+        {profile && <section className="grid items-center gap-8 lg:grid-cols-[minmax(280px,380px)_minmax(0,1fr)]"><div>
           <h2 className="mb-4 text-lg font-semibold">Personal Information</h2>
           <dl className="grid grid-cols-[minmax(110px,160px)_1fr] gap-x-5 gap-y-2 text-sm">
             {[
@@ -148,6 +148,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               ["Age", (() => { if (!profile.birthday) return null; const b = new Date(profile.birthday+"T00:00:00"); const d = profile.deathday ? new Date(profile.deathday+"T00:00:00") : new Date(); const age = d.getFullYear()-b.getFullYear()-(d.getMonth()<b.getMonth() || (d.getMonth()===b.getMonth() && d.getDate()<b.getDate()) ? 1 : 0); return Number.isFinite(age) && age>=0 ? String(age) : null; })()],
             ].filter(([,value]) => Boolean(value)).map(([label,value]) => <div key={label} className="contents"><dt className="font-semibold">{label}</dt><dd className="text-zinc-600">{value}</dd></div>)}
           </dl>
+          </div>
+          <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex min-h-[72px] max-w-[920px] flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#092a3b] to-[#07556b] px-6 py-4 text-white transition hover:brightness-110" aria-label={`View awards for ${person.name} on TMDB`}>
+            <span aria-hidden="true" className="font-serif text-3xl tracking-tight">✦AWARDS</span>
+            <span className="text-sm font-medium">Wins &amp; Nominations</span>
+            <span className="text-2xl" aria-hidden="true">⟶</span>
+            <span aria-hidden="true" className="pointer-events-none absolute right-8 top-0 text-5xl text-white/80">✦</span>
+          </a>
         </section>}
         {(profile?.groups || (["movie","tv"] as const).map(type => ({title:type==="movie"?"Movies":"Shows",items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===type)}))).filter(g=>g.items.length).map(group => (
           <section key={group.title}>
