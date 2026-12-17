@@ -56,9 +56,7 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
               {history.length}
             </span>
           </div>
-          <p className="mt-2 text-sm text-[#6e6e73]">
-            Pick up where you left off.
-          </p>
+          
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {history.length > 0 && (
@@ -87,16 +85,8 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
             <Clock3 className="h-7 w-7" />
           </div>
           <h2 className="text-lg font-bold text-[#1d1d1f]">Nothing to continue yet</h2>
-          <p className="mt-2 max-w-sm text-sm leading-6 text-[#6e6e73]">
-            Titles you start watching will appear here, so you can easily resume them later.
-          </p>
-          <button
-            type="button"
-            onClick={onBack}
-            className="mt-5 rounded-lg bg-white px-5 py-2.5 text-sm font-bold text-black transition hover:bg-zinc-200"
-          >
-            Explore SHUHART
-          </button>
+          
+          
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
