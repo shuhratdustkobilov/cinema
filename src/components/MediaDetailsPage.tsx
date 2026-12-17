@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../services/vylaApi.ts";
+import { getMediaDetails } from "../services/tmdbApi.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
 import { useEffect, useState, useRef, type FC } from "react";
 import {
@@ -64,6 +66,23 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   isWatchlisted,
   onToggleWatchlist,
 }) => {
+  const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(null);
+  const [profile, setProfile] = useState<{biography?:string;profile_path?:string;results:MediaItem[]} | null>(null);
+  const [personError, setPersonError] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [credit, setCredit] = useState<MediaItem | null>(null);
+  const castRail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!person) return;
+    const controller = new AbortController();
+    setProfile(null); setPersonError(false); setExpanded(false);
+    window.scrollTo(0,0);
+    fetch(API_BASE_URL + "/api/person?id=" + person.id, {signal:controller.signal})
+      .then(r => {if (!r.ok) throw Error("Unavailable"); return r.json();})
+      .then(data => {if (!controller.signal.aborted) setProfile(data);})
+      .catch(() => {if (!controller.signal.aborted) setPersonError(true);});
+    return () => controller.abort();
+  }, [person]);
   const [signedIn, setSignedIn] = useState<boolean | null>(() => isAccountResolved() ? accountStorageKey("watch") !== null : null);
   useEffect(() => {
     const refresh = () => setSignedIn(isAccountResolved() ? accountStorageKey("watch") !== null : null);
@@ -94,6 +113,28 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     else onPlay(item);
   };
 
+  if (credit) return <MediaDetailsPage item={credit} onClose={() => setCredit(null)} onPlay={onPlay} isWatchlisted={false} onToggleWatchlist={onToggleWatchlist}/>;
+  if (person) return (
+    <div className="min-h-screen bg-white text-[#1d1d1f]">
+      <section className="relative isolate overflow-hidden bg-[#ded5d0] px-6 py-16">
+        <div className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-25 blur-[80px]" style={{backgroundImage: person.profile_path ? `url("${person.profile_path}")` : undefined}}/>
+        <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
+        <div className="mx-auto flex max-w-[850px] flex-col items-center gap-8 sm:flex-row">
+          <div className="flex h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-300 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-top"/> : person.name[0]}</div>
+          <div><h1 className="text-3xl font-bold">{person.name}</h1>
+            <p className={expanded ? "mt-2 text-sm leading-relaxed whitespace-pre-line" : "mt-2 line-clamp-4 text-sm leading-relaxed"}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
+            {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold text-blue-600">{expanded ? "LESS" : "MORE"}</button>}
+          </div>
+        </div>
+      </section>
+      <div className="mx-auto max-w-[1600px] space-y-10 px-6 py-10">
+        {(["movie","tv"] as const).map(type => {
+          const titles = (profile?.results || []).filter(x => (x.media_type || x.type) === type);
+          return titles.length > 0 && <section key={type}><h2 className="mb-4 text-lg font-semibold">{type === "movie" ? "Movies" : "TV Shows"}</h2><div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">{titles.map(x => <button key={x.id} type="button" onClick={async () => setCredit(await getMediaDetails(x.id,x.type,x.media_type) || x)} className="overflow-hidden rounded-xl text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}</div></section>;
+        })}
+      </div>
+    </div>
+  );
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
@@ -385,37 +426,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </aside>
         </section>
 
-        {item.cast && item.cast.length > 0 && (
+        {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
           <section className="border-t border-[#e5e5ea] pt-7">
-            <h2 className="mb-4 text-lg font-bold text-[#1d1d1f]">Top Billed Cast</h2>
-            <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-none">
-              {item.cast.slice(0, 18).map((person) => (
-                <div
-                  key={person.id}
-                  className="w-[112px] shrink-0 overflow-hidden rounded-lg border border-[#e5e5ea] bg-white shadow-sm sm:w-[124px]"
-                >
-                  {person.profile_path ? (
-                    <img
-                      src={person.profile_path}
-                      alt={person.name}
-                      loading="lazy"
-                      className="aspect-[4/5] w-full object-cover object-top"
-                    />
-                  ) : (
-                    <div className="flex aspect-[4/5] items-center justify-center bg-[#f0f1f3] text-3xl font-semibold text-[#99999f]">
-                      {person.name.charAt(0)}
-                    </div>
-                  )}
-                  <div className="p-2.5">
-                    <p className="line-clamp-2 text-xs font-bold text-[#252529]">{person.name}</p>
-                    {person.character && (
-                      <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-[#77777d]">
-                        {person.character}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
+            <h2 className="mb-4 text-lg font-semibold">Cast &amp; Crew</h2>
+            <div className="relative">
+              <div ref={castRail} className="flex gap-5 overflow-x-auto pb-4 scrollbar-none">
+                {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
+                  <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[112px] shrink-0 text-center sm:w-[132px]">
+                    <div className="flex aspect-square items-center justify-center overflow-hidden rounded-full bg-zinc-200 text-3xl text-zinc-500">{p.profile_path ? <img src={p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-top"/> : p.name[0]}</div>
+                    <span className="mt-2 block text-xs font-medium">{p.name}</span><span className="block text-xs text-zinc-500">{p.role}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="absolute -right-6 top-1/3 text-zinc-500"><ChevronRight size={24}/></button>
             </div>
           </section>
         )}
