@@ -1,7 +1,9 @@
 import { TitleLogo } from "./TitleLogo.tsx";
-import { useEffect, useState, type FC } from "react";
+import { useEffect, useState, useRef, type FC } from "react";
 import {
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   Bookmark,
   CalendarDays,
   Check,
@@ -70,6 +72,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return () => window.removeEventListener("shuhart:library-scope-changed", refresh);
   }, []);
   const isSeries = item.media_type === "tv" || item.type === "tv";
+  const [seasonNumber, setSeasonNumber] = useState(1);
+  const episodeRail = useRef<HTMLDivElement>(null);
+  const seasons = (item.seasons || []).filter(s => s.season_number > 0);
+  const selectedSeason = seasons.find(s => s.season_number === seasonNumber) || seasons[0];
+  const episodes = selectedSeason?.episodes || [];
+  useEffect(() => { setSeasonNumber(1); }, [item.id]);
+  useEffect(() => { episodeRail.current?.scrollTo({left:0}); }, [seasonNumber, item.id]);
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
   const year = item.release_date?.slice(0, 4) || item.year;
@@ -203,6 +212,34 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
 
       <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
+        {isSeries && seasons.length > 0 && (
+          <section aria-label="Seasons and episodes">
+            <select aria-label="Select season" value={selectedSeason?.season_number ?? 1} onChange={e => setSeasonNumber(Number(e.target.value))} className="mb-4 cursor-pointer bg-transparent text-lg font-semibold text-[#1d1d1f]">
+              {seasons.map(s => <option key={s.season_number} value={s.season_number}>Season {s.season_number}</option>)}
+            </select>
+            <div className="relative">
+              <div ref={episodeRail} className="flex gap-5 overflow-x-auto scrollbar-none snap-x snap-mandatory">
+                {episodes.map(ep => (
+                  <button key={ep.episode_number} type="button" onClick={() => onPlay(item, selectedSeason?.season_number ?? 1, ep.episode_number)} className="relative isolate aspect-[1.3] w-[76%] shrink-0 snap-start overflow-hidden rounded-xl bg-[#15191d] text-left text-white sm:w-[calc((100%_-_40px)/3)] xl:w-[calc((100%_-_80px)/5)]">
+                    <img src={ep.still_path ? (ep.still_path.startsWith("/") ? "https://image.tmdb.org/t/p/w780"+ep.still_path : ep.still_path) : item.backdrop_path} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover"/>
+                    <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/55 to-transparent"/>
+                    <span className="absolute inset-x-3 bottom-3">
+                      <span className="block text-[10px] font-semibold uppercase opacity-80">Episode {ep.episode_number}</span>
+                      <span className="block truncate text-sm font-semibold">{ep.name}</span>
+                      <span className="mt-1 block line-clamp-2 text-xs leading-tight opacity-80">{ep.overview}</span>
+                      {ep.runtime ? <span className="mt-1 block text-xs opacity-80">{ep.runtime}m</span> : null}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {episodes.length > 0 && <>
+                <button type="button" aria-label="Previous episodes" onClick={() => episodeRail.current?.scrollBy({left: -(episodeRail.current?.clientWidth || 0),behavior:"smooth"})} className="absolute -left-8 top-1/2 hidden -translate-y-1/2 text-zinc-500 lg:block"><ChevronLeft size={28}/></button>
+                <button type="button" aria-label="Next episodes" onClick={() => episodeRail.current?.scrollBy({left: episodeRail.current?.clientWidth || 0,behavior:"smooth"})} className="absolute -right-8 top-1/2 hidden -translate-y-1/2 text-zinc-500 lg:block"><ChevronRight size={28}/></button>
+              </>}
+              {episodes.length === 0 && <p className="text-sm text-zinc-500">Episode information is unavailable.</p>}
+            </div>
+          </section>
+        )}
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid gap-7 border-t border-[#e5e5ea] pt-8 lg:grid-cols-[190px_minmax(0,1fr)_240px] lg:gap-8">
           <div className="mx-auto w-[170px] shrink-0 overflow-hidden rounded-lg border border-[#e5e5ea] bg-white shadow-sm sm:w-[190px] lg:mx-0">
