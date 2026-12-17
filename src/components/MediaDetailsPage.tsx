@@ -69,7 +69,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(null);
-  const [profile, setProfile] = useState<{biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
+  const [profile, setProfile] = useState<{social?:Partial<Record<"facebook"|"twitter"|"instagram"|"tiktok",string|null>>;biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
   const [awards, setAwards] = useState<{id:number;wins:number;nominations:number} | null>(null);
   const [awardsError, setAwardsError] = useState(false);
   useEffect(() => {
@@ -98,7 +98,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     const controller = new AbortController();
     setProfile(null); setPersonError(false); setExpanded(false);
     window.scrollTo(0,0);
-    fetch(API_BASE_URL + "/api/person?id=" + person.id + "&v=3", {signal:controller.signal, cache:"no-cache"})
+    fetch(API_BASE_URL + "/api/person?id=" + person.id + "&v=4", {signal:controller.signal, cache:"no-cache"})
       .then(r => {if (!r.ok) throw Error("Unavailable"); return r.json();})
       .then(data => {if (!controller.signal.aborted) setProfile(data);})
       .catch(() => {if (!controller.signal.aborted) setPersonError(true);});
@@ -141,7 +141,21 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-25 blur-[80px]" style={{backgroundImage: person.profile_path ? `url("${person.profile_path}")` : undefined}}/>
         <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
         <div className="mx-auto flex max-w-[850px] flex-col items-center gap-8 sm:flex-row">
+          <div className="relative shrink-0">
           <div className="flex h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-300 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_42%]"/> : person.name[0]}</div>
+          <div className="absolute left-0 right-0 top-full mt-4 flex items-center justify-center gap-4">
+            {([
+              ["facebook","Facebook","https://www.facebook.com/","M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-1 .4-1 1-1Z"],
+              ["twitter","Twitter","https://twitter.com/","M23 4.5a9 9 0 0 1-2.6.7A4.5 4.5 0 0 0 22.4 3a9 9 0 0 1-2.9 1.1A4.5 4.5 0 0 0 12 8.2 12.8 12.8 0 0 1 2.7 3.5a4.5 4.5 0 0 0 1.4 6 4.5 4.5 0 0 1-2-.6 4.5 4.5 0 0 0 3.6 4.5 4.5 4.5 0 0 1-2 .1 4.5 4.5 0 0 0 4.2 3.1A9 9 0 0 1 1 18.5 12.7 12.7 0 0 0 20.6 7.8V7A9 9 0 0 0 23 4.5Z"],
+              ["instagram","Instagram","https://www.instagram.com/","M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"],
+              ["tiktok","TikTok","https://www.tiktok.com/@","M14 2h4c0 3 2 5 5 5v4c-2 0-4-.6-5-1.6V17a7 7 0 1 1-7-7v4a3 3 0 1 0 3 3Z"]
+            ] as const).map(([key,label,base,path])=>{
+              const handle=profile?.social?.[key]?.trim().replace(/^@/,"");
+              if(!handle || !/^[a-zA-Z0-9_.-]+$/.test(handle)) return null;
+              return <a key={key} href={base+encodeURIComponent(handle)} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="text-[#1d1d1f] transition-opacity hover:opacity-60"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={path}/></svg></a>;
+            })}
+          </div>
+          </div>
           <div><h1 className="text-3xl font-bold">{person.name}</h1>
             <p className={expanded ? "mt-2 text-sm leading-relaxed whitespace-pre-line" : "mt-2 line-clamp-4 text-sm leading-relaxed"}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
             {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold text-blue-600">{expanded ? "LESS" : "MORE"}</button>}
