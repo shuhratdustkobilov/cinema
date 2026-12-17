@@ -26,7 +26,7 @@ export function useSEO({
   useEffect(() => {
     // 1. Meta Title
     const fullTitle = title ? (title === "SHUHART" || title === "TV" ? "ArtBox" : `${title} — ArtBox`) : DEFAULT_TITLE;
-    document.title = fullTitle;
+    document.title = "Entertainment";
 
     // 2. Meta Description
     const desc = description || DEFAULT_DESC;
