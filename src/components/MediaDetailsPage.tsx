@@ -129,7 +129,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-25 blur-[80px]" style={{backgroundImage: person.profile_path ? `url("${person.profile_path}")` : undefined}}/>
         <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
         <div className="mx-auto flex max-w-[850px] flex-col items-center gap-8 sm:flex-row">
-          <div className="flex h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-300 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-top"/> : person.name[0]}</div>
+          <div className="flex h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-300 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_42%]"/> : person.name[0]}</div>
           <div><h1 className="text-3xl font-bold">{person.name}</h1>
             <p className={expanded ? "mt-2 text-sm leading-relaxed whitespace-pre-line" : "mt-2 line-clamp-4 text-sm leading-relaxed"}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
             {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold text-blue-600">{expanded ? "LESS" : "MORE"}</button>}
@@ -480,7 +480,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <div ref={castRail} className="flex gap-5 overflow-x-auto pb-4 scrollbar-none">
                 {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
                   <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[112px] shrink-0 text-center sm:w-[132px]">
-                    <div className="flex aspect-square items-center justify-center overflow-hidden rounded-full bg-zinc-200 text-3xl text-zinc-500">{p.profile_path ? <img src={p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-top"/> : p.name[0]}</div>
+                    <div className="flex aspect-square items-center justify-center overflow-hidden rounded-full bg-zinc-200 text-3xl text-zinc-500">{p.profile_path ? <img src={p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
                     <span className="mt-2 block text-xs font-medium">{p.name}</span><span className="block text-xs text-zinc-500">{p.role}</span>
                   </button>
                 ))}
