@@ -832,20 +832,6 @@ export function App() {
                 
                 </>
                 )}
-                {!customShelfKeys.has("topTv") && (
-                <MediaRow
-                  title="Top 10 TV Shows"
-                  autoScroll
-                  showRank={true}
-                  items={topTvList}
-                  onPlay={handlePlayMedia}
-                  onSelectItem={handleOpenDetails}
-                  watchlistIds={watchlistIds}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  onSeeAll={() => handleSelectCategory("tv")}
-                />
-
-                )}
                 <MediaRow
                   title="Popular Movies"
                   variant="poster"
@@ -860,6 +846,20 @@ export function App() {
                 />
 
                 <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />
+                {!customShelfKeys.has("topTv") && (
+                <MediaRow
+                  title="Top 10 TV Shows"
+                  autoScroll
+                  showRank={true}
+                  items={topTvList}
+                  onPlay={handlePlayMedia}
+                  onSelectItem={handleOpenDetails}
+                  watchlistIds={watchlistIds}
+                  onToggleWatchlist={handleToggleWatchlist}
+                  onSeeAll={() => handleSelectCategory("tv")}
+                />
+
+                )}
               </div>
             )}
 
