@@ -86,7 +86,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     const controller = new AbortController();
     setProfile(null); setPersonError(false); setExpanded(false);
     window.scrollTo(0,0);
-    fetch(API_BASE_URL + "/api/person?id=" + person.id, {signal:controller.signal})
+    fetch(API_BASE_URL + "/api/person?id=" + person.id + "&v=3", {signal:controller.signal, cache:"no-cache"})
       .then(r => {if (!r.ok) throw Error("Unavailable"); return r.json();})
       .then(data => {if (!controller.signal.aborted) setProfile(data);})
       .catch(() => {if (!controller.signal.aborted) setPersonError(true);});
