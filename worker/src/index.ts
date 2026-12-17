@@ -1954,7 +1954,7 @@ export default {
         const p = await response.json() as any;
         const credits = [...(p.combined_credits?.cast || []), ...(p.combined_credits?.crew || [])];
         const unique = [...new Map(credits.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0));
-        return addCorsHeaders(Response.json({name:p.name, biography:p.biography, profile_path:p.profile_path ? "https://image.tmdb.org/t/p/w500"+p.profile_path : null, results:mapTmdbResults(unique,"all")}), {"Cache-Control":"public, max-age=3600"});
+        return addCorsHeaders(Response.json({name:p.name, biography:p.biography, birthday:p.birthday, deathday:p.deathday, place_of_birth:p.place_of_birth, known_for_department:p.known_for_department, profile_path:p.profile_path ? "https://image.tmdb.org/t/p/w500"+p.profile_path : null, results:mapTmdbResults(unique,"all")}), {"Cache-Control":"public, max-age=3600"});
       } catch { return addCorsHeaders(Response.json({error:"Person information unavailable"}, {status:502}), {"Cache-Control":"no-store"}); }
     }
 
