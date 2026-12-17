@@ -88,7 +88,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <section className="relative isolate mx-auto flex h-[min(66vw,760px)] min-h-[430px] max-h-[760px] w-[90%] max-w-[1760px] items-end overflow-hidden rounded-xl bg-[#111820] sm:min-h-[520px]">
+      <section className="relative isolate mx-auto flex h-[min(66vw,760px)] min-h-[430px] max-h-[760px] w-full items-end overflow-hidden bg-[#111820] sm:min-h-[520px]">
         <div className="absolute inset-0 -z-30 bg-[#111820]">
           {item.backdrop_path && (
             <img
