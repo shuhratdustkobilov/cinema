@@ -66,6 +66,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   isWatchlisted,
   onToggleWatchlist,
 }) => {
+  const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
+  useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(null);
   const [profile, setProfile] = useState<{biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
   const [personError, setPersonError] = useState(false);
@@ -142,16 +144,24 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </section>}
         {(profile?.groups || (["movie","tv"] as const).map(type => ({title:type==="movie"?"Movies":"Shows",items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===type)}))).filter(g=>g.items.length).map(group => (
           <section key={group.title}>
-            <h2 className="mb-4 text-lg font-semibold">{group.title}</h2>
+            <h2 className="mb-4 text-lg font-semibold"><button type="button" onClick={() => setPortfolioGroup(group)} className="inline-flex items-center gap-1">{group.title}<ChevronRight size={18} className="text-zinc-400"/></button></h2>
             <div className="relative group/rail">
             <div className="flex gap-4 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden" style={{scrollbarWidth:"none"}}>
               {group.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={async () => setCredit(await getMediaDetails(x.id,x.type,x.media_type) || x)} className="w-[calc((100%-32px)/3)] shrink-0 overflow-hidden rounded-xl text-left sm:w-[calc((100%-64px)/5)] lg:w-[calc((100%-112px)/8)]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
             </div>
-            {group.items.length > 3 && ([-1,1] as const).map(direction => <button key={direction} type="button" aria-label={direction===1?"Next titles":"Previous titles"} onClick={e=>{const rail=e.currentTarget.parentElement?.firstElementChild; if(rail) rail.scrollBy({left:direction*rail.clientWidth,behavior:"smooth"});}} className={`absolute top-1/2 -translate-y-1/2 rounded-md bg-zinc-100 px-1 py-4 text-2xl text-zinc-500 hover:bg-zinc-200 ${direction===1?"-right-5":"-left-5"}`}>{direction===1?"›":"‹"}</button>)}
             </div>
           </section>
         ))}
       </div>
+      {portfolioGroup && <div role="dialog" aria-modal="true" aria-label={portfolioGroup.title} className="fixed inset-0 z-[9999] overflow-y-auto bg-[#141619]/95 text-white backdrop-blur-2xl">
+        <div className="mx-auto max-w-[1200px] px-6 py-8">
+          <button type="button" aria-label="Close portfolio" onClick={() => setPortfolioGroup(null)} className="mb-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl">×</button>
+          <h2 className="mb-6 text-2xl font-semibold">{portfolioGroup.title}</h2>
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+            {portfolioGroup.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={async () => {setPortfolioGroup(null); setCredit(await getMediaDetails(x.id,x.type,x.media_type) || x);}} className="overflow-hidden rounded-xl text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+          </div>
+        </div>
+      </div>}
     </div>
   );
   return (
