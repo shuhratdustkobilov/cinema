@@ -67,7 +67,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   onToggleWatchlist,
 }) => {
   const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(null);
-  const [profile, setProfile] = useState<{biography?:string;profile_path?:string;results:MediaItem[]} | null>(null);
+  const [profile, setProfile] = useState<{biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[]} | null>(null);
   const [personError, setPersonError] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [credit, setCredit] = useState<MediaItem | null>(null);
@@ -128,6 +128,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
       </section>
       <div className="mx-auto max-w-[1600px] space-y-10 px-6 py-10">
+        {profile && <section className="max-w-[850px]">
+          <h2 className="mb-4 text-lg font-semibold">Personal Information</h2>
+          <dl className="grid grid-cols-[minmax(110px,160px)_1fr] gap-x-5 gap-y-2 text-sm">
+            {[
+              ["Career", profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department],
+              ["Date of Birth", displayDate(profile.birthday)],
+              ["Place of Birth", profile.place_of_birth],
+              ["Date of Death", displayDate(profile.deathday)],
+              ["Age", (() => { if (!profile.birthday) return null; const b = new Date(profile.birthday+"T00:00:00"); const d = profile.deathday ? new Date(profile.deathday+"T00:00:00") : new Date(); const age = d.getFullYear()-b.getFullYear()-(d.getMonth()<b.getMonth() || (d.getMonth()===b.getMonth() && d.getDate()<b.getDate()) ? 1 : 0); return Number.isFinite(age) && age>=0 ? String(age) : null; })()],
+            ].filter(([,value]) => Boolean(value)).map(([label,value]) => <div key={label} className="contents"><dt className="font-semibold">{label}</dt><dd className="text-zinc-600">{value}</dd></div>)}
+          </dl>
+        </section>}
         {(["movie","tv"] as const).map(type => {
           const titles = (profile?.results || []).filter(x => (x.media_type || x.type) === type);
           return titles.length > 0 && <section key={type}><h2 className="mb-4 text-lg font-semibold">{type === "movie" ? "Movies" : "TV Shows"}</h2><div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">{titles.map(x => <button key={x.id} type="button" onClick={async () => setCredit(await getMediaDetails(x.id,x.type,x.media_type) || x)} className="overflow-hidden rounded-xl text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}</div></section>;
@@ -283,7 +295,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         )}
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid gap-7 border-t border-[#e5e5ea] pt-8 lg:grid-cols-[190px_minmax(0,1fr)_240px] lg:gap-8">
-          <div className="mx-auto w-[170px] shrink-0 overflow-hidden rounded-lg border border-[#e5e5ea] bg-white shadow-sm sm:w-[190px] lg:mx-0">
+          <div className="mx-auto w-[170px] self-start shrink-0 overflow-hidden rounded-lg border border-[#e5e5ea] bg-white shadow-sm sm:w-[190px] lg:mx-0">
             <img
               src={item.poster_path}
               alt={`${item.title} poster`}
