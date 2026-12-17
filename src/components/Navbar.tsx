@@ -248,8 +248,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               {account ? (
               <button type="button" aria-label="Profile" aria-expanded={profileOpen} aria-controls="profile-menu" title="Profile"
                 onClick={() => setProfileOpen(open => !open)}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-[#808080] text-[11px] font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="white" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2a9 9 0 0 1 18 0v2z"/></svg>
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-[#7e91b2] text-[11px] font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                <svg viewBox="0 0 64 64" className="h-full w-full" fill="white" aria-hidden="true"><circle cx="32" cy="23.5" r="9.5"/><path d="M16 46.5Q12 46.5 14 42Q18 34 32 34Q46 34 50 42Q52 46.5 48 46.5Z"/></svg>
               </button>
               ) : (
                 <button type="button" onClick={openSignIn} className="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[6px] bg-[#007aff] px-3 text-[13px] font-semibold text-white transition hover:bg-[#1685ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
