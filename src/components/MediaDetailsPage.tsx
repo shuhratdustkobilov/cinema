@@ -70,6 +70,28 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(null);
   const [profile, setProfile] = useState<{biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
+  const [awards, setAwards] = useState<{id:number; rows:{kind:string;label:string;year:string;work:string}[]} | null>(null);
+  const [awardsError, setAwardsError] = useState(false);
+  const [awardsOpen, setAwardsOpen] = useState(false);
+  useEffect(() => {
+    setAwards(null); setAwardsError(false); setAwardsOpen(false);
+    if (!person || !Number.isSafeInteger(person.id)) return;
+    const controller = new AbortController();
+    const id = person.id;
+    const query = `SELECT DISTINCT ?kind ?award ?awardLabel ?date ?workLabel WHERE {
+      ?person wdt:P4985 "${id}" .
+      { ?person p:P166 ?statement . ?statement ps:P166 ?award . BIND("Win" AS ?kind) }
+      UNION { ?person p:P1411 ?statement . ?statement ps:P1411 ?award . BIND("Nomination" AS ?kind) }
+      OPTIONAL { ?statement pq:P585 ?date . }
+      OPTIONAL { ?statement pq:P1686 ?work . }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+    } ORDER BY DESC(?date)`;
+    fetch("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(query), {signal:controller.signal, headers:{Accept:"application/sparql-results+json"}})
+      .then(r => { if (!r.ok) throw Error("Awards unavailable"); return r.json(); })
+      .then(data => { if (!controller.signal.aborted) setAwards({id, rows:data.results.bindings.map((b:Record<string,{value:string}>) => ({kind:b.kind.value,label:b.awardLabel?.value || b.award.value,year:b.date?.value.slice(0,4)||"",work:b.workLabel?.value||""}))}); })
+      .catch(() => { if (!controller.signal.aborted) setAwardsError(true); });
+    return () => controller.abort();
+  }, [person]);
   const [personError, setPersonError] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [credit, setCredit] = useState<MediaItem | null>(null);
@@ -149,12 +171,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             ].filter(([,value]) => Boolean(value)).map(([label,value]) => <div key={label} className="contents"><dt className="font-semibold">{label}</dt><dd className="text-zinc-600">{value}</dd></div>)}
           </dl>
           </div>
-          <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex min-h-[72px] max-w-[920px] flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#092a3b] to-[#07556b] px-6 py-4 text-white transition hover:brightness-110" aria-label={`View awards for ${person.name} on TMDB`}>
-            <span aria-hidden="true" className="font-serif text-3xl tracking-tight">✦AWARDS</span>
-            <span className="text-sm font-medium">Wins &amp; Nominations</span>
-            <span className="text-2xl" aria-hidden="true">⟶</span>
-            <span aria-hidden="true" className="pointer-events-none absolute right-8 top-0 text-5xl text-white/80">✦</span>
-          </a>
+          <div>
+          <button type="button" onClick={() => setAwardsOpen(v=>!v)} aria-expanded={awardsOpen} className="relative flex w-full min-h-[72px] max-w-[920px] flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#092a3b] to-[#07556b] px-6 py-4 pr-16 text-white transition hover:brightness-110">
+            <span className="font-serif text-3xl tracking-tight">✦AWARDS</span>
+            <span className="text-sm font-medium">{awards?.id === person.id ? (awards.rows.length ? awards.rows.filter(a=>a.kind==="Win").length+" recorded wins · "+awards.rows.filter(a=>a.kind==="Nomination").length+" recorded nominations" : "No awards data available") : awardsError ? "Awards unavailable" : "Loading awards…"}</span>
+            <span aria-hidden="true" className="text-2xl">⟶</span>
+            <span aria-hidden="true" className="absolute right-6 top-1 text-4xl text-white/80">✦</span>
+          </button>
+          {awardsOpen && <div className="mt-4 max-h-[420px] overflow-y-auto rounded-xl border border-zinc-200 p-5">
+            <div className="mb-3 flex items-center justify-between"><h3 className="font-semibold">Awards &amp; Nominations</h3><button type="button" onClick={()=>setAwardsOpen(false)} aria-label="Close awards">✕</button></div>
+            {awards?.id === person.id && awards.rows.length > 0 ? awards.rows.map((a,i)=><div key={i} className="border-b border-zinc-100 py-2 text-sm"><span className="font-semibold">{a.label}</span><p className="text-zinc-500">{[a.kind,a.year,a.work].filter(Boolean).join(" · ")}</p></div>) : <p className="text-sm text-zinc-500">{awardsError ? "Unable to load awards." : awards ? "No recorded awards found." : "Loading…"}</p>}
+            <p className="mt-3 text-xs text-zinc-500">Source: Wikidata. Counts may be incomplete and are not TMDB totals.</p>
+          </div>}
+          </div>
         </section>}
         {(profile?.groups || (["movie","tv"] as const).map(type => ({title:type==="movie"?"Movies":"Shows",items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===type)}))).filter(g=>g.items.length).map(group => (
           <section key={group.title}>
