@@ -143,8 +143,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         {(profile?.groups || (["movie","tv"] as const).map(type => ({title:type==="movie"?"Movies":"Shows",items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===type)}))).filter(g=>g.items.length).map(group => (
           <section key={group.title}>
             <h2 className="mb-4 text-lg font-semibold">{group.title}</h2>
-            <div className="flex gap-4 overflow-x-auto pb-2">
+            <div className="relative group/rail">
+            <div className="flex gap-4 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden" style={{scrollbarWidth:"none"}}>
               {group.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={async () => setCredit(await getMediaDetails(x.id,x.type,x.media_type) || x)} className="w-[calc((100%-32px)/3)] shrink-0 overflow-hidden rounded-xl text-left sm:w-[calc((100%-64px)/5)] lg:w-[calc((100%-112px)/8)]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+            </div>
+            {group.items.length > 3 && ([-1,1] as const).map(direction => <button key={direction} type="button" aria-label={direction===1?"Next titles":"Previous titles"} onClick={e=>{const rail=e.currentTarget.parentElement?.firstElementChild; if(rail) rail.scrollBy({left:direction*rail.clientWidth,behavior:"smooth"});}} className={`absolute top-1/2 -translate-y-1/2 rounded-md bg-zinc-100 px-1 py-4 text-2xl text-zinc-500 hover:bg-zinc-200 ${direction===1?"-right-5":"-left-5"}`}>{direction===1?"›":"‹"}</button>)}
             </div>
           </section>
         ))}
