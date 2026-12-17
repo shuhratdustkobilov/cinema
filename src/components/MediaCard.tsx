@@ -78,7 +78,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const [readyImage, setReadyImage] = useState("");
   const primaryImageRef = useRef<HTMLImageElement>(null);
   const posterSrc = selectedArtwork.poster || item.poster_path;
-  const backdropSrc = mubiCatalog ? item.backdrop_path || selectedArtwork.artwork : selectedArtwork.artwork || item.backdrop_path;
+  const customBackdrop = variant === "landscape" && Number(item.id) === 1398 && (item.type === "tv" || item.media_type === "tv") ? "https://image.tmdb.org/t/p/original/3ltpFyIfAtGjRMRJdECFoQQCfzx.jpg" : undefined;
+  const backdropSrc = customBackdrop || (mubiCatalog ? item.backdrop_path || selectedArtwork.artwork : selectedArtwork.artwork || item.backdrop_path);
   useEffect(() => {
     const image = primaryImageRef.current;
     if (image?.complete && image.naturalWidth) setReadyImage(image.currentSrc || image.src);
@@ -120,7 +121,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     return () => { active = false; observer.disconnect(); };
   }, [item.id, item.type, item.media_type, variant, item.poster_path, item.backdrop_path]);
   
-  const previewSource = item.backdrop_path || backdropSrc || posterSrc;
+  const previewSource = customBackdrop || item.backdrop_path || backdropSrc || posterSrc;
   const previewSrc = previewSource?.replace(/(https:\/\/image\.tmdb\.org\/t\/p\/)[^/]+\//, "$1w780/");
   useEffect(() => {
     const el = anchorRef.current;
