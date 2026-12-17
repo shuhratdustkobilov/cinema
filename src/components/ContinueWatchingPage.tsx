@@ -60,6 +60,16 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
             Pick up where you left off.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {history.length > 0 && (
+            <button type="button" onClick={() => {
+              if (!window.confirm("Clear all Continue Watching history?")) return;
+              for (const entry of getWatchHistory()) clearWatchHistoryItem(entry.item.id, entry.season, entry.episode);
+              setHistory(getWatchHistory());
+            }} className="inline-flex items-center gap-2 rounded-lg border border-[#e5e5ea] px-3.5 py-2 text-sm font-semibold text-[#9ca3af] transition hover:bg-rose-500/10 hover:text-rose-400">
+              <Trash2 className="h-4 w-4" /> Clear All
+            </button>
+          )}
         <button
           type="button"
           onClick={onBack}
@@ -68,6 +78,7 @@ export const ContinueWatchingPage: React.FC<ContinueWatchingPageProps> = ({
           <ArrowLeft className="h-4 w-4" />
           Browse titles
         </button>
+        </div>
       </div>
 
       {history.length === 0 ? (
