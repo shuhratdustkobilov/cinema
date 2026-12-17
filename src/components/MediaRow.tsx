@@ -35,16 +35,17 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   heroRail = false,
 }) => {
   const isTopMovies = title.trim().toLowerCase() === "top 10 movies";
-  const mubiPoster = !isTopMovies && variant !== "landscape";
+  const isTopTv = title === "Top 10 TV Shows";
+  const mubiPoster = !isTopMovies && !isTopTv && variant !== "landscape";
   const ranked = showRank || isTopMovies;
-  const cardVariant = isTopMovies ? "landscape" : variant;
+  const cardVariant = isTopMovies || isTopTv ? "landscape" : variant;
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
   const [loopEnabled, setLoopEnabled] = useState(false);
   useEffect(() => {
     const el = rowRef.current;
-    if (!el || (!isTopMovies && (!autoScroll || variant === "landscape"))) { setLoopEnabled(false); return; }
+    if (!el || (!isTopMovies && (!autoScroll || (variant === "landscape" && !isTopTv)))) { setLoopEnabled(false); return; }
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const measure = () => {
       const last = trackRef.current?.children[items.length - 1] as HTMLElement | undefined;
@@ -57,7 +58,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
     measure();
     motion.addEventListener("change", measure);
     return () => { observer.disconnect(); motion.removeEventListener("change", measure); };
-  }, [autoScroll, items, variant, isTopMovies]);
+  }, [autoScroll, items, variant, isTopMovies, isTopTv]);
   useEffect(() => {
     const el = rowRef.current;
     const track = trackRef.current;
@@ -177,7 +178,6 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       <style>{`
         [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 160ms cubic-bezier(.2,.75,.25,1); }
         [data-catalog-rail] .poster-expand-slot:has([data-expanded-poster="true"]) { width: calc(var(--poster-width) * var(--poster-expand-ratio)); }
-        [data-square-tv] .poster-expand-slot a img { object-fit: fill !important; }
         [data-catalog-rail] .poster-expand-slot a { height: calc(var(--poster-width) * var(--poster-height-ratio)); }
         @media (prefers-reduced-motion: reduce) { [data-catalog-rail] .poster-expand-slot { transition: none; } }
       `}</style>
@@ -233,17 +233,16 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         <div
           ref={rowRef}
           data-catalog-rail
-          data-square-tv={title === "Top 10 TV Shows" ? "" : undefined}
           style={autoScroll || isTopMovies || mubiPoster ? { containerType: "inline-size" } : undefined}
           className={`pb-1 pt-1 scrollbar-none ${loopEnabled ? "overflow-hidden" : "overflow-x-auto snap-x snap-mandatory"}`}
         >
-        <div ref={trackRef} className={`relative flex w-max items-stretch ${heroRail ? "gap-4" : isTopMovies ? "gap-4" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={isTopMovies ? { paddingInline: heroRail ? "0" : loopEnabled ? "0" : "10vw", willChange: loopEnabled ? "transform" : undefined } : loopEnabled ? { willChange: "transform" } : undefined}>
+        <div ref={trackRef} className={`relative flex w-max items-stretch ${isTopTv ? "gap-3" : heroRail ? "gap-4" : isTopMovies ? "gap-4" : mubiPoster ? "gap-[10px]" : ranked ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`} style={isTopMovies ? { paddingInline: heroRail ? "0" : loopEnabled ? "0" : "10vw", willChange: loopEnabled ? "transform" : undefined } : loopEnabled ? { willChange: "transform" } : undefined}>
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
             className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" ? "poster-expand-slot" : ""} ${
               cardVariant === "landscape"
-                ? (heroRail ? "w-[max(160px,calc((100cqw_-_64px)/5))]" : isTopMovies ? "w-[max(300px,calc((100cqw_-_48px)/3))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
+                ? (isTopTv ? "w-[max(200px,calc((100cqw_-_36px)/4))]" : heroRail ? "w-[max(160px,calc((100cqw_-_64px)/5))]" : isTopMovies ? "w-[max(300px,calc((100cqw_-_48px)/3))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
                 : ""
             }`}
             style={
