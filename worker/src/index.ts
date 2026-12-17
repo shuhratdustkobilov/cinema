@@ -2050,9 +2050,8 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         }));
       const crew = (Array.isArray(r.credits?.crew) ? r.credits.crew : [])
         .filter((person: any) =>
-          ["Director", "Writer", "Screenplay", "Story", "Creator"].includes(person.job),
+          ["Director", "Writer", "Screenplay", "Story", "Creator", "Original Music Composer", "Composer", "Music"].includes(person.job),
         )
-        .slice(0, 12)
         .map((person: any) => ({
           id: Number(person.id),
           name: String(person.name || ""),
