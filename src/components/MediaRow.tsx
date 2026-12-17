@@ -38,7 +38,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   const isTopTv = title === "Top 10 TV Shows";
   const mubiPoster = !isTopMovies && !isTopTv && variant !== "landscape";
   const ranked = showRank || isTopMovies;
-  const cardVariant = isTopMovies && !heroRail ? "poster" : isTopMovies || isTopTv ? "landscape" : variant;
+  const cardVariant = isTopMovies || isTopTv ? "landscape" : variant;
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
@@ -240,8 +240,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         {(loopEnabled ? [...items, ...items] : items).map((item, index) => (
           <div
             key={`${item.type}-${item.id}-${index}`}
-            className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" && !isTopMovies ? "poster-expand-slot" : ""} ${
-              isTopMovies || cardVariant === "landscape"
+            className={`relative shrink-0 snap-start hover:z-30 focus-within:z-30 ${cardVariant !== "landscape" ? "poster-expand-slot" : ""} ${
+              cardVariant === "landscape"
                 ? (isTopTv ? "w-[max(200px,calc((100cqw_-_36px)/4))]" : heroRail ? "w-[max(160px,calc((100cqw_-_64px)/5))]" : isTopMovies ? "w-[max(300px,calc((100cqw_-_48px)/3))]" : "w-[240px] sm:w-[260px] md:w-[280px] lg:w-[300px] 2xl:w-[320px]")
                 : ""
             }`}
@@ -252,7 +252,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             }
           >
             <div style={isTopMovies ? undefined : {display:"contents"}} className={heroRail ? "block" : isTopMovies ? "flex items-center gap-3 px-2" : undefined}>
-            <div style={isTopMovies ? undefined : {display:"contents"}} className={heroRail ? "w-full overflow-hidden rounded-xl" : isTopMovies ? "w-[34%] shrink-0 overflow-hidden rounded-lg" : undefined}>
+            <div style={isTopMovies ? undefined : {display:"contents"}} className={heroRail ? "w-full overflow-hidden rounded-xl" : isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
             <MediaCard
               item={item}
               onPlay={onPlay}
