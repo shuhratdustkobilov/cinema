@@ -78,7 +78,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const [readyImage, setReadyImage] = useState("");
   const primaryImageRef = useRef<HTMLImageElement>(null);
   const posterSrc = selectedArtwork.poster || item.poster_path;
-  const customBackdrop = variant === "landscape" && Number(item.id) === 1398 && (item.type === "tv" || item.media_type === "tv") ? "https://image.tmdb.org/t/p/original/3ltpFyIfAtGjRMRJdECFoQQCfzx.jpg" : undefined;
+  const customBackdrop = variant === "landscape" && (item.type === "tv" || item.media_type === "tv") ? ({1398: "https://image.tmdb.org/t/p/original/3ltpFyIfAtGjRMRJdECFoQQCfzx.jpg", 1405: "https://image.tmdb.org/t/p/original/wHfvEWFmOKdAA9T11VaFxW8DH9t.jpg"} as Record<number, string>)[Number(item.id)] : undefined;
   const backdropSrc = customBackdrop || (mubiCatalog ? item.backdrop_path || selectedArtwork.artwork : selectedArtwork.artwork || item.backdrop_path);
   useEffect(() => {
     const image = primaryImageRef.current;
