@@ -76,20 +76,15 @@ body {
   flex-direction: column;
 }
 
-/* Sleek minimal scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* Hide native scrollbar indicators globally without disabling scrolling. */
+*, *::before, *::after {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none;
 }
-::-webkit-scrollbar-track {
-  background: var(--color-bg);
-}
-::-webkit-scrollbar-thumb {
-  background: #D2D2D7;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #007AFF;
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 /* Hide scrollbar for horizontal shelves */
