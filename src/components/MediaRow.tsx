@@ -177,7 +177,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       <style>{`
         [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 160ms cubic-bezier(.2,.75,.25,1); }
         [data-catalog-rail] .poster-expand-slot:has([data-expanded-poster="true"]) { width: calc(var(--poster-width) * var(--poster-expand-ratio)); }
-        [data-square-tv] .poster-expand-slot a img { object-fit: contain !important; }
+        [data-square-tv] .poster-expand-slot a img { object-fit: fill !important; }
         [data-catalog-rail] .poster-expand-slot a { height: calc(var(--poster-width) * var(--poster-height-ratio)); }
         @media (prefers-reduced-motion: reduce) { [data-catalog-rail] .poster-expand-slot { transition: none; } }
       `}</style>
