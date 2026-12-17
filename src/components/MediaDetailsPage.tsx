@@ -153,7 +153,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </section>
         ))}
       </div>
-      {portfolioGroup && <div role="dialog" aria-modal="true" aria-label={portfolioGroup.title} className="fixed inset-0 z-[9999] overflow-y-auto bg-[#141619]/95 text-white backdrop-blur-2xl">
+      {portfolioGroup && <div role="dialog" aria-modal="true" aria-label={portfolioGroup.title} className="fixed inset-0 z-[9999] overflow-y-auto bg-[#141619]/95 text-white backdrop-blur-2xl [&::-webkit-scrollbar]:hidden" style={{scrollbarWidth:"none"}}>
         <div className="mx-auto max-w-[1200px] px-6 py-8">
           <button type="button" aria-label="Close portfolio" onClick={() => setPortfolioGroup(null)} className="mb-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl">×</button>
           <h2 className="mb-6 text-2xl font-semibold">{portfolioGroup.title}</h2>
