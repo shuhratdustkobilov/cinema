@@ -1955,16 +1955,21 @@ export default {
         const cast: any[] = p.combined_credits?.cast || [];
         const crew: any[] = p.combined_credits?.crew || [];
         const group = (items: any[]) => mapTmdbResults([...new Map(items.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0)), "all");
+        const family = (x: any) => (x.genre_ids || []).some((id: number) => id === 10751 || id === 10762 || id === 16);
+        const voice = (x: any) => /\bvoice\b|dubbing/i.test(x.character || "");
         const groups = [
-          {title:"Actor",items:group(cast)},
-          {title:"Director",items:group(crew.filter(x=>x.job==="Director"))},
-          {title:"Producer",items:group(crew.filter(x=>/producer/i.test(x.job||"")))},
+          {title:"Movies",items:group(cast.filter(x=>x.media_type==="movie"))},
+          {title:"Shows",items:group(cast.filter(x=>x.media_type==="tv"))},
+          {title:"Director",items:group(crew.filter(x=>x.job==="Director" || x.job==="Co-Director"))},
           {title:"Writer",items:group(crew.filter(x=>x.department==="Writing"||x.job==="Creator"))},
+          {title:"Producer",items:group(crew.filter(x=>/producer/i.test(x.job||"")))},
+          {title:"Voice Acting",items:group(cast.filter(voice))},
+          {title:"Kids & Family",items:group(cast.filter(family))},
           {title:"Composer",items:group(crew.filter(x=>["Original Music Composer","Composer","Music"].includes(x.job)))}
         ].filter(g=>g.items.length);
         const credits = [...cast, ...crew];
         const unique = [...new Map(credits.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0));
-        return addCorsHeaders(Response.json({name:p.name, biography:p.biography, birthday:p.birthday, deathday:p.deathday, place_of_birth:p.place_of_birth, known_for_department:p.known_for_department, profile_path:p.profile_path ? "https://image.tmdb.org/t/p/w500"+p.profile_path : null, groups, results:mapTmdbResults(unique,"all")}), {"Cache-Control":"public, max-age=3600"});
+        return addCorsHeaders(Response.json({name:p.name, biography:p.biography, birthday:p.birthday, deathday:p.deathday, place_of_birth:p.place_of_birth, known_for_department:p.known_for_department, profile_path:p.profile_path ? "https://image.tmdb.org/t/p/w500"+p.profile_path : null, groups, results:mapTmdbResults(unique,"all")}), {"Cache-Control":"public, max-age=300"});
       } catch { return addCorsHeaders(Response.json({error:"Person information unavailable"}, {status:502}), {"Cache-Control":"no-store"}); }
     }
 
