@@ -835,6 +835,7 @@ export function App() {
                 {!customShelfKeys.has("topTv") && (
                 <MediaRow
                   title="Top 10 TV Shows"
+                  autoScroll
                   showRank={true}
                   items={topTvList}
                   onPlay={handlePlayMedia}
