@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from "react";
-import { ChevronRight } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ChevronRight, X } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { MediaCard } from "./MediaCard.tsx";
 
@@ -39,6 +40,15 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   const mubiPoster = !isTopMovies && !isTopTv && variant !== "landscape";
   const ranked = showRank || isTopMovies;
   const cardVariant = isTopMovies || isTopTv ? "landscape" : variant;
+  const [topTvOpen, setTopTvOpen] = useState(false);
+  useEffect(() => {
+    if (!topTvOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setTopTvOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", close); };
+  }, [topTvOpen]);
   const rowRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
@@ -181,6 +191,23 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         [data-catalog-rail] .poster-expand-slot a { height: calc(var(--poster-width) * var(--poster-height-ratio)); }
         @media (prefers-reduced-motion: reduce) { [data-catalog-rail] .poster-expand-slot { transition: none; } }
       `}</style>
+      {isTopTv && topTvOpen && createPortal(
+        <div role="dialog" aria-modal="true" aria-label="Top 10 TV Shows" className="fixed inset-0 z-[9999] overflow-y-auto bg-[#101010] text-white">
+          <div className="pointer-events-none fixed inset-0 opacity-30 blur-[90px] scale-110" style={{backgroundImage: `url("${items[0]?.backdrop_path || items[0]?.poster_path}")`, backgroundSize:"cover", backgroundPosition:"center"}} />
+          <div className="relative mx-auto max-w-[1200px] px-5 py-8 sm:px-8">
+            <button autoFocus type="button" aria-label="Close Top 10 TV Shows" onClick={() => setTopTvOpen(false)} className="mb-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"><X size={22}/></button>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-6">
+              {items.slice(0,10).map((item,index) => (
+                <button type="button" key={item.id} onClick={() => { setTopTvOpen(false); onSelectItem(item); }} className="relative aspect-[2/3] overflow-hidden rounded-xl bg-zinc-800 text-left transition-transform hover:scale-[1.025] focus-visible:outline focus-visible:outline-2">
+                  <img src={item.poster_path || item.backdrop_path} alt={item.title} className="absolute inset-0 h-full w-full object-cover" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/20"/>
+                  <span className="absolute left-1 top-0 text-5xl font-bold leading-none text-white drop-shadow-lg sm:text-6xl">{index+1}</span>
+                  <span className="absolute inset-x-3 bottom-3 text-white"><span className="block text-sm font-bold uppercase leading-tight">{item.title}</span><span className="block text-xs opacity-80">{item.genres?.[0]}</span></span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>, document.body)}
       {/* Row Header */}
       {!isTopMovies && <div className="flex items-center justify-between gap-4 mb-2">
         <div className="flex items-baseline gap-3">
@@ -196,9 +223,9 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             <h2 className={`text-[21px] sm:text-[22px] font-bold tracking-[-0.035em] text-[#e5e9ed]`}>
               {title}
             </h2>
-            {ranked && onSeeAll && (
+            {ranked && (onSeeAll || isTopTv) && (
               <button
-                onClick={onSeeAll}
+                onClick={isTopTv ? () => setTopTvOpen(true) : onSeeAll}
                 className="group/btn -ml-1 flex items-center text-[#86868b] transition-colors hover:text-[#e5e9ed]"
                 aria-label={`See all ${title}`}
               >
