@@ -287,9 +287,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <section className="relative isolate mx-auto flex items-start overflow-hidden bg-[#00060d]" style={{ backgroundColor: `rgb(${heroRgb})`, width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 36vw, 620px)", maxWidth: "100%", borderRadius: "4px" }}>
+      <div className="relative isolate mx-auto overflow-hidden rounded" style={{backgroundColor:`rgb(${heroRgb})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
+      <section className="relative flex items-start" style={{minHeight:"clamp(500px, 33vw, 580px)"}}>
         <div className="absolute inset-0 -z-40" style={{background: `linear-gradient(115deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 45%, rgba(${heroRgb},0.6) 100%)`}} />
-        <div className="absolute inset-0 -z-30 overflow-hidden lg:left-[24%]">
+        <div className="absolute inset-x-0 top-0 -z-30 h-[calc(100%+120px)] overflow-hidden lg:left-[24%]">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
@@ -302,10 +303,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           )}
         </div>
         <div className="absolute inset-0 -z-20" style={{background:`linear-gradient(90deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 30%, rgba(${heroRgb},0.94) 36%, rgba(${heroRgb},0.55) 49%, transparent 72%)`}} />
-        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgba(${heroRgb},0.92) 0%, rgba(${heroRgb},0.52) 18%, transparent 58%)`}} />
+        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgba(${heroRgb},0.35) 0%, transparent 42%)`}} />
 
 
-        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"28px",paddingTop:"28px"}}>
+        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"40px",paddingTop:"28px"}}>
           <div className="w-full max-w-[44rem] lg:w-[49%]">
             {item.logo_path ? (
               <img
@@ -374,7 +375,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
 
       {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-        <section aria-label="Cast and crew" className="relative mx-auto overflow-hidden rounded-b-lg px-5 pb-6 pt-5 text-white sm:px-8 lg:px-16" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:`linear-gradient(180deg, rgb(${heroRgb}), rgba(${heroRgb},0.96))`}}>
+        <section aria-label="Cast and crew" className="relative z-10 mx-auto overflow-hidden rounded-t-[28px] px-5 pb-6 pt-6 text-white sm:px-8 lg:px-16" style={{width:"100%",background:`linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(${heroRgb},0.86) 38%, rgb(${heroRgb}) 100%)`}}>
           <h2 className="mb-3">
             <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-xl font-semibold">Cast of {item.title}<ChevronRight size={20}/></button>
           </h2>
@@ -390,6 +391,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="absolute right-1 top-1/2 rounded-full bg-black/30 p-1 text-white"><ChevronRight size={24}/></button>
         </section>
       )}
+
+      </div>
 
       <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
         {isSeries && seasons.length > 0 && (
