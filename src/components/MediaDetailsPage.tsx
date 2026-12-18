@@ -236,19 +236,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <section className="relative isolate mx-auto flex items-end overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", height: "max(430px, calc(100svh - 64px))", maxWidth: "100%", borderRadius: "4px" }}>
-        <div className="absolute inset-0 -z-30 bg-[#111820]">
+      <section className="relative isolate mx-auto flex items-center overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 39vw, 680px)", maxWidth: "100%", borderRadius: "4px" }}>
+        <div className="absolute inset-0 -z-30 bg-[#100f1c] lg:left-[32%]">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full object-cover object-right"
               loading="eager"
               decoding="async"
             />
           )}
         </div>
-        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)"}} />
+        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, #100f1c 0%, #100f1c 30%, rgba(16,15,28,0.94) 40%, rgba(16,15,28,0.45) 60%, transparent 85%)"}} />
         <div className="absolute inset-0 -z-10 " style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
         <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-5 sm:px-10">
           <button
@@ -261,45 +261,35 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </button>
         </div>
 
-        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"54px"}}>
-          <div className="w-full max-w-[24rem]">
+        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"32px",paddingTop:"84px"}}>
+          <div className="w-full max-w-[44rem] lg:w-[49%]">
             {item.logo_path ? (
               <img
                 src={item.logo_path}
                 alt={item.title}
-                className="mb-2 max-h-28 max-w-full object-contain object-left drop-shadow-2xl"
+                className="mb-5 max-h-32 w-auto max-w-full object-contain object-left drop-shadow-2xl"
                 loading="eager"
               />
             ) : (
               <h1 className="mb-2 max-w-[350px] text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
-                <TitleLogo item={item} className="max-h-24 max-w-full" />
+                <TitleLogo item={item} className="max-h-32 max-w-full" />
               </h1>
             )}
 
-            <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/90">
-              <span>{isSeries ? "TV Series" : "Movie"}</span>
-              {item.genres.filter(g=>g!=="Anime").slice(0,3).map(g=><span key={g}>· {g}</span>)}
-              {item.certification && <span className="text-white/70">{item.certification}</span>}
+            <div className="mb-2 flex flex-wrap items-center gap-3 text-[12px] font-semibold text-white/85">
+              {item.certification && <span className="rounded-md border border-white/35 px-1.5 py-1">{item.certification}</span>}
+              {year && <span>{year}</span>}
+              {runtime && <span>{runtime}</span>}
+              <span>{item.genres.filter(g=>g!=="Anime").slice(0,3).join(", ")}</span>
             </div>
-
-            {item.tagline && (
-              <p className="mb-1 text-xs font-medium italic text-white/90">
-                “{item.tagline}”
-              </p>
-            )}
-            <p className="max-w-[24rem] line-clamp-3 text-[13px] leading-[1.35] text-zinc-200">
-              {item.overview}
-            </p>
-
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/80">
-              {year && <span>{year}</span>}{runtime && <span>· {runtime}</span>}
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] font-medium text-white/80">
               {ratings?.rating != null && <span className="inline-flex items-center gap-1 whitespace-nowrap font-normal" title="IMDb rating and votes"><span className="text-[#f5c518]">★</span>{ratings.rating.toFixed(1)} {ratings.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)})</span>}</span>}
             {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
             {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={play}
@@ -319,11 +309,20 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 {isWatchlisted ? "In Watchlist" : "Watchlist"}
               </button>
             </div>
+            <div className="mt-7">
+            {item.tagline && (
+              <p className="mb-1 text-xs font-medium italic text-white/90">
+                “{item.tagline}”
+              </p>
+            )}
+            <p className="max-w-[44rem] line-clamp-4 text-[13px] leading-[1.35] text-zinc-200">
+              {item.overview}
+            </p>
+
+            </div>
+            {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+            {starring.length > 0 && <p className="mt-1 flex flex-wrap items-baseline gap-x-1 text-[12px] text-white/65"><span>Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
           </div>
-          {(starring.length > 0 || directors.length > 0) && <div className="max-w-full text-[12px] leading-[1.4] text-white/85 lg:pb-1">
-            {starring.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 lg:flex-nowrap"><span className="text-white/65">Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
-            {directors.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 lg:flex-nowrap"><span className="text-white/65">Director</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
-          </div>}
         </div>
       </section>
 
