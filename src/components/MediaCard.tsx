@@ -417,7 +417,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           <div className={`flex flex-nowrap items-center justify-start gap-1`}>
             <button type="button" onClick={() => { close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#b68a25] px-[10px] text-[12px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#071b87] px-2 text-[12px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
             <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 hover:bg-zinc-100">{isWatchlisted ? <Check size={16}/> : <Plus size={16}/>}</button>
-            {imdbRating && <div className="ml-1 flex shrink-0 items-center gap-0.5 rounded-full bg-transparent px-1 py-1 text-black" title="IMDb rating and votes">
+            {variant === "landscape" && imdbRating && <div className="ml-1 flex shrink-0 items-center gap-0.5 rounded-full bg-transparent px-1 py-1 text-black" title="IMDb rating and votes">
               <Star size={12} fill="#f5c518" stroke="#f5c518" aria-hidden="true"/>
                 <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-normal">{imdbRating.rating.toFixed(1)} {imdbRating.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)})</span>}</span>
             </div>}
@@ -431,6 +431,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             {item.runtime ? <span>{Math.floor(item.runtime / 60)}h {item.runtime % 60}m</span> : null}
             {item.certification && <span>{item.certification}</span>}
             {item.genres?.[0] && <span>{item.genres[0]}</span>}
+            {imdbRating && <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-transparent px-1 py-1 text-black" title="IMDb rating and votes">
+              <Star size={12} fill="#f5c518" stroke="#f5c518" aria-hidden="true"/>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-normal">{imdbRating.rating.toFixed(1)} {imdbRating.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)})</span>}</span>
+            </div>}
             {rtRating && rtRating.critics !== null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-medium text-black" title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
             {rtRating?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
             {rtRating?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:rtRating.metacritic>=61?"#66cc33":rtRating.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{rtRating.metacritic}</span><span>Metacritic</span></span>}
