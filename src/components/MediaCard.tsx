@@ -148,9 +148,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const [rtRating, setRtRating] = useState<{critics:number|null;audience:number|null}|null>(null);
   useEffect(() => {
     setRtRating(null);
-    if (!preview || !signedIn || item.type === "tv" || item.media_type === "tv" || item.type === "anime") return;
+    if (!preview || !signedIn) return;
     const controller = new AbortController();
-    fetch("/api/rt-rating?id=" + encodeURIComponent(String(item.id)), {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
+    const type = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
+    fetch("/api/rt-rating?id=" + encodeURIComponent(String(item.id)) + "&type=" + type, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
       .then(async response => response.ok ? await response.json() : null)
       .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating(data); })
       .catch(() => {});
