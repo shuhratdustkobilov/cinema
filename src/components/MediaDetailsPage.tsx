@@ -119,7 +119,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const episodes = selectedSeason?.episodes || [];
   useEffect(() => { setSeasonNumber(1); }, [item.id]);
   useEffect(() => { episodeRail.current?.scrollTo({left:0}); }, [seasonNumber, item.id]);
-  const [kpRating, setKpRating] = useState<number|null>(null);
+  const [kpRating, setKpRating] = useState<{rating:number;votes:number|null}|null>(null);
   const [heroRatings, setHeroRatings] = useState<{key:string;critics?:number;letterboxd?:number;metacritic?:number;rating?:number;votes?:number}>({key:""});
   const heroKey = (isSeries ? "tv" : "movie") + ":" + item.id;
   useEffect(() => {
@@ -127,7 +127,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     setHeroRatings({key:heroKey});
     setKpRating(null);
     const query = "?id=" + encodeURIComponent(String(item.id)) + "&type=" + (isSeries ? "tv" : "movie");
-    fetch("/api/kinopoisk-rating"+query,{credentials:"same-origin",signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{if(!controller.signal.aborted && typeof data?.rating==="number" && data.rating>0 && data.rating<=10) setKpRating(data.rating);}).catch(()=>{});
+    fetch("/api/kinopoisk-rating"+query,{credentials:"same-origin",signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{if(!controller.signal.aborted && typeof data?.rating==="number" && data.rating>0 && data.rating<=10) setKpRating({rating:data.rating,votes:Number.isSafeInteger(data.votes) && data.votes>=0 ? data.votes : null});}).catch(()=>{});
     for (const endpoint of ["rt-rating"]) {
       fetch("/api/" + endpoint + query,{signal:controller.signal,credentials:"same-origin"})
         .then(r=>r.ok?r.json():null).then(data=>{
@@ -297,7 +297,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
             {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
-            {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.toFixed(1)}</span>}
+            {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
