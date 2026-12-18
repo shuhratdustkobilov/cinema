@@ -303,7 +303,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           )}
         </div>
         <div className="absolute inset-0 -z-20" style={{background:`linear-gradient(90deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 30%, rgba(${heroRgb},0.94) 36%, rgba(${heroRgb},0.55) 49%, transparent 72%)`}} />
-        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgba(${heroRgb},0.35) 0%, transparent 42%)`}} />
+        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgba(${heroRgb},0.72) 0%, rgba(${heroRgb},0.32) 18%, transparent 55%)`}} />
 
 
         <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"40px",paddingTop:"28px"}}>
@@ -375,7 +375,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
 
       {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-        <section aria-label="Cast and crew" className="relative z-10 mx-auto overflow-hidden rounded-t-[28px] px-5 pb-6 pt-6 text-white sm:px-8 lg:px-16" style={{width:"100%",background:`linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(${heroRgb},0.86) 38%, rgb(${heroRgb}) 100%)`}}>
+        <section aria-label="Cast and crew" className="relative z-10 mx-auto -mt-3 overflow-hidden rounded-t-[32px] px-5 pb-6 pt-6 text-white sm:px-8 lg:px-16" style={{width:"100%",boxShadow:"inset 0 24px 40px -30px rgba(0,0,0,0.65)",background:`linear-gradient(180deg, rgba(${heroRgb},0.70) 0%, rgba(${heroRgb},0.96) 24%, rgb(${heroRgb}) 55%)`}}>
           <h2 className="mb-3">
             <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-xl font-semibold">Cast of {item.title}<ChevronRight size={20}/></button>
           </h2>
