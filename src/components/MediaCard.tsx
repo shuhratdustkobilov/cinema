@@ -2,7 +2,7 @@ import { TitleLogo } from "./TitleLogo.tsx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fetchCatalogArtwork, readCachedArtwork } from "../services/tmdbImages.ts";
 import { createPortal } from "react-dom";
-import { Star, Play, Bookmark, Check, LockKeyhole, Plus } from "lucide-react";
+import { Play, Bookmark, Check, LockKeyhole, Plus } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import { buildMediaPath } from "../utils/slug.ts";
@@ -145,23 +145,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const [kpRating, setKpRating] = useState<{rating:number;votes:number|null}|null>(null);
-  const [imdbRating, setImdbRating] = useState<{rating:number;votes:number|null}|null>(null);
-  const [rtRating, setRtRating] = useState<{critics:number|null;audience:number|null;letterboxd?:number|null;metacritic?:number|null}|null>(null);
-  useEffect(() => {
-    setRtRating(null);
-    setKpRating(null);
-    setImdbRating(null);
-    if (!preview || !signedIn) return;
-    const controller = new AbortController();
-    const type = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
-    fetch("/api/kinopoisk-rating"+"?id="+encodeURIComponent(String(item.id))+"&type="+type,{credentials:"same-origin",signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{if(!controller.signal.aborted && typeof data?.rating==="number" && data.rating>0 && data.rating<=10) setKpRating({rating:data.rating,votes:Number.isSafeInteger(data.votes) && data.votes>=0 ? data.votes : null});}).catch(()=>{});
-    fetch("/api/rt-rating?id=" + encodeURIComponent(String(item.id)) + "&type=" + type, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
-      .then(async response => response.ok ? await response.json() : null)
-      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating(data);; if (!controller.signal.aborted && data?.source === "MDBList" && Number.isFinite(data.rating)) setImdbRating({rating:data.rating,votes:Number.isFinite(data.votes)?data.votes:null}); })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [preview,signedIn,item.id,item.type,item.media_type]);
   useLayoutEffect(() => {
     if (!preview) return;
     const panel = previewRef.current;
@@ -280,7 +263,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#b68a25] px-2 text-[12px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-2 text-[12px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
               <button type="button" aria-label="Watchlist" onClick={e => { e.preventDefault(); e.stopPropagation(); onToggleWatchlist(item.id,item); }} className="rounded-full bg-white/25 p-2">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</button>
             </div>
-            <p className="text-xs text-white/90">★ {item.vote_average.toFixed(1)} · {releaseYear} · {item.genres?.[0]}</p>
+            <p className="text-xs text-white/90">{releaseYear} · {item.genres?.[0]}</p>
           </div>
         </div>
       )}
@@ -349,17 +332,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
         {topMoviesStyle && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[48%] flex-col items-center justify-end gap-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-6 text-center text-white"><TitleLogo item={item} className="max-h-12 max-w-full" />{item.genres?.[0] && <span className="text-[13px] font-medium text-white/75">{item.genres[0]}</span>}</div>}
         {mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className="text-base lg:text-xl font-semibold uppercase leading-tight line-clamp-2">{item.title}</h3><p className="text-[11px] lg:text-xs font-semibold uppercase leading-tight">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
-        {!topMoviesStyle && !mubiCatalog && !mubiPoster && <span
-          className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold text-amber-400"
-          style={{
-            background: "rgba(0,0,0,0.80)",
-            backdropFilter: "blur(6px)",
-            border: "1px solid rgba(255,255,255,0.08)",
-          }}
-        >
-          <Star className="h-2.5 w-2.5 fill-amber-400" aria-hidden="true" />
-          {item.vote_average.toFixed(1)}
-        </span>}
+        
 
 
         {/* Hover / focus overlay with play + watchlist */}
@@ -420,29 +393,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           <div className={`flex flex-nowrap items-center justify-start gap-1`}>
             <button type="button" onClick={() => { close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#b68a25] px-[10px] text-[12px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#071b87] px-2 text-[12px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
             <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 hover:bg-zinc-100">{isWatchlisted ? <Check size={16}/> : <Plus size={16}/>}</button>
-            {variant === "landscape" && imdbRating && <div className="ml-1 flex shrink-0 items-center gap-0.5 rounded-full bg-transparent px-1 py-1 text-black" title="IMDb rating and votes">
-              <Star size={12} fill="#f5c518" stroke="#f5c518" aria-hidden="true"/>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-normal">{imdbRating.rating.toFixed(1)} {imdbRating.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)})</span>}</span>
-            </div>}
-            {variant === "landscape" && kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
-            {variant === "landscape" && rtRating && rtRating.critics !== null && <span className="ml-1 inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-medium text-black" title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
-            {variant === "landscape" && rtRating?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
-            {variant === "landscape" && rtRating?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:rtRating.metacritic>=61?"#66cc33":rtRating.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{rtRating.metacritic}</span><span>Metacritic</span></span>}
+
           </div>
           {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
-            <span className="text-amber-400">★ {item.vote_average.toFixed(1)}</span>
             {releaseYear && <span>{releaseYear}</span>}
             {item.runtime ? <span>{Math.floor(item.runtime / 60)}h {item.runtime % 60}m</span> : null}
             {item.certification && <span>{item.certification}</span>}
             {item.genres?.[0] && <span>{item.genres[0]}</span>}
-            {imdbRating && <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-transparent px-1 py-1 text-black" title="IMDb rating and votes">
-              <Star size={12} fill="#f5c518" stroke="#f5c518" aria-hidden="true"/>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-normal">{imdbRating.rating.toFixed(1)} {imdbRating.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)})</span>}</span>
-            </div>}
-            {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
-            {rtRating && rtRating.critics !== null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-medium text-black" title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
-            {rtRating?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
-            {rtRating?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:rtRating.metacritic>=61?"#66cc33":rtRating.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{rtRating.metacritic}</span><span>Metacritic</span></span>}
+
           </div>}
           {variant !== "landscape" && item.overview && <p className="line-clamp-5 text-[13px] leading-relaxed text-zinc-700">{item.overview}</p>}
         </div>
