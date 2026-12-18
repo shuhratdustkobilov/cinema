@@ -44,6 +44,21 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     ? Math.min(Math.max(0, currentIndex), heroList.length - 1)
     : 0;
   const currentItem = heroList[safeIndex];
+  const imdbId = currentItem?.id;
+  const imdbType = currentItem?.type === "tv" || currentItem?.media_type === "tv" ? "tv" : "movie";
+  const [imdbRating, setImdbRating] = useState<{key:string;rating:number;votes:number}|null>(null);
+  const imdbKey = imdbType + ":" + imdbId;
+  useEffect(() => {
+    setImdbRating(null);
+    if (!signedIn || !imdbId) return;
+    const controller = new AbortController();
+    fetch(`/api/imdb-rating?id=${encodeURIComponent(String(imdbId))}&type=${imdbType}`, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
+      .then(async response => response.ok ? await response.json() : null)
+      .then(data => { if (!controller.signal.aborted && data?.source === "IMDb" && Number.isFinite(data.rating) && Number.isFinite(data.votes)) setImdbRating({key:imdbKey,rating:data.rating,votes:data.votes}); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [signedIn, imdbId, imdbType, imdbKey]);
+
 
   const handleNext = useCallback(() => {
     if (heroList.length <= 1) return;
@@ -203,6 +218,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <Plus className="h-7 w-7" aria-hidden="true" />
               )}
             </button>
+            {signedIn && imdbRating?.key === imdbKey && (
+              <div className="flex shrink-0 items-center gap-1 text-white" title="IMDb rating and votes">
+                <span className="rounded-sm bg-[#f5c518] px-1 text-xs font-black text-black">IMDb</span>
+                <Star className="h-4 w-4 fill-[#f5c518] text-[#f5c518]" aria-hidden="true" />
+                <span className="flex flex-col leading-none"><span className="whitespace-nowrap text-sm font-bold">{imdbRating.rating.toFixed(1)}<span className="font-normal">/10</span></span><span className="mt-0.5 text-center text-[10px]">{new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)}</span></span>
+              </div>
+            )}
 
           </div>
         </div>
