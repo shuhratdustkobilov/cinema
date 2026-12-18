@@ -192,7 +192,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return ()=>controller.abort();
   },[heroKey,item.id,isSeries]);
   const ratings = heroRatings.key===heroKey ? heroRatings : null;
-  const starring = (item.cast || []).filter(p=>p.id && p.name).slice(0,3);
   const directors = (item.crew || []).filter(p=>p.job==="Director" && p.id && p.name).filter((p,i,all)=>all.findIndex(q=>q.id===p.id)===i).slice(0,3);
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
@@ -307,7 +306,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
         <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"40px",paddingTop:"28px"}}>
-          <div className="w-full max-w-[44rem] lg:w-[49%]">
+          <div className="w-full max-w-[44rem] lg:w-[52%]">
             {item.logo_path ? (
               <img
                 src={item.logo_path}
@@ -363,13 +362,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
             <div className="mt-7">
-            <p className="max-w-[44rem] line-clamp-4 text-[14px] leading-[1.35] text-zinc-200">
+            <p className="max-w-[44rem] line-clamp-4 text-[14px] font-medium leading-[1.28] text-white/80">
               {item.overview}
             </p>
 
             </div>
-            {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
-            {starring.length > 0 && <p className="mt-1 flex flex-wrap items-baseline gap-x-1 text-[12px] text-white/65"><span>Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
+            {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] font-medium text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
           </div>
         </div>
       </section>
