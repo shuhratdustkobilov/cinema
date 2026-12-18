@@ -390,7 +390,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
         <div className="shrink-0 space-y-2 bg-white px-3 py-3 text-zinc-900">
-          <button type="button" disabled={signedIn === null} onClick={() => { close(); onPlay(item); }} className="flex h-9 w-full items-center justify-center gap-2 rounded-full border border-zinc-300 bg-white text-[13px] font-bold text-black transition-colors hover:border-[#0715ad] hover:bg-[#0715ad] hover:text-white"><Play className="h-4 w-4 fill-current" aria-hidden="true" /> WATCH</button>
+          <button type="button" disabled={signedIn === null} onClick={() => { close(); onPlay(item); }} className="flex h-9 w-full items-center justify-center gap-2 rounded-full border border-zinc-300 bg-white text-[13px] font-medium text-black antialiased transition-colors hover:border-[#071b87] hover:bg-[#071b87] hover:text-white"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1L13 7L2 13Z" fill="currentColor" /></svg> WATCH</button>
           {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
             {releaseYear && <span>{releaseYear}</span>}
             {item.runtime ? <span>{Math.floor(item.runtime / 60)}h {item.runtime % 60}m</span> : null}
