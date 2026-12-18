@@ -143,6 +143,18 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const [imdbRating, setImdbRating] = useState<{rating:number;votes:number}|null>(null);
+  useEffect(() => {
+    setImdbRating(null);
+    if (!preview || !signedIn) return;
+    const controller = new AbortController();
+    const type = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
+    fetch(`/api/imdb-rating?id=${encodeURIComponent(String(item.id))}&type=${type}`, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
+      .then(async response => response.ok ? await response.json() : null)
+      .then(data => { if (!controller.signal.aborted && data?.source === "IMDb" && Number.isFinite(data.rating) && Number.isFinite(data.votes)) setImdbRating({rating:data.rating,votes:data.votes}); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [preview, signedIn, item.id, item.type, item.media_type]);
   useLayoutEffect(() => {
     if (!preview) return;
     const panel = previewRef.current;
@@ -402,11 +414,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             <button type="button" onClick={() => { close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#b68a25] px-[10px] text-[12px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
             <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 hover:bg-zinc-100">{isWatchlisted ? <Check size={16}/> : <Plus size={16}/>}</button>
             <button type="button" onClick={() => { close(); onClick(item); }} className="ml-[5px] shrink-0 whitespace-nowrap rounded-full border border-zinc-700 px-[9px] h-8 text-xs hover:bg-zinc-100">Details</button>
-            {Number.isFinite(item.vote_average) && item.vote_average > 0 && <div className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-[#343b3d] px-1.5 py-1 text-white" title="TMDB rating and votes" aria-label={`TMDB rating ${item.vote_average.toFixed(1)} out of 10`}>
-              <span className="text-[8px] font-bold tracking-tight text-[#90cea1]">TMDB</span>
-              <Star size={16} fill="#f5c518" stroke="#f5c518" aria-hidden="true"/>
-              <span className="flex flex-col leading-none"><span className="whitespace-nowrap text-[12px] font-bold">{item.vote_average.toFixed(1)}<span className="font-normal text-white/70">/10</span></span>
-              {typeof item.vote_count === "number" && item.vote_count > 0 && <span className="mt-0.5 text-center text-[9px] text-white/70">{new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(item.vote_count)}</span>}</span>
+            {imdbRating && <div className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-[#343b3d] px-1.5 py-1 text-white" title="IMDb rating and votes">
+              <span className="rounded-sm bg-[#f5c518] px-1 text-[10px] font-black text-black">IMDb</span>
+              <Star size={14} fill="#f5c518" stroke="#f5c518" aria-hidden="true"/>
+              <span className="flex flex-col leading-none"><span className="whitespace-nowrap text-[12px] font-bold">{imdbRating.rating.toFixed(1)}<span className="font-normal text-white/70">/10</span></span><span className="mt-0.5 text-center text-[9px] text-white/70">{new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)}</span></span>
             </div>}
           </div>
           {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
