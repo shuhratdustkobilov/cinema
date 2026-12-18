@@ -63,48 +63,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   isWatchlisted,
   onToggleWatchlist,
 }) => {
-  const artwork = item.backdrop_path || item.poster_path;
-  const [palette, setPalette] = useState<{src:string;rgb:string} | null>(null);
-  useEffect(() => {
-    if (!artwork) return;
-    let cancelled = false;
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.onload = () => {
-      if (cancelled) return;
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 48; canvas.height = 32;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.drawImage(image, 0, 0, 48, 32);
-        const pixels = ctx.getImageData(0, 0, 48, 32).data;
-        const bins = new Map<number, {r:number;g:number;b:number;weight:number}>();
-        for (let i = 0; i < pixels.length; i += 4) {
-          const r = pixels[i], g = pixels[i+1], b = pixels[i+2];
-          const hi = Math.max(r,g,b), lo = Math.min(r,g,b);
-          if (pixels[i+3] < 128 || hi < 32 || hi > 245 || hi-lo < 15) continue;
-          const weight = Math.sqrt((hi-lo)/255) * Math.min(1, hi/65) * (hi > 180 ? 0.55 : 1);
-          const key = (r>>5)*64+(g>>5)*8+(b>>5);
-          const bin = bins.get(key) || {r:0,g:0,b:0,weight:0};
-          bin.r += r*weight; bin.g += g*weight; bin.b += b*weight; bin.weight += weight;
-          bins.set(key,bin);
-        }
-        const best = [...bins.values()].sort((a,b)=>b.weight-a.weight)[0];
-        if (!best || cancelled) return;
-        const channels = [best.r,best.g,best.b].map(v=>v/best.weight);
-        // Preserve the artwork hue; saturated blues can be brighter than warm hues
-        // at the same perceived luminance, while white text stays readable.
-        const peak = Math.max(...channels);
-        const luminance = 0.2126*channels[0]+0.7152*channels[1]+0.0722*channels[2];
-        const scale = Math.min(1.35, 145/peak, 65/Math.max(1,luminance));
-        setPalette({src:artwork,rgb:channels.map(v=>Math.round(v*scale)).join(",")});
-      } catch { /* Cross-origin images may not allow pixel access. */ }
-    };
-    image.src = artwork;
-    return () => { cancelled = true; image.onload = null; };
-  }, [artwork]);
-  const heroRgb = palette?.src === artwork && palette ? palette.rgb : "16,15,28";
   const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
@@ -286,24 +244,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <div className="relative isolate mx-auto overflow-hidden rounded-xl ring-1 ring-inset ring-white/15" style={{backgroundColor:`rgb(${heroRgb})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
+      <div className="relative isolate mx-auto overflow-hidden rounded-[4px] bg-[#00060d]" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"clamp(432px, calc(30.5vw - 28px), 512px)"}}>
-        <div className="absolute inset-x-0 top-0 -z-40 h-[calc(100%+120px)]" style={{background: `rgb(${heroRgb})`}} />
-        <div className="absolute inset-x-0 top-0 -z-30 h-[calc(100%+120px)] overflow-hidden lg:left-[24%]">
-          {item.backdrop_path && (
-            <img
-              src={item.backdrop_path}
-              alt=""
-              className="h-full w-full object-cover object-top lg:translate-x-[16%]"
-              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%), linear-gradient(180deg, black 0%, black calc(100% - 220px), transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%), linear-gradient(180deg, black 0%, black calc(100% - 220px), transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
-              loading="eager"
-              decoding="async"
-            />
+        <div className="absolute inset-0 -z-30 overflow-hidden">
+          {(item.backdrop_path || item.poster_path) && (
+            <img src={item.backdrop_path || item.poster_path} alt="" className="h-full w-full object-cover object-center" loading="eager" decoding="async" />
           )}
         </div>
-        <div className="absolute inset-x-0 top-0 -z-20 h-[calc(100%+120px)]" style={{background:`linear-gradient(90deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 30%, rgba(${heroRgb},0.94) 36%, rgba(${heroRgb},0.55) 49%, transparent 72%)`}} />
-        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgb(${heroRgb}) 0%, rgba(${heroRgb},0.85) 12%, rgba(${heroRgb},0.32) 30%, transparent 55%)`}} />
-
+        <div className="pointer-events-none absolute inset-0 -z-20" style={{background:"linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)"}} />
+        <div className="pointer-events-none absolute inset-0 -z-10" style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
+        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32" style={{background:"linear-gradient(180deg, rgba(0,6,13,0.15), transparent)"}} />
 
         <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"20px",paddingTop:"12px"}}>
           <div className="flex w-full max-w-[44rem] flex-col lg:w-[52%]">
