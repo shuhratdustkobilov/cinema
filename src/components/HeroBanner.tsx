@@ -58,6 +58,17 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       .catch(() => {});
     return () => controller.abort();
   }, [signedIn, imdbId, imdbType, imdbKey]);
+  const [rtRating, setRtRating] = useState<{key:string;critics:number}|null>(null);
+  useEffect(() => {
+    setRtRating(null);
+    if (!signedIn || !imdbId) return;
+    const controller = new AbortController();
+    fetch(`/api/rt-rating?id=${encodeURIComponent(String(imdbId))}&type=${imdbType}`, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
+      .then(async response => response.ok ? await response.json() : null)
+      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList" && typeof data.critics === "number" && Number.isFinite(data.critics)) setRtRating({key:imdbKey,critics:data.critics}); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [signedIn, imdbId, imdbType, imdbKey]);
 
 
   const handleNext = useCallback(() => {
@@ -174,6 +185,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 {genre}
               </span>
             ))}
+            {signedIn && rtRating?.key === imdbKey && <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-white" title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
           </div>
 
           <h1
