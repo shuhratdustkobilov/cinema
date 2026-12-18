@@ -2,7 +2,7 @@ import { TitleLogo } from "./TitleLogo.tsx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fetchCatalogArtwork, readCachedArtwork } from "../services/tmdbImages.ts";
 import { createPortal } from "react-dom";
-import { Play, Bookmark, Check, LockKeyhole, Film, CircleCheck, Share } from "lucide-react";
+import { Play, Bookmark, Check, LockKeyhole } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import { buildMediaPath } from "../utils/slug.ts";
@@ -71,10 +71,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   }, []);
   const watchIcon = signedIn === null ? <span className="h-4 w-4" aria-hidden="true" /> : signedIn ? <Play className="h-4 w-4 fill-current" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />;
   const mediaHref = buildMediaPath(item.type, item.id, item.title);
-  const watchedKey = accountStorageKey("watched:" + (item.media_type || item.type) + ":" + item.id);
-  const [watched, setWatched] = useState(false);
-  const [shareStatus, setShareStatus] = useState("");
-  const trailer = (item.videos || []).filter(v => v.site === "YouTube" && v.type === "Trailer" && /^[a-zA-Z0-9_-]{11}$/.test(v.key)).sort((a,b) => Number(Boolean(b.official)) - Number(Boolean(a.official)))[0];
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
 
@@ -148,7 +144,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
-  useEffect(() => { setWatched(Boolean(watchedKey && localStorage.getItem(watchedKey) === "1")); setShareStatus(""); }, [watchedKey, preview]);
   const previewRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!preview) return;
@@ -203,7 +198,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         if (variant === "landscape") {
           const image = previewSrc ? previewImages.get(previewSrc) : undefined;
           const ratio = image?.naturalWidth && image.naturalHeight ? image.naturalHeight / image.naturalWidth : 9 / 16;
-          const estimatedHeight = width * ratio + 126;
+          const estimatedHeight = width * ratio + 60;
           if (rect.top + (rect.height + estimatedHeight) / 2 > window.innerHeight - 12) return;
         }
         announcePreview();
@@ -396,13 +391,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         </a>
         <div className="shrink-0 space-y-2 bg-white px-3 py-3 text-zinc-900">
           <button type="button" disabled={signedIn === null} onClick={() => { close(); onPlay(item); }} className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-white border border-zinc-300 text-[13px] font-bold text-black">{watchIcon} Watch</button>
-          <div className="grid grid-cols-4 gap-1">
-            <button type="button" onClick={() => onToggleWatchlist(item.id,item)} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-zinc-800"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10 hover:bg-black/20">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</span>{isWatchlisted ? "In Watchlist" : "Add to Watchlist"}</button>
-            <button type="button" disabled={!trailer} onClick={() => { if(trailer) window.open("https://www.youtube.com/watch?v="+trailer.key,"_blank","noopener,noreferrer"); }} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-zinc-800 disabled:opacity-40"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10 hover:bg-black/20"><Film size={18}/></span>Watch Trailer</button>
-            <button type="button" aria-pressed={watched} onClick={() => { if(!watchedKey){window.dispatchEvent(new CustomEvent("shuhart:open-sign-in"));return;} if(watched) localStorage.removeItem(watchedKey); else localStorage.setItem(watchedKey,"1");setWatched(!watched); }} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-zinc-800"><span className={"flex h-9 w-9 items-center justify-center rounded-full "+(watched?"bg-black/30":"bg-black/10")}><CircleCheck size={18}/></span>{watched?"Watched":"Mark as Watched"}</button>
-            <button type="button" onClick={async()=>{try{const url=new URL(mediaHref,window.location.origin).href;if(navigator.share) await navigator.share({title:item.title,url});else {await navigator.clipboard.writeText(url);setShareStatus("Link copied");}}catch{}}} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-zinc-800"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10 hover:bg-black/20"><Share size={18}/></span>Share This Movie</button>
-          </div>
-          {shareStatus && <p role="status" className="text-xs text-zinc-700">{shareStatus}</p>}
           {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
             {releaseYear && <span>{releaseYear}</span>}
             {item.runtime ? <span>{Math.floor(item.runtime / 60)}h {item.runtime % 60}m</span> : null}
