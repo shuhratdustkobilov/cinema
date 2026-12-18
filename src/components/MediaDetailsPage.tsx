@@ -84,7 +84,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           const r = pixels[i], g = pixels[i+1], b = pixels[i+2];
           const hi = Math.max(r,g,b), lo = Math.min(r,g,b);
           if (pixels[i+3] < 128 || hi < 32 || hi > 245 || hi-lo < 15) continue;
-          const weight = (hi-lo)/255 * Math.min(1, hi/100);
+          const weight = Math.sqrt((hi-lo)/255) * Math.min(1, hi/65) * (hi > 180 ? 0.55 : 1);
           const key = (r>>5)*64+(g>>5)*8+(b>>5);
           const bin = bins.get(key) || {r:0,g:0,b:0,weight:0};
           bin.r += r*weight; bin.g += g*weight; bin.b += b*weight; bin.weight += weight;
@@ -93,7 +93,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         const best = [...bins.values()].sort((a,b)=>b.weight-a.weight)[0];
         if (!best || cancelled) return;
         const channels = [best.r,best.g,best.b].map(v=>v/best.weight);
-        const scale = Math.min(0.75, 76/Math.max(...channels));
+        // Preserve the artwork hue; saturated blues can be brighter than warm hues
+        // at the same perceived luminance, while white text stays readable.
+        const peak = Math.max(...channels);
+        const luminance = 0.2126*channels[0]+0.7152*channels[1]+0.0722*channels[2];
+        const scale = Math.min(1.35, 145/peak, 65/Math.max(1,luminance));
         setPalette({src:artwork,rgb:channels.map(v=>Math.round(v*scale)).join(",")});
       } catch { /* Cross-origin images may not allow pixel access. */ }
     };
@@ -283,8 +287,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <section className="relative isolate mx-auto flex items-start overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 36vw, 620px)", maxWidth: "100%", borderRadius: "4px" }}>
-        <div className="absolute inset-0 -z-40" style={{backgroundColor: `rgb(${heroRgb})`}} />
+      <section className="relative isolate mx-auto flex items-start overflow-hidden bg-[#00060d]" style={{ backgroundColor: `rgb(${heroRgb})`, width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 36vw, 620px)", maxWidth: "100%", borderRadius: "4px" }}>
+        <div className="absolute inset-0 -z-40" style={{background: `linear-gradient(115deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 45%, rgba(${heroRgb},0.6) 100%)`}} />
         <div className="absolute inset-0 -z-30 overflow-hidden lg:left-[24%]">
           {item.backdrop_path && (
             <img
@@ -297,8 +301,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             />
           )}
         </div>
-        <div className="absolute inset-0 -z-20" style={{background:`linear-gradient(90deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 30%, rgba(${heroRgb},0.85) 36%, rgba(${heroRgb},0.28) 49%, transparent 65%)`}} />
-        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgba(${heroRgb},0.88) 0%, rgba(${heroRgb},0.45) 15%, transparent 55%)`}} />
+        <div className="absolute inset-0 -z-20" style={{background:`linear-gradient(90deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 30%, rgba(${heroRgb},0.94) 36%, rgba(${heroRgb},0.55) 49%, transparent 72%)`}} />
+        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgba(${heroRgb},0.92) 0%, rgba(${heroRgb},0.52) 18%, transparent 58%)`}} />
 
 
         <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"28px",paddingTop:"28px"}}>
