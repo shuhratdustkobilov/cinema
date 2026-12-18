@@ -54,6 +54,17 @@ function getCategoryPath(cat: NavCategory): string {
 function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: MediaItem) => void; onToggle: (id: number, item: MediaItem) => void; saved: boolean; light: boolean }) {
   const [item, setItem] = useState<MediaItem | null>(null);
   const [imdbRating, setImdbRating] = useState<{rating:number;votes:number}|null>(null);
+  const [rtCritics, setRtCritics] = useState<number|null>(null);
+  useEffect(() => {
+    setRtCritics(null);
+    if (light) return;
+    const controller = new AbortController();
+    fetch("/api/rt-rating?id=278&type=movie", {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
+      .then(async response => response.ok ? await response.json() : null)
+      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList" && typeof data.critics === "number" && Number.isFinite(data.critics)) setRtCritics(data.critics); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [light]);
   useEffect(() => {
     setImdbRating(null);
     if (light) return;
@@ -103,7 +114,7 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
       </div>
       <div className="flex flex-col gap-4 md:self-stretch">
         <h2 className="text-3xl font-semibold leading-tight">The Shawshank<br />Redemption</h2>
-        <p className="text-sm opacity-80">★ {item.vote_average.toFixed(1)} · {item.release_date?.slice(0,4)}{item.runtime ? ` · ${Math.floor(item.runtime / 60)}h ${item.runtime % 60}m` : ""}{item.certification ? ` · ${item.certification}` : ""}</p>
+        <p className="text-sm opacity-80">★ {item.vote_average.toFixed(1)} · {item.release_date?.slice(0,4)}{item.runtime ? ` · ${Math.floor(item.runtime / 60)}h ${item.runtime % 60}m` : ""}{item.certification ? ` · ${item.certification}` : ""}{rtCritics !== null && <span className="ml-2 inline-flex items-center gap-1 whitespace-nowrap" title="Rotten Tomatoes Tomatometer">{rtCritics >= 60 ? "🍅" : "✳️"} {rtCritics}%</span>}</p>
         <p className="text-sm leading-relaxed opacity-80 md:mt-8 md:max-w-[90%]">{item.overview}</p>
         <div className="flex flex-wrap items-center gap-3 md:mt-auto">
           <button type="button" onClick={() => onPlay(item)} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-8 py-3 text-[13px] font-bold uppercase tracking-wide" style={{background: light ? "#b68a25" : "#fff", color: light ? "#fff" : "#000"}}>{light ? <LockKeyhole className="h-4 w-4" /> : <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor"><path d="M2 1l13 7-13 7z"/></svg>}{light ? "WATCH NOW" : "WATCH"}</button>
