@@ -16,6 +16,7 @@ export interface Env {
   IMDB_OWNER_USERNAME?: string;
   IMDB_DB?: D1Database;
   MDBLIST_API_KEY?: string;
+  OMDB_API_KEY?: string;
 }
 
 const CORS_HEADERS = {
@@ -736,23 +737,54 @@ export default {
       if (!account || !env.IMDB_OWNER_USERNAME || account.username !== env.IMDB_OWNER_USERNAME) return authJson({error:"Not authorized"},403);
       const id = url.searchParams.get("id") || "";
       if (!/^\d+$/.test(id)) return authJson({error:"Invalid title"},400);
-      if (!env.MDBLIST_API_KEY) return authJson({error:"Not configured"},503);
+      if (!env.MDBLIST_API_KEY && !env.OMDB_API_KEY) return authJson({error:"Not configured"},503);
       try {
         const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
-        const cache = await caches.open("private-rt-v2");
-        const key = new Request("https://rt-cache.invalid/" + (type === "tv" ? "show" : "movie") + "/" + id);
+        const cache = await caches.open("private-rt-v3");
+        const key = new Request("https://rt-cache.invalid/" + type + "/" + id);
         const hit = await cache.match(key);
         if (hit) return authJson(await hit.json());
-        const upstream = await fetch("https://api.mdblist.com/tmdb/" + (type === "tv" ? "show" : "movie") + "/" + id + "?apikey=" + encodeURIComponent(env.MDBLIST_API_KEY), {signal:AbortSignal.timeout(8000)});
-        if (!upstream.ok) return authJson({error:"Rating unavailable"},upstream.status === 429 ? 429 : 502);
-        const data = await upstream.json() as {ratings?: {source:string;value?:number|null}[]};
-        const read = (...sources:string[]) => {
-          const value = data.ratings?.find(r => sources.includes(r.source))?.value;
-          return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
+        const score = (v:unknown, max=100):number|null => {
+          if (typeof v !== "number" && (typeof v !== "string" || !/^\d+(\.\d+)?$/.test(v))) return null;
+          const n = Number(v);
+          return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
         };
-        const letterboxd = read("letterboxd");
-        const result = {letterboxd:letterboxd !== null && letterboxd > 0 && letterboxd <= 5 ? letterboxd : null,critics:read("tomatoes"),audience:read("popcorn","tomatoesaudience"),source:"MDBList"};
-        await cache.put(key, Response.json(result,{headers:{"Cache-Control":"max-age=604800"}})).catch(() => {});
+        const result = {critics:null as number|null,audience:null as number|null,letterboxd:null as number|null,metacritic:null as number|null,source:"MDBList"};
+        let primaryOK = false, backupOK = false;
+        let imdbId = "";
+        if (env.MDBLIST_API_KEY) try {
+          const upstream = await fetch("https://api.mdblist.com/tmdb/" + (type === "tv" ? "show" : "movie") + "/" + id + "?apikey=" + encodeURIComponent(env.MDBLIST_API_KEY), {signal:AbortSignal.timeout(8000)});
+          if (upstream.ok) {
+            const data = await upstream.json() as {imdbid?:string;ratings?:{source:string;value?:number|null}[]};
+            primaryOK = Array.isArray(data.ratings);
+            imdbId = data.imdbid || "";
+            const read = (...sources:string[]) => score(data.ratings?.find(r=>sources.includes(r.source))?.value);
+            result.critics = read("tomatoes");
+            result.audience = read("popcorn","tomatoesaudience");
+            result.metacritic = read("metacritic");
+            const lb = read("letterboxd");
+            result.letterboxd = lb !== null && lb > 0 && lb <= 5 ? lb : null;
+          }
+        } catch {}
+        if (env.OMDB_API_KEY && (result.critics === null || result.metacritic === null)) try {
+          if (!/^tt\d+$/.test(imdbId) && tmdbKey) {
+            const external = await fetch("https://api.themoviedb.org/3/"+type+"/"+id+"/external_ids?api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(5000)});
+            if (external.ok) imdbId = ((await external.json()) as {imdb_id?:string}).imdb_id || "";
+          }
+          if (/^tt\d+$/.test(imdbId)) {
+            const backup = await fetch("https://www.omdbapi.com/?i="+encodeURIComponent(imdbId)+"&apikey="+encodeURIComponent(env.OMDB_API_KEY),{signal:AbortSignal.timeout(8000)});
+            if (backup.ok) {
+              const data = await backup.json() as {Response?:string;Metascore?:string;Ratings?:{Source:string;Value:string}[]};
+              backupOK = data.Response === "True";
+              if (backupOK) {
+                result.metacritic ??= score(data.Metascore);
+                result.critics ??= score(data.Ratings?.find(r=>r.Source==="Rotten Tomatoes")?.Value?.replace(/%$/,""));
+              }
+            }
+          }
+        } catch {}
+        if (!primaryOK && !backupOK) return authJson({error:"Rating unavailable"},503);
+        await cache.put(key, Response.json(result,{headers:{"Cache-Control":primaryOK && (backupOK || (result.critics !== null && result.metacritic !== null)) ? "max-age=604800" : "max-age=3600"}})).catch(()=>{});
         return authJson(result);
       } catch { return authJson({error:"Rating unavailable"},503); }
     }
