@@ -51,26 +51,17 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const currentItem = heroList[safeIndex];
   const imdbId = currentItem?.id;
   const imdbType = currentItem?.type === "tv" || currentItem?.media_type === "tv" ? "tv" : "movie";
-  const [imdbRating, setImdbRating] = useState<{key:string;rating:number;votes:number}|null>(null);
   const imdbKey = imdbType + ":" + imdbId;
-  useEffect(() => {
-    setImdbRating(null);
-    if (!signedIn || !imdbId) return;
-    const controller = new AbortController();
-    fetch(`/api/imdb-rating?id=${encodeURIComponent(String(imdbId))}&type=${imdbType}`, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
-      .then(async response => response.ok ? await response.json() : null)
-      .then(data => { if (!controller.signal.aborted && data?.source === "IMDb" && Number.isFinite(data.rating) && Number.isFinite(data.votes)) setImdbRating({key:imdbKey,rating:data.rating,votes:data.votes}); })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [signedIn, imdbId, imdbType, imdbKey]);
+  const [imdbRating, setImdbRating] = useState<{key:string;rating:number;votes:number|null}|null>(null);
   const [rtRating, setRtRating] = useState<{key:string;critics:number|null;letterboxd:number|null;metacritic:number|null}|null>(null);
   useEffect(() => {
     setRtRating(null);
+    setImdbRating(null);
     if (!signedIn || !imdbId) return;
     const controller = new AbortController();
     fetch(`/api/rt-rating?id=${encodeURIComponent(String(imdbId))}&type=${imdbType}`, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
       .then(async response => response.ok ? await response.json() : null)
-      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating({key:imdbKey,critics:typeof data.critics === "number" ? data.critics : null,metacritic:typeof data.metacritic === "number" ? data.metacritic : null,letterboxd:typeof data.letterboxd === "number" && data.letterboxd>0 && data.letterboxd<=5 ? data.letterboxd : null}); })
+      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating({key:imdbKey,critics:typeof data.critics === "number" ? data.critics : null,metacritic:typeof data.metacritic === "number" ? data.metacritic : null,letterboxd:typeof data.letterboxd === "number" && data.letterboxd>0 && data.letterboxd<=5 ? data.letterboxd : null});; if (!controller.signal.aborted && data?.source === "MDBList" && Number.isFinite(data.rating)) setImdbRating({key:imdbKey,rating:data.rating,votes:Number.isFinite(data.votes)?data.votes:null}); })
       .catch(() => {});
     return () => controller.abort();
   }, [signedIn, imdbId, imdbType, imdbKey]);
