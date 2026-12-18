@@ -245,7 +245,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative isolate mx-auto overflow-hidden rounded-[4px] bg-[#00060d]" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
-      <section className="relative flex items-stretch" style={{minHeight:"clamp(432px, calc(30.5vw - 28px), 512px)"}}>
+      <section className="relative flex items-stretch" style={{minHeight:"max(430px, calc(100svh - 64px))"}}>
         <div className="absolute inset-0 -z-30 overflow-hidden">
           {(item.backdrop_path || item.poster_path) && (
             <img src={item.backdrop_path || item.poster_path} alt="" className="h-full w-full object-cover object-center" loading="eager" decoding="async" />
