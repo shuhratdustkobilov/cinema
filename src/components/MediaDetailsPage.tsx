@@ -136,8 +136,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return ()=>controller.abort();
   },[heroKey,item.id,isSeries]);
   const ratings = heroRatings.key===heroKey ? heroRatings : null;
-  const starring = (item.cast || []).slice(0,3).map(p=>p.name).filter(Boolean).join(", ");
-  const directors = (item.crew || []).filter(p=>p.job==="Director").map(p=>p.name).filter(Boolean).filter((name,i,all)=>all.indexOf(name)===i).slice(0,3).join(", ");
+  const starring = (item.cast || []).filter(p=>p.id && p.name).slice(0,3);
+  const directors = (item.crew || []).filter(p=>p.job==="Director" && p.id && p.name).filter((p,i,all)=>all.findIndex(q=>q.id===p.id)===i).slice(0,3);
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
   const year = item.release_date?.slice(0, 4) || item.year;
@@ -312,9 +312,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
           </div>
-          {(starring || directors) && <div className="w-full max-w-[260px] text-[12px] leading-[1.4] text-white/85 lg:pb-1">
-            {starring && <p><span className="text-white/65">Starring</span> {starring}</p>}
-            {directors && <p><span className="text-white/65">Director</span> {directors}</p>}
+          {(starring.length > 0 || directors.length > 0) && <div className="max-w-full text-[12px] leading-[1.4] text-white/85 lg:pb-1">
+            {starring.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 lg:flex-nowrap"><span className="text-white/65">Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
+            {directors.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 lg:flex-nowrap"><span className="text-white/65">Director</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
           </div>}
         </div>
       </section>
