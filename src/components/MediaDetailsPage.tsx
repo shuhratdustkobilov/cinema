@@ -257,7 +257,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <img
                 src={item.logo_path}
                 alt={item.title}
-                className="mb-5 h-[120px] w-auto max-w-full object-contain object-left brightness-0 invert"
+                className="mb-5 h-[100px] w-[400px] max-w-full object-contain object-left brightness-0 invert"
                 loading="eager"
               />
             ) : (
@@ -290,22 +290,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
                 {signedIn ? "WATCH" : "Watch now"}
               </button>
-              <button
-                type="button"
-                onClick={() => onToggleWatchlist(item.id, item)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/40 bg-black/20 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-black/40"
-              >
-                {isWatchlisted ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-                {isWatchlisted ? "In Watchlist" : "Watchlist"}
+            </div>
+            <div className="mt-4 flex items-start gap-5">
+              <button type="button" onClick={() => onToggleWatchlist(item.id, item)} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
+                {isWatchlisted ? "In Watchlist" : "Add to Watchlist"}
+              </button>
+              <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else await navigator.clipboard.writeText(window.location.href);}catch{}}} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span>Share This Movie
               </button>
             </div>
             <div className="mt-7">
-            {item.tagline && (
-              <p className="mb-1 text-xs font-medium italic text-white/90">
-                “{item.tagline}”
-              </p>
-            )}
-            <p className="max-w-[44rem] line-clamp-4 text-[15px] leading-[1.4] text-zinc-200">
+            <p className="max-w-[44rem] line-clamp-4 text-[14px] leading-[1.35] text-zinc-200">
               {item.overview}
             </p>
 
