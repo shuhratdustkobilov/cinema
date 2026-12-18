@@ -145,7 +145,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const [rtRating, setRtRating] = useState<{critics:number|null;audience:number|null}|null>(null);
+  const [rtRating, setRtRating] = useState<{critics:number|null;audience:number|null;letterboxd?:number|null}|null>(null);
   useEffect(() => {
     setRtRating(null);
     if (!preview || !signedIn) return;
@@ -433,6 +433,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
               <span className="flex flex-col leading-none"><span className="whitespace-nowrap text-[11px] font-bold">{imdbRating.rating.toFixed(1)}<span className="font-normal text-black">/10</span></span><span className="mt-0.5 text-center text-[9px] text-black">{new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)}</span></span>
             </div>}
             {variant === "landscape" && rtRating && rtRating.critics !== null && <span className="ml-1 inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-medium text-black" title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
+            {variant === "landscape" && rtRating?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
           </div>
           {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
             <span className="text-amber-400">★ {item.vote_average.toFixed(1)}</span>
@@ -441,6 +442,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             {item.certification && <span>{item.certification}</span>}
             {item.genres?.[0] && <span>{item.genres[0]}</span>}
             {rtRating && rtRating.critics !== null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-medium text-black" title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
+            {rtRating?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
           </div>}
           {variant !== "landscape" && item.overview && <p className="line-clamp-5 text-[13px] leading-relaxed text-zinc-700">{item.overview}</p>}
         </div>
