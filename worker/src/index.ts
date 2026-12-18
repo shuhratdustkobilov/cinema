@@ -741,7 +741,7 @@ export default {
       if (!/^\d+$/.test(id)) return authJson({error:"Invalid title"},400);
       if (!env.KINOPOISK_API_KEY || !tmdbKey) return authJson({error:"Not configured"},503);
       try {
-        const cache = await caches.open("private-kinopoisk-v1");
+        const cache = await caches.open("private-kinopoisk-v2");
         const key = new Request("https://kp-cache.invalid/"+type+"/"+id);
         const hit = await cache.match(key);
         if (hit) return authJson(await hit.json());
@@ -757,9 +757,16 @@ export default {
           return authJson({error:"Rating temporarily unavailable"},429);
         }
         if (!upstream.ok) return authJson({error:"Rating unavailable"},502);
-        const data = await upstream.json() as {items?:{imdbId?:string;ratingKinopoisk?:number|null}[]};
-        const value = data.items?.find(item=>item.imdbId===imdbId)?.ratingKinopoisk;
-        const result = {rating:typeof value==="number" && Number.isFinite(value) && value>0 && value<=10 ? value : null};
+        const data = await upstream.json() as {items?:{imdbId?:string;kinopoiskId?:number;ratingKinopoisk?:number|null;ratingKinopoiskVoteCount?:number|null}[]};
+        const match = data.items?.find(item=>item.imdbId===imdbId);
+        const value = match?.ratingKinopoisk;
+        let votes = match?.ratingKinopoiskVoteCount ?? null;
+        if (votes === null && typeof value === "number" && match?.kinopoiskId) try {
+          const details = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films/"+match.kinopoiskId,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY,"Accept":"application/json"},signal:AbortSignal.timeout(5000)});
+          if (details.ok) votes = ((await details.json()) as {ratingKinopoiskVoteCount?:number|null}).ratingKinopoiskVoteCount ?? null;
+          else if (details.status === 429 || details.status === 402) await cache.put(cooldown,Response.json({limited:true},{headers:{"Cache-Control":"max-age=3600"}})).catch(()=>{});
+        } catch {}
+        const result = {rating:typeof value==="number" && Number.isFinite(value) && value>0 && value<=10 ? value : null,votes:typeof votes==="number" && Number.isSafeInteger(votes) && votes>=0 ? votes : null};
         await cache.put(key,Response.json(result,{headers:{"Cache-Control":"max-age=604800"}})).catch(()=>{});
         return authJson(result);
       } catch { return authJson({error:"Rating unavailable"},503); }
