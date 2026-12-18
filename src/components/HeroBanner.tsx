@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { buildMediaPath } from "../utils/slug.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -25,9 +27,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   items,
   tickerItems,
   onPlay,
+  onOpenDetails,
   watchlistIds,
   onToggleWatchlist,
 }) => {
+  const navigate = useNavigate();
   const [signedIn, setSignedIn] = useState<boolean | null>(() => isAccountResolved() ? accountStorageKey("watch") !== null : null);
   useEffect(() => {
     const refresh = () => setSignedIn(isAccountResolved() ? accountStorageKey("watch") !== null : null);
@@ -80,8 +84,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     return () => { active = false; };
   }, [imdbId, imdbType, imdbKey]);
   const metadata = details?.key === imdbKey ? details.item : currentItem;
-  const starring = (metadata?.cast || []).slice(0,3).map(p=>p.name).filter(Boolean).join(", ");
-  const director = (metadata?.crew || []).filter(p=>p.job==="Director").slice(0,3).map(p=>p.name).filter(Boolean).join(", ");
+  const starring = (metadata?.cast || []).filter(p=>p.name && p.id).slice(0,3);
+  const director = (metadata?.crew || []).filter(p=>p.job==="Director" && p.name && p.id).slice(0,3);
   const minutes = metadata?.runtime || 0;
   const duration = minutes ? [Math.floor(minutes/60) ? Math.floor(minutes/60)+"h" : "", minutes%60 ? minutes%60+"m" : ""].filter(Boolean).join(" ") : "";
 
@@ -99,6 +103,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   if (!currentItem) return null;
 
+  const openPerson = (person: {id:number;name:string;profile_path?:string}) => navigate(buildMediaPath(currentItem.type, currentItem.id, currentItem.title), {state:{heroPerson:person}});
   const isWatchlisted = watchlistIds.includes(currentItem.id);
   const typeLabel =
     currentItem.type === "anime"
@@ -146,6 +151,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         );
       })}
 
+      <button type="button" aria-label={`Open ${currentItem.title} details`} onClick={() => onOpenDetails(currentItem)} className="absolute inset-0 z-[11] cursor-pointer bg-transparent" />
       <div className="pointer-events-none absolute inset-0 z-10">
         <div
           className="absolute inset-0"
@@ -170,7 +176,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       </div>
 
       <div
-        className={"relative" + " z-20 flex h-full flex-col justify-end gap-3 md:flex-row md:items-end md:justify-between"}
+        className={"relative" + " z-20 pointer-events-none flex h-full flex-col justify-end gap-3 md:flex-row md:items-end md:justify-between"}
         style={{
           paddingLeft: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: "clamp(1.5rem, 3.35vw, 4rem)",
@@ -206,7 +212,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             {duration && <span>· {duration}</span>}
             {signedIn && rtRating?.key === imdbKey && <span title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
           </div>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="pointer-events-auto flex w-fit flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
               onClick={() => onPlay(currentItem)}
@@ -241,9 +247,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
           </div>
         </div>
-        {(starring || director) && <div className="max-w-[260px] text-[12px] leading-[1.4] text-white/85 md:pb-1">
-          {starring && <p>Starring {starring}</p>}
-          {director && <p>Director {director}</p>}
+        {(starring.length > 0 || director.length > 0) && <div className="pointer-events-auto max-w-full text-[12px] leading-[1.4] text-white/85 md:pb-1">
+          {starring.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 md:flex-nowrap"><span>Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>openPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
+          {director.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 md:flex-nowrap"><span>Director</span>{director.map((p,i)=><button type="button" key={p.id} onClick={()=>openPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<director.length-1?",":""}</button>)}</p>}
         </div>}
       </div>
       {hasTicker && (
