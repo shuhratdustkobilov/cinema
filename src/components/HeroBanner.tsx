@@ -241,9 +241,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </button>
             {signedIn && imdbRating?.key === imdbKey && (
               <div className="flex shrink-0 items-center gap-1 text-white" title="IMDb rating and votes">
-                <span className="rounded-sm bg-[#f5c518] px-1 text-xs font-black text-black">IMDb</span>
                 <Star className="h-4 w-4 fill-[#f5c518] text-[#f5c518]" aria-hidden="true" />
-                <span className="flex flex-col leading-none"><span className="whitespace-nowrap text-sm font-bold">{imdbRating.rating.toFixed(1)}<span className="font-normal">/10</span></span><span className="mt-0.5 text-center text-[10px]">{new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)}</span></span>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-normal">{imdbRating.rating.toFixed(1)} {imdbRating.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)})</span>}</span>
               </div>
             )}
 
