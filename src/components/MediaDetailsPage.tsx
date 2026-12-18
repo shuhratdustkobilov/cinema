@@ -237,31 +237,22 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <section className="relative isolate mx-auto flex items-center overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 39vw, 680px)", maxWidth: "100%", borderRadius: "4px" }}>
-        <div className="absolute inset-0 -z-30 bg-[#100f1c] lg:left-[32%]">
+        <div className="absolute inset-0 -z-30 bg-[#100f1c] lg:left-[48%]">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
-              className="h-full w-full object-cover object-right"
+              className="h-full w-full object-cover object-left"
               loading="eager"
               decoding="async"
             />
           )}
         </div>
-        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, #100f1c 0%, #100f1c 30%, rgba(16,15,28,0.94) 40%, rgba(16,15,28,0.45) 60%, transparent 85%)"}} />
+        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, #100f1c 0%, #100f1c 30%, rgba(16,15,28,0.94) 43%, rgba(16,15,28,0.18) 59%, transparent 70%)"}} />
         <div className="absolute inset-0 -z-10 " style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
-        <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-5 sm:px-10">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 py-2 text-sm font-medium text-white/90 backdrop-blur-md transition hover:bg-black/55"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to catalogue
-          </button>
-        </div>
 
-        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"32px",paddingTop:"84px"}}>
+
+        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"32px",paddingTop:"32px"}}>
           <div className="w-full max-w-[44rem] lg:w-[49%]">
             {item.logo_path ? (
               <img
