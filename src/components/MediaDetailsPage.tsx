@@ -235,127 +235,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   );
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
-      {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <section className="relative isolate mx-auto flex items-end overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", height: "max(430px, calc(100svh - 64px))", maxWidth: "100%", borderRadius: "4px" }}>
-        <div className="absolute inset-0 -z-30 bg-[#111820]">
-          {item.backdrop_path && (
-            <img
-              src={item.backdrop_path}
-              alt=""
-              className="h-full w-full object-cover object-center"
-              loading="eager"
-              decoding="async"
-            />
-          )}
-        </div>
-        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)"}} />
-        <div className="absolute inset-0 -z-10 " style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
-        <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-5 sm:px-10">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 py-2 text-sm font-medium text-white/90 backdrop-blur-md transition hover:bg-black/55"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to catalogue
-          </button>
-        </div>
-
-        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"54px"}}>
-          <div className="w-full max-w-[24rem]">
-            {item.logo_path ? (
-              <img
-                src={item.logo_path}
-                alt={item.title}
-                className="mb-2 max-h-28 max-w-full object-contain object-left drop-shadow-2xl"
-                loading="eager"
-              />
-            ) : (
-              <h1 className="mb-2 max-w-[350px] text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
-                <TitleLogo item={item} className="max-h-24 max-w-full" />
-              </h1>
-            )}
-
-            <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/90">
-              <span>{isSeries ? "TV Series" : "Movie"}</span>
-              {item.genres.filter(g=>g!=="Anime").slice(0,3).map(g=><span key={g}>· {g}</span>)}
-              {item.certification && <span className="text-white/70">{item.certification}</span>}
-            </div>
-
-            {item.tagline && (
-              <p className="mb-1 text-xs font-medium italic text-white/90">
-                “{item.tagline}”
-              </p>
-            )}
-            <p className="max-w-[24rem] line-clamp-3 text-[13px] leading-[1.35] text-zinc-200">
-              {item.overview}
-            </p>
-
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/80">
-              {year && <span>{year}</span>}{runtime && <span>· {runtime}</span>}
-              {ratings?.rating != null && <span className="inline-flex items-center gap-1 whitespace-nowrap font-normal" title="IMDb rating and votes"><span className="text-[#f5c518]">★</span>{ratings.rating.toFixed(1)} {ratings.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)})</span>}</span>}
-            {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
-              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
-              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
-            {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={play}
-                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: signedIn === true ? "#ffffff" : "#b68a25", color: signedIn === true ? "#000000" : "#ffffff", transition: "none" }}
-              disabled={signedIn === null}
-              className={signedIn ? "inline-flex h-11 items-center justify-center gap-3 rounded-full bg-white px-5 text-[14px] font-bold text-black active:scale-[0.98]" : "inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#b68a25] px-8 py-3 text-[13px] font-bold uppercase tracking-wide text-white active:scale-[0.98]"}
-              >
-                {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
-                {signedIn ? "WATCH" : "Watch now"}
-              </button>
-              <button
-                type="button"
-                onClick={() => onToggleWatchlist(item.id, item)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/40 bg-black/20 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-black/40"
-              >
-                {isWatchlisted ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-                {isWatchlisted ? "In Watchlist" : "Watchlist"}
-              </button>
-            </div>
-          </div>
-          {(starring.length > 0 || directors.length > 0) && <div className="max-w-full text-[12px] leading-[1.4] text-white/85 lg:pb-1">
-            {starring.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 lg:flex-nowrap"><span className="text-white/65">Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
-            {directors.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 lg:flex-nowrap"><span className="text-white/65">Director</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
-          </div>}
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
-        {isSeries && seasons.length > 0 && (
-          <section aria-label="Seasons and episodes">
-            <select aria-label="Select season" value={selectedSeason?.season_number ?? 1} onChange={e => setSeasonNumber(Number(e.target.value))} className="mb-4 cursor-pointer bg-transparent text-lg font-semibold text-[#1d1d1f]">
-              {seasons.map(s => <option key={s.season_number} value={s.season_number}>Season {s.season_number}</option>)}
-            </select>
-            <div className="relative">
-              <div ref={episodeRail} className="flex gap-5 overflow-x-auto scrollbar-none snap-x snap-mandatory">
-                {episodes.map(ep => (
-                  <button key={ep.episode_number} type="button" onClick={() => onPlay(item, selectedSeason?.season_number ?? 1, ep.episode_number)} className="relative isolate aspect-[1.3] w-[76%] shrink-0 snap-start overflow-hidden rounded-xl bg-[#15191d] text-left text-white sm:w-[calc((100%_-_40px)/3)] xl:w-[calc((100%_-_80px)/5)]">
-                    <img src={ep.still_path ? (ep.still_path.startsWith("/") ? "https://image.tmdb.org/t/p/w780"+ep.still_path : ep.still_path) : item.backdrop_path} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover"/>
-                    <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/55 to-transparent"/>
-                    <span className="absolute inset-x-3 bottom-3">
-                      <span className="block text-[10px] font-semibold uppercase opacity-80">Episode {ep.episode_number}</span>
-                      <span className="block truncate text-sm font-semibold">{ep.name}</span>
-                      <span className="mt-1 block line-clamp-2 text-xs leading-tight opacity-80">{ep.overview}</span>
-                      {ep.runtime ? <span className="mt-1 block text-xs opacity-80">{ep.runtime}m</span> : null}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {episodes.length > 0 && <>
-                <button type="button" aria-label="Previous episodes" onClick={() => episodeRail.current?.scrollBy({left: -(episodeRail.current?.clientWidth || 0),behavior:"smooth"})} className="absolute -left-8 top-1/2 hidden -translate-y-1/2 text-zinc-500 lg:block"><ChevronLeft size={28}/></button>
-                <button type="button" aria-label="Next episodes" onClick={() => episodeRail.current?.scrollBy({left: episodeRail.current?.clientWidth || 0,behavior:"smooth"})} className="absolute -right-8 top-1/2 hidden -translate-y-1/2 text-zinc-500 lg:block"><ChevronRight size={28}/></button>
-              </>}
-              {episodes.length === 0 && <p className="text-sm text-zinc-500">Episode information is unavailable.</p>}
-            </div>
-          </section>
-        )}
+      <div className="mx-auto max-w-[1600px] px-5 pb-8 pt-8 sm:px-10 lg:px-16">
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid gap-7 border-t border-[#e5e5ea] pt-8 lg:grid-cols-[190px_minmax(0,1fr)_240px] lg:gap-8">
           <div className="mx-auto w-[170px] self-start shrink-0 overflow-hidden rounded-lg border border-[#e5e5ea] bg-white shadow-sm sm:w-[190px] lg:mx-0">
@@ -499,6 +379,130 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             )}
           </aside>
         </section>
+      </div>
+
+      <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
+        {isSeries && seasons.length > 0 && (
+          <section aria-label="Seasons and episodes">
+            <select aria-label="Select season" value={selectedSeason?.season_number ?? 1} onChange={e => setSeasonNumber(Number(e.target.value))} className="mb-4 cursor-pointer bg-transparent text-lg font-semibold text-[#1d1d1f]">
+              {seasons.map(s => <option key={s.season_number} value={s.season_number}>Season {s.season_number}</option>)}
+            </select>
+            <div className="relative">
+              <div ref={episodeRail} className="flex gap-5 overflow-x-auto scrollbar-none snap-x snap-mandatory">
+                {episodes.map(ep => (
+                  <button key={ep.episode_number} type="button" onClick={() => onPlay(item, selectedSeason?.season_number ?? 1, ep.episode_number)} className="relative isolate aspect-[1.3] w-[76%] shrink-0 snap-start overflow-hidden rounded-xl bg-[#15191d] text-left text-white sm:w-[calc((100%_-_40px)/3)] xl:w-[calc((100%_-_80px)/5)]">
+                    <img src={ep.still_path ? (ep.still_path.startsWith("/") ? "https://image.tmdb.org/t/p/w780"+ep.still_path : ep.still_path) : item.backdrop_path} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover"/>
+                    <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/55 to-transparent"/>
+                    <span className="absolute inset-x-3 bottom-3">
+                      <span className="block text-[10px] font-semibold uppercase opacity-80">Episode {ep.episode_number}</span>
+                      <span className="block truncate text-sm font-semibold">{ep.name}</span>
+                      <span className="mt-1 block line-clamp-2 text-xs leading-tight opacity-80">{ep.overview}</span>
+                      {ep.runtime ? <span className="mt-1 block text-xs opacity-80">{ep.runtime}m</span> : null}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {episodes.length > 0 && <>
+                <button type="button" aria-label="Previous episodes" onClick={() => episodeRail.current?.scrollBy({left: -(episodeRail.current?.clientWidth || 0),behavior:"smooth"})} className="absolute -left-8 top-1/2 hidden -translate-y-1/2 text-zinc-500 lg:block"><ChevronLeft size={28}/></button>
+                <button type="button" aria-label="Next episodes" onClick={() => episodeRail.current?.scrollBy({left: episodeRail.current?.clientWidth || 0,behavior:"smooth"})} className="absolute -right-8 top-1/2 hidden -translate-y-1/2 text-zinc-500 lg:block"><ChevronRight size={28}/></button>
+              </>}
+              {episodes.length === 0 && <p className="text-sm text-zinc-500">Episode information is unavailable.</p>}
+            </div>
+          </section>
+        )}
+      </div>
+      {/* Cinematic title hero: only this area uses a dark image overlay. */}
+      <section className="relative isolate mx-auto flex items-end overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", height: "max(430px, calc(100svh - 64px))", maxWidth: "100%", borderRadius: "4px" }}>
+        <div className="absolute inset-0 -z-30 bg-[#111820]">
+          {item.backdrop_path && (
+            <img
+              src={item.backdrop_path}
+              alt=""
+              className="h-full w-full object-cover object-center"
+              loading="eager"
+              decoding="async"
+            />
+          )}
+        </div>
+        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)"}} />
+        <div className="absolute inset-0 -z-10 " style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
+        <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-5 sm:px-10">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/35 px-4 py-2 text-sm font-medium text-white/90 backdrop-blur-md transition hover:bg-black/55"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to catalogue
+          </button>
+        </div>
+
+        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"54px"}}>
+          <div className="w-full max-w-[24rem]">
+            {item.logo_path ? (
+              <img
+                src={item.logo_path}
+                alt={item.title}
+                className="mb-2 max-h-28 max-w-full object-contain object-left drop-shadow-2xl"
+                loading="eager"
+              />
+            ) : (
+              <h1 className="mb-2 max-w-[350px] text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
+                <TitleLogo item={item} className="max-h-24 max-w-full" />
+              </h1>
+            )}
+
+            <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/90">
+              <span>{isSeries ? "TV Series" : "Movie"}</span>
+              {item.genres.filter(g=>g!=="Anime").slice(0,3).map(g=><span key={g}>· {g}</span>)}
+              {item.certification && <span className="text-white/70">{item.certification}</span>}
+            </div>
+
+            {item.tagline && (
+              <p className="mb-1 text-xs font-medium italic text-white/90">
+                “{item.tagline}”
+              </p>
+            )}
+            <p className="max-w-[24rem] line-clamp-3 text-[13px] leading-[1.35] text-zinc-200">
+              {item.overview}
+            </p>
+
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/80">
+              {year && <span>{year}</span>}{runtime && <span>· {runtime}</span>}
+              {ratings?.rating != null && <span className="inline-flex items-center gap-1 whitespace-nowrap font-normal" title="IMDb rating and votes"><span className="text-[#f5c518]">★</span>{ratings.rating.toFixed(1)} {ratings.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)})</span>}</span>}
+            {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
+              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
+              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
+            {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={play}
+                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: signedIn === true ? "#ffffff" : "#b68a25", color: signedIn === true ? "#000000" : "#ffffff", transition: "none" }}
+              disabled={signedIn === null}
+              className={signedIn ? "inline-flex h-11 items-center justify-center gap-3 rounded-full bg-white px-5 text-[14px] font-bold text-black active:scale-[0.98]" : "inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#b68a25] px-8 py-3 text-[13px] font-bold uppercase tracking-wide text-white active:scale-[0.98]"}
+              >
+                {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
+                {signedIn ? "WATCH" : "Watch now"}
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleWatchlist(item.id, item)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/40 bg-black/20 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-black/40"
+              >
+                {isWatchlisted ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+                {isWatchlisted ? "In Watchlist" : "Watchlist"}
+              </button>
+            </div>
+          </div>
+          {(starring.length > 0 || directors.length > 0) && <div className="max-w-full text-[12px] leading-[1.4] text-white/85 lg:pb-1">
+            {starring.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 lg:flex-nowrap"><span className="text-white/65">Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
+            {directors.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 lg:flex-nowrap"><span className="text-white/65">Director</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+          </div>}
+        </div>
+      </section>
+      <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
 
         {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
           <section className="border-t border-[#e5e5ea] pt-7">
