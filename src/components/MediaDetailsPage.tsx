@@ -287,7 +287,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative isolate mx-auto overflow-hidden rounded-xl ring-1 ring-inset ring-white/15" style={{backgroundColor:`rgb(${heroRgb})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
-      <section className="relative flex items-start" style={{minHeight:"clamp(460px, 30.5vw, 540px)"}}>
+      <section className="relative flex items-start" style={{minHeight:"clamp(412px, calc(30.5vw - 48px), 492px)"}}>
         <div className="absolute inset-x-0 top-0 -z-40 h-[calc(100%+120px)]" style={{background: `rgb(${heroRgb})`}} />
         <div className="absolute inset-x-0 top-0 -z-30 h-[calc(100%+120px)] overflow-hidden lg:left-[24%]">
           {item.backdrop_path && (
@@ -305,7 +305,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgb(${heroRgb}) 0%, rgba(${heroRgb},0.85) 12%, rgba(${heroRgb},0.32) 30%, transparent 55%)`}} />
 
 
-        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"68px",paddingTop:"28px"}}>
+        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"20px",paddingTop:"28px"}}>
           <div className="w-full max-w-[44rem] lg:w-[52%]">
             {item.logo_path ? (
               <img
@@ -371,9 +371,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
         </div>
       </section>
+      </div>
 
       {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto -mt-12 overflow-hidden rounded-t-[32px] px-5 pb-4 pt-4 text-white sm:px-8 lg:px-16" style={{width:"100%",background:`linear-gradient(180deg, rgba(${heroRgb},0) 0px, rgb(${heroRgb}) 48px)` ,backgroundColor:"transparent",backgroundImage:`linear-gradient(rgba(0,0,0,0.36), rgba(0,0,0,0.36)), linear-gradient(180deg, rgba(${heroRgb},0.25) 0px, rgb(${heroRgb}) 48px)`}}>
+        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto mt-4 overflow-hidden rounded-xl px-5 pb-4 pt-4 text-white sm:px-8 lg:px-16" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:`linear-gradient(rgba(0,0,0,0.36), rgba(0,0,0,0.36)), rgb(${heroRgb})`}}>
           <h2 className="mb-3">
             <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-xl font-semibold">Cast of {item.title}<ChevronRight size={20}/></button>
           </h2>
@@ -389,8 +390,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="absolute right-1 top-1/2 rounded-full bg-black/30 p-1 text-white opacity-0 transition-opacity duration-200 group-hover/cast:opacity-100 group-focus-within/cast:opacity-100 [@media(hover:none)]:opacity-100"><ChevronRight size={24}/></button>
         </section>
       )}
-
-      </div>
 
       <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
         {isSeries && seasons.length > 0 && (
