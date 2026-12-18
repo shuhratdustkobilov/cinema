@@ -287,7 +287,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative isolate mx-auto overflow-hidden rounded-xl ring-1 ring-inset ring-white/15" style={{backgroundColor:`rgb(${heroRgb})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
-      <section className="relative flex items-start" style={{minHeight:"clamp(432px, calc(30.5vw - 28px), 512px)"}}>
+      <section className="relative flex items-stretch" style={{minHeight:"clamp(432px, calc(30.5vw - 28px), 512px)"}}>
         <div className="absolute inset-x-0 top-0 -z-40 h-[calc(100%+120px)]" style={{background: `rgb(${heroRgb})`}} />
         <div className="absolute inset-x-0 top-0 -z-30 h-[calc(100%+120px)] overflow-hidden lg:left-[24%]">
           {item.backdrop_path && (
@@ -305,8 +305,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgb(${heroRgb}) 0%, rgba(${heroRgb},0.85) 12%, rgba(${heroRgb},0.32) 30%, transparent 55%)`}} />
 
 
-        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"40px",paddingTop:"28px"}}>
-          <div className="w-full max-w-[44rem] lg:w-[52%]">
+        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"20px",paddingTop:"12px"}}>
+          <div className="flex w-full max-w-[44rem] flex-col lg:w-[52%]">
             {item.logo_path ? (
               <img
                 src={item.logo_path}
@@ -361,7 +361,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
-            <div className="mt-7">
+            <div className="mt-7 lg:mt-auto lg:pt-7">
             <p className="max-w-[44rem] line-clamp-4 text-[14px] font-medium leading-[1.28] text-white/80">
               {item.overview}
             </p>
