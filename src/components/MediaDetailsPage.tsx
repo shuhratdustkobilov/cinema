@@ -59,7 +59,6 @@ function formatMoney(value?: number): string | null {
 
 export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   item,
-  onClose,
   onPlay,
   isWatchlisted,
   onToggleWatchlist,
