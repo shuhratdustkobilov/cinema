@@ -63,6 +63,44 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   isWatchlisted,
   onToggleWatchlist,
 }) => {
+  const artwork = item.backdrop_path || item.poster_path;
+  const [palette, setPalette] = useState<{src:string;rgb:string} | null>(null);
+  useEffect(() => {
+    if (!artwork) return;
+    let cancelled = false;
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      if (cancelled) return;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 48; canvas.height = 32;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(image, 0, 0, 48, 32);
+        const pixels = ctx.getImageData(0, 0, 48, 32).data;
+        const bins = new Map<number, {r:number;g:number;b:number;weight:number}>();
+        for (let i = 0; i < pixels.length; i += 4) {
+          const r = pixels[i], g = pixels[i+1], b = pixels[i+2];
+          const hi = Math.max(r,g,b), lo = Math.min(r,g,b);
+          if (pixels[i+3] < 128 || hi < 32 || hi > 245 || hi-lo < 15) continue;
+          const weight = (hi-lo)/255 * Math.min(1, hi/100);
+          const key = (r>>5)*64+(g>>5)*8+(b>>5);
+          const bin = bins.get(key) || {r:0,g:0,b:0,weight:0};
+          bin.r += r*weight; bin.g += g*weight; bin.b += b*weight; bin.weight += weight;
+          bins.set(key,bin);
+        }
+        const best = [...bins.values()].sort((a,b)=>b.weight-a.weight)[0];
+        if (!best || cancelled) return;
+        const channels = [best.r,best.g,best.b].map(v=>v/best.weight);
+        const scale = Math.min(0.75, 76/Math.max(...channels));
+        setPalette({src:artwork,rgb:channels.map(v=>Math.round(v*scale)).join(",")});
+      } catch { /* Cross-origin images may not allow pixel access. */ }
+    };
+    image.src = artwork;
+    return () => { cancelled = true; image.onload = null; };
+  }, [artwork]);
+  const heroRgb = palette?.src === artwork && palette ? palette.rgb : "16,15,28";
   const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
@@ -246,19 +284,21 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <section className="relative isolate mx-auto flex items-start overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 36vw, 620px)", maxWidth: "100%", borderRadius: "4px" }}>
-        <div className="absolute inset-0 -z-30 bg-[#100f1c] overflow-hidden lg:left-[24%]">
+        <div className="absolute inset-0 -z-40" style={{backgroundColor: `rgb(${heroRgb})`}} />
+        <div className="absolute inset-0 -z-30 overflow-hidden lg:left-[24%]">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
               className="h-full w-full object-cover object-top lg:translate-x-[16%]"
+              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%)"}}
               loading="eager"
               decoding="async"
             />
           )}
         </div>
-        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, #100f1c 0%, #100f1c 30%, rgba(16,15,28,0.85) 36%, rgba(16,15,28,0.28) 49%, transparent 65%)"}} />
-        <div className="absolute inset-0 -z-10 " style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
+        <div className="absolute inset-0 -z-20" style={{background:`linear-gradient(90deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 30%, rgba(${heroRgb},0.85) 36%, rgba(${heroRgb},0.28) 49%, transparent 65%)`}} />
+        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgba(${heroRgb},0.88) 0%, rgba(${heroRgb},0.45) 15%, transparent 55%)`}} />
 
 
         <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"28px",paddingTop:"28px"}}>
