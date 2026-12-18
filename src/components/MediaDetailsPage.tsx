@@ -236,18 +236,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <section className="relative isolate mx-auto flex items-center overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 39vw, 680px)", maxWidth: "100%", borderRadius: "4px" }}>
-        <div className="absolute inset-0 -z-30 bg-[#100f1c] lg:left-[48%]">
+        <div className="absolute inset-0 -z-30 bg-[#100f1c] lg:inset-y-4 lg:left-[58%] lg:right-8">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
-              className="h-full w-full object-cover object-left"
+              className="h-full w-full object-contain object-center"
               loading="eager"
               decoding="async"
             />
           )}
         </div>
-        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, #100f1c 0%, #100f1c 30%, rgba(16,15,28,0.94) 43%, rgba(16,15,28,0.18) 59%, transparent 70%)"}} />
+        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, #100f1c 0%, #100f1c 30%, rgba(16,15,28,0.94) 43%, transparent 58%)"}} />
         <div className="absolute inset-0 -z-10 " style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
 
 
