@@ -2,7 +2,7 @@ import { TitleLogo } from "./TitleLogo.tsx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fetchCatalogArtwork, readCachedArtwork } from "../services/tmdbImages.ts";
 import { createPortal } from "react-dom";
-import { Play, Bookmark, Check, LockKeyhole, Plus } from "lucide-react";
+import { Play, Bookmark, Check, LockKeyhole, Film, CircleCheck, Share } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import { buildMediaPath } from "../utils/slug.ts";
@@ -71,6 +71,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   }, []);
   const watchIcon = signedIn === null ? <span className="h-4 w-4" aria-hidden="true" /> : signedIn ? <Play className="h-4 w-4 fill-current" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />;
   const mediaHref = buildMediaPath(item.type, item.id, item.title);
+  const watchedKey = accountStorageKey("watched:" + (item.media_type || item.type) + ":" + item.id);
+  const [watched, setWatched] = useState(false);
+  const [shareStatus, setShareStatus] = useState("");
+  const trailer = (item.videos || []).filter(v => v.site === "YouTube" && v.type === "Trailer" && /^[a-zA-Z0-9_-]{11}$/.test(v.key)).sort((a,b) => Number(Boolean(b.official)) - Number(Boolean(a.official)))[0];
   const releaseYear = item.release_date?.slice(0, 4) || item.year || "";
   const altText = `${item.title}${releaseYear ? ` (${releaseYear})` : ""}`;
 
@@ -144,6 +148,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
+  useEffect(() => { setWatched(Boolean(watchedKey && localStorage.getItem(watchedKey) === "1")); setShareStatus(""); }, [watchedKey, preview]);
   const previewRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!preview) return;
@@ -198,7 +203,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         if (variant === "landscape") {
           const image = previewSrc ? previewImages.get(previewSrc) : undefined;
           const ratio = image?.naturalWidth && image.naturalHeight ? image.naturalHeight / image.naturalWidth : 9 / 16;
-          const estimatedHeight = width * ratio + 48;
+          const estimatedHeight = width * ratio + 126;
           if (rect.top + (rect.height + estimatedHeight) / 2 > window.innerHeight - 12) return;
         }
         announcePreview();
@@ -383,26 +388,29 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     </a>
     {preview && activePreviewOwner === previewOwner.current && createPortal(
       <div ref={previewRef} data-media-preview onMouseEnter={() => { clearTimer(); setClosing(false); }} onMouseLeave={leave}
-        className={`fixed z-[60] flex flex-col overflow-hidden rounded-md bg-white text-[#252525] shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
+        className={`fixed z-[60] flex flex-col overflow-hidden rounded-md bg-[#13121b] text-white shadow-2xl ${closing ? "catalog-preview-exit" : "catalog-preview-enter"}`}
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: variant === "landscape" ? "hidden" : "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block shrink-0 overflow-hidden bg-zinc-900">
           <img src={previewSrc} loading="eager" decoding="async" fetchPriority="high" alt={altText} className="block w-full h-auto object-contain" style={{ width: "100%", height: "auto", aspectRatio: variant === "landscape" ? undefined : "16 / 9", objectFit: variant === "landscape" ? "contain" : "cover", transform: "none" }} />
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
-        <div className={variant === "landscape" ? "shrink-0 px-3 py-1.5" : "flex-1 space-y-2 p-3"}>
-          <div className={`flex flex-nowrap items-center justify-start gap-1`}>
-            <button type="button" onClick={() => { close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#b68a25] px-[10px] text-[12px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#071b87] px-2 text-[12px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
-            <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 hover:bg-zinc-100">{isWatchlisted ? <Check size={16}/> : <Plus size={16}/>}</button>
-
+        <div className="shrink-0 space-y-2 px-3 py-3">
+          <button type="button" disabled={signedIn === null} onClick={() => { close(); onPlay(item); }} className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-white text-[13px] font-bold text-black">{watchIcon} Watch</button>
+          <div className="grid grid-cols-4 gap-1">
+            <button type="button" onClick={() => onToggleWatchlist(item.id,item)} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-white/80"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</span>{isWatchlisted ? "In Watchlist" : "Add to Watchlist"}</button>
+            <button type="button" disabled={!trailer} onClick={() => { if(trailer) window.open("https://www.youtube.com/watch?v="+trailer.key,"_blank","noopener,noreferrer"); }} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-white/80 disabled:opacity-40"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><Film size={18}/></span>Watch Trailer</button>
+            <button type="button" aria-pressed={watched} onClick={() => { if(!watchedKey){window.dispatchEvent(new CustomEvent("shuhart:open-sign-in"));return;} if(watched) localStorage.removeItem(watchedKey); else localStorage.setItem(watchedKey,"1");setWatched(!watched); }} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-white/80"><span className={"flex h-9 w-9 items-center justify-center rounded-full "+(watched?"bg-white/30":"bg-white/10")}><CircleCheck size={18}/></span>{watched?"Watched":"Mark as Watched"}</button>
+            <button type="button" onClick={async()=>{try{const url=new URL(mediaHref,window.location.origin).href;if(navigator.share) await navigator.share({title:item.title,url});else {await navigator.clipboard.writeText(url);setShareStatus("Link copied");}}catch{}}} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-white/80"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><Share size={18}/></span>Share This Movie</button>
           </div>
-          {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
+          {shareStatus && <p role="status" className="text-xs text-white/75">{shareStatus}</p>}
+          {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-white/65 `}>
             {releaseYear && <span>{releaseYear}</span>}
             {item.runtime ? <span>{Math.floor(item.runtime / 60)}h {item.runtime % 60}m</span> : null}
             {item.certification && <span>{item.certification}</span>}
             {item.genres?.[0] && <span>{item.genres[0]}</span>}
 
           </div>}
-          {variant !== "landscape" && item.overview && <p className="line-clamp-5 text-[13px] leading-relaxed text-zinc-700">{item.overview}</p>}
+          {variant !== "landscape" && item.overview && <p className="line-clamp-5 text-[13px] leading-relaxed text-white/80">{item.overview}</p>}
         </div>
       </div>, document.body
     )}
