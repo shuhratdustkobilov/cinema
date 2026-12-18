@@ -739,7 +739,7 @@ export default {
       if (!env.MDBLIST_API_KEY) return authJson({error:"Not configured"},503);
       try {
         const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
-        const cache = await caches.open("private-rt-v1");
+        const cache = await caches.open("private-rt-v2");
         const key = new Request("https://rt-cache.invalid/" + (type === "tv" ? "show" : "movie") + "/" + id);
         const hit = await cache.match(key);
         if (hit) return authJson(await hit.json());
@@ -750,7 +750,8 @@ export default {
           const value = data.ratings?.find(r => sources.includes(r.source))?.value;
           return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
         };
-        const result = {critics:read("tomatoes"),audience:read("popcorn","tomatoesaudience"),source:"MDBList"};
+        const letterboxd = read("letterboxd");
+        const result = {letterboxd:letterboxd !== null && letterboxd > 0 && letterboxd <= 5 ? letterboxd : null,critics:read("tomatoes"),audience:read("popcorn","tomatoesaudience"),source:"MDBList"};
         await cache.put(key, Response.json(result,{headers:{"Cache-Control":"max-age=604800"}})).catch(() => {});
         return authJson(result);
       } catch { return authJson({error:"Rating unavailable"},503); }
