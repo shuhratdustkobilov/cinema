@@ -235,29 +235,29 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <section className="relative isolate mx-auto flex items-center overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 39vw, 680px)", maxWidth: "100%", borderRadius: "4px" }}>
-        <div className="absolute inset-0 -z-30 bg-[#100f1c] lg:left-[35%] overflow-hidden">
+      <section className="relative isolate mx-auto flex items-start overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 36vw, 620px)", maxWidth: "100%", borderRadius: "4px" }}>
+        <div className="absolute inset-0 -z-30 bg-[#100f1c] lg:left-[24%] overflow-hidden">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full object-cover object-top"
               loading="eager"
               decoding="async"
             />
           )}
         </div>
-        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, #100f1c 0%, #100f1c 30%, rgba(16,15,28,0.94) 38%, rgba(16,15,28,0.35) 49%, transparent 62%)"}} />
+        <div className="absolute inset-0 -z-20 " style={{background:"linear-gradient(90deg, #100f1c 0%, #100f1c 30%, rgba(16,15,28,0.85) 36%, rgba(16,15,28,0.28) 49%, transparent 65%)"}} />
         <div className="absolute inset-0 -z-10 " style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
 
 
-        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"32px",paddingTop:"32px"}}>
+        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"28px",paddingTop:"28px"}}>
           <div className="w-full max-w-[44rem] lg:w-[49%]">
             {item.logo_path ? (
               <img
                 src={item.logo_path}
                 alt={item.title}
-                className="mb-5 h-[100px] w-[400px] max-w-full object-contain object-left brightness-0 invert"
+                className="mb-5 h-[120px] w-auto max-w-full object-contain object-left brightness-0 invert"
                 loading="eager"
               />
             ) : (
@@ -279,7 +279,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
             {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3 rounded-lg bg-black/25 p-3">
               <button
                 type="button"
                 onClick={play}
@@ -305,7 +305,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 “{item.tagline}”
               </p>
             )}
-            <p className="max-w-[44rem] line-clamp-4 text-[13px] leading-[1.35] text-zinc-200">
+            <p className="max-w-[44rem] line-clamp-4 text-[15px] leading-[1.4] text-zinc-200">
               {item.overview}
             </p>
 
