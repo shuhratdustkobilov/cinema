@@ -398,10 +398,16 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
         <div className={variant === "landscape" ? "shrink-0 px-3 py-1.5" : "flex-1 space-y-2 p-3"}>
-          <div className={`flex flex-nowrap items-center justify-start gap-[5px]`}>
+          <div className={`flex flex-wrap items-center justify-start gap-[5px]`}>
             <button type="button" onClick={() => { close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#b68a25] px-[10px] text-[12px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#071b87] px-4 text-[13px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
             <button type="button" aria-label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"} onClick={() => onToggleWatchlist(item.id, item)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 hover:bg-zinc-100">{isWatchlisted ? <Check size={16}/> : <Plus size={16}/>}</button>
             <button type="button" onClick={() => { close(); onClick(item); }} className="ml-[5px] shrink-0 whitespace-nowrap rounded-full border border-zinc-700 px-[9px] h-8 text-xs hover:bg-zinc-100">Details</button>
+            {Number.isFinite(item.vote_average) && item.vote_average > 0 && <div className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-[#343b3d] px-1.5 py-1 text-white" title="TMDB rating and votes" aria-label={`TMDB rating ${item.vote_average.toFixed(1)} out of 10`}>
+              <span className="text-[8px] font-bold tracking-tight text-[#90cea1]">TMDB</span>
+              <Star size={16} fill="#f5c518" stroke="#f5c518" aria-hidden="true"/>
+              <span className="flex flex-col leading-none"><span className="whitespace-nowrap text-[12px] font-bold">{item.vote_average.toFixed(1)}<span className="font-normal text-white/70">/10</span></span>
+              {typeof item.vote_count === "number" && item.vote_count > 0 && <span className="mt-0.5 text-center text-[9px] text-white/70">{new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(item.vote_count)}</span>}</span>
+            </div>}
           </div>
           {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
             <span className="text-amber-400">★ {item.vote_average.toFixed(1)}</span>
