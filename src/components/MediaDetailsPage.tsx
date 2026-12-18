@@ -7,14 +7,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Bookmark,
-  CalendarDays,
   Check,
   Clapperboard,
-  Clock3,
   Play,
   LockKeyhole,
   Star,
-  Tv,
   Globe2,
 } from "lucide-react";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
@@ -119,6 +116,25 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const episodes = selectedSeason?.episodes || [];
   useEffect(() => { setSeasonNumber(1); }, [item.id]);
   useEffect(() => { episodeRail.current?.scrollTo({left:0}); }, [seasonNumber, item.id]);
+  const [heroRatings, setHeroRatings] = useState<{key:string;critics?:number;rating?:number;votes?:number}>({key:""});
+  const heroKey = (isSeries ? "tv" : "movie") + ":" + item.id;
+  useEffect(() => {
+    const controller = new AbortController();
+    setHeroRatings({key:heroKey});
+    const query = "?id=" + encodeURIComponent(String(item.id)) + "&type=" + (isSeries ? "tv" : "movie");
+    for (const endpoint of ["rt-rating","imdb-rating"]) {
+      fetch("/api/" + endpoint + query,{signal:controller.signal,credentials:"same-origin"})
+        .then(r=>r.ok?r.json():null).then(data=>{
+          if(controller.signal.aborted || !data) return;
+          if(data.source==="MDBList" && typeof data.critics==="number" && data.critics>=0 && data.critics<=100) setHeroRatings(prev=>({...prev,key:heroKey,critics:data.critics}));
+          if(data.source==="IMDb" && Number.isFinite(data.rating) && Number.isFinite(data.votes)) setHeroRatings(prev=>({...prev,key:heroKey,rating:data.rating,votes:data.votes}));
+        }).catch(()=>{});
+    }
+    return ()=>controller.abort();
+  },[heroKey,item.id,isSeries]);
+  const ratings = heroRatings.key===heroKey ? heroRatings : null;
+  const starring = (item.cast || []).slice(0,3).map(p=>p.name).filter(Boolean).join(", ");
+  const directors = (item.crew || []).filter(p=>p.job==="Director").map(p=>p.name).filter(Boolean).filter((name,i,all)=>all.indexOf(name)===i).slice(0,3).join(", ");
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
   const year = item.release_date?.slice(0, 4) || item.year;
@@ -237,34 +253,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </button>
         </div>
 
-        <div className="relative flex w-full items-end justify-start" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"54px"}}>
+        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"54px"}}>
           <div className="w-full max-w-[24rem]">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-white/90">
-              <span className="rounded-full border border-white/30 bg-black/30 px-2 py-0.5 uppercase tracking-wider backdrop-blur">
-                {isSeries ? <Tv className="mr-1 inline h-3.5 w-3.5" /> : null}
-                {item.type === "anime"
-                  ? isSeries ? "Anime Series" : "Anime Film"
-                  : isSeries ? "TV Series" : "Movie"}
-              </span>
-              {item.certification && (
-                <span className="rounded border border-white/45 bg-black/20 px-2 py-1">
-                  {item.certification}
-                </span>
-              )}
-              {year && <span>{year}</span>}
-              {runtime && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock3 className="h-3.5 w-3.5" /> {runtime}
-                </span>
-              )}
-              {item.vote_average > 0 && (
-                <span className="inline-flex items-center gap-1 text-amber-300">
-                  <Star className="h-3.5 w-3.5 fill-current" />
-                  {item.vote_average.toFixed(1)}
-                </span>
-              )}
-            </div>
-
             {item.logo_path ? (
               <img
                 src={item.logo_path}
@@ -278,18 +268,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </h1>
             )}
 
-            <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] text-white/90">
-              {item.genres.filter((genre) => genre !== "Anime").slice(0, 4).map((genre) => (
-                <span key={genre}>{genre}</span>
-              ))}
-              {releaseDate && (
-                <span className="inline-flex items-center gap-1.5 text-white/75">
-                  <CalendarDays className="h-3.5 w-3.5" /> {releaseDate}
-                </span>
-              )}
-              {item.vote_count ? (
-                <span className="text-white/65">· {item.vote_count.toLocaleString()} ratings</span>
-              ) : null}
+            <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/90">
+              <span>{isSeries ? "TV Series" : "Movie"}</span>
+              {item.genres.filter(g=>g!=="Anime").slice(0,3).map(g=><span key={g}>· {g}</span>)}
+              {item.certification && <span className="text-white/70">{item.certification}</span>}
             </div>
 
             {item.tagline && (
@@ -301,6 +283,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {item.overview}
             </p>
 
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/80">
+              {year && <span>{year}</span>}{runtime && <span>· {runtime}</span>}
+              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
+              {ratings?.rating != null && <span className="inline-flex items-center gap-1" title="IMDb rating and votes"><span className="rounded-sm bg-[#f5c518] px-1 text-[10px] font-bold text-black">IMDb</span><span className="text-[#f5c518]">★</span>{ratings.rating.toFixed(1)}/10 {ratings.votes != null && <span className="text-[10px]">{new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)}</span>}</span>}
+            </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -322,7 +309,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
           </div>
-
+          {(starring || directors) && <div className="w-full max-w-[260px] text-[12px] leading-[1.4] text-white/85 lg:pb-1">
+            {starring && <p><span className="text-white/65">Starring</span> {starring}</p>}
+            {directors && <p><span className="text-white/65">Director</span> {directors}</p>}
+          </div>}
         </div>
       </section>
 
