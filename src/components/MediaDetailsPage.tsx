@@ -110,6 +110,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     refresh();
     return () => window.removeEventListener("shuhart:library-scope-changed", refresh);
   }, []);
+  const watchedKey = accountStorageKey("watched:" + (item.media_type || item.type) + ":" + item.id);
+  const [watched, setWatched] = useState(false);
+  const [shareStatus, setShareStatus] = useState("");
+  useEffect(() => { setWatched(Boolean(watchedKey && localStorage.getItem(watchedKey) === "1")); setShareStatus(""); }, [watchedKey, item.id]);
+  const toggleWatched = () => {
+    if (!watchedKey) { window.dispatchEvent(new CustomEvent("shuhart:open-sign-in")); return; }
+    if (watched) localStorage.removeItem(watchedKey); else localStorage.setItem(watchedKey, "1");
+    setWatched(!watched);
+  };
+  const trailer = (item.videos || []).filter(v => v.site === "YouTube" && v.type === "Trailer" && /^[a-zA-Z0-9_-]{11}$/.test(v.key)).sort((a,b) => Number(Boolean(b.official)) - Number(Boolean(a.official)))[0];
   const isSeries = item.media_type === "tv" || item.type === "tv";
   const [seasonNumber, setSeasonNumber] = useState(1);
   const episodeRail = useRef<HTMLDivElement>(null);
@@ -279,27 +289,34 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
             {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-3 rounded-lg bg-black/25 p-3">
+            <div className="mt-7 w-full max-w-[288px]">
               <button
                 type="button"
                 onClick={play}
-                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: signedIn === true ? "#ffffff" : "#b68a25", color: signedIn === true ? "#000000" : "#ffffff", transition: "none" }}
+                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: "#ffffff", color: "#000000", transition: "none" }}
               disabled={signedIn === null}
-              className={signedIn ? "inline-flex h-11 items-center justify-center gap-3 rounded-full bg-white px-5 text-[14px] font-bold text-black active:scale-[0.98]" : "inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#b68a25] px-8 py-3 text-[13px] font-bold uppercase tracking-wide text-white active:scale-[0.98]"}
+              className="inline-flex h-11 w-full items-center justify-center gap-3 rounded-full bg-white px-5 text-[14px] font-bold text-black active:scale-[0.98]"
               >
                 {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
-                {signedIn ? "WATCH" : "Watch now"}
+                {signedIn ? "Watch Free" : "Watch Now"}
               </button>
             </div>
-            <div className="mt-4 flex items-start gap-5">
+            <div className="mt-4 flex flex-wrap items-start gap-2">
               <button type="button" onClick={() => onToggleWatchlist(item.id, item)} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
                 {isWatchlisted ? "In Watchlist" : "Add to Watchlist"}
               </button>
-              <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else await navigator.clipboard.writeText(window.location.href);}catch{}}} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
+              <button type="button" disabled={!trailer} title={trailer ? "Watch Trailer" : "Trailer unavailable"} onClick={() => { if (trailer) window.open("https://www.youtube.com/watch?v=" + trailer.key, "_blank", "noopener,noreferrer"); }} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75 disabled:opacity-40">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><Clapperboard className="h-5 w-5" /></span>Watch Trailer
+              </button>
+              <button type="button" aria-pressed={watched} onClick={toggleWatched} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
+                <span className={"flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/10")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span>{watched ? "Watched" : "Mark as Watched"}
+              </button>
+              <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else { await navigator.clipboard.writeText(window.location.href); setShareStatus("Link copied"); }}catch{}}} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span>Share This Movie
               </button>
             </div>
+            {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
             <div className="mt-7">
             <p className="max-w-[44rem] line-clamp-4 text-[14px] leading-[1.35] text-zinc-200">
               {item.overview}
