@@ -373,6 +373,24 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
       </section>
 
+      {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
+        <section aria-label="Cast and crew" className="relative mx-auto overflow-hidden rounded-b-lg px-5 pb-6 pt-5 text-white sm:px-8 lg:px-16" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:`linear-gradient(180deg, rgb(${heroRgb}), rgba(${heroRgb},0.96))`}}>
+          <h2 className="mb-3">
+            <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-xl font-semibold">Cast of {item.title}<ChevronRight size={20}/></button>
+          </h2>
+          <div ref={castRail} className="flex gap-4 overflow-x-auto pb-2 scrollbar-none snap-x snap-mandatory">
+            {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
+              <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_112px)/8)]">
+                <div className="flex aspect-square items-center justify-center overflow-hidden rounded-full bg-white/10 text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
+                <span className="mt-2 block text-sm font-medium leading-tight">{p.name}</span><span className="mt-1 block text-xs leading-tight text-white/65">{p.role}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" aria-label="Previous cast members" onClick={() => castRail.current?.scrollBy({left:-(castRail.current?.clientWidth || 0),behavior:"smooth"})} className="absolute left-1 top-1/2 rounded-full bg-black/30 p-1 text-white"><ChevronLeft size={24}/></button>
+          <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="absolute right-1 top-1/2 rounded-full bg-black/30 p-1 text-white"><ChevronRight size={24}/></button>
+        </section>
+      )}
+
       <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
@@ -546,22 +564,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </aside>
         </section>
 
-        {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-          <section className="border-t border-[#e5e5ea] pt-7">
-            <h2 className="mb-4 text-lg font-semibold">Cast &amp; Crew</h2>
-            <div className="relative">
-              <div ref={castRail} className="flex gap-5 overflow-x-auto pb-4 scrollbar-none">
-                {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
-                  <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[112px] shrink-0 text-center sm:w-[132px]">
-                    <div className="flex aspect-square items-center justify-center overflow-hidden rounded-full bg-zinc-200 text-3xl text-zinc-500">{p.profile_path ? <img src={p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
-                    <span className="mt-2 block text-xs font-medium">{p.name}</span><span className="block text-xs text-zinc-500">{p.role}</span>
-                  </button>
-                ))}
-              </div>
-              <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="absolute -right-6 top-1/3 text-zinc-500"><ChevronRight size={24}/></button>
-            </div>
-          </section>
-        )}
+
 
 
       </div>
