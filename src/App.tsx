@@ -53,6 +53,18 @@ function getCategoryPath(cat: NavCategory): string {
 
 function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: MediaItem) => void; onToggle: (id: number, item: MediaItem) => void; saved: boolean; light: boolean }) {
   const [item, setItem] = useState<MediaItem | null>(null);
+  const [imdbRating, setImdbRating] = useState<{rating:number;votes:number}|null>(null);
+  useEffect(() => {
+    setImdbRating(null);
+    if (light) return;
+    const controller = new AbortController();
+    fetch("/api/imdb-rating?id=278&type=movie", {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
+      .then(async response => response.ok ? await response.json() : null)
+      .then(data => { if (!controller.signal.aborted && data?.source === "IMDb" && Number.isFinite(data.rating) && Number.isFinite(data.votes)) setImdbRating({rating:data.rating,votes:data.votes}); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [light]);
+
   useEffect(() => {
     let active = true;
     void getMediaDetails(278, "movie").then(result => { if (active) setItem(result); }).catch(() => {});
@@ -93,9 +105,14 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
         <h2 className="text-3xl font-semibold leading-tight">The Shawshank<br />Redemption</h2>
         <p className="text-sm opacity-80">★ {item.vote_average.toFixed(1)} · {item.release_date?.slice(0,4)}{item.runtime ? ` · ${Math.floor(item.runtime / 60)}h ${item.runtime % 60}m` : ""}{item.certification ? ` · ${item.certification}` : ""}</p>
         <p className="text-sm leading-relaxed opacity-80 md:mt-8 md:max-w-[90%]">{item.overview}</p>
-        <div className="flex flex-wrap gap-3 md:mt-auto">
+        <div className="flex flex-wrap items-center gap-3 md:mt-auto">
           <button type="button" onClick={() => onPlay(item)} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-8 py-3 text-[13px] font-bold uppercase tracking-wide" style={{background: light ? "#b68a25" : "#fff", color: light ? "#fff" : "#000"}}>{light ? <LockKeyhole className="h-4 w-4" /> : <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor"><path d="M2 1l13 7-13 7z"/></svg>}{light ? "WATCH NOW" : "WATCH"}</button>
           <button type="button" onClick={() => onToggle(item.id, item)} aria-label={saved ? "Remove from watchlist" : "Add to watchlist"} className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#303338] text-white">{saved ? <Check className="h-7 w-7" /> : <Plus className="h-7 w-7" />}</button>
+          {!light && imdbRating && <div className="flex shrink-0 items-center gap-1 text-white" title="IMDb rating and votes">
+            <span className="rounded-sm bg-[#f5c518] px-1 text-xs font-black text-black">IMDb</span>
+            <span className="text-lg leading-none text-[#f5c518]" aria-hidden="true">★</span>
+            <span className="flex flex-col leading-none"><span className="whitespace-nowrap text-sm font-bold">{imdbRating.rating.toFixed(1)}<span className="font-normal">/10</span></span><span className="mt-0.5 text-center text-[10px]">{new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)}</span></span>
+          </div>}
         </div>
       </div>
     </section>
