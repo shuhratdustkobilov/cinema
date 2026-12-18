@@ -296,7 +296,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               src={item.backdrop_path}
               alt=""
               className="h-full w-full object-cover object-top lg:translate-x-[16%]"
-              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%)"}}
+              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%), linear-gradient(180deg, black 0%, black calc(100% - 220px), transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%), linear-gradient(180deg, black 0%, black calc(100% - 220px), transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
@@ -375,7 +375,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
 
       {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto -mt-12 overflow-hidden rounded-t-[32px]  px-5 pb-4 pt-4 text-white sm:px-8 lg:px-16" style={{width:"100%",background:`linear-gradient(180deg, rgba(0,0,0,0.30) 0px, rgba(0,0,0,0.16) 30px, transparent 100px), linear-gradient(180deg, rgba(${heroRgb},0.42) 0px, rgba(${heroRgb},0.85) 48px, rgb(${heroRgb}) 110px)`}}>
+        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto -mt-12 overflow-hidden rounded-t-[32px]  px-5 pb-4 pt-4 text-white sm:px-8 lg:px-16" style={{width:"100%",background:`linear-gradient(180deg, rgba(0,0,0,0.24) 0px, transparent 140px), linear-gradient(180deg, rgba(${heroRgb},0.55) 0px, rgba(${heroRgb},0.82) 64px, rgb(${heroRgb}) 160px)`}}>
           <h2 className="mb-3">
             <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-xl font-semibold">Cast of {item.title}<ChevronRight size={20}/></button>
           </h2>
