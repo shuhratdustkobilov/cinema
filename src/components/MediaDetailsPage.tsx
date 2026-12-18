@@ -375,7 +375,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
 
       {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-        <section aria-label="Cast and crew" className="relative z-10 mx-auto -mt-3 overflow-hidden rounded-t-[32px] px-5 pb-6 pt-6 text-white sm:px-8 lg:px-16" style={{width:"100%",boxShadow:"inset 0 24px 40px -30px rgba(0,0,0,0.65)",background:`linear-gradient(180deg, rgba(${heroRgb},0.70) 0%, rgba(${heroRgb},0.96) 24%, rgb(${heroRgb}) 55%)`}}>
+        <section aria-label="Cast and crew" className="relative z-10 mx-auto -mt-12 overflow-hidden rounded-t-[32px] px-5 pb-4 pt-4 text-white sm:px-8 lg:px-16" style={{width:"100%",background:`linear-gradient(180deg, rgba(${heroRgb},0.45) 0%, rgba(${heroRgb},0.96) 30%, rgb(${heroRgb}) 65%)`}}>
           <h2 className="mb-3">
             <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-xl font-semibold">Cast of {item.title}<ChevronRight size={20}/></button>
           </h2>
