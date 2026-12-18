@@ -119,7 +119,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const episodes = selectedSeason?.episodes || [];
   useEffect(() => { setSeasonNumber(1); }, [item.id]);
   useEffect(() => { episodeRail.current?.scrollTo({left:0}); }, [seasonNumber, item.id]);
-  const [heroRatings, setHeroRatings] = useState<{key:string;critics?:number;rating?:number;votes?:number}>({key:""});
+  const [heroRatings, setHeroRatings] = useState<{key:string;critics?:number;letterboxd?:number;rating?:number;votes?:number}>({key:""});
   const heroKey = (isSeries ? "tv" : "movie") + ":" + item.id;
   useEffect(() => {
     const controller = new AbortController();
@@ -130,6 +130,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         .then(r=>r.ok?r.json():null).then(data=>{
           if(controller.signal.aborted || !data) return;
           if(data.source==="MDBList" && typeof data.critics==="number" && data.critics>=0 && data.critics<=100) setHeroRatings(prev=>({...prev,key:heroKey,critics:data.critics}));
+          if(data.source==="MDBList" && typeof data.letterboxd==="number" && data.letterboxd>0 && data.letterboxd<=5) setHeroRatings(prev=>({...prev,key:heroKey,letterboxd:data.letterboxd}));
           if(data.source==="IMDb" && Number.isFinite(data.rating) && Number.isFinite(data.votes)) setHeroRatings(prev=>({...prev,key:heroKey,rating:data.rating,votes:data.votes}));
         }).catch(()=>{});
     }
@@ -289,6 +290,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/80">
               {year && <span>{year}</span>}{runtime && <span>· {runtime}</span>}
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
+              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
               {ratings?.rating != null && <span className="inline-flex items-center gap-1" title="IMDb rating and votes"><span className="rounded-sm bg-[#f5c518] px-1 text-[10px] font-bold text-black">IMDb</span><span className="text-[#f5c518]">★</span>{ratings.rating.toFixed(1)}/10 {ratings.votes != null && <span className="text-[10px]">{new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)}</span>}</span>}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
