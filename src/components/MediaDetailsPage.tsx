@@ -125,14 +125,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     const controller = new AbortController();
     setHeroRatings({key:heroKey});
     const query = "?id=" + encodeURIComponent(String(item.id)) + "&type=" + (isSeries ? "tv" : "movie");
-    for (const endpoint of ["rt-rating","imdb-rating"]) {
+    for (const endpoint of ["rt-rating"]) {
       fetch("/api/" + endpoint + query,{signal:controller.signal,credentials:"same-origin"})
         .then(r=>r.ok?r.json():null).then(data=>{
           if(controller.signal.aborted || !data) return;
           if(data.source==="MDBList" && typeof data.critics==="number" && data.critics>=0 && data.critics<=100) setHeroRatings(prev=>({...prev,key:heroKey,critics:data.critics}));
           if(data.source==="MDBList" && typeof data.letterboxd==="number" && data.letterboxd>0 && data.letterboxd<=5) setHeroRatings(prev=>({...prev,key:heroKey,letterboxd:data.letterboxd}));
           if(data.source==="MDBList" && typeof data.metacritic==="number" && data.metacritic>=0 && data.metacritic<=100) setHeroRatings(prev=>({...prev,key:heroKey,metacritic:data.metacritic}));
-          if(data.source==="IMDb" && Number.isFinite(data.rating) && Number.isFinite(data.votes)) setHeroRatings(prev=>({...prev,key:heroKey,rating:data.rating,votes:data.votes}));
+          if(data.source==="MDBList" && Number.isFinite(data.rating) && (data.votes === null || Number.isFinite(data.votes))) setHeroRatings(prev=>({...prev,key:heroKey,rating:data.rating,votes:data.votes ?? undefined}));
         }).catch(()=>{});
     }
     return ()=>controller.abort();
