@@ -320,14 +320,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </h1>
             )}
 
-            <div className="mb-2 flex flex-wrap items-center gap-3 text-[13px] font-semibold text-white/85">
-              {item.certification && <span className="rounded-md border border-white/35 px-1.5 py-1">{item.certification}</span>}
+            <div className="mb-1 flex flex-wrap items-center gap-3 text-[13px] font-semibold text-white/85">
+              {item.certification && <span className="rounded-md border border-white/35 px-1.5 py-0.5">{item.certification}</span>}
               {year && <span>{year}</span>}
               {runtime && <span>{runtime}</span>}
               <span>{item.genres.filter(g=>g!=="Anime").slice(0,3).join(", ")}</span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] font-semibold text-white/90">
-              {ratings?.rating != null && <span className="inline-flex items-center gap-1 whitespace-nowrap font-normal" title="IMDb rating and votes"><span className="text-[#f5c518]">★</span>{ratings.rating.toFixed(1)} {ratings.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)})</span>}</span>}
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-semibold text-white/95">
+              {ratings?.rating != null && <span className="inline-flex items-center gap-1 whitespace-nowrap" title="IMDb rating and votes"><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)} {ratings.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)})</span>}</span>}
             {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
@@ -351,7 +351,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 {isWatchlisted ? "In Watchlist" : "Add to Watchlist"}
               </button>
               <button type="button" disabled={!trailer} title={trailer ? "Watch Trailer" : "Trailer unavailable"} onClick={() => { if (trailer) window.open("https://www.youtube.com/watch?v=" + trailer.key, "_blank", "noopener,noreferrer"); }} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75 disabled:opacity-40">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><Clapperboard className="h-5 w-5" /></span>Watch Trailer
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm12 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 6a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/><path d="M19 17h3v2h-3z"/></svg></span>Watch Trailer
               </button>
               <button type="button" aria-pressed={watched} onClick={toggleWatched} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
                 <span className={"flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/10")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span>{watched ? "Watched" : "Mark as Watched"}
