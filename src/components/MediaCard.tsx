@@ -203,7 +203,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         if (variant === "landscape") {
           const image = previewSrc ? previewImages.get(previewSrc) : undefined;
           const ratio = image?.naturalWidth && image.naturalHeight ? image.naturalHeight / image.naturalWidth : 9 / 16;
-          const estimatedHeight = width * ratio + 126;
+          const estimatedHeight = width * ratio + 76;
           if (rect.top + (rect.height + estimatedHeight) / 2 > window.innerHeight - 12) return;
         }
         announcePreview();
@@ -394,13 +394,15 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           <img src={previewSrc} loading="eager" decoding="async" fetchPriority="high" alt={altText} className="block w-full h-auto object-contain" style={{ width: "100%", height: "auto", aspectRatio: variant === "landscape" ? undefined : "16 / 9", objectFit: variant === "landscape" ? "contain" : "cover", transform: "none" }} />
           {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
-        <div className="shrink-0 space-y-2 px-3 py-3">
-          <button type="button" disabled={signedIn === null} onClick={() => { close(); onPlay(item); }} className="flex h-9 w-full items-center justify-center gap-2 rounded-full bg-white text-[13px] font-bold text-black">{watchIcon} Watch</button>
-          <div className="grid grid-cols-4 gap-1">
-            <button type="button" onClick={() => onToggleWatchlist(item.id,item)} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-white/80"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</span>{isWatchlisted ? "In Watchlist" : "Add to Watchlist"}</button>
-            <button type="button" disabled={!trailer} onClick={() => { if(trailer) window.open("https://www.youtube.com/watch?v="+trailer.key,"_blank","noopener,noreferrer"); }} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-white/80 disabled:opacity-40"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><Film size={18}/></span>Watch Trailer</button>
-            <button type="button" aria-pressed={watched} onClick={() => { if(!watchedKey){window.dispatchEvent(new CustomEvent("shuhart:open-sign-in"));return;} if(watched) localStorage.removeItem(watchedKey); else localStorage.setItem(watchedKey,"1");setWatched(!watched); }} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-white/80"><span className={"flex h-9 w-9 items-center justify-center rounded-full "+(watched?"bg-white/30":"bg-white/10")}><CircleCheck size={18}/></span>{watched?"Watched":"Mark as Watched"}</button>
-            <button type="button" onClick={async()=>{try{const url=new URL(mediaHref,window.location.origin).href;if(navigator.share) await navigator.share({title:item.title,url});else {await navigator.clipboard.writeText(url);setShareStatus("Link copied");}}catch{}}} className="flex flex-col items-center gap-1 text-center text-[10px] leading-tight text-white/80"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><Share size={18}/></span>Share This Movie</button>
+        <div className="shrink-0 px-2 py-2">
+          <div className="flex items-center gap-2">
+          <button type="button" disabled={signedIn === null} onClick={() => { close(); onPlay(item); }} className="flex h-9 shrink-0 px-3 items-center justify-center gap-2 rounded-full bg-white text-[13px] font-bold text-black">{watchIcon} WATCH</button>
+          <div className="grid flex-1 min-w-0 grid-cols-4 gap-1">
+            <button type="button" onClick={() => onToggleWatchlist(item.id,item)} className="flex flex-col items-center gap-1 text-center text-[9px] leading-tight text-white/80"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</span>{isWatchlisted ? "In Watchlist" : "Add to Watchlist"}</button>
+            <button type="button" disabled={!trailer} onClick={() => { if(trailer) window.open("https://www.youtube.com/watch?v="+trailer.key,"_blank","noopener,noreferrer"); }} className="flex flex-col items-center gap-1 text-center text-[9px] leading-tight text-white/80 disabled:opacity-40"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><Film size={18}/></span>Watch Trailer</button>
+            <button type="button" aria-pressed={watched} onClick={() => { if(!watchedKey){window.dispatchEvent(new CustomEvent("shuhart:open-sign-in"));return;} if(watched) localStorage.removeItem(watchedKey); else localStorage.setItem(watchedKey,"1");setWatched(!watched); }} className="flex flex-col items-center gap-1 text-center text-[9px] leading-tight text-white/80"><span className={"flex h-7 w-7 items-center justify-center rounded-full "+(watched?"bg-white/30":"bg-white/10")}><CircleCheck size={18}/></span>{watched?"Watched":"Mark as Watched"}</button>
+            <button type="button" onClick={async()=>{try{const url=new URL(mediaHref,window.location.origin).href;if(navigator.share) await navigator.share({title:item.title,url});else {await navigator.clipboard.writeText(url);setShareStatus("Link copied");}}catch{}}} className="flex flex-col items-center gap-1 text-center text-[9px] leading-tight text-white/80"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><Share size={18}/></span>Share This Movie</button>
+          </div>
           </div>
           {shareStatus && <p role="status" className="text-xs text-white/75">{shareStatus}</p>}
           {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-white/65 `}>
