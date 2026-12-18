@@ -287,7 +287,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <div className="relative isolate mx-auto overflow-hidden rounded" style={{backgroundColor:`rgb(${heroRgb})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
+      <div className="relative isolate mx-auto overflow-hidden rounded-xl ring-1 ring-inset ring-white/15" style={{backgroundColor:`rgb(${heroRgb})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
       <section className="relative flex items-start" style={{minHeight:"clamp(500px, 33vw, 580px)"}}>
         <div className="absolute inset-0 -z-40" style={{background: `linear-gradient(115deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 45%, rgba(${heroRgb},0.6) 100%)`}} />
         <div className="absolute inset-x-0 top-0 -z-30 h-[calc(100%+120px)] overflow-hidden lg:left-[24%]">
@@ -375,7 +375,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
 
       {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-        <section aria-label="Cast and crew" className="relative z-10 mx-auto -mt-12 overflow-hidden rounded-t-[32px] px-5 pb-4 pt-4 text-white sm:px-8 lg:px-16" style={{width:"100%",background:`linear-gradient(180deg, rgba(${heroRgb},0.45) 0%, rgba(${heroRgb},0.96) 30%, rgb(${heroRgb}) 65%)`}}>
+        <section aria-label="Cast and crew" className="relative z-10 mx-auto -mt-12 overflow-hidden rounded-t-[32px] border-t border-x border-white/20 shadow-[0_-6px_20px_rgba(0,0,0,0.22)] px-5 pb-4 pt-4 text-white sm:px-8 lg:px-16" style={{width:"100%",background:`linear-gradient(180deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 65%)`}}>
           <h2 className="mb-3">
             <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-xl font-semibold">Cast of {item.title}<ChevronRight size={20}/></button>
           </h2>
