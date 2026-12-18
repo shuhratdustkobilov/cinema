@@ -63,14 +63,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       .catch(() => {});
     return () => controller.abort();
   }, [signedIn, imdbId, imdbType, imdbKey]);
-  const [rtRating, setRtRating] = useState<{key:string;critics:number|null;letterboxd:number|null}|null>(null);
+  const [rtRating, setRtRating] = useState<{key:string;critics:number|null;letterboxd:number|null;metacritic:number|null}|null>(null);
   useEffect(() => {
     setRtRating(null);
     if (!signedIn || !imdbId) return;
     const controller = new AbortController();
     fetch(`/api/rt-rating?id=${encodeURIComponent(String(imdbId))}&type=${imdbType}`, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
       .then(async response => response.ok ? await response.json() : null)
-      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating({key:imdbKey,critics:typeof data.critics === "number" ? data.critics : null,letterboxd:typeof data.letterboxd === "number" && data.letterboxd>0 && data.letterboxd<=5 ? data.letterboxd : null}); })
+      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating({key:imdbKey,critics:typeof data.critics === "number" ? data.critics : null,metacritic:typeof data.metacritic === "number" ? data.metacritic : null,letterboxd:typeof data.letterboxd === "number" && data.letterboxd>0 && data.letterboxd<=5 ? data.letterboxd : null}); })
       .catch(() => {});
     return () => controller.abort();
   }, [signedIn, imdbId, imdbType, imdbKey]);
@@ -212,6 +212,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             {duration && <span>· {duration}</span>}
             {signedIn && rtRating?.key === imdbKey && rtRating.critics != null && <span title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
             {signedIn && rtRating?.key === imdbKey && rtRating.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
+            {signedIn && rtRating?.key === imdbKey && rtRating?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:rtRating.metacritic>=61?"#66cc33":rtRating.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{rtRating.metacritic}</span><span>Metacritic</span></span>}
           </div>
           <div className="pointer-events-auto flex w-fit flex-wrap items-center gap-3 pt-1">
             <button
