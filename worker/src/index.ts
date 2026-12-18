@@ -17,6 +17,7 @@ export interface Env {
   IMDB_DB?: D1Database;
   MDBLIST_API_KEY?: string;
   OMDB_API_KEY?: string;
+  KINOPOISK_API_KEY?: string;
 }
 
 const CORS_HEADERS = {
@@ -730,6 +731,38 @@ export default {
           401,
         );
       }
+    }
+
+    if (url.pathname === "/api/kinopoisk-rating" && request.method === "GET") {
+      const account = await getAuthenticatedAccount(request, env);
+      if (!account || !env.IMDB_OWNER_USERNAME || account.username !== env.IMDB_OWNER_USERNAME) return authJson({error:"Not authorized"},403);
+      const id = url.searchParams.get("id") || "";
+      const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
+      if (!/^\d+$/.test(id)) return authJson({error:"Invalid title"},400);
+      if (!env.KINOPOISK_API_KEY || !tmdbKey) return authJson({error:"Not configured"},503);
+      try {
+        const cache = await caches.open("private-kinopoisk-v1");
+        const key = new Request("https://kp-cache.invalid/"+type+"/"+id);
+        const hit = await cache.match(key);
+        if (hit) return authJson(await hit.json());
+        const cooldown = new Request("https://kp-cache.invalid/cooldown");
+        if (await cache.match(cooldown)) return authJson({error:"Rating temporarily unavailable"},429);
+        const external = await fetch("https://api.themoviedb.org/3/"+type+"/"+id+"/external_ids?api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(5000)});
+        if (!external.ok) return authJson({error:"Title lookup failed"},502);
+        const imdbId = ((await external.json()) as {imdb_id?:string}).imdb_id || "";
+        if (!/^tt\d+$/.test(imdbId)) return authJson({rating:null});
+        const upstream = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films?imdbId="+encodeURIComponent(imdbId),{headers:{"X-API-KEY":env.KINOPOISK_API_KEY,"Accept":"application/json"},signal:AbortSignal.timeout(8000)});
+        if (upstream.status === 429 || upstream.status === 402) {
+          await cache.put(cooldown,Response.json({limited:true},{headers:{"Cache-Control":"max-age=3600"}})).catch(()=>{});
+          return authJson({error:"Rating temporarily unavailable"},429);
+        }
+        if (!upstream.ok) return authJson({error:"Rating unavailable"},502);
+        const data = await upstream.json() as {items?:{imdbId?:string;ratingKinopoisk?:number|null}[]};
+        const value = data.items?.find(item=>item.imdbId===imdbId)?.ratingKinopoisk;
+        const result = {rating:typeof value==="number" && Number.isFinite(value) && value>0 && value<=10 ? value : null};
+        await cache.put(key,Response.json(result,{headers:{"Cache-Control":"max-age=604800"}})).catch(()=>{});
+        return authJson(result);
+      } catch { return authJson({error:"Rating unavailable"},503); }
     }
 
     if ((url.pathname === "/api/rt-rating" || url.pathname === "/api/imdb-rating") && request.method === "GET") {
