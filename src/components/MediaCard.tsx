@@ -145,14 +145,17 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const [kpRating, setKpRating] = useState<number|null>(null);
   const [imdbRating, setImdbRating] = useState<{rating:number;votes:number|null}|null>(null);
   const [rtRating, setRtRating] = useState<{critics:number|null;audience:number|null;letterboxd?:number|null;metacritic?:number|null}|null>(null);
   useEffect(() => {
     setRtRating(null);
+    setKpRating(null);
     setImdbRating(null);
     if (!preview || !signedIn) return;
     const controller = new AbortController();
     const type = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
+    fetch("/api/kinopoisk-rating"+"?id="+encodeURIComponent(String(item.id))+"&type="+type,{credentials:"same-origin",signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{if(!controller.signal.aborted && typeof data?.rating==="number" && data.rating>0 && data.rating<=10) setKpRating(data.rating);}).catch(()=>{});
     fetch("/api/rt-rating?id=" + encodeURIComponent(String(item.id)) + "&type=" + type, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
       .then(async response => response.ok ? await response.json() : null)
       .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating(data);; if (!controller.signal.aborted && data?.source === "MDBList" && Number.isFinite(data.rating)) setImdbRating({rating:data.rating,votes:Number.isFinite(data.votes)?data.votes:null}); })
@@ -424,6 +427,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             {variant === "landscape" && rtRating && rtRating.critics !== null && <span className="ml-1 inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-medium text-black" title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
             {variant === "landscape" && rtRating?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
             {variant === "landscape" && rtRating?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:rtRating.metacritic>=61?"#66cc33":rtRating.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{rtRating.metacritic}</span><span>Metacritic</span></span>}
+            {variant === "landscape" && kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.toFixed(1)}</span>}
           </div>
           {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
             <span className="text-amber-400">★ {item.vote_average.toFixed(1)}</span>
@@ -438,6 +442,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             {rtRating && rtRating.critics !== null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-medium text-black" title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
             {rtRating?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
             {rtRating?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:rtRating.metacritic>=61?"#66cc33":rtRating.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{rtRating.metacritic}</span><span>Metacritic</span></span>}
+            {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.toFixed(1)}</span>}
           </div>}
           {variant !== "landscape" && item.overview && <p className="line-clamp-5 text-[13px] leading-relaxed text-zinc-700">{item.overview}</p>}
         </div>
