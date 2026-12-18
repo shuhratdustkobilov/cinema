@@ -257,22 +257,22 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <img
                 src={item.logo_path}
                 alt={item.title}
-                className="mb-5 max-h-32 w-auto max-w-full object-contain object-left drop-shadow-2xl"
+                className="mb-5 h-[100px] w-[400px] max-w-full object-contain object-left brightness-0 invert"
                 loading="eager"
               />
             ) : (
-              <h1 className="mb-2 max-w-[350px] text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
-                <TitleLogo item={item} className="max-h-32 max-w-full" />
+              <h1 className="mb-5 max-w-[400px] text-4xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
+                <TitleLogo item={item} className="max-h-[100px] max-w-full brightness-0 invert" />
               </h1>
             )}
 
-            <div className="mb-2 flex flex-wrap items-center gap-3 text-[12px] font-semibold text-white/85">
+            <div className="mb-2 flex flex-wrap items-center gap-3 text-[13px] font-semibold text-white/85">
               {item.certification && <span className="rounded-md border border-white/35 px-1.5 py-1">{item.certification}</span>}
               {year && <span>{year}</span>}
               {runtime && <span>{runtime}</span>}
               <span>{item.genres.filter(g=>g!=="Anime").slice(0,3).join(", ")}</span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] font-medium text-white/80">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] font-semibold text-white/90">
               {ratings?.rating != null && <span className="inline-flex items-center gap-1 whitespace-nowrap font-normal" title="IMDb rating and votes"><span className="text-[#f5c518]">★</span>{ratings.rating.toFixed(1)} {ratings.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)})</span>}</span>}
             {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
