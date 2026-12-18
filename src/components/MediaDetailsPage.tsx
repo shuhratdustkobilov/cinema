@@ -321,7 +321,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             )}
           </div>
 
-          <aside className="space-y-4 border-t border-[#e5e5ea] pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
+          <aside className="space-y-4 border-t border-[#e5e5ea] pt-5 lg:col-start-3 lg:row-start-1 lg:row-span-2 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
             <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#252529]">
               <Clapperboard className="h-4 w-4 text-[#007aff]" />
               TMDB Information
@@ -378,6 +378,22 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </a>
             )}
           </aside>
+        {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
+          <section className="min-w-0 border-t border-[#e5e5ea] pt-5 lg:col-span-2 lg:col-start-1 lg:row-start-2">
+            <h2 className="mb-4 text-lg font-semibold">Cast &amp; Crew</h2>
+            <div className="relative">
+              <div ref={castRail} className="flex gap-5 overflow-x-auto pb-4 scrollbar-none">
+                {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
+                  <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[112px] shrink-0 text-center sm:w-[132px]">
+                    <div className="flex aspect-square items-center justify-center overflow-hidden rounded-full bg-zinc-200 text-3xl text-zinc-500">{p.profile_path ? <img src={p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
+                    <span className="mt-2 block text-xs font-medium">{p.name}</span><span className="block text-xs text-zinc-500">{p.role}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="absolute -right-6 top-1/3 text-zinc-500"><ChevronRight size={24}/></button>
+            </div>
+          </section>
+        )}
         </section>
       </div>
 
@@ -504,22 +520,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
       <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
 
-        {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-          <section className="border-t border-[#e5e5ea] pt-7">
-            <h2 className="mb-4 text-lg font-semibold">Cast &amp; Crew</h2>
-            <div className="relative">
-              <div ref={castRail} className="flex gap-5 overflow-x-auto pb-4 scrollbar-none">
-                {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
-                  <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[112px] shrink-0 text-center sm:w-[132px]">
-                    <div className="flex aspect-square items-center justify-center overflow-hidden rounded-full bg-zinc-200 text-3xl text-zinc-500">{p.profile_path ? <img src={p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
-                    <span className="mt-2 block text-xs font-medium">{p.name}</span><span className="block text-xs text-zinc-500">{p.role}</span>
-                  </button>
-                ))}
-              </div>
-              <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="absolute -right-6 top-1/3 text-zinc-500"><ChevronRight size={24}/></button>
-            </div>
-          </section>
-        )}
 
 
       </div>
