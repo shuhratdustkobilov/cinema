@@ -15,6 +15,7 @@ export interface Env {
   AUTH_DB?: D1Database;
   IMDB_OWNER_USERNAME?: string;
   IMDB_DB?: D1Database;
+  MDBLIST_API_KEY?: string;
 }
 
 const CORS_HEADERS = {
@@ -728,6 +729,30 @@ export default {
           401,
         );
       }
+    }
+
+    if (url.pathname === "/api/rt-rating" && request.method === "GET") {
+      const account = await getAuthenticatedAccount(request, env);
+      if (!account || !env.IMDB_OWNER_USERNAME || account.username !== env.IMDB_OWNER_USERNAME) return authJson({error:"Not authorized"},403);
+      const id = url.searchParams.get("id") || "";
+      if (!/^\d+$/.test(id)) return authJson({error:"Invalid title"},400);
+      if (!env.MDBLIST_API_KEY) return authJson({error:"Not configured"},503);
+      try {
+        const cache = await caches.open("private-rt-v1");
+        const key = new Request("https://rt-cache.invalid/movie/" + id);
+        const hit = await cache.match(key);
+        if (hit) return authJson(await hit.json());
+        const upstream = await fetch("https://api.mdblist.com/tmdb/movie/" + id + "?apikey=" + encodeURIComponent(env.MDBLIST_API_KEY), {signal:AbortSignal.timeout(8000)});
+        if (!upstream.ok) return authJson({error:"Rating unavailable"},upstream.status === 429 ? 429 : 502);
+        const data = await upstream.json() as {ratings?: {source:string;value?:number|null}[]};
+        const read = (...sources:string[]) => {
+          const value = data.ratings?.find(r => sources.includes(r.source))?.value;
+          return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
+        };
+        const result = {critics:read("tomatoes"),audience:read("popcorn","tomatoesaudience"),source:"MDBList"};
+        await cache.put(key, Response.json(result,{headers:{"Cache-Control":"max-age=604800"}})).catch(() => {});
+        return authJson(result);
+      } catch { return authJson({error:"Rating unavailable"},503); }
     }
 
     if (url.pathname === "/api/imdb-rating" && request.method === "GET") {
