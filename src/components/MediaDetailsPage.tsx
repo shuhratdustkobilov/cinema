@@ -381,7 +381,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div ref={castRail} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory">
             {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_144px)/10)]">
-                <div className="mx-auto flex aspect-square w-[85%] max-w-[94px] items-center justify-center overflow-hidden rounded-full bg-[#f2f2f2] text-3xl text-[#8e8e93]">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-contain object-center"/> : p.name[0]}</div>
+                <div className="mx-auto flex aspect-square w-[85%] max-w-[76px] items-center justify-center overflow-hidden rounded-full bg-[#f2f2f2] text-3xl text-[#8e8e93]">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
                 <span className="mt-1 block truncate text-xs font-normal leading-tight">{p.name}</span><span className="block truncate text-[11px] leading-tight text-[#86868b]">{p.role}</span>
               </button>
             ))}
