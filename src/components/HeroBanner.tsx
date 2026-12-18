@@ -52,7 +52,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const imdbId = currentItem?.id;
   const imdbType = currentItem?.type === "tv" || currentItem?.media_type === "tv" ? "tv" : "movie";
   const imdbKey = imdbType + ":" + imdbId;
-  const [kpRating, setKpRating] = useState<number|null>(null);
+  const [kpRating, setKpRating] = useState<{rating:number;votes:number|null}|null>(null);
   const [imdbRating, setImdbRating] = useState<{key:string;rating:number;votes:number|null}|null>(null);
   const [rtRating, setRtRating] = useState<{key:string;critics:number|null;letterboxd:number|null;metacritic:number|null}|null>(null);
   useEffect(() => {
@@ -61,7 +61,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     setImdbRating(null);
     if (!signedIn || !imdbId) return;
     const controller = new AbortController();
-    fetch("/api/kinopoisk-rating"+`?id=${encodeURIComponent(String(imdbId))}&type=${imdbType}`,{credentials:"same-origin",signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{if(!controller.signal.aborted && typeof data?.rating==="number" && data.rating>0 && data.rating<=10) setKpRating(data.rating);}).catch(()=>{});
+    fetch("/api/kinopoisk-rating"+`?id=${encodeURIComponent(String(imdbId))}&type=${imdbType}`,{credentials:"same-origin",signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{if(!controller.signal.aborted && typeof data?.rating==="number" && data.rating>0 && data.rating<=10) setKpRating({rating:data.rating,votes:Number.isSafeInteger(data.votes) && data.votes>=0 ? data.votes : null});}).catch(()=>{});
     fetch(`/api/rt-rating?id=${encodeURIComponent(String(imdbId))}&type=${imdbType}`, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
       .then(async response => response.ok ? await response.json() : null)
       .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating({key:imdbKey,critics:typeof data.critics === "number" ? data.critics : null,metacritic:typeof data.metacritic === "number" ? data.metacritic : null,letterboxd:typeof data.letterboxd === "number" && data.letterboxd>0 && data.letterboxd<=5 ? data.letterboxd : null});; if (!controller.signal.aborted && data?.source === "MDBList" && Number.isFinite(data.rating)) setImdbRating({key:imdbKey,rating:data.rating,votes:Number.isFinite(data.votes)?data.votes:null}); })
@@ -213,7 +213,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             {signedIn && rtRating?.key === imdbKey && rtRating.critics != null && <span title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
             {signedIn && rtRating?.key === imdbKey && rtRating.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
             {signedIn && rtRating?.key === imdbKey && rtRating?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:rtRating.metacritic>=61?"#66cc33":rtRating.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{rtRating.metacritic}</span><span>Metacritic</span></span>}
-            {signedIn && kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.toFixed(1)}</span>}
+            {signedIn && kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
           </div>
           <div className="pointer-events-auto flex w-fit flex-wrap items-center gap-3 pt-1">
             <button
