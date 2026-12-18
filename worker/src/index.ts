@@ -740,10 +740,10 @@ export default {
       try {
         const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
         const cache = await caches.open("private-rt-v1");
-        const key = new Request("https://rt-cache.invalid/" + type + "/" + id);
+        const key = new Request("https://rt-cache.invalid/" + (type === "tv" ? "show" : "movie") + "/" + id);
         const hit = await cache.match(key);
         if (hit) return authJson(await hit.json());
-        const upstream = await fetch("https://api.mdblist.com/tmdb/" + type + "/" + id + "?apikey=" + encodeURIComponent(env.MDBLIST_API_KEY), {signal:AbortSignal.timeout(8000)});
+        const upstream = await fetch("https://api.mdblist.com/tmdb/" + (type === "tv" ? "show" : "movie") + "/" + id + "?apikey=" + encodeURIComponent(env.MDBLIST_API_KEY), {signal:AbortSignal.timeout(8000)});
         if (!upstream.ok) return authJson({error:"Rating unavailable"},upstream.status === 429 ? 429 : 502);
         const data = await upstream.json() as {ratings?: {source:string;value?:number|null}[]};
         const read = (...sources:string[]) => {
