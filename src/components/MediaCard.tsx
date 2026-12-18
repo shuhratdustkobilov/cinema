@@ -139,6 +139,18 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const [closing, setClosing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [rtRating, setRtRating] = useState<{critics:number|null;audience:number|null}|null>(null);
+  useEffect(() => {
+    setRtRating(null);
+    if (!visible || !signedIn || variant !== "poster" || item.type === "tv" || item.media_type === "tv" || item.type === "anime") return;
+    const controller = new AbortController();
+    fetch("/api/rt-rating?id=" + encodeURIComponent(String(item.id)), {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
+      .then(async response => response.ok ? await response.json() : null)
+      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating(data); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [visible,signedIn,variant,item.id,item.type,item.media_type]);
+
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
@@ -399,6 +411,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           </button>
         </div>}
       </div>
+      {signedIn && rtRating && (rtRating.critics !== null || rtRating.audience !== null) && (
+        <div className="flex items-center justify-center gap-3 bg-transparent py-1.5 text-xs font-medium" title="Rotten Tomatoes ratings via MDBList">
+          {rtRating.critics !== null && <span aria-label={"Tomatometer " + rtRating.critics + "%"}>{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
+          {rtRating.audience !== null && <span aria-label={"Popcornmeter " + rtRating.audience + "%"}>🍿 {rtRating.audience}%</span>}
+        </div>
+      )}
 
     </a>
     {preview && activePreviewOwner === previewOwner.current && createPortal(
