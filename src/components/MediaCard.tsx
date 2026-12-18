@@ -145,30 +145,20 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [preview, setPreview] = useState<{ left: number; top: number; width: number } | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const [imdbRating, setImdbRating] = useState<{rating:number;votes:number|null}|null>(null);
   const [rtRating, setRtRating] = useState<{critics:number|null;audience:number|null;letterboxd?:number|null;metacritic?:number|null}|null>(null);
   useEffect(() => {
     setRtRating(null);
+    setImdbRating(null);
     if (!preview || !signedIn) return;
     const controller = new AbortController();
     const type = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
     fetch("/api/rt-rating?id=" + encodeURIComponent(String(item.id)) + "&type=" + type, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
       .then(async response => response.ok ? await response.json() : null)
-      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating(data); })
+      .then(data => { if (!controller.signal.aborted && data?.source === "MDBList") setRtRating(data);; if (!controller.signal.aborted && data?.source === "MDBList" && Number.isFinite(data.rating)) setImdbRating({rating:data.rating,votes:Number.isFinite(data.votes)?data.votes:null}); })
       .catch(() => {});
     return () => controller.abort();
   }, [preview,signedIn,item.id,item.type,item.media_type]);
-  const [imdbRating, setImdbRating] = useState<{rating:number;votes:number}|null>(null);
-  useEffect(() => {
-    setImdbRating(null);
-    if (!preview || !signedIn) return;
-    const controller = new AbortController();
-    const type = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
-    fetch(`/api/imdb-rating?id=${encodeURIComponent(String(item.id))}&type=${type}`, {credentials:"same-origin",signal:controller.signal,cache:"no-store"})
-      .then(async response => response.ok ? await response.json() : null)
-      .then(data => { if (!controller.signal.aborted && data?.source === "IMDb" && Number.isFinite(data.rating) && Number.isFinite(data.votes)) setImdbRating({rating:data.rating,votes:data.votes}); })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [preview, signedIn, item.id, item.type, item.media_type]);
   useLayoutEffect(() => {
     if (!preview) return;
     const panel = previewRef.current;
