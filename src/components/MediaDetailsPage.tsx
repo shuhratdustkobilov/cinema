@@ -213,7 +213,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   if (person) return (
     <div className="min-h-screen bg-white text-[#1d1d1f]">
       <section className="relative isolate overflow-hidden bg-[#ded5d0] px-6 py-16">
-        <div className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-25 blur-[80px]" style={{backgroundImage: person.profile_path ? `url("${person.profile_path}")` : undefined}}/>
+        <div className="absolute inset-x-0 top-0 -z-10 h-[calc(100%+120px)] scale-125 bg-cover bg-center opacity-25 blur-[80px]" style={{backgroundImage: person.profile_path ? `url("${person.profile_path}")` : undefined}}/>
         <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
         <div className="mx-auto flex max-w-[850px] flex-col items-center gap-8 sm:flex-row">
           <div className="relative shrink-0">
@@ -289,7 +289,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative isolate mx-auto overflow-hidden rounded-xl ring-1 ring-inset ring-white/15" style={{backgroundColor:`rgb(${heroRgb})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
       <section className="relative flex items-start" style={{minHeight:"clamp(500px, 33vw, 580px)"}}>
-        <div className="absolute inset-0 -z-40" style={{background: `linear-gradient(115deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 45%, rgba(${heroRgb},0.6) 100%)`}} />
+        <div className="absolute inset-x-0 top-0 -z-40 h-[calc(100%+120px)]" style={{background: `rgb(${heroRgb})`}} />
         <div className="absolute inset-x-0 top-0 -z-30 h-[calc(100%+120px)] overflow-hidden lg:left-[24%]">
           {item.backdrop_path && (
             <img
@@ -302,8 +302,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             />
           )}
         </div>
-        <div className="absolute inset-0 -z-20" style={{background:`linear-gradient(90deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 30%, rgba(${heroRgb},0.94) 36%, rgba(${heroRgb},0.55) 49%, transparent 72%)`}} />
-        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgba(${heroRgb},0.72) 0%, rgba(${heroRgb},0.32) 18%, transparent 55%)`}} />
+        <div className="absolute inset-x-0 top-0 -z-20 h-[calc(100%+120px)]" style={{background:`linear-gradient(90deg, rgb(${heroRgb}) 0%, rgb(${heroRgb}) 30%, rgba(${heroRgb},0.94) 36%, rgba(${heroRgb},0.55) 49%, transparent 72%)`}} />
+        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgb(${heroRgb}) 0%, rgba(${heroRgb},0.85) 12%, rgba(${heroRgb},0.32) 30%, transparent 55%)`}} />
 
 
         <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"40px",paddingTop:"28px"}}>
