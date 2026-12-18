@@ -2160,7 +2160,7 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         undefined;
       const titleLogos = Array.isArray(r.images?.logos) ? r.images.logos : [];
       const chosenLogo =
-        titleLogos.find((logo: any) => logo.iso_639_1 === "en") ||
+        titleLogos.filter((logo: any) => logo.iso_639_1 === "en").sort((a: any,b: any) => Math.abs((a.width / a.height)-4)-Math.abs((b.width / b.height)-4))[0] ||
         titleLogos.find((logo: any) => logo.iso_639_1 === null) ||
         titleLogos[0];
       const logoPath =
