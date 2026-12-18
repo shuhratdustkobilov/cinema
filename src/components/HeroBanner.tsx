@@ -9,6 +9,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
+import { getMediaDetails } from "../services/tmdbApi.ts";
 import type { MediaItem } from "../types/media.ts";
 
 interface HeroBannerProps {
@@ -70,6 +71,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     return () => controller.abort();
   }, [signedIn, imdbId, imdbType, imdbKey]);
 
+
+  const [details, setDetails] = useState<{key:string;item:MediaItem}|null>(null);
+  useEffect(() => {
+    if (!imdbId) return;
+    let active = true;
+    getMediaDetails(imdbId, imdbType).then(item => { if (active && item) setDetails({key:imdbKey,item}); }).catch(()=>{});
+    return () => { active = false; };
+  }, [imdbId, imdbType, imdbKey]);
+  const metadata = details?.key === imdbKey ? details.item : currentItem;
+  const starring = (metadata?.cast || []).slice(0,3).map(p=>p.name).filter(Boolean).join(", ");
+  const director = (metadata?.crew || []).filter(p=>p.job==="Director").slice(0,3).map(p=>p.name).filter(Boolean).join(", ");
+  const minutes = metadata?.runtime || 0;
+  const duration = minutes ? [Math.floor(minutes/60) ? Math.floor(minutes/60)+"h" : "", minutes%60 ? minutes%60+"m" : ""].filter(Boolean).join(" ") : "";
 
   const handleNext = useCallback(() => {
     if (heroList.length <= 1) return;
@@ -156,7 +170,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       </div>
 
       <div
-        className={"relative" + " z-20 flex h-full items-end"}
+        className={"relative" + " z-20 flex h-full flex-col justify-end gap-3 md:flex-row md:items-end md:justify-between"}
         style={{
           paddingLeft: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: "clamp(1.5rem, 3.35vw, 4rem)",
@@ -165,29 +179,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         }}
       >
         <div className={"w-full max-w-[24rem] space-y-2 " + (hasTicker ? "md:max-w-[42%]" : "")}>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/90">
-            <span className="rounded-sm bg-white/15 px-2.5 py-1 uppercase tracking-wider backdrop-blur-sm">
-              {typeLabel}
-            </span>
-            {currentItem.vote_average > 0 && (
-              <span className="flex items-center gap-1 rounded-sm bg-black/40 px-2 py-1 text-amber-300">
-                <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                {currentItem.vote_average.toFixed(1)}
-              </span>
-            )}
-            {currentItem.release_date && (
-              <span className="rounded-sm bg-black/40 px-2 py-1">
-                {currentItem.release_date.slice(0, 4)}
-              </span>
-            )}
-            {currentItem.genres.slice(0, 2).map((genre) => (
-              <span key={genre} className="rounded-sm bg-black/40 px-2 py-1 text-white/75">
-                {genre}
-              </span>
-            ))}
-            {signedIn && rtRating?.key === imdbKey && <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-white" title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
-          </div>
-
           <h1
             className="font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"
             style={{ textShadow: "0 3px 26px rgba(0,0,0,0.8)" }}
@@ -195,6 +186,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <TitleLogo item={currentItem} className="max-h-28 max-w-full" />
           </h1>
 
+          <div className="flex flex-wrap items-center gap-1 text-[13px] font-medium text-white/90">
+            <span>{typeLabel}</span>
+            {currentItem.genres.slice(0,2).map(g=><span key={g}>· {g}</span>)}
+            {metadata?.certification && <span className="text-white/65">{metadata.certification}</span>}
+          </div>
           {currentItem.tagline && (
             <p className="max-w-[24rem] text-[13px] font-medium italic leading-[1.35] text-white/80">
               {currentItem.tagline}
@@ -205,6 +201,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             {currentItem.overview}
           </p>
 
+          <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/80">
+            {currentItem.release_date && <span>{currentItem.release_date.slice(0,4)}</span>}
+            {duration && <span>· {duration}</span>}
+            {signedIn && rtRating?.key === imdbKey && <span title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
+          </div>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
@@ -240,6 +241,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
           </div>
         </div>
+        {(starring || director) && <div className="max-w-[260px] text-[12px] leading-[1.4] text-white/85 md:pb-1">
+          {starring && <p>Starring {starring}</p>}
+          {director && <p>Director {director}</p>}
+        </div>}
       </div>
       {hasTicker && (
         <div className="absolute bottom-[4%] left-1/2 z-30 flex w-[72%] max-w-[1400px] -translate-x-1/2 items-center gap-3 max-md:w-[96%] max-md:gap-1">
