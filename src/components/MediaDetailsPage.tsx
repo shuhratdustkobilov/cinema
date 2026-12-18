@@ -246,12 +246,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <section className="relative isolate mx-auto flex items-start overflow-hidden bg-[#00060d]" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", minHeight: "clamp(540px, 36vw, 620px)", maxWidth: "100%", borderRadius: "4px" }}>
-        <div className="absolute inset-0 -z-30 bg-[#100f1c] lg:left-[24%] overflow-hidden">
+        <div className="absolute inset-0 -z-30 bg-[#100f1c] overflow-hidden lg:left-[24%]">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
-              className="h-full w-full object-cover object-top"
+              className="h-full w-full object-cover object-top lg:translate-x-[16%]"
               loading="eager"
               decoding="async"
             />
@@ -298,7 +298,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               className="inline-flex h-11 w-full items-center justify-center gap-3 rounded-full bg-white px-5 text-[14px] font-bold text-black active:scale-[0.98]"
               >
                 {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
-                {signedIn ? "Watch Free" : "Watch Now"}
+                {signedIn ? "Watch" : "Watch Now"}
               </button>
             </div>
             <div className="mt-4 flex flex-wrap items-start gap-2">
