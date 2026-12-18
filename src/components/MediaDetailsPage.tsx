@@ -1,6 +1,7 @@
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { getMediaDetails } from "../services/tmdbApi.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
+import { useLocation } from "react-router-dom";
 import { useEffect, useState, useRef, type FC } from "react";
 import {
   ArrowLeft,
@@ -65,7 +66,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 }) => {
   const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
-  const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(null);
+  const location = useLocation();
+  const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(() => location.state?.heroPerson ?? null);
+  useEffect(() => { setPerson(location.state?.heroPerson ?? null); }, [location.key]);
   const [profile, setProfile] = useState<{social?:Partial<Record<"facebook"|"twitter"|"instagram"|"tiktok",string|null>>;biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
   const [awards, setAwards] = useState<{id:number;wins:number;nominations:number} | null>(null);
   const [awardsError, setAwardsError] = useState(false);
