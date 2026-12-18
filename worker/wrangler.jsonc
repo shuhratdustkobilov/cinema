@@ -13,6 +13,11 @@
       "database_name": "shuhart-auth",
       "database_id": "abef0560-a969-464d-abf8-1b4dd59c8c24",
       "migrations_dir": "migrations"
+    },
+    {
+      "binding": "IMDB_DB",
+      "database_name": "shuhart-imdb",
+      "database_id": "14aade58-eb91-4396-9acc-bfeb17654f1f"
     }
   ],
   "observability": {
