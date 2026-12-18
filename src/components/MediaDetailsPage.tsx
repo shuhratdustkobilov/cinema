@@ -244,29 +244,37 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="w-full bg-white text-[#1d1d1f]">
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <div className="relative isolate mx-auto overflow-hidden rounded-[4px] bg-[#00060d]" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
-      <section className="relative flex items-stretch" style={{minHeight:"max(430px, calc(100svh - 64px))"}}>
-        <div className="absolute inset-0 -z-30 overflow-hidden">
-          {(item.backdrop_path || item.poster_path) && (
-            <img src={item.backdrop_path || item.poster_path} alt="" className="h-full w-full object-cover object-center" loading="eager" decoding="async" />
+      <div className="relative isolate mx-auto overflow-hidden rounded-xl ring-1 ring-inset ring-white/15" style={{backgroundColor:`rgb(${'16,15,28'})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
+      <section className="relative flex items-stretch" style={{minHeight:"clamp(432px, calc(30.5vw - 28px), 512px)"}}>
+        <div className="absolute inset-x-0 top-0 -z-40 h-[calc(100%+120px)]" style={{background: `rgb(${'16,15,28'})`}} />
+        <div className="absolute inset-x-0 top-0 -z-30 h-[calc(100%+120px)] overflow-hidden lg:left-[24%]">
+          {item.backdrop_path && (
+            <img
+              src={item.backdrop_path}
+              alt=""
+              className="h-full w-full object-cover object-top lg:translate-x-[16%]"
+              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%), linear-gradient(180deg, black 0%, black calc(100% - 220px), transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%), linear-gradient(180deg, black 0%, black calc(100% - 220px), transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
+              loading="eager"
+              decoding="async"
+            />
           )}
         </div>
-        <div className="pointer-events-none absolute inset-0 -z-20" style={{background:"linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)"}} />
-        <div className="pointer-events-none absolute inset-0 -z-10" style={{background:"linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)"}} />
-        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32" style={{background:"linear-gradient(180deg, rgba(0,6,13,0.15), transparent)"}} />
+        <div className="absolute inset-x-0 top-0 -z-20 h-[calc(100%+120px)]" style={{background:`linear-gradient(90deg, rgb(${'16,15,28'}) 0%, rgb(${'16,15,28'}) 30%, rgba(${'16,15,28'},0.94) 36%, rgba(${'16,15,28'},0.55) 49%, transparent 72%)`}} />
+        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgb(${'16,15,28'}) 0%, rgba(${'16,15,28'},0.85) 12%, rgba(${'16,15,28'},0.32) 30%, transparent 55%)`}} />
 
-        <div className="relative flex w-full flex-col items-start justify-end gap-4 lg:flex-row lg:items-end lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"24px",paddingTop:"24px"}}>
-          <div className="flex w-full max-w-[28rem] flex-col lg:w-[38%]">
+
+        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"20px",paddingTop:"12px"}}>
+          <div className="flex w-full max-w-[44rem] flex-col lg:w-[52%]">
             {item.logo_path ? (
               <img
                 src={item.logo_path}
                 alt={item.title}
-                className="mb-3 h-[80px] w-[180px] max-w-full object-contain object-left brightness-0 invert"
+                className="mb-5 h-[100px] w-[400px] max-w-full object-contain object-left brightness-0 invert"
                 loading="eager"
               />
             ) : (
-              <h1 className="mb-3 max-w-[180px] text-4xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
-                <TitleLogo item={item} className="max-h-[80px] max-w-full brightness-0 invert" />
+              <h1 className="mb-5 max-w-[400px] text-4xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
+                <TitleLogo item={item} className="max-h-[100px] max-w-full brightness-0 invert" />
               </h1>
             )}
 
@@ -283,7 +291,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
             {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
             </div>
-            <div className="mt-3 w-full max-w-[288px]">
+            <div className="mt-7 w-full max-w-[288px]">
               <button
                 type="button"
                 onClick={play}
@@ -295,7 +303,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 {signedIn ? "Watch" : "Watch Now"}
               </button>
             </div>
-            <div className="mt-2 flex flex-wrap items-start gap-2">
+            <div className="mt-4 flex flex-wrap items-start gap-2">
               <button type="button" onClick={() => onToggleWatchlist(item.id, item)} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
                 {isWatchlisted ? "In Watchlist" : "Add to Watchlist"}
@@ -311,17 +319,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
-            <div className="mt-3">
-            <p className="max-w-[28rem] line-clamp-3 text-[14px] font-medium leading-[1.28] text-white/80">
+            <div className="mt-7 lg:mt-auto lg:pt-7">
+            <p className="max-w-[44rem] line-clamp-4 text-[14px] font-medium leading-[1.28] text-white/80">
               {item.overview}
             </p>
 
             </div>
-          </div>
-          <div className="max-w-[24rem] space-y-1 text-[12px] font-medium text-white/80 lg:shrink-0">
-            {(item.cast || []).length > 0 && <p>Starring {(item.cast || []).slice(0,3).map(p=>p.name).join(", ")}</p>}
-            {directors.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 text-[12px] font-medium text-white/65"><span>Director</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
-
+            {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] font-medium text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
           </div>
         </div>
       </section>
