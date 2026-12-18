@@ -14,6 +14,7 @@ export interface Env {
   VYLA_BACKEND_URL?: string;
   AUTH_DB?: D1Database;
   IMDB_OWNER_USERNAME?: string;
+  IMDB_DB?: D1Database;
 }
 
 const CORS_HEADERS = {
@@ -735,13 +736,13 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type");
       if (!/^\d+$/.test(id) || (type !== "movie" && type !== "tv")) return authJson({error:"Invalid title"},400);
-      if (!env.AUTH_DB || !tmdbKey) return authJson({error:"Not configured"},503);
+      if (!env.IMDB_DB || !tmdbKey) return authJson({error:"Not configured"},503);
       try {
         const response = await fetch(`https://api.themoviedb.org/3/${type}/${id}/external_ids?api_key=${encodeURIComponent(tmdbKey)}`, {signal:AbortSignal.timeout(8000)});
         if (!response.ok) return authJson({error:"Title lookup failed"},502);
         const external = await response.json() as {imdb_id?:string};
         if (!external.imdb_id || !/^tt\d+$/.test(external.imdb_id)) return authJson({error:"No IMDb ID"},404);
-        const rating = await env.AUTH_DB.prepare("SELECT average_rating AS rating, num_votes AS votes FROM imdb_ratings WHERE tconst = ?").bind(external.imdb_id).first<{rating:number;votes:number}>();
+        const rating = await env.IMDB_DB.prepare("SELECT average_rating AS rating, num_votes AS votes FROM imdb_ratings WHERE tconst = ?").bind(external.imdb_id).first<{rating:number;votes:number}>();
         return rating ? authJson({...rating,source:"IMDb"}) : authJson({error:"Rating unavailable"},404);
       } catch { return authJson({error:"Rating unavailable"},503); }
     }
