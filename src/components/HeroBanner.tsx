@@ -201,6 +201,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/80">
             {currentItem.release_date && <span>{currentItem.release_date.slice(0,4)}</span>}
             {duration && <span>· {duration}</span>}
+            {signedIn && imdbRating?.key === imdbKey && (
+              <div className="flex shrink-0 items-center gap-1 text-white/80" title="IMDb rating and votes">
+                <Star className="h-4 w-4 fill-[#f5c518] text-[#f5c518]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-normal">{imdbRating.rating.toFixed(1)} {imdbRating.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)})</span>}</span>
+              </div>
+            )}
             {signedIn && rtRating?.key === imdbKey && rtRating.critics != null && <span title="Rotten Tomatoes Tomatometer">{rtRating.critics >= 60 ? "🍅" : "✳️"} {rtRating.critics}%</span>}
             {signedIn && rtRating?.key === imdbKey && rtRating.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{rtRating.letterboxd.toFixed(1)}/5</span>}
             {signedIn && rtRating?.key === imdbKey && rtRating?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:rtRating.metacritic>=61?"#66cc33":rtRating.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{rtRating.metacritic}</span><span>Metacritic</span></span>}
@@ -230,12 +236,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 <Plus className="h-7 w-7" aria-hidden="true" />
               )}
             </button>
-            {signedIn && imdbRating?.key === imdbKey && (
-              <div className="flex shrink-0 items-center gap-1 text-white" title="IMDb rating and votes">
-                <Star className="h-4 w-4 fill-[#f5c518] text-[#f5c518]" aria-hidden="true" />
-                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-normal">{imdbRating.rating.toFixed(1)} {imdbRating.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(imdbRating.votes)})</span>}</span>
-              </div>
-            )}
 
           </div>
         </div>
