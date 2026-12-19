@@ -1,7 +1,8 @@
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { getMediaDetails } from "../services/tmdbApi.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { buildMediaPath } from "../utils/slug.ts";
 import { useEffect, useState, useRef, type FC } from "react";
 import {
   ArrowLeft,
@@ -66,6 +67,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
+  const navigate = useNavigate();
+  const openCredit = (x: MediaItem) => {
+    setPortfolioGroup(null);
+    setPerson(null);
+    navigate(buildMediaPath(x.type, x.id, x.title));
+  };
   const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(() => location.state?.heroPerson ?? null);
   useEffect(() => { setPerson(location.state?.heroPerson ?? null); }, [location.key]);
   const [profile, setProfile] = useState<{social?:Partial<Record<"facebook"|"twitter"|"instagram"|"tiktok",string|null>>;biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
@@ -83,7 +90,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   }, [person]);
   const [personError, setPersonError] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [credit, setCredit] = useState<MediaItem | null>(null);
   const castRail = useRef<HTMLDivElement>(null);
   const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
   const pageTone = artTone?.url === item.backdrop_path ? artTone.color : "#14181B";
@@ -142,12 +148,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const crewMembers = item.crew?.length ? item.crew : extraCredits?.key === creditsKey ? extraCredits.item.crew : undefined;
 
   useEffect(() => {
-    if (!person || credit) return;
+    if (!person) return;
     const style = document.createElement("style");
     style.textContent = "html, body { scrollbar-width: none !important; } html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; }";
     document.head.appendChild(style);
     return () => style.remove();
-  }, [person, credit]);
+  }, [person]);
   useEffect(() => {
     if (!person) return;
     const controller = new AbortController();
@@ -222,7 +228,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     else onPlay(item);
   };
 
-  if (credit) return <MediaDetailsPage item={credit} onClose={() => setCredit(null)} onPlay={onPlay} isWatchlisted={false} onToggleWatchlist={onToggleWatchlist}/>;
   if (person) return (
     <div className="min-h-screen bg-white text-[#1d1d1f]">
       <section className="relative isolate overflow-hidden bg-[#ded5d0] px-6 py-16">
@@ -280,7 +285,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             })()}</p>
             <div className="relative group/rail">
             <div className="flex gap-4 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden" style={{scrollbarWidth:"none"}}>
-              {group.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={async () => setCredit(await getMediaDetails(x.id,x.type,x.media_type) || x)} className="w-[calc((100%-32px)/3)] shrink-0 overflow-hidden rounded-xl text-left sm:w-[calc((100%-64px)/5)] lg:w-[calc((100%-112px)/8)]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+              {group.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="w-[calc((100%-32px)/3)] shrink-0 overflow-hidden rounded-xl text-left sm:w-[calc((100%-64px)/5)] lg:w-[calc((100%-112px)/8)]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
             </div>
             </div>
           </section>
@@ -291,7 +296,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <button type="button" aria-label="Close portfolio" onClick={() => setPortfolioGroup(null)} className="mb-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl">×</button>
           <h2 className="mb-6 text-2xl font-semibold">{portfolioGroup.title}</h2>
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {portfolioGroup.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={async () => {setPortfolioGroup(null); setCredit(await getMediaDetails(x.id,x.type,x.media_type) || x);}} className="overflow-hidden rounded-xl text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+            {portfolioGroup.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="overflow-hidden rounded-xl text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
           </div>
         </div>
       </div>}
