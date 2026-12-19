@@ -291,6 +291,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
             {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
+              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="TMDB user rating"><span className="text-[10px] font-black tracking-tight text-[#01b4e4]">TMDB</span>{item.vote_average.toFixed(1)}</span>}
             </div>
             <div className="mt-7 w-full max-w-[288px]">
               <button
