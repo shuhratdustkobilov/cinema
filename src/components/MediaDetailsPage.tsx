@@ -335,13 +335,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute top-0 z-0 h-full overflow-hidden" style={{left:"32%",right:"calc(max(0px, (100% - 1440px) / 2) + clamp(16px, 3.333vw, 48px))"}}>
+        <div className="pointer-events-none absolute top-0 z-0 h-full overflow-hidden" style={{left:"32%",right:"calc(max(0px, (100% - 1440px) / 2) + clamp(16px, 3.333vw, 48px))",maskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.8) 18%, black 28%, black 60%, rgba(0,0,0,.8) 70%, rgba(0,0,0,.35) 82%, transparent 94%), linear-gradient(to bottom, black 0%, black 55%, rgba(0,0,0,.85) 65%, rgba(0,0,0,.4) 78%, rgba(0,0,0,.08) 88%, transparent 95%)",WebkitMaskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.8) 18%, black 28%, black 60%, rgba(0,0,0,.8) 70%, rgba(0,0,0,.35) 82%, transparent 94%), linear-gradient(to bottom, black 0%, black 55%, rgba(0,0,0,.85) 65%, rgba(0,0,0,.4) 78%, rgba(0,0,0,.08) 88%, transparent 95%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}>
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
               className="h-full w-full object-cover object-top brightness-[.85]"
-              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 65%, transparent 96%, transparent 100%), linear-gradient(180deg, black 0%, black 65%, transparent 96%, transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 65%, transparent 96%, transparent 100%), linear-gradient(180deg, black 0%, black 65%, transparent 96%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
