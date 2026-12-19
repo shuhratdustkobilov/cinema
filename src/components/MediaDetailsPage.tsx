@@ -85,6 +85,22 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [expanded, setExpanded] = useState(false);
   const [credit, setCredit] = useState<MediaItem | null>(null);
   const castRail = useRef<HTMLDivElement>(null);
+  const [extraCredits, setExtraCredits] = useState<{key:string;item:MediaItem} | null>(null);
+  const [creditsLoading, setCreditsLoading] = useState(false);
+  const creditsKey = `${item.type}:${item.media_type || ""}:${item.id}`;
+  const loadCredits = async () => {
+    setCreditsLoading(true);
+    try {
+      const result = await getMediaDetails(item.id, item.type, item.media_type);
+      if (result) setExtraCredits({key:creditsKey,item:result});
+    } finally { setCreditsLoading(false); }
+  };
+  useEffect(() => {
+    if (!(item.cast?.length || item.crew?.length)) void loadCredits().catch(() => {});
+  }, [creditsKey, item.cast?.length, item.crew?.length]);
+  const castMembers = item.cast?.length ? item.cast : extraCredits?.key === creditsKey ? extraCredits.item.cast : undefined;
+  const crewMembers = item.crew?.length ? item.crew : extraCredits?.key === creditsKey ? extraCredits.item.crew : undefined;
+
   useEffect(() => {
     if (!person || credit) return;
     const style = document.createElement("style");
@@ -246,7 +262,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: #14181B; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative isolate w-full overflow-hidden" style={{width:"100%"}}>
-      <section className="relative flex items-stretch" style={{minHeight:"max(480px, 38.25vw)"}}>
+      <section className="relative flex items-stretch" style={{minHeight:"clamp(460px, 32vw, 590px)"}}>
         <div className="absolute right-0 top-0 -z-30 h-full w-[68%] overflow-hidden">
           {item.backdrop_path && (
             <img
@@ -327,14 +343,15 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
       </div>
 
-      {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
+      {(
         <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto -mt-10 overflow-hidden px-4 pb-2 pt-3 sm:px-5 lg:px-6" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:"transparent",color:"#e5e9ed"}}>
           <h2 className="mb-3 flex items-center justify-between">
             <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-lg font-semibold">Cast &amp; Crew</button>
             <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex h-9 w-9 items-center justify-center rounded-full border border-current opacity-75 hover:opacity-100"><ChevronRight size={22}/></button>
           </h2>
+          {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#aabbcc]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>Retry</button></>}</div>}
           <div ref={castRail} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory">
-            {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
+            {[...(castMembers || []).map(p => ({...p,role:p.character})), ...(crewMembers || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_96px)/7)]">
                 <div className="mx-auto flex aspect-square w-[90%] max-w-[150px] items-center justify-center overflow-hidden rounded-full bg-[#f2f2f2] text-3xl text-[#8e8e93]">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
                 <span className="mt-2 block truncate text-sm font-medium leading-tight">{p.name}</span><span className="block truncate text-xs leading-tight" style={{color:"#aabbcc"}}>{p.role}</span>
