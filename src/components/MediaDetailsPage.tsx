@@ -131,7 +131,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const loadCredits = async () => {
     setCreditsLoading(true);
     try {
-      const result = await getMediaDetails(item.id, item.type, item.media_type);
+      const result = await getMediaDetails(item.id, item.type, item.media_type, true);
       if (result) setExtraCredits({key:creditsKey,item:result});
     } finally { setCreditsLoading(false); }
   };
