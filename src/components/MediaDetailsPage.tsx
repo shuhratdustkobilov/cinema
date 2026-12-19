@@ -350,7 +350,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"28px",paddingTop:"calc(56px + 32px)"}}>
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 32px)"}}>
           <div className="flex w-full max-w-[500px] flex-col justify-center lg:w-[43%]">
             {item.logo_path ? (
               <img
@@ -417,7 +417,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </div>
 
       {(
-        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-hidden px-4 pb-2 pt-0 sm:px-5 lg:px-6" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:"transparent",color:"#e5e9ed"}}>
+        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-hidden pb-2 pt-0" style={{width:"100%",maxWidth:"1440px",paddingInline:"clamp(16px, 3.333vw, 48px)",background:"transparent",color:"#e5e9ed"}}>
           <h2 className="mb-3 flex items-center">
             <button type="button" aria-label="View all cast and crew" aria-haspopup="dialog" onClick={() => setCastOpen(true)} className="inline-flex items-center gap-1 text-lg font-semibold text-left">
               Cast &amp; Crew <ChevronRight size={17} className="text-white/50 transition hover:text-white/90" aria-hidden="true"/>
@@ -453,7 +453,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </section>
       )}
 
-      <div className="movie-detail-information mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
+      <div className="movie-detail-information mx-auto w-full max-w-[1440px] space-y-12 pb-20 pt-8" style={{paddingInline:"clamp(16px, 3.333vw, 48px)"}}>
 
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
