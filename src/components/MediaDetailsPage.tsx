@@ -340,7 +340,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <img
               src={item.backdrop_path}
               alt=""
-              className="block h-auto w-auto max-h-full max-w-full object-contain object-top brightness-[.85]" style={{maskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",WebkitMaskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
+              className="block h-auto w-auto max-h-full max-w-full object-contain object-top" style={{maskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.2) 5%, rgba(0,0,0,.75) 12%, black 23%, black 77%, rgba(0,0,0,.75) 88%, rgba(0,0,0,.2) 95%, transparent 100%), linear-gradient(to bottom, black 0%, black 72%, rgba(0,0,0,.85) 80%, rgba(0,0,0,.35) 92%, transparent 100%)",WebkitMaskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.2) 5%, rgba(0,0,0,.75) 12%, black 23%, black 77%, rgba(0,0,0,.75) 88%, rgba(0,0,0,.2) 95%, transparent 100%), linear-gradient(to bottom, black 0%, black 72%, rgba(0,0,0,.85) 80%, rgba(0,0,0,.35) 92%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
