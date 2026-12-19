@@ -242,29 +242,26 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     </div>
   );
   return (
-    <div className="w-full flex-1 text-[#1d1d1f]" style={{background: signedIn === false ? "#FFFFFF" : "var(--page-background)"}}>
-      {signedIn !== false && <style>{`.movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>}
+    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "#14181B"}}>
+      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: #14181B; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <div className="relative isolate w-full overflow-hidden" style={{backgroundColor:`rgb(${'16,15,28'})`,width:"100%"}}>
+      <div className="relative isolate w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"clamp(380px, 27vw, 450px)"}}>
-        <div className="absolute inset-x-0 top-0 -z-40 h-[calc(100%+120px)]" style={{background: `rgb(${'16,15,28'})`}} />
-        <div className="absolute inset-x-0 top-0 -z-30 h-[calc(100%+120px)] overflow-hidden lg:left-[24%]">
+        <div className="absolute inset-0 -z-30 overflow-hidden">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
-              className="h-full w-full object-cover object-top lg:translate-x-[16%]"
-              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%), linear-gradient(180deg, black 0%, black calc(100% - 220px), transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 32%, black 100%), linear-gradient(180deg, black 0%, black calc(100% - 220px), transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
+              className="h-full w-full object-cover object-[center_20%]"
+              style={{maskImage:"linear-gradient(90deg, transparent 0%, transparent 12%, rgba(0,0,0,.25) 35%, black 72%), linear-gradient(180deg, black 0%, black 55%, transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, transparent 12%, rgba(0,0,0,.25) 35%, black 72%), linear-gradient(180deg, black 0%, black 55%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
           )}
         </div>
-        <div className="absolute inset-x-0 top-0 -z-20 h-[calc(100%+120px)]" style={{background:`linear-gradient(90deg, rgb(${'16,15,28'}) 0%, rgb(${'16,15,28'}) 30%, rgba(${'16,15,28'},0.94) 36%, rgba(${'16,15,28'},0.55) 49%, transparent 72%)`}} />
-        <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgb(${'16,15,28'}) 0%, rgba(${'16,15,28'},0.85) 12%, rgba(${'16,15,28'},0.32) 30%, transparent 55%)`}} />
 
 
-        <div className="relative mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"40px",paddingTop:"12px"}}>
+        <div className="relative mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"76px",paddingTop:"12px"}}>
           <div className="flex w-full max-w-[44rem] flex-col lg:w-[52%]">
             {item.logo_path ? (
               <img
@@ -328,11 +325,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
         </div>
       </section>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-8" style={{background: `linear-gradient(to bottom, transparent, ${signedIn === false ? "#FFFFFF" : "#14181B"})`}} />
       </div>
 
       {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto mt-2 overflow-hidden px-4 pb-2 pt-3 sm:px-5 lg:px-6" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:"transparent",color:signedIn === false ? "#1d1d1f" : "#e5e9ed"}}>
+        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto -mt-10 overflow-hidden px-4 pb-2 pt-3 sm:px-5 lg:px-6" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:"transparent",color:"#e5e9ed"}}>
           <h2 className="mb-3 flex items-center justify-between">
             <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-lg font-semibold">Cast &amp; Crew</button>
             <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex h-9 w-9 items-center justify-center rounded-full border border-current opacity-75 hover:opacity-100"><ChevronRight size={22}/></button>
@@ -341,7 +337,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_96px)/7)]">
                 <div className="mx-auto flex aspect-square w-[90%] max-w-[150px] items-center justify-center overflow-hidden rounded-full bg-[#f2f2f2] text-3xl text-[#8e8e93]">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
-                <span className="mt-2 block truncate text-sm font-medium leading-tight">{p.name}</span><span className="block truncate text-xs leading-tight" style={{color:signedIn === false ? "#86868b" : "#aabbcc"}}>{p.role}</span>
+                <span className="mt-2 block truncate text-sm font-medium leading-tight">{p.name}</span><span className="block truncate text-xs leading-tight" style={{color:"#aabbcc"}}>{p.role}</span>
               </button>
             ))}
           </div>
