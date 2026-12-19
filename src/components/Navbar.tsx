@@ -207,8 +207,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="ml-auto flex items-center">
             {searchOpen && account ? (
-              <div className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/10 bg-white/5 backdrop-blur-sm px-1.5">
-                <Search className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
+              <div className={`flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border px-1.5 ${isDetail ? "border-white/15 bg-black/45 backdrop-blur-md text-white/80" : "border-white/10 bg-white/5 backdrop-blur-sm"}`}>
+                <Search className={`h-4 w-4 shrink-0 ${isDetail ? "text-white/80" : "text-white/70"}`} aria-hidden="true" />
                 <input
                   autoFocus
                   type="search"
@@ -221,7 +221,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setSearchOpen(false);
                     }
                   }}
-                  className="min-w-0 flex-1 bg-transparent text-[15px] font-normal text-white outline-none placeholder:text-white/55"
+                  className={`min-w-0 flex-1 bg-transparent text-[15px] font-normal outline-none ${isDetail ? "text-white/80 placeholder:text-white/80" : "text-white placeholder:text-white/55"}`}
                   aria-label="Search movies, shows and anime"
                 />
                 <button
@@ -241,7 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { if (!account) { openSignIn(); return; } selectCategory("browse"); setSearchOpen(true); }}
-                className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/10 bg-white/5 backdrop-blur-sm px-1.5 text-[15px] font-normal text-white/55 transition hover:border-white/30"
+                className={`flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border px-1.5 text-[15px] font-normal transition hover:border-white/30 ${isDetail ? "border-white/15 bg-black/45 backdrop-blur-md text-white/80" : "border-white/10 bg-white/5 backdrop-blur-sm text-white/55"}`}
                 aria-label="Open search"
                 title="Search"
               >
