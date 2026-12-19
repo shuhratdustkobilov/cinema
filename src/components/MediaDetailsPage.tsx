@@ -340,7 +340,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <img
               src={item.backdrop_path}
               alt=""
-              className="h-full w-full object-cover object-top brightness-[.85]"
+              className="h-full w-full object-contain object-top brightness-[.85]"
               loading="eager"
               decoding="async"
             />
