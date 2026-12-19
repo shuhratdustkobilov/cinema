@@ -370,7 +370,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {year && <span>{year}</span>}
               {runtime && <span>{runtime}</span>}
               <span>{item.genres.filter(g=>g!=="Anime").slice(0,3).join(", ")}</span>
-              {!!item.subtitles?.length && <span title={item.subtitles.map(sub => sub.label || sub.language).join(", ")} className="rounded border border-white/25 px-1.5 py-0.5 text-[11px]">Sub</span>}
+              <span title="Full HD · 1080p" className="rounded-md border border-white/35 px-1.5 py-0.5 whitespace-nowrap">Full HD</span>
+              <span title="English subtitles" className="rounded-md border border-white/35 px-1.5 py-0.5 whitespace-nowrap">EN SUB</span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-semibold text-white/95">
               {ratings?.rating != null && <span className="inline-flex items-center gap-1 whitespace-nowrap" title="IMDb rating and votes"><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)} {ratings.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)})</span>}</span>}
