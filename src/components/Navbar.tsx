@@ -206,7 +206,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="ml-auto flex items-center">
             {searchOpen && account ? (
-              <div className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/15 bg-white/5 px-1.5">
+              <div className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/10 bg-white/5 backdrop-blur-sm px-1.5">
                 <Search className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
                 <input
                   autoFocus
@@ -240,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { if (!account) { openSignIn(); return; } selectCategory("browse"); setSearchOpen(true); }}
-                className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/15 bg-white/5 px-1.5 text-[15px] font-normal text-white/55 transition hover:border-white/30"
+                className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/10 bg-white/5 backdrop-blur-sm px-1.5 text-[15px] font-normal text-white/55 transition hover:border-white/30"
                 aria-label="Open search"
                 title="Search"
               >
