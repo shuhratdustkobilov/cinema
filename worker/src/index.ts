@@ -1954,22 +1954,26 @@ export default {
           Response.json({ error: "Missing id" }, { status: 400 }),
         );
 
+      const refresh = url.searchParams.has("_refresh");
       const fetchTmdb = async (entity: "movie" | "tv") => {
-        const ep =
-          entity === "tv"
-            ? `https://api.themoviedb.org/3/tv/${id}?api_key=${tmdbKey}&append_to_response=seasons,videos,credits,keywords,content_ratings,images`
-            : `https://api.themoviedb.org/3/movie/${id}?api_key=${tmdbKey}&append_to_response=videos,credits,keywords,release_dates,images`;
-        const res = await fetch(ep, {
-          signal: AbortSignal.timeout(8000),
-          cf: { cacheTtl: 86400, cacheEverything: true },
+        const base = `https://api.themoviedb.org/3/${entity}/${id}`;
+        const query = `api_key=${tmdbKey}`;
+        const options = (fresh: boolean) => ({
+          signal: AbortSignal.timeout(12000),
+          cf: { cacheTtl: fresh ? 0 : 86400, cacheEverything: !fresh },
         } as any);
-        if (res.status === 404) return null;
-        if (!res.ok) {
-          throw new Error(
-            `TMDB ${entity} request failed with status ${res.status}`,
-          );
+        const append = entity === "tv" ? "videos,credits,keywords,content_ratings,images" : "videos,credits,keywords,release_dates,images";
+        let res = await fetch(`${base}?${query}&append_to_response=${append}`, options(refresh)).catch(() => null);
+        if (!res || (!res.ok && res.status !== 404)) {
+          res = await fetch(`${base}?${query}`, options(true));
         }
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`TMDB ${entity} request failed with status ${res.status}`);
         const data: any = await res.json();
+        if (!Array.isArray(data.credits?.cast) || !data.credits.cast.length) {
+          const credits = await fetch(`${base}/credits?${query}`, options(true)).catch(() => null);
+          if (credits?.ok) data.credits = await credits.json();
+        }
         return { data, entity };
       };
 
@@ -2004,7 +2008,7 @@ export default {
           type as any,
         );
         return addCorsHeaders(Response.json({ result: items[0] || null }), {
-          "Cache-Control":
+          "Cache-Control": refresh || !items[0]?.cast?.length ? "no-store" :
             "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
         });
       } catch (err: unknown) {
