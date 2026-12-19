@@ -297,6 +297,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {year && <span>{year}</span>}
               {runtime && <span>{runtime}</span>}
               <span>{item.genres.filter(g=>g!=="Anime").slice(0,3).join(", ")}</span>
+              {!!item.subtitles?.length && <span title={item.subtitles.map(sub => sub.label || sub.language).join(", ")} className="rounded border border-white/25 px-1.5 py-0.5 text-[11px]">Sub</span>}
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-semibold text-white/95">
               {ratings?.rating != null && <span className="inline-flex items-center gap-1 whitespace-nowrap" title="IMDb rating and votes"><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)} {ratings.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)})</span>}</span>}
@@ -362,11 +363,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       )}
 
       <div className="movie-detail-information mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
-        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold" aria-label="Additional ratings">
-{kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
-{ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
-{Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="TMDB user rating"><span className="text-[10px] font-black tracking-tight text-[#01b4e4]">TMDB</span>{item.vote_average.toFixed(1)}</span>}
-        </div>
+
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
             <select aria-label="Select season" value={selectedSeason?.season_number ?? 1} onChange={e => setSeasonNumber(Number(e.target.value))} className="mb-4 cursor-pointer bg-transparent text-lg font-semibold text-[#1d1d1f]">
@@ -393,6 +390,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </>}
               {episodes.length === 0 && <p className="text-sm text-zinc-500">Episode information is unavailable.</p>}
             </div>
+          </section>
+        )}
+        {(kpRating != null || ratings?.metacritic != null || (Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10)) && (
+          <section aria-label="Details and ratings" className="space-y-3">
+            <h2 className="text-lg font-semibold">Details &amp; Ratings</h2>
+        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold" aria-label="Additional ratings">
+{kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
+{ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
+{Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="TMDB user rating"><span className="text-[10px] font-black tracking-tight text-[#01b4e4]">TMDB</span>{item.vote_average.toFixed(1)}</span>}
+        </div>
           </section>
         )}
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
