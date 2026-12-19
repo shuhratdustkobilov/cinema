@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { Search, X, Bookmark, UserRound, LogOut, Check, Clock } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
@@ -25,6 +26,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   searchQuery,
   onSearchChange,
 }) => {
+  const { pathname } = useLocation();
+  const isDetail = /^\/(movie|tv|anime)\/\d+(?:\/|$)/.test(pathname);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const update = () => setScrolled(window.scrollY > 8); update(); window.addEventListener("scroll", update, {passive:true}); return () => window.removeEventListener("scroll", update); }, []);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -164,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 bg-[#14181B] sm:h-[52px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
+      <header className={`sticky top-0 z-40 h-14 sm:h-[52px] ${isDetail ? (scrolled ? "bg-[#14181B]/85 backdrop-blur-md" : "bg-transparent") : "bg-[#14181B]"}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
         <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: "var(--catalog-width)", maxWidth: "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: "0px" }}>
           <a
             href="/"
@@ -188,7 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="text-[14px] font-normal text-white/70">Cinema</span>
           </a>
 
-          <nav className="absolute left-1/2 flex -translate-x-1/2 items-center" aria-label="Main Navigation">
+          {!isDetail && <nav className="absolute left-1/2 flex -translate-x-1/2 items-center" aria-label="Main Navigation">
             <a href="/movies" onClick={(event) => {
               if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
                 event.preventDefault();
@@ -197,11 +202,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             }} className="whitespace-nowrap text-[13px] font-semibold leading-tight text-white no-underline transition-opacity hover:opacity-80 sm:text-[17px]" aria-current={currentCategory === "movie" ? "page" : undefined}>
               Now Showing
             </a>
-          </nav>
+          </nav>}
 
           <div className="ml-auto flex items-center">
             {searchOpen && account ? (
-              <div className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5">
+              <div className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/15 bg-white/5 px-1.5">
                 <Search className="h-4 w-4 shrink-0 text-white/70" aria-hidden="true" />
                 <input
                   autoFocus
@@ -235,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { if (!account) { openSignIn(); return; } selectCategory("browse"); setSearchOpen(true); }}
-                className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/80 bg-black px-1.5 text-[15px] font-normal text-white/55 transition hover:border-white"
+                className="flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border border-white/15 bg-white/5 px-1.5 text-[15px] font-normal text-white/55 transition hover:border-white/30"
                 aria-label="Open search"
                 title="Search"
               >
