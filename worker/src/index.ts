@@ -2205,6 +2205,7 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
           id: Number(person.id),
           name: String(person.name || ""),
           job: String(person.job || ""),
+          profile_path: person.profile_path ? "https://image.tmdb.org/t/p/w342" + person.profile_path : undefined,
         }));
       if (Array.isArray(r.created_by)) {
         for (const creator of r.created_by) {
