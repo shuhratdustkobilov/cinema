@@ -64,6 +64,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   isWatchlisted,
   onToggleWatchlist,
 }) => {
+  const [overviewExpanded, setOverviewExpanded] = useState(false);
+  const [overviewOverflow, setOverviewOverflow] = useState(false);
+  const overviewMeasure = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { setOverviewExpanded(false); }, [item.id, item.type]);
+  useEffect(() => {
+    const el = overviewMeasure.current;
+    if (!el) return;
+    const measure = () => setOverviewOverflow(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [item.overview, item.id]);
   const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
@@ -323,7 +336,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"76px",paddingTop:"calc(56px + 12px)"}}>
+        <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"76px",paddingTop:"calc(56px + 32px)"}}>
           <div className="flex w-full max-w-[44rem] flex-col lg:w-[43%]">
             {item.logo_path ? (
               <img
@@ -378,11 +391,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
-            <div className="mt-7">
-            <p className="max-w-[44rem] line-clamp-4 text-[14px] font-medium leading-[1.28] text-white/80">
-              {item.overview}
-            </p>
-
+            <div className="relative mt-7 w-full">
+              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[44rem] line-clamp-4 text-[14px] font-medium leading-[1.28]">{item.overview}</p>
+              <p className={`max-w-[44rem] ${overviewExpanded ? "" : "line-clamp-4"} text-[14px] font-medium leading-[1.28] text-white/80`}>{item.overview}</p>
+              {overviewOverflow && <button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="mt-1 text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button>}
             </div>
             {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] font-medium text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
           </div>
