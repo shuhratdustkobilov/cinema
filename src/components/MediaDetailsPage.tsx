@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { getMediaDetails } from "../services/tmdbApi.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
@@ -104,6 +105,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [personError, setPersonError] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const castRail = useRef<HTMLDivElement>(null);
+  const [castOpen, setCastOpen] = useState(false);
+  const castCloseRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { setCastOpen(false); }, [item.id, item.type]);
+  useEffect(() => {
+    if (!castOpen) return;
+    const previous = document.body.style.overflow;
+    const trigger = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = "hidden";
+    castCloseRef.current?.focus();
+    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setCastOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", close); trigger?.focus(); };
+  }, [castOpen]);
   const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
   const pageTone = artTone?.url === item.backdrop_path ? artTone.color : "#14181B";
   useEffect(() => {
@@ -405,11 +419,25 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {(
         <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-hidden px-4 pb-2 pt-0 sm:px-5 lg:px-6" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:"transparent",color:"#e5e9ed"}}>
           <h2 className="mb-3 flex items-center">
-            <button type="button" aria-label="Cast and crew, next members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="inline-flex items-center gap-1 text-lg font-semibold text-left">
+            <button type="button" aria-label="View all cast and crew" aria-haspopup="dialog" onClick={() => setCastOpen(true)} className="inline-flex items-center gap-1 text-lg font-semibold text-left">
               Cast &amp; Crew <ChevronRight size={17} className="text-white/50 transition hover:text-white/90" aria-hidden="true"/>
             </button>
           </h2>
           {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#aabbcc]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>Retry</button></>}</div>}
+          {castOpen && createPortal(
+            <div role="dialog" aria-modal="true" aria-label="Cast and crew" className="fixed inset-0 z-[9999] overflow-y-auto text-white backdrop-blur-2xl" style={{background:`linear-gradient(180deg, ${pageTone}e8, #171719f2)`}} onClick={e => { if (e.target === e.currentTarget) setCastOpen(false); }}>
+              <div className="mx-auto w-full max-w-[1120px] px-5 pb-12 pt-6">
+                <button ref={castCloseRef} type="button" aria-label="Close cast and crew" onClick={() => setCastOpen(false)} className="mb-9 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl hover:bg-white/25">×</button>
+                <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
+                  {[...(castMembers || []).map(p => ({...p,role:p.character})), ...(crewMembers || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
+                    <button key={p.id} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="relative isolate aspect-[2/3] overflow-hidden rounded-xl bg-white/10 text-left transition hover:brightness-110">
+                      {p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top"/> : <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-500 to-slate-800 text-5xl font-semibold">{p.name.split(" ").slice(0,2).map(n=>n[0]).join("")}</span>}
+                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-3 pb-3 pt-12"><span className="block text-sm font-semibold">{p.name}</span><span className="block text-xs text-white/75">{p.role}</span></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>, document.body)}
           <div ref={castRail} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory">
             {[...(castMembers || []).map(p => ({...p,role:p.character})), ...(crewMembers || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_96px)/7)]">
