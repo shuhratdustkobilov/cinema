@@ -20,6 +20,58 @@ import {
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
 
+// Lazy, shared face detector; portrait rendering never waits for the model.
+type FaceBox = { originX: number; originY: number; width: number; height: number };
+type PortraitDetector = { detect: (image: HTMLImageElement) => { detections: { boundingBox?: FaceBox }[] } };
+let portraitDetector: Promise<PortraitDetector | null> | undefined;
+const portraitPositions = new Map<string, string>();
+function getPortraitDetector() {
+  if (!portraitDetector) portraitDetector = (async () => {
+    try {
+      const url = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/vision_bundle.mjs";
+      const vision = await import(/* @vite-ignore */ url);
+      const files = await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm");
+      return await vision.FaceDetector.createFromOptions(files, {
+        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite", delegate: "CPU" },
+        runningMode: "IMAGE", minDetectionConfidence: 0.5,
+      }) as PortraitDetector;
+    } catch { return null; }
+  })();
+  return portraitDetector;
+}
+function SmartCastPortrait({ src, name }: { src: string; name: string }) {
+  const [position, setPosition] = useState("50% 35%");
+  useEffect(() => {
+    let active = true;
+    setPosition("50% 35%");
+    const key = "art:portrait:v1:" + src;
+    let cached = portraitPositions.get(key);
+    try { cached ||= localStorage.getItem(key) || undefined; } catch {}
+    if (cached) { setPosition(cached); return; }
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = async () => {
+      try {
+        const detector = await getPortraitDetector();
+        if (!active || !detector) return;
+        const box = detector.detect(img).detections.map(d => d.boundingBox).filter((b): b is FaceBox => !!b).sort((a,b) => b.width*b.height-a.width*a.height)[0];
+        if (!box) return;
+        const w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w,h);
+        const clamp = (v: number) => Math.max(0, Math.min(100,v));
+        const x = w > side ? clamp(100*(box.originX+box.width/2-side/2)/(w-side)) : 50;
+        const y = h > side ? clamp(100*(box.originY+box.height/2-side*0.46)/(h-side)) : 50;
+        const value = x.toFixed(2)+"% "+y.toFixed(2)+"%";
+        portraitPositions.set(key,value);
+        try { localStorage.setItem(key,value); } catch {}
+        if (active) setPosition(value);
+      } catch { /* Keep the existing full-circle crop. */ }
+    };
+    img.src = src;
+    return () => { active = false; img.onload = null; };
+  }, [src]);
+  return <img src={src} alt={name} loading="lazy" className="h-full w-full object-cover" style={{objectPosition:position}} />;
+}
+
 interface MediaDetailsPageProps {
   item: MediaItem;
   onClose: () => void;
@@ -449,7 +501,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div ref={castRail} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory">
             {[...(crewMembers || []).filter(p=>p.job==="Director").slice(0,1).map(p=>({...p,role:p.job})), ...(castMembers || []).map(p => ({...p,role:p.character})), ...(crewMembers || []).map(p => ({...p,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).slice(0,8).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_112px)/8)]">
-                <div className="mx-auto flex aspect-square w-full max-w-[162px] items-center justify-center overflow-hidden rounded-full border-0 bg-white/10 text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_35%]"/> : p.name[0]}</div>
+                <div className="mx-auto flex aspect-square w-full max-w-[162px] items-center justify-center overflow-hidden rounded-full border-0 bg-white/10 text-3xl text-white/60">{p.profile_path ? <SmartCastPortrait src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} name={p.name}/> : p.name[0]}</div>
                 <span className="mt-2 block truncate text-[14px] font-semibold leading-[18px] text-white/95">{p.name}</span><span className="block truncate text-[12px] font-semibold leading-[16px] text-white/60">{p.role}</span>
               </button>
             ))}
