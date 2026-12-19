@@ -241,7 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { if (!account) { openSignIn(); return; } selectCategory("browse"); setSearchOpen(true); }}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center border-0 bg-transparent p-0 text-white/85 transition hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-0 bg-black/40 backdrop-blur-md p-0 text-white transition hover:bg-black/55 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
                 aria-label="Open search"
                 title="Search"
               >
