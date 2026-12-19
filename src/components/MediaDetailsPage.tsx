@@ -404,12 +404,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
       {(
         <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-hidden px-4 pb-2 pt-0 sm:px-5 lg:px-6" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:"transparent",color:"#e5e9ed"}}>
-          <h2 className="mb-3 flex items-center justify-between">
-            <span className="text-lg font-semibold">Cast &amp; Crew</span>
-            <span className="flex items-center gap-2">
-              <button type="button" aria-label="Previous cast members" onClick={() => castRail.current?.scrollBy({left:-castRail.current.clientWidth,behavior:"smooth"})} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/10 backdrop-blur-md transition hover:bg-white/20"><ChevronLeft size={22}/></button>
-              <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/10 backdrop-blur-md transition hover:bg-white/20"><ChevronRight size={22}/></button>
-            </span>
+          <h2 className="mb-3 flex items-center">
+            <button type="button" aria-label="Cast and crew, next members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="inline-flex items-center gap-1 text-lg font-semibold text-left">
+              Cast &amp; Crew <ChevronRight size={17} className="text-white/50 transition hover:text-white/90" aria-hidden="true"/>
+            </button>
           </h2>
           {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#aabbcc]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>Retry</button></>}</div>}
           <div ref={castRail} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory">
