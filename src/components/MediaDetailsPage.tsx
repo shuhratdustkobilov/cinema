@@ -426,13 +426,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#aabbcc]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>Retry</button></>}</div>}
           {castOpen && createPortal(
             <div role="dialog" aria-modal="true" aria-label="Cast and crew" className="fixed inset-0 z-[9999] overflow-y-auto text-white backdrop-blur-2xl" style={{background:`linear-gradient(180deg, ${pageTone}e8, #171719f2)`}} onClick={e => { if (e.target === e.currentTarget) setCastOpen(false); }}>
-              <div className="mx-auto w-full max-w-[1120px] px-5 pb-12 pt-6">
+              <div className="mx-auto w-full max-w-[1400px] px-5 pb-12 pt-6">
                 <button ref={castCloseRef} type="button" aria-label="Close cast and crew" onClick={() => setCastOpen(false)} className="mb-9 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl hover:bg-white/25">×</button>
-                <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
+                <div className="grid grid-cols-3 gap-x-4 gap-y-5 sm:grid-cols-4 lg:grid-cols-8">
                   {[...(castMembers || []).map(p => ({...p,role:p.character})), ...(crewMembers || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
-                    <button key={p.id} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="relative isolate aspect-[2/3] overflow-hidden rounded-xl bg-white/10 text-left transition hover:brightness-110">
-                      {p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top"/> : <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-500 to-slate-800 text-5xl font-semibold">{p.name.split(" ").slice(0,2).map(n=>n[0]).join("")}</span>}
-                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-3 pb-3 pt-12"><span className="block text-sm font-semibold">{p.name}</span><span className="block text-xs text-white/75">{p.role}</span></span>
+                    <button key={p.id} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="min-w-0 text-center transition hover:brightness-110">
+                      <div className="relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-full bg-white/10">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[center_42%]"/> : <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-500 to-slate-800 text-5xl font-semibold">{p.name.split(" ").slice(0,2).map(n=>n[0]).join("")}</span>}</div>
+                      <span className="mt-2 block text-xs font-medium leading-tight">{p.name}</span><span className="block text-xs leading-tight text-white/65">{p.role}</span>
                     </button>
                   ))}
                 </div>
