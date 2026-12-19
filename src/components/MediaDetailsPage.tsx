@@ -245,8 +245,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     <div className="w-full flex-1 text-[#1d1d1f]" style={{background: signedIn === false ? "#FFFFFF" : "var(--page-background)"}}>
       {signedIn !== false && <style>{`.movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>}
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <div className="relative isolate mx-auto overflow-hidden rounded-xl ring-1 ring-inset ring-white/15" style={{backgroundColor:`rgb(${'16,15,28'})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
-      <section className="relative flex items-stretch" style={{minHeight:"clamp(432px, calc(30.5vw - 28px), 512px)"}}>
+      <div className="relative isolate w-full overflow-hidden" style={{backgroundColor:`rgb(${'16,15,28'})`,width:"100%"}}>
+      <section className="relative flex items-stretch" style={{minHeight:"clamp(380px, 27vw, 450px)"}}>
         <div className="absolute inset-x-0 top-0 -z-40 h-[calc(100%+120px)]" style={{background: `rgb(${'16,15,28'})`}} />
         <div className="absolute inset-x-0 top-0 -z-30 h-[calc(100%+120px)] overflow-hidden lg:left-[24%]">
           {item.backdrop_path && (
@@ -264,7 +264,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div className="absolute inset-0 -z-10" style={{background:`linear-gradient(0deg, rgb(${'16,15,28'}) 0%, rgba(${'16,15,28'},0.85) 12%, rgba(${'16,15,28'},0.32) 30%, transparent 55%)`}} />
 
 
-        <div className="relative flex w-full flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"20px",paddingTop:"12px"}}>
+        <div className="relative mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"40px",paddingTop:"12px"}}>
           <div className="flex w-full max-w-[44rem] flex-col lg:w-[52%]">
             {item.logo_path ? (
               <img
@@ -287,11 +287,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-semibold text-white/95">
               {ratings?.rating != null && <span className="inline-flex items-center gap-1 whitespace-nowrap" title="IMDb rating and votes"><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)} {ratings.votes != null && <span>({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(ratings.votes)})</span>}</span>}
-            {kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
-            {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
-              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="TMDB user rating"><span className="text-[10px] font-black tracking-tight text-[#01b4e4]">TMDB</span>{item.vote_average.toFixed(1)}</span>}
             </div>
             <div className="mt-7 w-full max-w-[288px]">
               <button
@@ -321,7 +318,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
-            <div className="mt-7 lg:mt-auto lg:pt-7">
+            <div className="mt-7">
             <p className="max-w-[44rem] line-clamp-4 text-[14px] font-medium leading-[1.28] text-white/80">
               {item.overview}
             </p>
@@ -331,18 +328,20 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
         </div>
       </section>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-8" style={{background: `linear-gradient(to bottom, transparent, ${signedIn === false ? "#FFFFFF" : "#14181B"})`}} />
       </div>
 
       {((item.cast?.length || 0) + (item.crew?.length || 0)) > 0 && (
-        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto mt-2 overflow-hidden rounded-xl px-4 pb-0 pt-1 sm:px-5 lg:px-6" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:"transparent",color:signedIn === false ? "#1d1d1f" : "#e5e9ed"}}>
-          <h2 className="mb-1">
-            <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-lg font-semibold">Cast &amp; Crew<ChevronRight size={20} className="text-[#8e8e93]"/></button>
+        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto mt-2 overflow-hidden px-4 pb-2 pt-3 sm:px-5 lg:px-6" style={{width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%",background:"transparent",color:signedIn === false ? "#1d1d1f" : "#e5e9ed"}}>
+          <h2 className="mb-3 flex items-center justify-between">
+            <button type="button" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex items-center gap-2 text-left text-lg font-semibold">Cast &amp; Crew</button>
+            <button type="button" aria-label="Next cast members" onClick={() => castRail.current?.scrollBy({left:castRail.current.clientWidth,behavior:"smooth"})} className="flex h-9 w-9 items-center justify-center rounded-full border border-current opacity-75 hover:opacity-100"><ChevronRight size={22}/></button>
           </h2>
           <div ref={castRail} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory">
             {[...(item.cast || []).map(p => ({...p,role:p.character})), ...(item.crew || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
-              <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_144px)/10)]">
-                <div className="mx-auto flex aspect-square w-[85%] max-w-[95px] items-center justify-center overflow-hidden rounded-full bg-[#f2f2f2] text-3xl text-[#8e8e93]">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
-                <span className="mt-1 block truncate text-xs font-normal leading-tight">{p.name}</span><span className="block truncate text-[11px] leading-tight" style={{color:signedIn === false ? "#86868b" : "#aabbcc"}}>{p.role}</span>
+              <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_96px)/7)]">
+                <div className="mx-auto flex aspect-square w-[90%] max-w-[150px] items-center justify-center overflow-hidden rounded-full bg-[#f2f2f2] text-3xl text-[#8e8e93]">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
+                <span className="mt-2 block truncate text-sm font-medium leading-tight">{p.name}</span><span className="block truncate text-xs leading-tight" style={{color:signedIn === false ? "#86868b" : "#aabbcc"}}>{p.role}</span>
               </button>
             ))}
           </div>
@@ -350,6 +349,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       )}
 
       <div className="movie-detail-information mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
+        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold" aria-label="Additional ratings">
+{kpRating != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Kinopoisk"><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)} {kpRating.votes != null && <span className="font-normal">({new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(kpRating.votes)})</span>}</span>}
+{ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
+{Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="TMDB user rating"><span className="text-[10px] font-black tracking-tight text-[#01b4e4]">TMDB</span>{item.vote_average.toFixed(1)}</span>}
+        </div>
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
             <select aria-label="Select season" value={selectedSeason?.season_number ?? 1} onChange={e => setSeasonNumber(Number(e.target.value))} className="mb-4 cursor-pointer bg-transparent text-lg font-semibold text-[#1d1d1f]">
