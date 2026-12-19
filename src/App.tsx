@@ -145,6 +145,8 @@ export function App() {
   const cachedGrid = publicGrid ? publicGridCache.current.get(gridKey) : undefined;
   const mediaList = gridResult.key === gridKey ? gridResult.items : cachedGrid && cachedGrid.expires > Date.now() ? cachedGrid.items : [];
   const pageRef = useRef<HTMLDivElement>(null);
+  const [detailRouteError, setDetailRouteError] = useState<string | null>(null);
+  const [detailRetry, setDetailRetry] = useState(0);
   const [guestHomeAccount, setGuestHomeAccount] = useState<boolean | null>(null);
   useEffect(() => {
     let active = true;
@@ -375,7 +377,7 @@ export function App() {
         }
 
         const item =
-          (await getMediaDetails(id, type, requestedMediaType)) || known;
+          (await getMediaDetails(id, type, requestedMediaType, detailRetry > 0)) || known;
         if (cancelled) return;
         if (!item) {
           setActivePlayer(null);
@@ -405,6 +407,7 @@ export function App() {
       if (detailMatch) {
         const type = detailMatch[1] as MediaType;
         const id = Number(detailMatch[2]);
+        setDetailRouteError(null);
         setActivePlayer(null);
         if (
           detailModalItemRef.current?.id === id &&
@@ -418,10 +421,11 @@ export function App() {
         const item =
           (await getMediaDetails(id, type, requestedMediaType)) || known;
         if (cancelled) return;
-        if (item) {
+        if (item && item.id === id && item.type === type) {
           setDetailModalItem(item);
         } else {
-          navigate("/", { replace: true });
+          setDetailModalItem(null);
+          setDetailRouteError(path);
         }
         return;
       }
@@ -455,7 +459,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [location.pathname, findKnownItem, navigate]);
+  }, [location.pathname, findKnownItem, navigate, detailRetry]);
 
   // ── Dynamic SEO & Rich Snippet Injection ──────────────────────────────────
   const seoConfig = useMemo(() => {
@@ -689,7 +693,11 @@ export function App() {
 
       <div ref={pageRef} className="flex flex-1 flex-col">
       {/* Catalogue or full TMDB title page */}
-      {detailModalItem && !searchQuery.trim() ? (
+      {!searchQuery.trim() && /^\/(movie|tv|anime)\/\d+(?:\/|$)/.test(location.pathname) && (!detailModalItem || detailModalItem.id !== Number(location.pathname.split("/")[2]) || detailModalItem.type !== location.pathname.split("/")[1]) ? (
+        <div className="flex min-h-[55vh] flex-col items-center justify-center gap-4 text-white/80" role="status">
+          {detailRouteError === location.pathname ? <><p>Film information is temporarily unavailable.</p><button type="button" className="rounded-lg border border-white/20 px-5 py-2" onClick={() => setDetailRetry(n => n + 1)}>Retry</button></> : <p>Loading film…</p>}
+        </div>
+      ) : detailModalItem && !searchQuery.trim() ? (
         <MediaDetailsPage
           item={detailModalItem}
           onClose={handleCloseModal}
