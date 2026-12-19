@@ -448,9 +448,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>, document.body)}
           <div ref={castRail} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory">
             {[...(castMembers || []).map(p => ({...p,role:p.character})), ...(crewMembers || []).map(p => ({...p,profile_path:undefined,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
-              <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_96px)/7)]">
-                <div className="mx-auto flex aspect-square w-[90%] max-w-[150px] items-center justify-center overflow-hidden rounded-full bg-[#f2f2f2] text-3xl text-[#8e8e93]">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
-                <span className="mt-2 block truncate text-sm font-medium leading-tight">{p.name}</span><span className="block truncate text-xs leading-tight" style={{color:"#aabbcc"}}>{p.role}</span>
+              <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_112px)/8)]">
+                <div className="mx-auto flex aspect-square w-full max-w-[162px] items-center justify-center overflow-hidden rounded-full border-0 bg-white/10 text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="h-full w-full object-cover object-[center_42%]"/> : p.name[0]}</div>
+                <span className="mt-2 block truncate text-[14px] font-semibold leading-[18px] text-white/95">{p.name}</span><span className="block truncate text-[12px] font-semibold leading-[16px] text-white/60">{p.role}</span>
               </button>
             ))}
           </div>
