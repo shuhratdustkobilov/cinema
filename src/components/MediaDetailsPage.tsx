@@ -246,14 +246,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: #14181B; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative isolate w-full overflow-hidden" style={{width:"100%"}}>
-      <section className="relative flex items-stretch" style={{minHeight:"clamp(380px, 27vw, 450px)"}}>
-        <div className="absolute inset-0 -z-30 overflow-hidden">
+      <section className="relative flex items-stretch" style={{minHeight:"max(480px, 38.25vw)"}}>
+        <div className="absolute right-0 top-0 -z-30 h-full w-[68%] overflow-hidden">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
-              className="h-full w-full object-cover object-[center_20%]"
-              style={{maskImage:"linear-gradient(90deg, transparent 0%, transparent 12%, rgba(0,0,0,.25) 35%, black 72%), linear-gradient(180deg, black 0%, black 55%, transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, transparent 12%, rgba(0,0,0,.25) 35%, black 72%), linear-gradient(180deg, black 0%, black 55%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
+              className="h-full w-full object-cover object-top"
+              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
@@ -262,7 +262,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
         <div className="relative mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"76px",paddingTop:"12px"}}>
-          <div className="flex w-full max-w-[44rem] flex-col lg:w-[52%]">
+          <div className="flex w-full max-w-[44rem] flex-col lg:w-[43%]">
             {item.logo_path ? (
               <img
                 src={item.logo_path}
