@@ -85,6 +85,46 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [expanded, setExpanded] = useState(false);
   const [credit, setCredit] = useState<MediaItem | null>(null);
   const castRail = useRef<HTMLDivElement>(null);
+  const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
+  const pageTone = artTone?.url === item.backdrop_path ? artTone.color : "#14181B";
+  useEffect(() => {
+    const url = item.backdrop_path;
+    if (!url) return;
+    let active = true;
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      if (!active) return;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 48; canvas.height = 32;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(image, 0, 0, 48, 32);
+        const pixels = ctx.getImageData(0, 0, 48, 32).data;
+        const bins = new Map<number, {r:number;g:number;b:number;weight:number}>();
+        for (let i=0;i<pixels.length;i+=4) {
+          const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+          const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+          if (pixels[i+3]<128 || hi<30 || hi-lo<12) continue;
+          const weight=(hi-lo)/255;
+          const key=(r>>5)*64+(g>>5)*8+(b>>5);
+          const bin=bins.get(key) || {r:0,g:0,b:0,weight:0};
+          bin.r+=r*weight; bin.g+=g*weight; bin.b+=b*weight; bin.weight+=weight;
+          bins.set(key,bin);
+        }
+        const best=Array.from(bins.values()).sort((a,b)=>b.weight-a.weight)[0];
+        if (!best) return;
+        const rgb=[best.r,best.g,best.b].map(v=>v/best.weight);
+        const peak=Math.max(...rgb);
+        const color="rgb("+rgb.map(v=>Math.round(12+v/peak*24)).join(",")+")";
+        if (active) setArtTone({url,color});
+      } catch { /* Cross-origin or unavailable artwork: keep neutral fallback. */ }
+    };
+    image.src=url;
+    return () => { active=false; image.onload=null; };
+  }, [item.backdrop_path]);
+
   const [extraCredits, setExtraCredits] = useState<{key:string;item:MediaItem} | null>(null);
   const [creditsLoading, setCreditsLoading] = useState(false);
   const creditsKey = `${item.type}:${item.media_type || ""}:${item.id}`;
@@ -258,8 +298,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     </div>
   );
   return (
-    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "#14181B"}}>
-      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: #14181B; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
+    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: pageTone, transition:"background-color 350ms ease"}}>
+      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"clamp(460px, 32vw, 590px)"}}>
@@ -268,7 +308,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <img
               src={item.backdrop_path}
               alt=""
-              className="h-full w-full object-cover object-top"
+              className="h-full w-full object-cover object-top brightness-[.85]"
               style={{maskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
@@ -318,17 +358,17 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
             <div className="mt-4 flex flex-wrap items-start gap-2">
               <button type="button" onClick={() => onToggleWatchlist(item.id, item)} aria-pressed={isWatchlisted} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-sm bg-white/10 hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
                 Watchlist
               </button>
               <button type="button" disabled={!trailer} title={trailer ? "Watch Trailer" : "Trailer unavailable"} onClick={() => { if (trailer) window.open("https://www.youtube.com/watch?v=" + trailer.key, "_blank", "noopener,noreferrer"); }} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75 disabled:opacity-40">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm12 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 6a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/><path d="M19 17h3v2h-3z"/></svg></span>Trailer
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-sm bg-white/10 hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm12 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 6a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/><path d="M19 17h3v2h-3z"/></svg></span>Trailer
               </button>
               <button type="button" aria-pressed={watched} onClick={toggleWatched} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
-                <span className={"flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/10")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span>Watched
+                <span className={"flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-sm hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/10")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span>Watched
               </button>
               <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else { await navigator.clipboard.writeText(window.location.href); setShareStatus("Link copied"); }}catch{}}} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span>Share
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-sm bg-white/10 hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span>Share
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
