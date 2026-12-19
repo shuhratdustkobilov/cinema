@@ -335,13 +335,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute right-0 top-0 z-0 h-full w-[68%] overflow-hidden mix-blend-lighten">
+        <div className="pointer-events-none absolute top-0 z-0 h-full overflow-hidden mix-blend-lighten" style={{left:"32%",right:"calc(max(0px, (100% - 1440px) / 2) + clamp(16px, 3.333vw, 48px))"}}>
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
               className="h-full w-full object-cover object-top brightness-[.85]"
-              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
+              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 80%, transparent 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 80%, transparent 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
