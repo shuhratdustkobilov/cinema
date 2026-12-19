@@ -242,7 +242,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     </div>
   );
   return (
-    <div className="w-full bg-white text-[#1d1d1f]">
+    <div className="w-full flex-1 text-[#1d1d1f]" style={{background: signedIn === false ? "#FFFFFF" : "var(--page-background)"}}>
+      {signedIn !== false && <style>{`.movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>}
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative isolate mx-auto overflow-hidden rounded-xl ring-1 ring-inset ring-white/15" style={{backgroundColor:`rgb(${'16,15,28'})`,width:"min(var(--catalog-width, 78vw), 1600px)",maxWidth:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"clamp(432px, calc(30.5vw - 28px), 512px)"}}>
@@ -347,7 +348,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </section>
       )}
 
-      <div className="mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
+      <div className="movie-detail-information mx-auto max-w-[1600px] space-y-12 px-5 pb-20 pt-8 sm:px-10 lg:px-16">
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
             <select aria-label="Select season" value={selectedSeason?.season_number ?? 1} onChange={e => setSeasonNumber(Number(e.target.value))} className="mb-4 cursor-pointer bg-transparent text-lg font-semibold text-[#1d1d1f]">
