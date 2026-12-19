@@ -341,7 +341,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               src={item.backdrop_path}
               alt=""
               className="h-full w-full object-cover object-top brightness-[.85]"
-              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
+              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 85%, transparent 100%), linear-gradient(to top, transparent 0%, transparent 12%, black 40%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 85%, transparent 100%), linear-gradient(to top, transparent 0%, transparent 12%, black 40%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
