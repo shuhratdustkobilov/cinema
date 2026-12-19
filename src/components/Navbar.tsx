@@ -241,12 +241,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { if (!account) { openSignIn(); return; } selectCategory("browse"); setSearchOpen(true); }}
-                className={`flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border px-1.5 text-[15px] font-normal transition hover:border-white/30 ${isDetail ? "border-white/15 bg-black/45 backdrop-blur-md text-white/80" : "border-white/10 bg-white/5 backdrop-blur-sm text-white/55"}`}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center border-0 bg-transparent p-0 text-white/85 transition hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
                 aria-label="Open search"
                 title="Search"
               >
-                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Search</span>
+                <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" />
               </button>
             )}
 
