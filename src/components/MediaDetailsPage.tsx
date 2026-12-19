@@ -335,13 +335,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute right-0 top-0 z-0 h-full w-[68%] overflow-hidden">
+        <div className="pointer-events-none absolute right-0 top-0 z-0 h-full w-[68%] overflow-hidden mix-blend-lighten">
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
               alt=""
               className="h-full w-full object-cover object-top brightness-[.85]"
-
+              style={{maskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",WebkitMaskImage:"linear-gradient(90deg, transparent 0%, black 25%, black 100%), linear-gradient(180deg, black 0%, black 80%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
@@ -349,10 +349,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
 
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[60%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 35%, transparent 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[45%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 15%, transparent 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"60px",paddingTop:"calc(56px + 32px)"}}>
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 32px)"}}>
           <div className="flex w-full max-w-[500px] flex-col justify-center lg:w-[43%]">
             {item.logo_path ? (
               <img
@@ -419,7 +417,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </div>
 
       {(
-        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto -mt-8 overflow-hidden pb-2 pt-0" style={{width:"100%",maxWidth:"1440px",paddingInline:"clamp(16px, 3.333vw, 48px)",background:"transparent",color:"#e5e9ed"}}>
+        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-hidden pb-2 pt-0" style={{width:"100%",maxWidth:"1440px",paddingInline:"clamp(16px, 3.333vw, 48px)",background:"transparent",color:"#e5e9ed"}}>
           <h2 className="mb-3 flex items-center">
             <button type="button" aria-label="View all cast and crew" aria-haspopup="dialog" onClick={() => setCastOpen(true)} className="inline-flex items-center gap-1 text-lg font-semibold text-left">
               Cast &amp; Crew <ChevronRight size={17} className="text-white/50 transition hover:text-white/90" aria-hidden="true"/>
