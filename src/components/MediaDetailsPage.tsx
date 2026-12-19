@@ -28,14 +28,14 @@ const portraitPositions = new Map<string, string>();
 function getPortraitDetector() {
   if (!portraitDetector) portraitDetector = (async () => {
     try {
-      const url = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/vision_bundle.mjs";
+      const url = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs";
       const vision = await import(/* @vite-ignore */ url);
-      const files = await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm");
+      const files = await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm");
       return await vision.FaceDetector.createFromOptions(files, {
         baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite", delegate: "CPU" },
         runningMode: "IMAGE", minDetectionConfidence: 0.5,
       }) as PortraitDetector;
-    } catch { return null; }
+    } catch (error) { console.warn("[Smart Face Crop] Model initialization failed", error); return null; }
   })();
   return portraitDetector;
 }
@@ -44,7 +44,7 @@ function SmartCastPortrait({ src, name }: { src: string; name: string }) {
   useEffect(() => {
     let active = true;
     setPosition("50% 35%");
-    const key = "art:portrait:v1:" + src;
+    const key = "art:portrait:v2:" + src;
     let cached = portraitPositions.get(key);
     try { cached ||= localStorage.getItem(key) || undefined; } catch {}
     if (cached) { setPosition(cached); return; }
@@ -64,7 +64,7 @@ function SmartCastPortrait({ src, name }: { src: string; name: string }) {
         portraitPositions.set(key,value);
         try { localStorage.setItem(key,value); } catch {}
         if (active) setPosition(value);
-      } catch { /* Keep the existing full-circle crop. */ }
+      } catch (error) { console.warn("[Smart Face Crop] Portrait detection failed", error); }
     };
     img.src = src;
     return () => { active = false; img.onload = null; };
