@@ -304,10 +304,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   );
   return (
     <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: pageTone, transition:"background-color 350ms ease"}}>
-      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
+      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
-      <section className="relative flex items-stretch" style={{minHeight:"clamp(460px, 32vw, 590px)"}}>
+      <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(460px, 32vw, 590px) + 56px)"}}>
         <div className="pointer-events-none absolute right-0 top-0 z-0 h-full w-[68%] overflow-hidden mix-blend-lighten">
           {item.backdrop_path && (
             <img
@@ -322,7 +322,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
 
 
-        <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"76px",paddingTop:"12px"}}>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
+        <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(1.5rem, 3.35vw, 4rem)",paddingRight:"clamp(1.5rem, 3.35vw, 4rem)",paddingBottom:"76px",paddingTop:"calc(56px + 12px)"}}>
           <div className="flex w-full max-w-[44rem] flex-col lg:w-[43%]">
             {item.logo_path ? (
               <img
