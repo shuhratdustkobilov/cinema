@@ -102,10 +102,11 @@ function saveStoredWatchlistItems(items: Record<number, MediaItem>): void {
   }
 }
 
-async function requestTmdb<T>(path: string): Promise<T | null> {
+async function requestTmdb<T>(path: string, forceRefresh = false): Promise<T | null> {
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       signal: AbortSignal.timeout(12_000),
+      ...(forceRefresh ? {cache: "no-store" as const} : {}),
     });
     if (!response.ok) return null;
     return (await response.json()) as T;
@@ -163,23 +164,25 @@ export async function getMediaDetails(
   id: number,
   type: MediaType = "movie",
   mediaType?: "movie" | "tv",
+  forceRefresh = false,
 ): Promise<MediaItem | null> {
   const resolvedMediaType =
     mediaType || (type === "tv" ? "tv" : type === "movie" ? "movie" : undefined);
   const key = `${type}:${resolvedMediaType || "auto"}:${id}`;
   const cached = detailsCache.get(key);
-  if (cached) return cached;
+  if (cached && !forceRefresh) return cached;
 
   const params = new URLSearchParams({ id: String(id), type });
+  if (forceRefresh) params.set("_refresh", String(Date.now()));
   if (resolvedMediaType) params.set("media_type", resolvedMediaType);
 
   const request = requestTmdb<{ result?: MediaItem | null }>(
-    `/api/details?${params.toString()}`,
+    `/api/details?${params.toString()}`, forceRefresh,
   ).then((data) => data?.result || null);
 
   detailsCache.set(key, request);
   const result = await request;
-  if (!result) detailsCache.delete(key);
+  if ((!result || !(result.cast?.length || result.crew?.length)) && detailsCache.get(key) === request) detailsCache.delete(key);
   return result;
 }
 
