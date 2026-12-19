@@ -1,92 +1,144 @@
-name: SHUHART encrypted D1 backup
+name: ART TV backup and recovery
 
 on:
-  schedule:
-    # Daily at 21:30 UTC (02:30 Tashkent time, next day).
-    - cron: "30 21 * * *"
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/backup-d1.yml'
+      - 'ops/backup/**'
+      - 'worker/migrations/**'
   workflow_dispatch:
+    inputs:
+      stable_sha:
+        description: 'Mark a verified main commit with a new backup tag (full SHA)'
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      revision:
+        description: 'Pinned cinema commit containing this workflow and the backup program'
+        type: string
+        required: true
+      code_only:
+        type: boolean
+        default: false
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
+      CLOUDFLARE_API_TOKEN:
+        required: false
+      BACKUP_ENCRYPTION_KEY:
+        required: false
 
-permissions:
-  contents: read
-
-concurrency:
-  group: shuhart-d1-backup
-  cancel-in-progress: false
+permissions: {}
 
 jobs:
-  backup:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+  test:
+    if: github.repository == 'shuhratdustkobilov/cinema' && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: read
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          version: 10.11.1
+          persist-credentials: false
+      - run: /usr/bin/python3 ops/backup/test_recovery.py
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Worker tools
-        working-directory: worker
-        run: pnpm install --frozen-lockfile
-
-      - name: Validate backup secrets
-        shell: bash
+  mark-stable:
+    if: github.repository == 'shuhratdustkobilov/cinema' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Tag only a main ancestor with passing build and Worker checks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REV: ${{ inputs.stable_sha }}
         run: |
           set -euo pipefail
-          [[ -n "$CLOUDFLARE_ACCOUNT_ID" ]] || { echo "::error::Add CLOUDFLARE_ACCOUNT_ID in GitHub Actions secrets."; exit 1; }
-          [[ -n "$CLOUDFLARE_API_TOKEN" ]] || { echo "::error::Add CLOUDFLARE_API_TOKEN in GitHub Actions secrets."; exit 1; }
-          [[ -n "$BACKUP_ENCRYPTION_KEY" ]] || { echo "::error::Add BACKUP_ENCRYPTION_KEY in GitHub Actions secrets."; exit 1; }
-          [[ "${#BACKUP_ENCRYPTION_KEY}" -ge 32 ]] || { echo "::error::BACKUP_ENCRYPTION_KEY must be at least 32 characters."; exit 1; }
+          [[ "$REV" =~ ^[0-9a-f]{40}$ ]]
+          state=$(gh api "repos/$GITHUB_REPOSITORY/compare/$REV...main" --jq .status)
+          [[ "$state" = ahead || "$state" = identical ]]
+          for wf in verify-build.yml verify-worker.yml; do
+            ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?head_sha=$REV&branch=main&event=push" --jq '.workflow_runs[0].conclusion')
+            [[ "$ok" = success ]]
+          done
+          tag="backup-$(date -u +%Y%m%d)-${REV:0:12}"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$REV" >/dev/null
+          echo "Created $tag" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Export, encrypt, and verify D1 backup
-        working-directory: worker
-        shell: bash
+  snapshot:
+    if: github.repository == 'shuhratdustkobilov/cinema-backups' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - name: Require private storage and fetch only the pinned recovery program
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REV: ${{ inputs.revision }}
         run: |
           set -euo pipefail
-          stamp="$(date -u +'%Y-%m-%dT%H-%M-%SZ')"
-          backup_dir="$RUNNER_TEMP/shuhart-d1-backup"
-          mkdir -p "$backup_dir"
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true ]]
+          [[ "$REV" =~ ^[0-9a-f]{40}$ ]]
+          git init -q source
+          git -C source fetch -q --depth=1 https://github.com/shuhratdustkobilov/cinema.git "$REV"
+          [[ "$(git -C source rev-parse FETCH_HEAD)" = "$REV" ]]
+          git -C source show "$REV:ops/backup/recovery.py" > recovery.py
+          /usr/bin/python3 -c 'from cryptography.hazmat.primitives.ciphers.aead import AESGCM'
 
-          sql_file="$backup_dir/shuhart-auth-$stamp.sql"
-          gzip_file="$backup_dir/shuhart-auth-$stamp.sql.gz"
-          encrypted_file="$backup_dir/shuhart-auth-$stamp.sql.gz.enc"
-          verify_file="$RUNNER_TEMP/shuhart-backup-verify.sql.gz"
+      - name: Bundle all public branches and tags, clone and verify
+        run: /usr/bin/python3 recovery.py code cinema.bundle
 
-          pnpm exec wrangler d1 export shuhart-auth --remote --output="$sql_file" --skip-confirmation
-          test -s "$sql_file"
+      - name: Publish independently recoverable public source in the private vault
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" cinema.bundle --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$tag" --notes "Public cinema source only. No Cloudflare data." --latest=false
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern cinema.bundle --dir verify
+          cmp cinema.bundle verify/cinema.bundle
 
-          gzip -9 "$sql_file"
-          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 -md sha256 \
-            -in "$gzip_file" -out "$encrypted_file" \
-            -pass env:BACKUP_ENCRYPTION_KEY
+      - name: Read Cloudflare, encrypt, authenticate and restore both databases locally
+        if: ${{ !inputs.code_only }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" || -z "$CLOUDFLARE_API_TOKEN" || "${#BACKUP_ENCRYPTION_KEY}" -lt 32 ]]; then
+            echo "::error::Private backup secrets are incomplete. Only Git history was saved."
+            exit 1
+          fi
+          /usr/bin/python3 recovery.py backup cinema.bundle art-tv.enc
 
-          test -s "$encrypted_file"
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 \
-            -in "$encrypted_file" -out "$verify_file" \
-            -pass env:BACKUP_ENCRYPTION_KEY
-          gzip -t "$verify_file"
-          cmp "$gzip_file" "$verify_file"
+      - name: Store authenticated archive, download and compare bytes
+        if: ${{ !inputs.code_only }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true ]]
+          tag="recovery-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" art-tv.enc --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$tag" --notes "Encrypted ART TV archive. Check the corresponding workflow before using." --latest=false
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern art-tv.enc --dir verify
+          cmp art-tv.enc verify/art-tv.enc
 
-          rm -f "$gzip_file" "$verify_file"
-          printf 'SHUHART D1 backup\nDatabase: shuhart-auth\nCreated (UTC): %s\nGit commit: %s\nPayload: encrypted SQL gzip archive\n' \
-            "$stamp" "$GITHUB_SHA" > "$backup_dir/SHUHART-BACKUP-INFO.txt"
-          echo "Encrypted backup created and verified."
+      - name: Verify the downloaded release in a new isolated restore directory
+        if: ${{ !inputs.code_only }}
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 recovery.py restore verify/art-tv.enc "$RUNNER_TEMP/recovery-check"
+          echo 'Verified Git, both D1 databases and downloaded archive.' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload encrypted backup artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: shuhart-d1-backup-${{ github.run_id }}
-          path: ${{ runner.temp }}/shuhart-d1-backup/*
-          if-no-files-found: error
-          retention-days: 30
-          compression-level: 0
+      - name: Remove temporary restore from the ephemeral runner
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/recovery-check"

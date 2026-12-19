@@ -1,61 +1,64 @@
-# SHUHART backup and recovery
+# ART TV zaxirasi va tiklash tartibi
 
-This repository is public. The D1 export contains account emails and password verifiers, so database backups are encrypted before they are uploaded as GitHub Actions artifacts. Never commit a plain SQL export to this repository.
+## Qayerda saqlanadi
 
-## What is covered
+* `shuhratdustkobilov/cinema` ichidagi `.github/workflows/backup-d1.yml` tiklashni sinaydi, barqaror commitni belgilaydi va yopiq repozitoridan chaqiriladi.
+* Yagona jadval [cinema-backups](https://github.com/shuhratdustkobilov/cinema-backups/actions) ichida. Har kuni 21:30 UTC, ya’ni keyingi kun 02:30 Toshkent vaqti. GitHub ishni kech boshlashi mumkin. Qo‘lda ishga tushirish uchun **ART TV private backups → Run workflow → main** tanlang. Faqat Git nusxasi kerak bo‘lsa, **Only verify and save Git history** ni belgilang.
+* [Yopiq Releases](https://github.com/shuhratdustkobilov/cinema-backups/releases) ichidagi `source-*` faqat ochiq kod va uning tarixi. `recovery-*` ichida `art-tv.enc` bo‘ladi. Shu run uchun yuklab olingan faylni qayta tiklash bosqichi ham yashil bo‘lsin. Arxivlar avtomatik o‘chmaydi. Kamida oxirgi 30 kunni va oxirgi tekshirilgan nusxani saqlang. Joy va Actions sarfini har oy tekshiring.
+* Har yangi barqaror versiyani belgilash uchun cinema → Actions → ART TV backup and recovery → Run workflow orqali main dagi to‘liq commit SHA ni kiriting. Ikkala tekshiruvdan o‘tgan commitga `backup-YYYYMMDD-<sha>` tegi qo‘yiladi. Mavjud teglar ko‘chirilmaydi.
+* Yopiq repozitorini ochiq qilmang. Ishga tushgan zaxiralash muvaffaqiyatsiz tugasa, egasiga yopiq Issue ochiladi. GitHub bildirishnomalarini yoqing. Ish umuman boshlanmagan bo‘lsa, Issue yaratilmasligi mumkin. Eng yangi yashil run vaqtini ham kuzating.
 
-- **Application code:** Git history on the `main` branch, including Pages Functions, Worker source, migrations, and Wrangler configuration.
-- **D1 account database:** a scheduled encrypted export of `shuhart-auth`, retained as a GitHub Actions artifact for 30 days.
-- **Cloudflare point-in-time recovery:** D1 Time Travel is enabled automatically by Cloudflare. On the Workers Free plan, its restore window is 7 days.
-- **Cloudflare secret values:** these cannot be exported from Wrangler in readable form. Store the original values in a reputable password manager. Record secret names and where they are configured, but never put secret values in Git.
+## Kirish va kalitlar
 
-## One-time GitHub setup
+Yopiq repozitorining **Settings → Secrets and variables → Actions** bo‘limida uchta repository secret kerak.
 
-Open the repository's **Settings → Secrets and variables → Actions → New repository secret** and add these secrets:
+| Nomi | Qayerdan olinadi |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | Workers & Pages → Account details |
+| `CLOUDFLARE_API_TOKEN` | Faqat loyiha akkauntiga D1 Read, Workers Scripts Read va Pages Read |
+| `BACKUP_ENCRYPTION_KEY` | Parol menejerida yaratilgan 64 belgili tasodifiy maxfiy satr |
 
-1. `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare Account ID that owns the D1 database.
-2. `CLOUDFLARE_API_TOKEN` — a Cloudflare API token scoped to this account with **Account → D1 → Edit/Write** permission. D1 export requires write permission because the export operation temporarily locks the database while it runs.
-3. `BACKUP_ENCRYPTION_KEY` — a unique random secret of at least 32 characters. Keep a separate copy in your password manager. If this key is lost, encrypted backup artifacts cannot be decrypted.
+Kalitning alohida nusxasini parol menejerida saqlang. Kalit almashsa, eski nusxalarning kalitini ham saqlang. Ochilgan arxiv, ma’lumotlar, kalitlar va diagnostika jurnallarini commit qilmang. Tokenni o‘zgartirish uchun eski tokenni bekor qilishdan avval yangi token bilan muvaffaqiyatli nusxa oling. Ishlayotgan tizimdagi boshqa secretlar parol menejeridan alohida tiklanadi.
 
-Do not paste any of these values into chat, commits, issue comments, or workflow files.
+Yopiq chaqiruvda workflow manzili va `revision` bir xil, tekshirilgan to‘liq cinema SHA ga bog‘langan bo‘lsin. Yangi versiyaga o‘tishda ikkala joyni yangilang. Tiklash kodini o‘sha versiyadan va arxivning alohida shifrlangan nusxasini GitHub’dan tashqarida ham saqlang. GitHub hisobiga kirish butunlay yo‘qolganida bu juda muhim.
 
-## Schedule and manual run
+## Nusxani xavfsiz tekshirish
 
-The workflow `.github/workflows/backup-d1.yml` runs daily at 21:30 UTC (02:30 Tashkent time the following day). You can also start it manually from **GitHub → Actions → SHUHART encrypted D1 backup → Run workflow**.
+Haqiqiy arxivlarni faqat ishonchli, shifrlangan diskda oching. Linux uchun Git, Python 3.11+ va Python cryptography paketi kerak. Quyidagi buyruqlarni cinema ildizida Bash orqali bajaring. Oldindan mavjud bo‘lmagan chiqish papkasini tanlang.
 
-Each run exports the remote D1 database, gzip-compresses it, encrypts it with AES-256-CBC using PBKDF2, verifies that it decrypts correctly, and uploads only the encrypted file plus a non-sensitive manifest. Artifacts are retained for 30 days.
+```bash
+umask 077
+read -rs -p 'Arxiv kaliti ' BACKUP_ENCRYPTION_KEY
+export BACKUP_ENCRYPTION_KEY
+python3 ops/backup/recovery.py restore /secure/art-tv.enc /secure/art-restore
+unset BACKUP_ENCRYPTION_KEY
+```
 
-A failed workflow is not a successful backup. Check the latest run in GitHub Actions and confirm it is green.
+Dastur kalitni scrypt orqali tayyorlaydi, AES-256-GCM va fayllarning SHA-256 qiymatlarini tekshiradi. Ikkala SQLite nusxasini alohida ochadi, SQL orqali yangi lokal bazalarga qayta yuklaydi. Qatorlar, jadvallar, indekslar, integrity_check va foreign_key_check tekshiriladi. Kutilgan natija chiqmasa arxivni ishlatmang. Tiklash buyrug‘i Cloudflare’ga ulanmaydi. Kichik sun’iy sinovni `python3 ops/backup/test_recovery.py` bilan bajaring.
 
-## Restore procedure
+## Kod yoki deploymentni qaytarish
 
-1. Download the required `shuhart-d1-backup-<run-id>` artifact from GitHub Actions.
-2. Keep the encrypted `.sql.gz.enc` file private. Set the original `BACKUP_ENCRYPTION_KEY` in your local terminal as an environment variable (do not put it in a script or command history).
-3. Decrypt and decompress the file:
+1. GitHub mavjud bo‘lsa, oxirgi noto‘g‘ri o‘zgarish uchun alohida revert PR oching. Boshqa commitlarga tegmang. Tezkor qaytarish uchun Pages → shuhart → Deployments → oldingi muvaffaqiyatli production → Rollback. Worker versiyasi ham o‘zgargan bo‘lsa, uning Deployments bo‘limidan mos versiyani alohida tanlang. Bu holatda D1 ni qaytarmang.
+2. Kod o‘chgan bo‘lsa, `source-*` dan `cinema.bundle` ni oling yoki arxivdan tiklang. Alohida bo‘sh katalogda tekshiring.
 
-   ```bash
-   openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 \
-     -in shuhart-auth-YYYY-MM-DD.sql.gz.enc \
-     -out shuhart-auth.sql.gz \
-     -pass env:BACKUP_ENCRYPTION_KEY
-   gzip -dc shuhart-auth.sql.gz > shuhart-auth.sql
-   ```
+```bash
+git clone --mirror /secure/art-restore/cinema.bundle /secure/recovered.git
+git -C /secure/recovered.git fsck --full
+git -C /secure/recovered.git show-ref --heads --tags
+```
 
-4. Prefer restoring to a newly created recovery D1 database first. Review the SQL file and confirm the target database before executing it:
+3. Yangi, bo‘sh, avvaliga yopiq repozitorini tanlang. Faqat egasi tasdiqlagach `git -C /secure/recovered.git push "$NEW_EMPTY_REMOTE" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'` bilan yuboring. Force push qilmang. Main, Actions, GitHub App ruxsatlari va deployment integratsiyalarini qayta tekshiring. Git bundle ichida Issues, GitHub Secrets, Actions tarixi va Git LFS obyektlari bo‘lmaydi.
 
-   ```bash
-   cd worker
-   pnpm exec wrangler d1 execute <recovery-database-name> --remote --file=../shuhart-auth.sql
-   ```
+## Cloudflare konfiguratsiyasi
 
-5. Verify the restored `users` and `sessions` tables and row counts before changing production bindings. Do not run a full export over the live production database without a separate, tested recovery plan.
+* `pages.json` orqali `shuhart`, production `main`, `npm run build`, `dist`, moslik parametrlari va `VYLA_WORKER` → `vplay-api` bog‘lanishini solishtiring. Koddagi eski Pages nomi bilan ishlab turgan loyihani almashtirmang.
+* Worker uchun `<nom>.json` da binding, o‘zgaruvchi turi va nomi, cron va moslik parametrlari bor. `<nom>.script` Cloudflare qaytargan asl fayl. Multipart bo‘lsa JSON dagi Content-Type chegarasi orqali modullarga ajrating. Kodni avval yangi sinov Worker’ida tekshiring. `vplay-api` uchun asosiy manba `worker/`, deploy buyrug‘i `npx wrangler deploy`. `imdb-ratings-import` cronini qayta yoqmang.
+* `AUTH_DB` → `shuhart-auth`, `IMDB_DB` → `shuhart-imdb`. Qayta yaratilgan resurslarga yangi ID beriladi. Avval test loyihasiga bog‘lang. Sirlarning qiymatini egasi Dashboard’dan tiklaydi. DNS, akkaunt siyosati va Git integratsiyasi avtorizatsiyasi qo‘lda tekshiriladi.
 
-## Secret inventory
+## D1 yoki foydalanuvchi yozuvlari yo‘qolsa
 
-The current Worker documentation lists `TMDB_API_KEY` and the optional `SESSION_SECRET`. Record each configured Pages/Worker secret and its destination in a password manager. Cloudflare does not reveal existing secret values after they have been stored, so a backup process cannot recover them automatically.
-
-## Free-plan notes
-
-- D1 Time Travel is available without extra charge and has a 7-day retention window on Workers Free.
-- GitHub Free includes 500 MB of Actions artifact storage (shared with GitHub Packages). This workflow retains only 30 days of compressed, encrypted D1 dumps; monitor Actions storage usage.
-- Standard GitHub-hosted runners are free for public repositories. Cloudflare D1 export and the daily workflow should still be monitored for product limits and platform changes.
+1. To‘g‘ri vaqt oralig‘ini tanlang. Mavjud D1 uchun Time Travel oynasi va joriy bookmarkni tekshiring. Production ustiga Restore tugmasini bosmang. O‘chgan baza uchun mustaqil arxivdan foydalaning.
+2. `shuhart-auth.sqlite` va `shuhart-imdb.sqlite` fayllari hamda mos `.schema.json` hisobotini tekshiring. `worker/migrations` Git nusxasida bor. To‘liq tiklangan sxemaga migratsiyalarni ikkinchi marta qo‘llamang.
+3. Yangi, alohida test D1 kerak bo‘lsa, egasi tasdiqlaganidan so‘ng bo‘sh baza yarating. Faqat shu yangi ID ni alohida Wrangler konfiguratsiyasiga kiriting. Lokal SQLite dumpda BEGIN/COMMIT satrlarini olib tashlang, jadvallar bog‘lanishi va katta SQL satrlarini D1 cheklovlari uchun tekshiring. Ishchi bazaning bindingini sinov uchun ishlatmang. Zaxiralash tokeni yozish uchun ishlatilmaydi.
+4. Faqat ayrim foydalanuvchilar yo‘qolgan bo‘lsa, yo‘qolgan yozuvlargina solishtiriladi. Yangi yozuvlar ustiga eski to‘liq dump yuklanmaydi. Eski sessiyalarni qayta faollashtirmang. Egasi tasdiqlaganidan keyingina ko‘chirish va bindingni almashtirish mumkin. Eski bazani saqlang.
+5. Test muhitida login, katalog va reytinglarni tekshiring. Production uchun alohida tasdiq oling. Brauzer localStorage dagi Watchlist, Watched va ko‘rish tarixi, pCloud video fayllari D1 nusxasiga kirmaydi.
