@@ -20,14 +20,6 @@ import {
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
 
-function CastPortrait({ path, name }: { path: string; name: string }) {
-  const src = path.startsWith("/") ? "https://image.tmdb.org/t/p/w500" + path : path.replace(/(image\.tmdb\.org\/t\/p\/)[^/]+\//, "$1w500/");
-  return <span className="relative block h-full w-full overflow-hidden rounded-full">
-    <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl" />
-    <img src={src} alt={name} loading="lazy" decoding="async" className="relative mx-auto block h-full max-w-full w-auto object-contain" style={{maskImage:"linear-gradient(to right, transparent, black 9%, black 91%, transparent)"}} />
-  </span>;
-}
-
 interface MediaDetailsPageProps {
   item: MediaItem;
   onClose: () => void;
@@ -446,7 +438,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <div className="grid grid-cols-3 gap-x-4 gap-y-5 sm:grid-cols-4 lg:grid-cols-8">
                   {group.members.filter((p,i,a)=>a.findIndex(q=>q.id===p.id && q.role===p.role)===i).map(p => (
                     <button key={`${p.id}:${p.role}`} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="min-w-0 text-center transition hover:brightness-110">
-                      <div className="relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-full bg-white/10">{p.profile_path ? <CastPortrait path={p.profile_path} name={p.name}/> : <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-500 to-slate-800 text-5xl font-semibold">{p.name.split(" ").slice(0,2).map(n=>n[0]).join("")}</span>}</div>
+                      <div className="relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-full bg-white/10">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w235_and_h235_face"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)[^/]+\//, "$1w235_and_h235_face/")} onError={e => { const img = e.currentTarget; if (img.src.includes("/w235_and_h235_face/")) img.src = img.src.replace("/w235_and_h235_face/", "/w342/"); }} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_20%]"/> : <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-500 to-slate-800 text-5xl font-semibold">{p.name.split(" ").slice(0,2).map(n=>n[0]).join("")}</span>}</div>
                       <span className="mt-2 block text-xs font-medium leading-tight">{p.name}</span><span className="block text-xs leading-tight text-white/65">{p.role}</span>
                     </button>
                   ))}
@@ -457,7 +449,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div ref={castRail} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory">
             {[...(crewMembers || []).filter(p=>p.job==="Director").slice(0,1).map(p=>({...p,role:p.job})), ...(castMembers || []).map(p => ({...p,role:p.character})), ...(crewMembers || []).map(p => ({...p,role:p.job}))].filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).slice(0,8).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_112px)/8)]">
-                <div className="mx-auto flex aspect-square w-full max-w-[162px] items-center justify-center overflow-hidden rounded-full border-0 bg-white/10 text-3xl text-white/60">{p.profile_path ? <CastPortrait path={p.profile_path} name={p.name}/> : p.name[0]}</div>
+                <div className="mx-auto flex aspect-square w-full max-w-[162px] items-center justify-center overflow-hidden rounded-full border-0 bg-white/10 text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w235_and_h235_face"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)[^/]+\//, "$1w235_and_h235_face/")} onError={e => { const img = e.currentTarget; if (img.src.includes("/w235_and_h235_face/")) img.src = img.src.replace("/w235_and_h235_face/", "/w342/"); }} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_20%]"/> : p.name[0]}</div>
                 <span className="mt-2 block truncate text-[14px] font-semibold leading-[18px] text-white/95">{p.name}</span><span className="block truncate text-[12px] font-semibold leading-[16px] text-white/60">{p.role}</span>
               </button>
             ))}
