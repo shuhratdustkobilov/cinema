@@ -597,24 +597,15 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title="TMDB user rating"><span className="text-[10px] font-black tracking-tight text-[#01b4e4]">TMDB</span>{item.vote_average.toFixed(1)}</span>}</div></section>
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid gap-7 border-t border-[#e5e5ea] pt-8 lg:grid-cols-[240px_minmax(0,1fr)_240px] lg:gap-8">
-          <div className="mx-auto w-full max-w-[240px] self-start shrink-0 overflow-hidden rounded-[5px] border border-white/15 bg-black/10 lg:mx-0">
-            <img
-              src={item.poster_path}
-              alt={`${item.title} poster`}
-              loading="lazy"
-              className="block aspect-[2/3] w-full object-cover"
-            />
-          </div>
-
-          <div className="min-w-0">
+          <div className="mx-auto w-full max-w-[240px] self-start lg:mx-0">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <h2 className="text-2xl font-bold leading-tight tracking-tight text-[#171719]">
+              <h2 className="text-lg font-bold leading-tight tracking-tight text-[#171719]">
                 {item.title}
               </h2>
-              {year && <span className="text-lg text-[#66666b]">({year})</span>}
+              {year && <span className="text-sm text-[#66666b]">({year})</span>}
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[#55555b]">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#55555b]">
               {item.certification && (
                 <span className="rounded border border-[#b9b9bf] px-1.5 py-0.5 font-semibold">
                   {item.certification}
@@ -626,7 +617,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               )}
               {runtime && <span>{runtime}</span>}
             </div>
+            <div className="mt-3">
+          <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
+            <img
+              src={item.poster_path}
+              alt={`${item.title} poster`}
+              loading="lazy"
+              className="block aspect-[2/3] w-full object-cover"
+            />
+          </div>
+            </div>
+          </div>
 
+          <div className="min-w-0">
             {item.vote_average > 0 && (
               <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#eff7f2] px-3 py-1.5 text-xs font-semibold text-[#16613e]">
                 <Star className="h-3.5 w-3.5 fill-current" />
