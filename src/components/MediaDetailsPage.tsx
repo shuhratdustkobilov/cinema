@@ -405,7 +405,15 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 32px)"}}>
           <div className="flex w-full max-w-[650px] flex-col justify-center lg:w-[52%]">
-            {item.logo_path ? (
+            {String(item.id) === "597" && item.type === "movie" ? (
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Titanic_%281997_film%29_logo.svg"
+                alt={item.title}
+                className="mb-5 h-[100px] w-[400px] max-w-full object-contain object-left brightness-0 invert"
+                loading="eager"
+                onError={e => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling?.classList.remove("hidden"); }}
+              />
+            ) : item.logo_path ? (
               <img
                 src={item.logo_path}
                 alt={item.title}
@@ -418,6 +426,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </h1>
             )}
 
+            {String(item.id) === "597" && item.type === "movie" && <h1 className="hidden mb-5 text-5xl font-serif tracking-widest text-white">TITANIC</h1>}
             <div className="w-fit max-w-full">
             <div className="mb-1 flex w-fit min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold text-white/85">
               {item.certification && <span className="rounded-md border border-white/35 px-1.5 py-0.5">{item.certification}</span>}
