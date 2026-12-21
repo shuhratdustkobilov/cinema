@@ -293,10 +293,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   useEffect(() => { episodeRail.current?.scrollTo({left:0}); }, [seasonNumber, item.id]);
   const [kpRating, setKpRating] = useState<{rating:number;votes:number|null}|null>(null);
   const [heroRatings, setHeroRatings] = useState<{key:string;critics?:number;letterboxd?:number;metacritic?:number;rating?:number;votes?:number}>({key:""});
-  const heroKey = (isSeries ? "tv" : "movie") + ":" + item.id;
+  const ratingsKey = (isSeries ? "tv" : "movie") + ":" + item.id;
   useEffect(() => {
     const controller = new AbortController();
-    setHeroRatings({key:heroKey});
+    setHeroRatings({key:ratingsKey});
     setKpRating(null);
     const query = "?id=" + encodeURIComponent(String(item.id)) + "&type=" + (isSeries ? "tv" : "movie");
     fetch("/api/kinopoisk-rating"+query,{credentials:"same-origin",signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{if(!controller.signal.aborted && typeof data?.rating==="number" && data.rating>0 && data.rating<=10) setKpRating({rating:data.rating,votes:Number.isSafeInteger(data.votes) && data.votes>=0 ? data.votes : null});}).catch(()=>{});
@@ -304,15 +304,15 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       fetch("/api/" + endpoint + query,{signal:controller.signal,credentials:"same-origin"})
         .then(r=>r.ok?r.json():null).then(data=>{
           if(controller.signal.aborted || !data) return;
-          if(data.source==="MDBList" && typeof data.critics==="number" && data.critics>=0 && data.critics<=100) setHeroRatings(prev=>({...prev,key:heroKey,critics:data.critics}));
-          if(data.source==="MDBList" && typeof data.letterboxd==="number" && data.letterboxd>0 && data.letterboxd<=5) setHeroRatings(prev=>({...prev,key:heroKey,letterboxd:data.letterboxd}));
-          if(data.source==="MDBList" && typeof data.metacritic==="number" && data.metacritic>=0 && data.metacritic<=100) setHeroRatings(prev=>({...prev,key:heroKey,metacritic:data.metacritic}));
-          if(data.source==="MDBList" && Number.isFinite(data.rating) && (data.votes === null || Number.isFinite(data.votes))) setHeroRatings(prev=>({...prev,key:heroKey,rating:data.rating,votes:data.votes ?? undefined}));
+          if(data.source==="MDBList" && typeof data.critics==="number" && data.critics>=0 && data.critics<=100) setHeroRatings(prev=>({...prev,key:ratingsKey,critics:data.critics}));
+          if(data.source==="MDBList" && typeof data.letterboxd==="number" && data.letterboxd>0 && data.letterboxd<=5) setHeroRatings(prev=>({...prev,key:ratingsKey,letterboxd:data.letterboxd}));
+          if(data.source==="MDBList" && typeof data.metacritic==="number" && data.metacritic>=0 && data.metacritic<=100) setHeroRatings(prev=>({...prev,key:ratingsKey,metacritic:data.metacritic}));
+          if(data.source==="MDBList" && Number.isFinite(data.rating) && (data.votes === null || Number.isFinite(data.votes))) setHeroRatings(prev=>({...prev,key:ratingsKey,rating:data.rating,votes:data.votes ?? undefined}));
         }).catch(()=>{});
     }
     return ()=>controller.abort();
-  },[heroKey,item.id,isSeries]);
-  const ratings = heroRatings.key===heroKey ? heroRatings : null;
+  },[ratingsKey,item.id,isSeries]);
+  const ratings = heroRatings.key===ratingsKey ? heroRatings : null;
   const directors = (item.crew || []).filter(p=>p.job==="Director" && p.id && p.name).filter((p,i,all)=>all.findIndex(q=>q.id===p.id)===i).slice(0,3);
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
