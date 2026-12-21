@@ -909,7 +909,7 @@ export default {
         );
 
         const chooseArtwork = (images: any[], landscape: boolean) => images.filter((image: any) => typeof image.file_path === "string" && image.file_path.startsWith("/") && (landscape ? Number(image.aspect_ratio) >= 1.6 && image.iso_639_1 === "en" : Number(image.aspect_ratio) < 1 && image.iso_639_1 === "en")).sort((a: any,b: any) => ((Number(b.vote_average)||0)* (Number(b.vote_count)||0)+ 6*5)/((Number(b.vote_count)||0)+5) - ((Number(a.vote_average)||0)*(Number(a.vote_count)||0)+6*5)/((Number(a.vote_count)||0)+5) || Number(b.width)-Number(a.width))[0];
-        const logo = (Array.isArray(data.logos) ? data.logos : []).filter((x: any) => x.iso_639_1 === "en" && typeof x.file_path === "string" && x.file_path.startsWith("/")).sort((a: any,b: any) => Number(b.vote_count || 0) - Number(a.vote_count || 0) || Number(b.vote_average || 0) - Number(a.vote_average || 0) || Number(b.width || 0) - Number(a.width || 0))[0];
+        const logo = (Array.isArray(data.logos) ? data.logos : []).filter((x: any) => x.iso_639_1 === "en" && typeof x.file_path === "string" && x.file_path.startsWith("/")).sort((a: any,b: any) => Number(Number(b.aspect_ratio || (b.width / b.height)) >= 2.5) - Number(Number(a.aspect_ratio || (a.width / a.height)) >= 2.5) || Number(b.vote_count || 0) - Number(a.vote_count || 0) || Number(b.vote_average || 0) - Number(a.vote_average || 0) || Number(b.width || 0) - Number(a.width || 0))[0];
         const poster = chooseArtwork(Array.isArray(data.posters) ? data.posters : [], false);
         const artwork = chooseArtwork(Array.isArray(data.backdrops) ? data.backdrops : [], true);
         const backdrops = ranked
@@ -2172,7 +2172,7 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         undefined;
       const titleLogos = Array.isArray(r.images?.logos) ? r.images.logos : [];
       const chosenLogo =
-        titleLogos.filter((logo: any) => logo.iso_639_1 === "en").sort((a: any,b: any) => Number(b.vote_count || 0) - Number(a.vote_count || 0) || Number(b.vote_average || 0) - Number(a.vote_average || 0) || Number(b.width || 0) - Number(a.width || 0))[0] ||
+        titleLogos.filter((logo: any) => logo.iso_639_1 === "en").sort((a: any,b: any) => Number(Number(b.aspect_ratio || (b.width / b.height)) >= 2.5) - Number(Number(a.aspect_ratio || (a.width / a.height)) >= 2.5) || Number(b.vote_count || 0) - Number(a.vote_count || 0) || Number(b.vote_average || 0) - Number(a.vote_average || 0) || Number(b.width || 0) - Number(a.width || 0))[0] ||
         titleLogos.find((logo: any) => logo.iso_639_1 === null) ||
         titleLogos[0];
       const logoPath =
