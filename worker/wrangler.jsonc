@@ -7,6 +7,12 @@
     "nodejs_compat"
   ],
   "workers_dev": false,
+  "r2_buckets": [
+    {
+      "binding": "ARTWORK_BUCKET",
+      "bucket_name": "art-cinema-artwork"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "AUTH_DB",
