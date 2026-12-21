@@ -445,14 +445,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[65%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 35%, ${pageTone}cc 50%, ${pageTone}66 72%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[35%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 12%, ${pageTone}99 40%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 32px)"}}>
-          <div className="flex w-full max-w-[650px] flex-col justify-center lg:w-[52%]">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
+          <div className="flex w-full max-w-[650px] flex-col justify-start lg:w-[52%]">
             <div className="w-fit max-w-full">
             {String(item.id) === "597" && item.type === "movie" ? (
               <img
                 src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Titanic_%281997_film%29_logo.svg"
                 alt={item.title}
-                className="mb-5 h-auto w-[350px] max-w-full max-h-[120px] object-contain object-left brightness-0 invert"
+                className="mb-5 h-auto w-[420px] max-w-full max-h-[120px] object-contain object-left brightness-0 invert"
                 loading="eager"
                 onError={e => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling?.classList.remove("hidden"); }}
               />
@@ -460,12 +460,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <img
                 src={heroLogo}
                 alt={item.title}
-                className="mb-5 h-auto w-[350px] max-w-full max-h-[120px] object-contain object-left brightness-0 invert"
+                className="mb-5 h-auto w-[420px] max-w-full max-h-[120px] object-contain object-left brightness-0 invert"
                 loading="eager"
               />
             ) : (
               <h1 className="mb-5 w-full text-4xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
-                <TitleLogo item={item} className="max-h-[160px] max-w-full brightness-0 invert" />
+                <TitleLogo item={item} className="max-h-[120px] max-w-[min(420px,100%)] brightness-0 invert" />
               </h1>
             )}
 
