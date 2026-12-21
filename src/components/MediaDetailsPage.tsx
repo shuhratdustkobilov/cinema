@@ -653,20 +653,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </p>
             </div>
 
-            {(item.crew?.length || 0) > 0 && (
-              <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 border-t border-[#e5e5ea] pt-4">
-                {(item.crew || [])
-                  .filter((person) =>
-                    ["Director", "Creator", "Writer", "Screenplay", "Story", "Original Music Composer", "Composer", "Music"].includes(person.job),
-                  )
-                  .map((person, index) => (
-                    <button type="button" onClick={() => setPerson(person)} key={`${person.id}-${person.job}-${index}`} className="text-left hover:underline focus-visible:outline focus-visible:outline-blue-500">
-                      <p className="text-xs font-semibold text-[#252529]">{person.name}</p>
-                      <p className="mt-1 text-[11px] text-[#77777d]">{person.job}</p>
-                    </button>
-                  ))}
-              </div>
-            )}
+
           </div>
 
           <aside className="space-y-4 border-t border-[#e5e5ea] pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
