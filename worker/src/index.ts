@@ -925,7 +925,7 @@ export default {
           }));
 
         const landscape = available.filter((image: any) => image.aspectRatio >= 1.6 && image.width >= 1280);
-        const clean = landscape.filter(image => !image.language);
+        const clean = landscape.filter((image: { language?: string | null }) => !image.language);
         const ranked = [...(clean.length ? clean : landscape.length ? landscape : available)].sort(
           (a: any, b: any) =>
             (b.voteAverage*b.voteCount+30)/(b.voteCount+5) - (a.voteAverage*a.voteCount+30)/(a.voteCount+5) ||
