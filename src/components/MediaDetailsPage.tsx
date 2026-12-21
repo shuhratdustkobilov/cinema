@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { getMediaDetails } from "../services/tmdbApi.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
+import { fetchTmdbBackdrops, fetchCatalogArtwork } from "../services/tmdbImages.ts";
 import { useLocation, useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { useEffect, useState, useRef, type FC } from "react";
@@ -149,10 +150,32 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     window.addEventListener("keydown", close);
     return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", close); trigger?.focus(); };
   }, [castOpen]);
-  const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
-  const pageTone = artTone?.url === item.backdrop_path ? artTone.color : "#191919";
+  const heroKey = `${item.type}:${item.media_type || ""}:${item.id}`;
+  const [preferredArt, setPreferredArt] = useState<{key:string; backdrop?:string; logo?:string} | null>(null);
   useEffect(() => {
-    const url = item.backdrop_path;
+    let active = true;
+    const preload = async (url?: string) => {
+      if (!url) return undefined;
+      const image = new Image();
+      image.src = url;
+      try { await image.decode(); return url; } catch { return undefined; }
+    };
+    void fetchTmdbBackdrops(item).then(async candidates => {
+      const backdrop = await preload(candidates[0]);
+      if (active && backdrop) setPreferredArt(prev => ({...(prev?.key === heroKey ? prev : {}), key:heroKey, backdrop}));
+    });
+    void fetchCatalogArtwork(item).then(async artwork => {
+      const logo = await preload(artwork.logo);
+      if (active && logo) setPreferredArt(prev => ({...(prev?.key === heroKey ? prev : {}), key:heroKey, logo}));
+    });
+    return () => { active = false; };
+  }, [heroKey]);
+  const heroBackdrop = (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined) || item.backdrop_path;
+  const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
+  const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
+  const pageTone = artTone?.url === heroBackdrop ? artTone.color : "#191919";
+  useEffect(() => {
+    const url = heroBackdrop;
     if (!url) return;
     let active = true;
     const image = new Image();
@@ -193,7 +216,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     };
     image.src=url;
     return () => { active=false; image.onload=null; };
-  }, [item.backdrop_path]);
+  }, [heroBackdrop]);
 
   const [extraCredits, setExtraCredits] = useState<{key:string;item:MediaItem} | null>(null);
   const [creditsLoading, setCreditsLoading] = useState(false);
@@ -388,9 +411,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
         <div className="pointer-events-none absolute top-0 z-0 flex h-full items-start justify-center overflow-hidden" style={{left:"32%",right:"calc(max(0px, (100% - 1440px) / 2) + clamp(16px, 3.333vw, 48px))"}}>
-          {item.backdrop_path && (
+          {heroBackdrop && (
             <img
-              src={item.backdrop_path}
+              src={heroBackdrop}
               alt=""
               className="block h-auto w-auto max-h-full max-w-full object-contain object-top brightness-[.85]" style={{maskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",WebkitMaskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
@@ -413,9 +436,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 loading="eager"
                 onError={e => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling?.classList.remove("hidden"); }}
               />
-            ) : item.logo_path ? (
+            ) : heroLogo ? (
               <img
-                src={item.logo_path}
+                src={heroLogo}
                 alt={item.title}
                 className="mb-5 h-[100px] w-[400px] max-w-full object-contain object-left brightness-0 invert"
                 loading="eager"
