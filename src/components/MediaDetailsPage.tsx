@@ -120,6 +120,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return ()=>controller.abort();
   }, [person]);
   const [personError, setPersonError] = useState(false);
+  const [personRetry, setPersonRetry] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const castRail = useRef<HTMLDivElement>(null);
   const [castOpen, setCastOpen] = useState(false);
@@ -209,12 +210,26 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     const controller = new AbortController();
     setProfile(null); setPersonError(false); setExpanded(false);
     window.scrollTo(0,0);
-    fetch(API_BASE_URL + "/api/person?id=" + person.id + "&v=4", {signal:controller.signal, cache:"no-cache"})
-      .then(r => {if (!r.ok) throw Error("Unavailable"); return r.json();})
-      .then(data => {if (!controller.signal.aborted) setProfile(data);})
-      .catch(() => {if (!controller.signal.aborted) setPersonError(true);});
+    const load = async () => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (controller.signal.aborted) return;
+        try {
+          const r = await fetch(API_BASE_URL + "/api/person?id=" + person.id + "&v=5", {signal:controller.signal, cache:"no-cache"});
+          if (!r.ok) throw Error("Unavailable");
+          const data = await r.json();
+          if (!Array.isArray(data.results)) throw Error("Invalid response");
+          if (!controller.signal.aborted) setProfile(data);
+          return;
+        } catch {
+          if (controller.signal.aborted) return;
+          if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 1200));
+        }
+      }
+      if (!controller.signal.aborted) setPersonError(true);
+    };
+    void load();
     return () => controller.abort();
-  }, [person]);
+  }, [person, personRetry]);
   const [signedIn, setSignedIn] = useState<boolean | null>(() => isAccountResolved() ? accountStorageKey("watch") !== null : null);
   useEffect(() => {
     const refresh = () => setSignedIn(isAccountResolved() ? accountStorageKey("watch") !== null : null);
@@ -301,6 +316,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
           <div><h1 className="text-3xl font-bold">{person.name}</h1>
             <p className={expanded ? "mt-2 text-sm leading-relaxed whitespace-pre-line" : "mt-2 line-clamp-4 text-sm leading-relaxed"}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
+            {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">Retry</button>}
             {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold text-blue-600">{expanded ? "LESS" : "MORE"}</button>}
           </div>
         </div>
