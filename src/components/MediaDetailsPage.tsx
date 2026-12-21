@@ -150,7 +150,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", close); trigger?.focus(); };
   }, [castOpen]);
   const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
-  const pageTone = artTone?.url === item.backdrop_path ? artTone.color : "#14181B";
+  const pageTone = artTone?.url === item.backdrop_path ? artTone.color : "#191919";
   useEffect(() => {
     const url = item.backdrop_path;
     if (!url) return;
@@ -171,7 +171,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
           const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
           if (pixels[i+3]<128 || hi<30 || hi-lo<12) continue;
-          const weight=(hi-lo)/255;
+          const weight=Math.pow((hi-lo)/255, 1.5);
           const key=(r>>5)*64+(g>>5)*8+(b>>5);
           const bin=bins.get(key) || {r:0,g:0,b:0,weight:0};
           bin.r+=r*weight; bin.g+=g*weight; bin.b+=b*weight; bin.weight+=weight;
@@ -180,8 +180,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         const best=Array.from(bins.values()).sort((a,b)=>b.weight-a.weight)[0];
         if (!best) return;
         const rgb=[best.r,best.g,best.b].map(v=>v/best.weight);
-        const peak=Math.max(...rgb);
-        const color="#"+rgb.map(v=>Math.round(12+v/peak*24).toString(16).padStart(2,"0")).join("");
+        const [r,g,b]=rgb.map(v=>v/255);
+        const hi=Math.max(r,g,b), lo=Math.min(r,g,b), delta=hi-lo;
+        const hue=delta===0?0:60*(hi===r?((g-b)/delta+6)%6:hi===g?(b-r)/delta+2:(r-g)/delta+4);
+        const saturation=0.30, lightness=0.10;
+        const chroma=(1-Math.abs(2*lightness-1))*saturation;
+        const x=chroma*(1-Math.abs((hue/60)%2-1));
+        const channels=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];
+        const color="#"+channels.map(v=>Math.round((v+lightness-chroma/2)*255).toString(16).padStart(2,"0")).join("");
         if (active) setArtTone({url,color});
       } catch { /* Cross-origin or unavailable artwork: keep neutral fallback. */ }
     };
