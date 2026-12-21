@@ -382,12 +382,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     </div>
   );
   return (
-    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: pageTone, transition:"background-color 350ms ease"}}>
-      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
+    <div className="movie-detail-page mx-auto w-full max-w-[1536px] flex-1 text-[#e5e9ed]" style={{background: pageTone, transition:"background-color 350ms ease"}}>
+      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: linear-gradient(110deg, color-mix(in srgb, ${pageTone} 78%, #080d12), ${pageTone} 50%, color-mix(in srgb, ${pageTone} 82%, #63704a)); --film-header-tone: ${pageTone}; } @media (min-width: 768px) { .movie-detail-page { width: 81%; box-shadow: 0 0 40px rgba(0,0,0,.18); } #root:has(.movie-detail-page) .film-overlay-header { width: 81%; max-width: 1536px; margin-inline: auto; } } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute top-0 z-0 flex h-full items-start justify-center overflow-hidden" style={{left:"32%",right:"calc(max(0px, (100% - 1440px) / 2) + clamp(16px, 3.333vw, 48px))"}}>
+        <div className="pointer-events-none absolute top-0 z-0 flex h-full items-start justify-center overflow-hidden" style={{left:"32%",right:"0px"}}>
           {item.backdrop_path && (
             <img
               src={item.backdrop_path}
