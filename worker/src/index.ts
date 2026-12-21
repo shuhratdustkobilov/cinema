@@ -896,12 +896,14 @@ export default {
             voteAverage: Number(image.vote_average) || 0,
             voteCount: Number(image.vote_count) || 0,
             width: Number(image.width) || 0,
+            language: image.iso_639_1,
           }));
 
-        const landscape = available.filter((image: any) => image.aspectRatio >= 1.6);
-        const ranked = [...(landscape.length ? landscape : available)].sort(
+        const landscape = available.filter((image: any) => image.aspectRatio >= 1.6 && image.width >= 1280);
+        const clean = landscape.filter(image => !image.language);
+        const ranked = [...(clean.length ? clean : landscape.length ? landscape : available)].sort(
           (a: any, b: any) =>
-            b.voteAverage - a.voteAverage ||
+            (b.voteAverage*b.voteCount+30)/(b.voteCount+5) - (a.voteAverage*a.voteCount+30)/(a.voteCount+5) ||
             b.voteCount - a.voteCount ||
             b.width - a.width,
         );
@@ -2170,7 +2172,7 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         undefined;
       const titleLogos = Array.isArray(r.images?.logos) ? r.images.logos : [];
       const chosenLogo =
-        titleLogos.filter((logo: any) => logo.iso_639_1 === "en").sort((a: any,b: any) => Math.abs((a.width / a.height)-4)-Math.abs((b.width / b.height)-4))[0] ||
+        titleLogos.filter((logo: any) => logo.iso_639_1 === "en").sort((a: any,b: any) => Number(b.vote_count || 0) - Number(a.vote_count || 0) || Number(b.vote_average || 0) - Number(a.vote_average || 0) || Number(b.width || 0) - Number(a.width || 0))[0] ||
         titleLogos.find((logo: any) => logo.iso_639_1 === null) ||
         titleLogos[0];
       const logoPath =
