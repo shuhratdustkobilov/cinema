@@ -2083,11 +2083,17 @@ export default {
       const id = url.searchParams.get("id") || "";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid person ID"}, {status:400}));
       try {
-        const response = await fetch(`https://api.themoviedb.org/3/person/${id}?api_key=${tmdbKey}&language=en-US&append_to_response=combined_credits,external_ids`, {signal:AbortSignal.timeout(8000)});
-        if (!response.ok) throw new Error("Person request failed");
-        const p = await response.json() as any;
-        const cast: any[] = p.combined_credits?.cast || [];
-        const crew: any[] = p.combined_credits?.crew || [];
+        const personFetch = async (suffix: string) => {
+          const response = await fetch(`https://api.themoviedb.org/3/person/${id}${suffix}?api_key=${encodeURIComponent(tmdbKey)}&language=en-US`, {signal:AbortSignal.timeout(12000)});
+          if (!response.ok) throw new Error("TMDB person " + response.status);
+          return await response.json() as any;
+        };
+        const [bio, creditsResult, external] = await Promise.allSettled([personFetch(""), personFetch("/combined_credits"), personFetch("/external_ids")]);
+        if (bio.status === "rejected" && creditsResult.status === "rejected") throw new Error("Person and credits unavailable");
+        const p = {...(bio.status === "fulfilled" ? bio.value : {}), external_ids:external.status === "fulfilled" ? external.value : {}};
+        const creditsData = creditsResult.status === "fulfilled" ? creditsResult.value : {};
+        const cast: any[] = Array.isArray(creditsData.cast) ? creditsData.cast : [];
+        const crew: any[] = Array.isArray(creditsData.crew) ? creditsData.crew : [];
         const group = (items: any[]) => mapTmdbResults([...new Map(items.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0)), "all");
         const family = (x: any) => (x.genre_ids || []).some((id: number) => id === 10751 || id === 10762 || id === 16);
         const voice = (x: any) => /\bvoice\b|dubbing/i.test(x.character || "");
@@ -2103,7 +2109,7 @@ export default {
         ].filter(g=>g.items.length);
         const credits = [...cast, ...crew];
         const unique = [...new Map(credits.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0));
-        return addCorsHeaders(Response.json({social:{facebook:p.external_ids?.facebook_id || null, twitter:p.external_ids?.twitter_id || null, instagram:p.external_ids?.instagram_id || null, tiktok:p.external_ids?.tiktok_id || null}, name:p.name, biography:p.biography, birthday:p.birthday, deathday:p.deathday, place_of_birth:p.place_of_birth, known_for_department:p.known_for_department, profile_path:p.profile_path ? "https://image.tmdb.org/t/p/w500"+p.profile_path : null, groups, results:mapTmdbResults(unique,"all")}), {"Cache-Control":"public, max-age=300"});
+        return addCorsHeaders(Response.json({social:{facebook:p.external_ids?.facebook_id || null, twitter:p.external_ids?.twitter_id || null, instagram:p.external_ids?.instagram_id || null, tiktok:p.external_ids?.tiktok_id || null}, name:p.name, biography:p.biography, birthday:p.birthday, deathday:p.deathday, place_of_birth:p.place_of_birth, known_for_department:p.known_for_department, profile_path:p.profile_path ? "https://image.tmdb.org/t/p/w500"+p.profile_path : null, groups, results:mapTmdbResults(unique,"all")}), {"Cache-Control":bio.status === "fulfilled" && creditsResult.status === "fulfilled" ? "public, max-age=300" : "no-store"});
       } catch { return addCorsHeaders(Response.json({error:"Person information unavailable"}, {status:502}), {"Cache-Control":"no-store"}); }
     }
 
