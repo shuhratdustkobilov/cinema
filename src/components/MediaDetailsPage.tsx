@@ -605,17 +605,17 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {year && <span className="text-sm text-[#66666b]">({year})</span>}
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#55555b]">
+            <div className="mt-1.5 flex w-full flex-nowrap items-center justify-between gap-1 whitespace-nowrap text-[10px] text-[#55555b]">
               {item.certification && (
-                <span className="rounded border border-[#b9b9bf] px-1.5 py-0.5 font-semibold">
+                <span className="shrink-0 rounded border border-[#b9b9bf] px-1 py-0.5 font-semibold">
                   {item.certification}
                 </span>
               )}
-              {releaseDate && <span>{releaseDate}</span>}
+              {releaseDate && <span className="shrink-0">{releaseDate}</span>}
               {item.genres.filter((genre) => genre !== "Anime").length > 0 && (
-                <span>{item.genres.filter((genre) => genre !== "Anime").join(", ")}</span>
+                <span className="min-w-0 truncate" title={item.genres.filter((genre) => genre !== "Anime").join(", ")}>{item.genres.filter((genre) => genre !== "Anime").join(", ")}</span>
               )}
-              {runtime && <span>{runtime}</span>}
+              {runtime && <span className="shrink-0">{runtime}</span>}
             </div>
             <div className="mt-3">
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
