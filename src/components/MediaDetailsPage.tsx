@@ -381,12 +381,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title="TMDB user rating"><span className="text-[10px] font-black tracking-tight text-[#01b4e4]">TMDB</span>{item.vote_average.toFixed(1)}</span>}
             </div>
             </div>
-            <div className="relative mt-7 w-full">
-              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[500px] line-clamp-4 text-[14px] font-medium leading-[1.28]">{item.overview}</p>
-              <p className={`max-w-[500px] ${overviewExpanded ? "" : "line-clamp-4"} text-[14px] font-medium leading-[1.28] text-white/80`}>{item.overview}</p>
-              {overviewOverflow && <button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="mt-1 text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button>}
-            </div>
-            {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] font-medium text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
             <div className="mt-7 w-full max-w-[288px]">
               <button
                 type="button"
@@ -415,6 +409,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
+            <div className="relative mt-7 w-full">
+              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[500px] line-clamp-4 text-[14px] font-medium leading-[1.28]">{item.overview}</p>
+              <p className={`max-w-[500px] ${overviewExpanded ? "" : "line-clamp-4"} text-[14px] font-medium leading-[1.28] text-white/80`}>{item.overview}</p>
+              {overviewOverflow && <button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="mt-1 text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button>}
+            </div>
+            {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] font-medium text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
           </div>
         </div>
       </section>
