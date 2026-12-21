@@ -101,12 +101,25 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const navigate = useNavigate();
   const openCredit = (x: MediaItem) => {
     setPortfolioGroup(null);
-    setPerson(null);
+    setPersonState(null);
     navigate(buildMediaPath(x.type, x.id, x.title));
   };
-  const [person, setPerson] = useState<{id:number;name:string;profile_path?:string} | null>(() => location.state?.heroPerson ?? null);
-  useEffect(() => { setPerson(location.state?.heroPerson ?? null); }, [location.key]);
-  const [profile, setProfile] = useState<{social?:Partial<Record<"facebook"|"twitter"|"instagram"|"tiktok",string|null>>;biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
+  type PersonLink = {id:number;name:string;profile_path?:string};
+  const personParams = new URLSearchParams(location.search);
+  const personId = personParams.get("person");
+  const personName = personParams.get("name") || "Actor";
+  const [person, setPersonState] = useState<PersonLink | null>(() => personId && /^\d{1,12}$/.test(personId) ? {id:Number(personId),name:personName} : null);
+  useEffect(() => {
+    const selected = location.state?.heroPerson as PersonLink | undefined;
+    setPersonState(personId && /^\d{1,12}$/.test(personId) ? (selected?.id === Number(personId) ? selected : {id:Number(personId),name:personName}) : null);
+  }, [personId, personName, location.key]);
+  const setPerson = (selected: PersonLink | null) => {
+    const params = new URLSearchParams(location.search);
+    if (selected) { params.set("person", String(selected.id)); params.set("name", selected.name); }
+    else { params.delete("person"); params.delete("name"); }
+    navigate({pathname:location.pathname,search:params.toString() ? "?" + params.toString() : ""}, {state:selected ? {heroPerson:selected} : null});
+  };
+  const [profile, setProfile] = useState<{name?:string;social?:Partial<Record<"facebook"|"twitter"|"instagram"|"tiktok",string|null>>;biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
   const [awards, setAwards] = useState<{id:number;wins:number;nominations:number} | null>(null);
   const [awardsError, setAwardsError] = useState(false);
   useEffect(() => {
@@ -314,7 +327,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             })}
           </div>
           </div>
-          <div><h1 className="text-3xl font-bold">{person.name}</h1>
+          <div><h1 className="text-3xl font-bold">{profile?.name || person.name}</h1>
             <p className={expanded ? "mt-2 text-sm leading-relaxed whitespace-pre-line" : "mt-2 line-clamp-4 text-sm leading-relaxed"}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
             {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">Retry</button>}
             {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold text-blue-600">{expanded ? "LESS" : "MORE"}</button>}
