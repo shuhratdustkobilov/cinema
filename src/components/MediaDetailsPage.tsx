@@ -13,7 +13,6 @@ import {
   Bookmark,
   Check,
   Clapperboard,
-  Play,
   LockKeyhole,
   Star,
   Globe2,
@@ -597,28 +596,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title="Metacritic"><span className="rounded-sm px-1 py-0.5 text-[10px] font-bold leading-none" style={{backgroundColor:ratings.metacritic>=61?"#66cc33":ratings.metacritic>=40?"#ffcc33":"#ff0000",color:"#111"}}>{ratings.metacritic}</span><span>Metacritic</span></span>}
 {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title="TMDB user rating"><span className="text-[10px] font-black tracking-tight text-[#01b4e4]">TMDB</span>{item.vote_average.toFixed(1)}</span>}</div></section>
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
-        <section className="grid gap-7 border-t border-[#e5e5ea] pt-8 lg:grid-cols-[190px_minmax(0,1fr)_240px] lg:gap-8">
-          <div className="mx-auto w-[170px] self-start shrink-0 overflow-hidden rounded-lg border border-[#e5e5ea] bg-white shadow-sm sm:w-[190px] lg:mx-0">
+        <section className="grid gap-7 border-t border-[#e5e5ea] pt-8 lg:grid-cols-[240px_minmax(0,1fr)_240px] lg:gap-8">
+          <div className="mx-auto w-full max-w-[240px] self-start shrink-0 overflow-hidden rounded-[5px] border border-white/15 bg-black/10 lg:mx-0">
             <img
               src={item.poster_path}
               alt={`${item.title} poster`}
               loading="lazy"
-              className="aspect-[2/3] w-full object-cover"
+              className="block aspect-[2/3] w-full object-cover"
             />
-            <button
-              type="button"
-              onClick={play}
-              className="flex w-full items-center justify-center gap-2 bg-[#062b49] px-3 py-3 text-white transition hover:bg-[#0a3d65]"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-white/10 text-[9px] font-black">
-                ART
-              </span>
-              <span className="flex-1 text-left">
-                <span className="block text-[10px] font-medium text-white/65">Now Streaming</span>
-                <span className="block text-xs font-semibold">Watch Now</span>
-              </span>
-              <Play className="h-3.5 w-3.5 fill-current" />
-            </button>
           </div>
 
           <div className="min-w-0">
