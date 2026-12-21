@@ -866,10 +866,12 @@ export default {
         return addCorsHeaders(new Response(null, { status: 400 }));
       }
       try {
-        const object = await env.ARTWORK_BUCKET?.get(type + "/" + id + "/" + kind + (kind === "logo" ? ".png" : ".jpg"));
+        const key = type + "/" + id + "/" + kind;
+        const png = await env.ARTWORK_BUCKET?.get(key + ".png");
+        const object = png || (kind === "backdrop" ? await env.ARTWORK_BUCKET?.get(key + ".jpg") : undefined);
         if (!object) return addCorsHeaders(new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=60" } }));
         return addCorsHeaders(new Response(object.body, { headers: {
-          "Content-Type": kind === "logo" ? "image/png" : "image/jpeg",
+          "Content-Type": png ? "image/png" : "image/jpeg",
           "Cache-Control": "public, max-age=3600, s-maxage=86400",
           "X-Content-Type-Options": "nosniff",
           "ETag": object.httpEtag
