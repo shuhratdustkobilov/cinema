@@ -180,14 +180,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         const best=Array.from(bins.values()).sort((a,b)=>b.weight-a.weight)[0];
         if (!best) return;
         const rgb=[best.r,best.g,best.b].map(v=>v/best.weight);
-        const [r,g,b]=rgb.map(v=>v/255);
-        const hi=Math.max(r,g,b), lo=Math.min(r,g,b), delta=hi-lo;
-        const hue=delta===0?0:60*(hi===r?((g-b)/delta+6)%6:hi===g?(b-r)/delta+2:(r-g)/delta+4);
-        const saturation=0.60, lightness=0.19;
-        const chroma=(1-Math.abs(2*lightness-1))*saturation;
-        const x=chroma*(1-Math.abs((hue/60)%2-1));
-        const channels=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];
-        const color="#"+channels.map(v=>Math.round((v+lightness-chroma/2)*255).toString(16).padStart(2,"0")).join("");
+        const peak=Math.max(...rgb);
+        const color="#"+rgb.map(v=>Math.round(12+v/peak*24).toString(16).padStart(2,"0")).join("");
         if (active) setArtTone({url,color});
       } catch { /* Cross-origin or unavailable artwork: keep neutral fallback. */ }
     };
