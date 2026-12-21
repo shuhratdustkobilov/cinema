@@ -327,6 +327,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return ()=>controller.abort();
   },[ratingsKey,item.id,isSeries]);
   const ratings = heroRatings.key===ratingsKey ? heroRatings : null;
+  const ageCertification = (item.certification || "").trim().toUpperCase();
+  const ageMatch = /^(?:TV-)?(7|12|13|14|15|16|17|18)\\+?$/.exec(ageCertification);
+  const ageGuide: Record<string, number> = {"PG-13":13,"R":17,"NC-17":18,"TV-Y7":7,"TV-14":14,"TV-MA":17};
+  const age = ageMatch ? Number(ageMatch[1]) : ageGuide[ageCertification];
   const directors = (item.crew || []).filter(p=>p.job==="Director" && p.id && p.name).filter((p,i,all)=>all.findIndex(q=>q.id===p.id)===i).slice(0,3);
   const runtime = formatRuntime(item.runtime);
   const releaseDate = displayDate(item.release_date);
@@ -473,6 +477,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"><span title="Full HD · 1080p" className="rounded-md border border-white/35 px-1.5 py-0.5">1080p</span><span title="English subtitles" className="rounded-md border border-white/35 px-1.5 py-0.5">EN SUB</span></span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold text-white/95">
+              {age != null && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2 py-1 text-[11px] font-semibold text-white/95" title={`Age guidance based on ${item.certification}; not a Common Sense Media rating`}><svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5 text-emerald-200" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="8" cy="8" r="6"/><path d="m5 8 2 2 4-4" strokeLinecap="round" strokeLinejoin="round"/></svg>age {age}+ </span>}
               {ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb rating${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}</span>}
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
