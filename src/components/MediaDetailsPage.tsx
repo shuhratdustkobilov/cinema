@@ -455,7 +455,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <img
                 src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Titanic_%281997_film%29_logo.svg"
                 alt={item.title}
-                className="mb-5 h-auto w-full max-h-[160px] object-contain object-left brightness-0 invert"
+                className="mb-5 h-auto w-[350px] max-w-full max-h-[120px] object-contain object-left brightness-0 invert"
                 loading="eager"
                 onError={e => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling?.classList.remove("hidden"); }}
               />
@@ -463,7 +463,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <img
                 src={heroLogo}
                 alt={item.title}
-                className="mb-5 h-auto w-full max-h-[160px] object-contain object-left brightness-0 invert"
+                className="mb-5 h-auto w-[350px] max-w-full max-h-[120px] object-contain object-left brightness-0 invert"
                 loading="eager"
               />
             ) : (
