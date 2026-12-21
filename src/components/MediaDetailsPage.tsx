@@ -154,7 +154,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   type HeroArt = {key:string; backdrop?:string; logo?:string; expires?:number};
   const readHeroArt = (): HeroArt | null => {
     try {
-      const v = JSON.parse(localStorage.getItem("art-hero-v1:"+heroKey) || "null") as HeroArt | null;
+      const v = JSON.parse(localStorage.getItem("art-hero-v2:"+heroKey) || "null") as HeroArt | null;
       return v?.key === heroKey ? v : null;
     } catch { return null; }
   };
@@ -170,14 +170,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       image.src = url;
       try { await image.decode(); return url; } catch { return undefined; }
     };
+    const curated = (kind: "logo" | "backdrop") => {
+      const type = item.media_type === "tv" || item.type === "tv" ? "tv" : "movie";
+      return API_BASE_URL + "/api/curated-artwork?" + new URLSearchParams({id: String(item.id), type, kind});
+    };
     void Promise.all([
-      fetchTmdbBackdrops(item).then(candidates => preload(candidates[0], cached?.backdrop || item.backdrop_path)).catch(() => undefined),
-      fetchCatalogArtwork(item).then(artwork => preload(artwork.logo, cached?.logo || item.logo_path)).catch(() => undefined),
+      preload(curated("backdrop")).then(value => value || fetchTmdbBackdrops(item).then(candidates => preload(candidates[0], cached?.backdrop || item.backdrop_path))).catch(() => undefined),
+      preload(curated("logo")).then(value => value || fetchCatalogArtwork(item).then(artwork => preload(artwork.logo, cached?.logo || item.logo_path))).catch(() => undefined),
     ]).then(([backdrop,logo]) => {
       if (!active || (!backdrop && !logo)) return;
-      const next = {key:heroKey, backdrop:backdrop || cached?.backdrop, logo:logo || cached?.logo, expires:Date.now()+86400000};
+      const next = {key:heroKey, backdrop:backdrop || cached?.backdrop, logo:logo || cached?.logo, expires:Date.now()+3600000};
       setPreferredArt(next);
-      try { localStorage.setItem("art-hero-v1:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem("art-hero-v2:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
     });
     return () => { active = false; };
   }, [heroKey]);
