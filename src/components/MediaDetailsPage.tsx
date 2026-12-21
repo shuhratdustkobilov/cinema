@@ -166,8 +166,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         const best=Array.from(bins.values()).sort((a,b)=>b.weight-a.weight)[0];
         if (!best) return;
         const rgb=[best.r,best.g,best.b].map(v=>v/best.weight);
-        const peak=Math.max(...rgb);
-        const color="rgb("+rgb.map(v=>Math.round(12+v/peak*24)).join(",")+")";
+        const [r,g,b]=rgb.map(v=>v/255);
+        const hi=Math.max(r,g,b), lo=Math.min(r,g,b), delta=hi-lo;
+        const hue=delta===0?0:60*(hi===r?((g-b)/delta+6)%6:hi===g?(b-r)/delta+2:(r-g)/delta+4);
+        const saturation=0.60, lightness=0.19;
+        const chroma=(1-Math.abs(2*lightness-1))*saturation;
+        const x=chroma*(1-Math.abs((hue/60)%2-1));
+        const channels=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];
+        const color="#"+channels.map(v=>Math.round((v+lightness-chroma/2)*255).toString(16).padStart(2,"0")).join("");
         if (active) setArtTone({url,color});
       } catch { /* Cross-origin or unavailable artwork: keep neutral fallback. */ }
     };
@@ -365,9 +371,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
 
 
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[65%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 35%, ${pageTone}cc 50%, ${pageTone}66 72%, ${pageTone}00 100%)`}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[35%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 12%, ${pageTone}99 40%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 32px)"}}>
-          <div className="flex w-full max-w-[500px] flex-col justify-center lg:w-[43%]">
+          <div className="flex w-full max-w-[650px] flex-col justify-center lg:w-[52%]">
             {item.logo_path ? (
               <img
                 src={item.logo_path}
@@ -410,23 +418,23 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
             <div className="mt-4 flex flex-wrap items-start gap-2">
               <button type="button" onClick={() => onToggleWatchlist(item.id, item)} aria-pressed={isWatchlisted} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-sm bg-white/10 hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
                 Watchlist
               </button>
               <button type="button" disabled={!trailer} title={trailer ? "Watch Trailer" : "Trailer unavailable"} onClick={() => { if (trailer) window.open("https://www.youtube.com/watch?v=" + trailer.key, "_blank", "noopener,noreferrer"); }} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75 disabled:opacity-40">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-sm bg-white/10 hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm12 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 6a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/><path d="M19 17h3v2h-3z"/></svg></span>Trailer
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm12 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 6a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/><path d="M19 17h3v2h-3z"/></svg></span>Trailer
               </button>
               <button type="button" aria-pressed={watched} onClick={toggleWatched} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
-                <span className={"flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-sm hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/10")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span>Watched
+                <span className={"flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/[0.12]")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span>Watched
               </button>
               <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else { await navigator.clipboard.writeText(window.location.href); setShareStatus("Link copied"); }}catch{}}} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-sm bg-white/10 hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span>Share
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span>Share
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
             <div className="relative mt-7 w-full">
-              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[500px] line-clamp-4 text-[14px] font-medium leading-[1.28]">{item.overview}</p>
-              <p className="max-w-[500px] text-[14px] font-medium leading-[1.28] text-white/80">{overviewOverflow && !overviewExpanded ? overviewShort : item.overview}{overviewOverflow && <>{overviewExpanded ? " " : "… "}<button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="inline whitespace-nowrap text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button></>}</p>
+              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[650px] line-clamp-4 text-[14px] font-medium leading-[1.28]">{item.overview}</p>
+              <p className="max-w-[650px] text-[14px] font-medium leading-[1.28] text-white/80">{overviewOverflow && !overviewExpanded ? overviewShort : item.overview}{overviewOverflow && <>{overviewExpanded ? " " : "… "}<button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="inline whitespace-nowrap text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button></>}</p>
             </div>
             {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] font-medium text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
           </div>
