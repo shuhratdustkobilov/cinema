@@ -171,7 +171,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
           const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
           if (pixels[i+3]<128 || hi<30 || hi-lo<12) continue;
-          const weight=Math.sqrt((hi-lo)/255) * (0.45 + hi/255);
+          const weight=(hi-lo)/255;
           const key=(r>>5)*64+(g>>5)*8+(b>>5);
           const bin=bins.get(key) || {r:0,g:0,b:0,weight:0};
           bin.r+=r*weight; bin.g+=g*weight; bin.b+=b*weight; bin.weight+=weight;
@@ -183,7 +183,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         const [r,g,b]=rgb.map(v=>v/255);
         const hi=Math.max(r,g,b), lo=Math.min(r,g,b), delta=hi-lo;
         const hue=delta===0?0:60*(hi===r?((g-b)/delta+6)%6:hi===g?(b-r)/delta+2:(r-g)/delta+4);
-        const saturation=Math.min(0.58, Math.max(0.32, delta/(1-Math.abs(hi+lo-1)) || 0.32)), lightness=0.18;
+        const saturation=0.60, lightness=0.19;
         const chroma=(1-Math.abs(2*lightness-1))*saturation;
         const x=chroma*(1-Math.abs((hue/60)%2-1));
         const channels=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];
@@ -392,7 +392,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <img
               src={item.backdrop_path}
               alt=""
-              className="block h-auto w-auto max-h-full max-w-full object-contain object-top" style={{maskImage:"linear-gradient(to right, transparent 0%, black 22%, black 90%, transparent 100%), linear-gradient(to bottom, black 0%, black 80%, transparent 100%)",WebkitMaskImage:"linear-gradient(to right, transparent 0%, black 22%, black 90%, transparent 100%), linear-gradient(to bottom, black 0%, black 80%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
+              className="block h-auto w-auto max-h-full max-w-full object-contain object-top brightness-[.85]" style={{maskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",WebkitMaskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
@@ -401,32 +401,32 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[65%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 35%, ${pageTone}cc 50%, ${pageTone}66 72%, ${pageTone}00 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[20%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 12%, ${pageTone}99 40%, ${pageTone}00 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.18), transparent)"}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[35%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 12%, ${pageTone}99 40%, ${pageTone}00 100%)`}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 32px)"}}>
-          <div className="flex w-full max-w-[800px] flex-col justify-center lg:w-[60%]">
+          <div className="flex w-full max-w-[650px] flex-col justify-center lg:w-[52%]">
             {item.logo_path ? (
               <img
                 src={item.logo_path}
                 alt={item.title}
-                className="mb-5 h-[110px] w-[500px] max-w-full object-contain object-left brightness-0 invert"
+                className="mb-5 h-[100px] w-[400px] max-w-full object-contain object-left brightness-0 invert"
                 loading="eager"
               />
             ) : (
-              <h1 className="mb-5 max-w-[500px] text-4xl font-bold leading-[1.05] tracking-[-0.025em] text-white">
-                <TitleLogo item={item} className="max-h-[110px] max-w-full brightness-0 invert" />
+              <h1 className="mb-5 max-w-[400px] text-4xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl">
+                <TitleLogo item={item} className="max-h-[100px] max-w-full brightness-0 invert" />
               </h1>
             )}
 
             <div className="w-fit max-w-full">
-            <div className="mb-1 flex w-fit min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-white/80">
+            <div className="mb-1 flex w-fit min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold text-white/85">
               {item.certification && <span className="rounded-md border border-white/35 px-1.5 py-0.5">{item.certification}</span>}
               {year && <span>{year}</span>}
               {runtime && <span>{runtime}</span>}
               <span>{item.genres.filter(g=>g!=="Anime").slice(0,3).map(g=>g==="Science Fiction"?"Sci-Fi":g).join(", ")}</span>
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"><span title="Full HD · 1080p" className="rounded-md border border-white/35 px-1.5 py-0.5">1080p</span><span title="English subtitles" className="rounded-md border border-white/35 px-1.5 py-0.5">EN SUB</span></span>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold text-white/95">
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold text-white/95">
               {ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb rating${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}</span>}
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2 w-2 rounded-full bg-[#ff8000]"/><span className="h-2 w-2 rounded-full bg-[#00e054]"/><span className="h-2 w-2 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
@@ -462,8 +462,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
             <div className="relative mt-7 w-full">
-              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[800px] line-clamp-4 text-[15px] font-normal leading-[1.45]">{item.overview}</p>
-              <p className="max-w-[800px] text-[15px] font-normal leading-[1.45] text-white/80">{overviewOverflow && !overviewExpanded ? overviewShort : item.overview}{overviewOverflow && <>{overviewExpanded ? " " : "… "}<button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="inline whitespace-nowrap text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button></>}</p>
+              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[650px] line-clamp-4 text-[14px] font-medium leading-[1.28]">{item.overview}</p>
+              <p className="max-w-[650px] text-[14px] font-medium leading-[1.28] text-white/80">{overviewOverflow && !overviewExpanded ? overviewShort : item.overview}{overviewOverflow && <>{overviewExpanded ? " " : "… "}<button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="inline whitespace-nowrap text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button></>}</p>
             </div>
             {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] font-medium text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
           </div>
