@@ -14,7 +14,6 @@ import {
   Check,
   Clapperboard,
   LockKeyhole,
-  Star,
   Globe2,
 } from "lucide-react";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
@@ -620,17 +619,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
 
           <div className="min-w-0">
-            {item.vote_average > 0 && (
-              <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#eff7f2] px-3 py-1.5 text-xs font-semibold text-[#16613e]">
-                <Star className="h-3.5 w-3.5 fill-current" />
-                TMDB score {item.vote_average.toFixed(1)} / 10
-                {item.vote_count ? (
-                  <span className="font-normal text-[#668171]">
-                    · {item.vote_count.toLocaleString()} votes
-                  </span>
-                ) : null}
-              </div>
-            )}
+
 
             {item.tagline && (
               <p className="mt-5 text-sm italic text-[#66666b]">“{item.tagline}”</p>
