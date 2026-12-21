@@ -595,18 +595,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid gap-7 border-t border-[#e5e5ea] pt-8 lg:grid-cols-[240px_minmax(0,1fr)_240px] lg:gap-8">
           <div className="mx-auto w-full max-w-[240px] self-start lg:mx-0">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <h2 className="text-lg font-bold leading-tight tracking-tight text-[#171719]">
-                {item.title}
-              </h2>
-              {year && <span className="text-sm text-[#66666b]">({year})</span>}
-            </div>
-
-            <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] font-semibold text-white/95">
-              {kpRating != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}</span>}
-{ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb rating${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}</span>}
-            </div>
-            <div className="mt-3">
+            <div>
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
             <img
               src={item.poster_path}
@@ -619,6 +608,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
 
           <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <h2 className="text-lg font-bold leading-tight tracking-tight text-[#171719]">
+                {item.title}
+              </h2>
+              {year && <span className="text-sm text-[#66666b]">({year})</span>}
+            </div>
+
+            <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-[11px] font-semibold text-white/95">
+              {kpRating != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}</span>}
+{ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb rating${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}</span>}
+            </div>
+
 
 
             {item.tagline && (
