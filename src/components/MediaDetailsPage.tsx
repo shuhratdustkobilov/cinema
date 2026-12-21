@@ -447,13 +447,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 32px)"}}>
           <div className="flex w-full max-w-[650px] flex-col justify-center lg:w-[52%]">
             <div className="w-fit max-w-full">
-            {String(item.id) === "15" && item.type === "movie" ? (
-              <h1 className="mb-5 w-full" aria-label={item.title}>
-                <svg viewBox="0 0 400 100" className="block h-auto w-full" aria-hidden="true">
-                  <text x="0" y="83" fill="white" fontFamily="Impact, Haettenschweiler, 'Arial Narrow', sans-serif" fontWeight="900" fontSize="94" textLength="400" lengthAdjust="spacingAndGlyphs">CITIZEN KANE</text>
-                </svg>
-              </h1>
-            ) : String(item.id) === "597" && item.type === "movie" ? (
+            {String(item.id) === "597" && item.type === "movie" ? (
               <img
                 src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Titanic_%281997_film%29_logo.svg"
                 alt={item.title}
