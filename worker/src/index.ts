@@ -12,6 +12,7 @@ export interface Env {
   VITE_TMDB_API_KEY?: string;
   VYLA_API_KEY?: string;
   VYLA_BACKEND_URL?: string;
+  ARTWORK_BUCKET?: R2Bucket;
   AUTH_DB?: D1Database;
   IMDB_OWNER_USERNAME?: string;
   IMDB_DB?: D1Database;
@@ -854,6 +855,28 @@ export default {
           })),
         }),
       );
+    }
+
+    // Read-only curated artwork; never expose bucket listing or writes.
+    if (url.pathname === "/api/curated-artwork") {
+      const id = url.searchParams.get("id") || "";
+      const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
+      const kind = url.searchParams.get("kind") || "";
+      if (request.method !== "GET" || !/^\d{1,12}$/.test(id) || !["logo", "backdrop"].includes(kind)) {
+        return addCorsHeaders(new Response(null, { status: 400 }));
+      }
+      try {
+        const object = await env.ARTWORK_BUCKET?.get(type + "/" + id + "/" + kind + (kind === "logo" ? ".png" : ".jpg"));
+        if (!object) return addCorsHeaders(new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=60" } }));
+        return addCorsHeaders(new Response(object.body, { headers: {
+          "Content-Type": kind === "logo" ? "image/png" : "image/jpeg",
+          "Cache-Control": "public, max-age=3600, s-maxage=86400",
+          "X-Content-Type-Options": "nosniff",
+          "ETag": object.httpEtag
+        } }));
+      } catch {
+        return addCorsHeaders(new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } }));
+      }
     }
 
     // TMDB artwork: return the highest-rated landscape backdrops for a movie or TV title.
