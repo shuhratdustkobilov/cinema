@@ -151,32 +151,46 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", close); trigger?.focus(); };
   }, [castOpen]);
   const heroKey = `${item.type}:${item.media_type || ""}:${item.id}`;
-  const [preferredArt, setPreferredArt] = useState<{key:string; backdrop?:string; logo?:string} | null>(null);
+  type HeroArt = {key:string; backdrop?:string; logo?:string; expires?:number};
+  const readHeroArt = (): HeroArt | null => {
+    try {
+      const v = JSON.parse(localStorage.getItem("art-hero-v1:"+heroKey) || "null") as HeroArt | null;
+      return v?.key === heroKey ? v : null;
+    } catch { return null; }
+  };
+  const [preferredArt, setPreferredArt] = useState<HeroArt | null>(readHeroArt);
   useEffect(() => {
     let active = true;
-    const preload = async (url?: string) => {
-      if (!url) return undefined;
+    const cached = readHeroArt();
+    setPreferredArt(cached);
+    if (cached?.expires && cached.expires > Date.now()) return;
+    const preload = async (url?: string, existing?: string) => {
+      if (!url || url === existing) return url;
       const image = new Image();
       image.src = url;
       try { await image.decode(); return url; } catch { return undefined; }
     };
-    void fetchTmdbBackdrops(item).then(async candidates => {
-      const backdrop = await preload(candidates[0]);
-      if (active && backdrop) setPreferredArt(prev => ({...(prev?.key === heroKey ? prev : {}), key:heroKey, backdrop}));
-    });
-    void fetchCatalogArtwork(item).then(async artwork => {
-      const logo = await preload(artwork.logo);
-      if (active && logo) setPreferredArt(prev => ({...(prev?.key === heroKey ? prev : {}), key:heroKey, logo}));
+    void Promise.all([
+      fetchTmdbBackdrops(item).then(candidates => preload(candidates[0], cached?.backdrop || item.backdrop_path)).catch(() => undefined),
+      fetchCatalogArtwork(item).then(artwork => preload(artwork.logo, cached?.logo || item.logo_path)).catch(() => undefined),
+    ]).then(([backdrop,logo]) => {
+      if (!active || (!backdrop && !logo)) return;
+      const next = {key:heroKey, backdrop:backdrop || cached?.backdrop, logo:logo || cached?.logo, expires:Date.now()+86400000};
+      setPreferredArt(next);
+      try { localStorage.setItem("art-hero-v1:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
     });
     return () => { active = false; };
   }, [heroKey]);
   const heroBackdrop = (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined) || item.backdrop_path;
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
   const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
-  const pageTone = artTone?.url === heroBackdrop ? artTone.color : "#191919";
+  const readTone = (url?: string) => {
+    try { const color = localStorage.getItem("art-tone-v1:"+url); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
+  };
+  const pageTone = artTone?.url === heroBackdrop ? artTone.color : readTone(heroBackdrop) || "#191919";
   useEffect(() => {
     const url = heroBackdrop;
-    if (!url) return;
+    if (!url || readTone(url)) return;
     let active = true;
     const image = new Image();
     image.crossOrigin = "anonymous";
@@ -211,7 +225,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         const x=chroma*(1-Math.abs((hue/60)%2-1));
         const channels=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];
         const color="#"+channels.map(v=>Math.round((v+lightness-chroma/2)*255).toString(16).padStart(2,"0")).join("");
-        if (active) setArtTone({url,color});
+        if (active) { setArtTone({url,color}); try { localStorage.setItem("art-tone-v1:"+url,color); } catch { /* storage unavailable */ } }
       } catch { /* Cross-origin or unavailable artwork: keep neutral fallback. */ }
     };
     image.src=url;
