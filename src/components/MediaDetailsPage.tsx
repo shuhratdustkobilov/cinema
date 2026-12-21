@@ -336,7 +336,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const age = ageMatch ? Number(ageMatch[1]) : ageGuide[ageCertification];
   const directors = (item.crew || []).filter(p=>p.job==="Director" && p.id && p.name).filter((p,i,all)=>all.findIndex(q=>q.id===p.id)===i).slice(0,3);
   const runtime = formatRuntime(item.runtime);
-  const releaseDate = displayDate(item.release_date);
   const year = item.release_date?.slice(0, 4) || item.year;
   const budget = formatMoney(item.budget);
   const revenue = formatMoney(item.revenue);
