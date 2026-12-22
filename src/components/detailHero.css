@@ -26,29 +26,29 @@
   transform: translate(-50%, -50%) scale(50, 45);
 }
 
+/* The original aspect ratio determines the image height. The grid row
+   grows with either the artwork or the details, so cast never overlaps it. */
 .detail-hero {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: calc(clamp(420px, 30vw, 540px) + 56px);
   max-width: 1440px;
   margin-inline: auto;
 }
 
 .detail-art {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 70%;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: end;
+  display: block;
+  width: 62%;
   height: auto;
-  max-height: 100%;
-  object-fit: cover;
-  object-position: 60% 30%;
+  margin-top: 48px;
   pointer-events: none;
-  --sides: linear-gradient(to right, transparent, rgb(0 0 0 / .09) 16%,
-    rgb(0 0 0 / .34) 27%, rgb(0 0 0 / .92) 40%, black 45%, black 85%,
-    rgb(0 0 0 / .72) 92%, transparent);
-  --bottom: linear-gradient(black 62%, rgb(0 0 0 / .9) 71%,
-    rgb(0 0 0 / .32) 89%, transparent);
+  --sides: linear-gradient(to right, transparent, rgb(0 0 0 / .55) 8%,
+    black 19%, black 92%, transparent);
+  --bottom: linear-gradient(transparent, black 4%, black 82%, rgb(0 0 0 / .85) 88%, transparent);
   -webkit-mask-image: var(--sides), var(--bottom);
   -webkit-mask-composite: source-in;
   mask-image: var(--sides), var(--bottom);
@@ -56,25 +56,32 @@
 }
 
 .detail-summary {
+  grid-area: 1 / 1;
   position: relative;
+  min-width: 0;
   width: 100%;
   padding: 80px clamp(16px, 3.333vw, 48px) 28px;
 }
 
 .detail-copy {
-  width: 47%;
+  width: 42%;
   max-width: 650px;
 }
 
 @media (max-width: 899px) {
+  .detail-hero {
+    display: flex;
+    flex-direction: column;
+  }
+
   .detail-art {
-    top: 48px;
     width: 100%;
-    --sides: linear-gradient(to right, transparent, black 12%, black 92%, transparent);
+    --sides: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
   }
 
   .detail-hero:has(.detail-art) .detail-summary {
-    padding-top: calc(48px + 48vw);
+    margin-top: -12px;
+    padding-top: 12px;
   }
 
   .detail-copy {
