@@ -2131,6 +2131,9 @@ export default {
               { ?root wdt:P179 ?series . ?item wdt:P179 ?series . }
               UNION { ?root (wdt:P155|wdt:P156|wdt:P2512) ?item . }
               UNION { ?item (wdt:P155|wdt:P156|wdt:P2512) ?root . }
+              UNION { ?root wdt:P8345 ?franchise . ?item wdt:P8345 ?franchise . }
+              UNION { ?item wdt:P921 ?root . ?item wdt:P31/wdt:P279* wd:Q93204 . }
+              UNION { ?root wdt:P179 ?series . ?item wdt:P921 ?series . ?item wdt:P31/wdt:P279* wd:Q93204 . }
               ?item wdt:P345 ?imdb .
               ?item wdt:P31/wdt:P279* ?kind .
               VALUES ?kind { wd:Q11424 wd:Q5398426 }
@@ -2152,6 +2155,11 @@ export default {
         // Explicit editorial supplements for official editions absent from collection APIs.
         // Never infer franchise membership from a shared title alone.
         const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
+          "422837": [
+            {title:"Blade Runner 2099",year:2026,aliases:["Blade Runner 2099"]},
+            {title:"Dangerous Days: Making Blade Runner",year:2007,aliases:["Dangerous Days: Making Blade Runner"]},
+            {title:"Soldier",year:1998,aliases:["Soldier"]}
+          ],
           "230": [
             {title:"The Godfather: A Novel for Television",year:1977,aliases:["The Godfather: A Novel for Television","The Godfather Saga","The Godfather: The Complete Novel for Television"]},
             {title:"The Godfather Trilogy: 1901–1980",year:1992,aliases:["The Godfather Trilogy: 1901–1980","The Godfather Trilogy: 1901-1980","The Godfather Trilogy"]},
@@ -2159,17 +2167,17 @@ export default {
 
           ]
         };
-        const group = collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
+        const group = (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
         const normalize = (v:string) => v.toLowerCase().replace(/[^a-z0-9]/g,"");
         await Promise.allSettled((supplements[group] || []).map(async (entry,index)=>{
           const names = entry.aliases.map(normalize);
           const exists = [...results.values()].some(p=>p.release_date.startsWith(String(entry.year)) && (names.includes(normalize(p.title))));
           if (exists) return;
           const search = await get("search/multi?query="+encodeURIComponent(entry.aliases[0])).catch(()=>null);
-          const exact = (search?.results || []).find((p:any)=>["movie","tv"].includes(p.media_type) && String(p.release_date || p.first_air_date || "").startsWith(String(entry.year)) && names.includes(normalize(p.title || p.name || "")));
+          const exact = (search?.results || []).find((p:any)=>["movie","tv"].includes(p.media_type) && (String(p.release_date || p.first_air_date || "").startsWith(String(entry.year)) || (entry.title==="Blade Runner 2099" && p.media_type==="tv")) && names.includes(normalize(p.title || p.name || "")));
           if (exact) { add(exact,exact.media_type); return; }
           const fallbackId = -900000000-index;
-          results.set("supplement:"+group+":"+index,{id:fallbackId,type:"movie",title:entry.title,release_date:String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
+          results.set("supplement:"+group+":"+index,{id:fallbackId,type:entry.title==="Blade Runner 2099"?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
         // Match the requested six-project Godfather franchise listing.
         if (group === "230") {
