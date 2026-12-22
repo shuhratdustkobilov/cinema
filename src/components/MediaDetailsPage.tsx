@@ -647,14 +647,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <p className="mt-0.5 text-sm text-[#252529]">{revenue}</p>
               </div>
             )}
-            {item.production_companies && item.production_companies.length > 0 && (
-              <div>
-                <p className="text-xs text-[#77777d]">Production Companies</p>
-                <p className="mt-0.5 text-sm leading-5 text-[#252529]">
-                  {item.production_companies.join(" · ")}
-                </p>
-              </div>
-            )}
             {item.production_countries && item.production_countries.length > 0 && (
               <div>
                 <p className="text-xs text-[#77777d]">Countries</p>
