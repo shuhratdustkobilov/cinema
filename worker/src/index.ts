@@ -2101,13 +2101,24 @@ export default {
           providerStatus = match?.kinopoiskId ? "matched" : "no_match";
           if (match?.kinopoiskId) {
             providerStatus = "related_lookup";
-            const relatedResponse = await fetch("https://kinopoiskapiunofficial.tech/api/v2.1/films/"+match.kinopoiskId+"/sequels_and_prequels", {headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(8000)});
-            if (!relatedResponse.ok) throw new Error("Kinopoisk HTTP "+relatedResponse.status);
-            const related = await relatedResponse.json() as any;
-            const rows = Array.isArray(related) ? related : (related.items || related.films || []);
-            const links = rows.filter((p:any)=>Number.isInteger(p.filmId) && ["SEQUEL","PREQUEL","SPIN_OFF","SPINOFF"].includes(String(p.relationType || "").toUpperCase())).slice(0,40);
+            // Follow one additional level of explicit franchise relationships.
+            // Bound the fan-out and preserve first-level results on partial failure.
+            const relatedFor = async (kpId:number,timeout:number) => {
+              const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.1/films/"+kpId+"/sequels_and_prequels",{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(timeout)});
+              if (!response.ok) throw new Error("Kinopoisk HTTP "+response.status);
+              const data = await response.json() as any;
+              const rows = Array.isArray(data) ? data : (data.items || data.films || []);
+              return rows.filter((p:any)=>Number.isInteger(p.filmId) && ["SEQUEL","PREQUEL","SPIN_OFF","SPINOFF"].includes(String(p.relationType || "").toUpperCase()));
+            };
+            const first = await relatedFor(match.kinopoiskId,5000);
+            const linked = new Map<number,any>(first.map((p:any)=>[p.filmId,p]));
+            const second = await Promise.allSettled(first.slice(0,3).map((p:any)=>relatedFor(p.filmId,2000)));
+            for (const branch of second) if (branch.status==="fulfilled") for (const p of branch.value) {
+              if (p.filmId!==match.kinopoiskId && !linked.has(p.filmId)) linked.set(p.filmId,p);
+            }
+            const links = [...linked.values()].slice(0,20);
             providerStatus = "related_count:" + links.length;
-            for (let i=0;i<links.length;i+=6) await Promise.allSettled(links.slice(i,i+6).map(async (link:any)=>{
+            for (let i=0;i<links.length;i+=10) await Promise.allSettled(links.slice(i,i+10).map(async (link:any)=>{
               const detail = await kp("/"+link.filmId).catch(()=>link);
               const found = detail.imdbId ? await get("find/"+encodeURIComponent(detail.imdbId)+"?external_source=imdb_id").catch(()=>null) : null;
               const p = found?.movie_results?.[0] || found?.tv_results?.[0];
