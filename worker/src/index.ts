@@ -744,10 +744,10 @@ export default {
       if (stored && stored.rating>0 && stored.rating<=10) return authJson(stored);
       if ((!env.KINOPOISK_API_KEY && !env.MDBLIST_API_KEY) || !tmdbKey) return authJson({error:"Not configured"},503);
       try {
-        const cache = await caches.open("private-kinopoisk-v5");
+        const cache = await caches.open("private-kinopoisk-v6");
         const key = new Request("https://kp-cache.invalid/"+type+"/"+id);
         const hit = await cache.match(key);
-        if (hit) return authJson(await hit.json());
+        if (hit) { const cached = await hit.json() as {rating:number|null}; if (cached.rating && cached.rating<=10) return authJson(cached); }
         const cooldown = new Request("https://kp-cache.invalid/cooldown");
         const external = await fetch("https://api.themoviedb.org/3/"+type+"/"+id+"/external_ids?api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(5000)}).catch(()=>null);
         const imdbId = external?.ok ? ((await external.json()) as {imdb_id?:string}).imdb_id || "" : "";
@@ -780,7 +780,7 @@ export default {
           }
           return response.ok ? await response.json() as any : null;
         };
-        const data = /^tt\d+$/.test(imdbId) ? await kpFetch("?imdbId="+encodeURIComponent(imdbId)) : null;
+        const data = /^tt\d+$/.test(imdbId) ? await kpFetch("?imdbId="+encodeURIComponent(imdbId)).catch(()=>null) : null;
         let match = data?.items?.find((item:any)=>item.imdbId===imdbId);
         if (!match) {
           const info = await fetch("https://api.themoviedb.org/3/"+type+"/"+id+"?api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(5000)});
@@ -801,17 +801,17 @@ export default {
             }
           }
         }
-        if (match?.kinopoiskId && (match.ratingKinopoisk==null || match.ratingKinopoiskVoteCount==null)) {
+        if (match?.kinopoiskId && (!Number(match.ratingKinopoisk) || match.ratingKinopoiskVoteCount==null)) {
           const detail = await kpFetch("/"+match.kinopoiskId).catch(()=>null);
           if (detail && (!detail.imdbId || !imdbId || detail.imdbId===imdbId)) match={...match,ratingKinopoisk:detail.ratingKinopoisk ?? match.ratingKinopoisk,ratingKinopoiskVoteCount:detail.ratingKinopoiskVoteCount ?? match.ratingKinopoiskVoteCount};
         }
-        const value = match?.ratingKinopoisk;
-        const votes = match?.ratingKinopoiskVoteCount ?? null;
+        const value = Number(match?.ratingKinopoisk);
+        const votes = match?.ratingKinopoiskVoteCount == null ? null : Number(match.ratingKinopoiskVoteCount);
         const result = {rating:typeof value==="number" && Number.isFinite(value) && value>0 && value<=10 ? value : null,votes:typeof votes==="number" && Number.isSafeInteger(votes) && votes>=0 ? votes : null};
         await cache.put(key,Response.json(result,{headers:{"Cache-Control":result.rating===null?"max-age=300":"max-age=604800"}})).catch(()=>{});
         if (result.rating !== null) await env.ARTWORK_BUCKET?.put(storedKey,JSON.stringify(result)).catch(()=>{});
         return authJson(result);
-      } catch { return authJson({error:"Rating unavailable"},503); }
+      } catch (error) { console.warn("Kinopoisk rating lookup failed",type,id,error instanceof Error ? error.name : "unknown"); return authJson({error:"Rating unavailable"},503); }
     }
 
     if ((url.pathname === "/api/rt-rating" || url.pathname === "/api/imdb-rating") && request.method === "GET") {
