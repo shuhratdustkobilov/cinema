@@ -2098,6 +2098,23 @@ export default {
           const saga = [movie,...settled.flatMap(p=>p.status==="fulfilled"?[p.value]:[])].map(p=>({id:p.id,type:"movie",title:p.title,release_date:p.release_date||"",vote_average:Number(p.vote_average)||0})).sort((a,b)=>b.release_date.localeCompare(a.release_date));
           return addCorsHeaders(Response.json({name:"The Infinity Saga",results:saga,providerStatus:"tmdb_saga",complete:saga.length===23}),{"Cache-Control":"no-store"});
         }
+        // Editorial saga membership follows the requested 38-project reference.
+        const multiverseRows: [number,string,string,number][] = [[85271,"tv","WandaVision",2021],[88396,"tv","The Falcon and the Winter Soldier",2021],[84958,"tv","Loki",2021],[497698,"movie","Black Widow",2021],[91363,"tv","What If...?",2021],[566525,"movie","Shang-Chi and the Legend of the Ten Rings",2021],[524434,"movie","Eternals",2021],[88329,"tv","Hawkeye",2021],[634649,"movie","Spider-Man: No Way Home",2021],[92749,"tv","Moon Knight",2022],[453395,"movie","Doctor Strange in the Multiverse of Madness",2022],[92782,"tv","Ms. Marvel",2022],[616037,"movie","Thor: Love and Thunder",2022],[232125,"tv","I Am Groot",2022],[92783,"tv","She-Hulk: Attorney at Law",2022],[894205,"movie","Werewolf by Night",2022],[505642,"movie","Black Panther: Wakanda Forever",2022],[774752,"movie","The Guardians of the Galaxy Holiday Special",2022],[640146,"movie","Ant-Man and the Wasp: Quantumania",2023],[447365,"movie","Guardians of the Galaxy Vol. 3",2023],[114472,"tv","Secret Invasion",2023],[609681,"movie","The Marvels",2023],[122226,"tv","Echo",2024],[533535,"movie","Deadpool & Wolverine",2024],[138501,"tv","Agatha All Along",2024],[138503,"tv","Your Friendly Neighborhood Spider-Man",2025],[822119,"movie","Captain America: Brave New World",2025],[202555,"tv","Daredevil: Born Again",2025],[986056,"movie","Thunderbolts*",2025],[114471,"tv","Ironheart",2025],[617126,"movie","The Fantastic Four: First Steps",2025],[241388,"tv","Eyes of Wakanda",2025],[138505,"tv","Marvel Zombies",2025],[203085,"tv","Wonder Man",2026],[0,"movie","The Punisher: One Last Kill",2026],[0,"movie","Spider-Man: Brand New Day",2026],[0,"tv","VisionQuest",2026],[1003596,"movie","Avengers: Doomsday",2026]];
+        const sagaNormalize = (v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
+        const multiverseRoot = multiverseRows.some(([n,t,title])=>t===type && ((n>0 && n===Number(id)) || sagaNormalize(title)===sagaNormalize(movie.title||movie.name||"")));
+        if (multiverseRoot) {
+          const saga: Part[] = [];
+          for (let offset=0;offset<multiverseRows.length;offset+=5) {
+            const batch = await Promise.all(multiverseRows.slice(offset,offset+5).map(async ([n,t,title,year],index)=>{
+              let p = n>0 ? await get(t+"/"+n).catch(()=>null) : null;
+              if (p && sagaNormalize(p.title||p.name||"")!==sagaNormalize(title)) p=null;
+              if (!p && n===Number(id) && t===type) p=movie;
+              return {id:p?.id || -910000000-offset-index,type:t,title:p?.title||p?.name||title,release_date:p?.release_date||p?.first_air_date||String(year),vote_average:Number(p?.vote_average)||0,...(!p?{externalUrl:"https://www.themoviedb.org/search?query="+encodeURIComponent(title)}:{})};
+            }));
+            saga.push(...batch);
+          }
+          return addCorsHeaders(Response.json({name:"The Multiverse Saga",results:saga.reverse(),providerStatus:"tmdb_saga"}),{"Cache-Control":"no-store"});
+        }
         // TMDB discovery independent of Kinopoisk: use explicit universe/franchise
         // keywords, not generic plot keywords or shared source novels.
         try {
