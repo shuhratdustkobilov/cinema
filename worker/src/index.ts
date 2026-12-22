@@ -2076,7 +2076,8 @@ export default {
             return await response.json() as any;
           };
           const external = movie.imdb_id ? movie : await get(type+"/"+id+"/external_ids");
-          const match = external.imdb_id ? (await kp("?imdbId="+encodeURIComponent(external.imdb_id))).items?.find((p:any)=>p.imdbId===external.imdb_id) : null;
+          const matches = external.imdb_id ? (await kp("?imdbId="+encodeURIComponent(external.imdb_id))).items || [] : [];
+          const match = matches.find((p:any)=>p.imdbId===external.imdb_id) || (matches.length===1 ? matches[0] : null);
           if (match?.kinopoiskId) {
             const related = await kp("/"+match.kinopoiskId+"/sequels_and_prequels");
             const links = Array.isArray(related) ? related.filter((p:any)=>Number.isInteger(p.filmId)).slice(0,40) : [];
@@ -2092,8 +2093,8 @@ export default {
               results.set("kp:"+link.filmId,{id:-link.filmId,type:"movie",title,release_date:year,vote_average:Number(detail.ratingKinopoisk)||0,kpId:link.filmId,externalUrl:"https://www.kinopoisk.ru/film/"+link.filmId+"/"});
             }));
           }
-        } catch { /* retain TMDB collection on provider failure */ }
-        return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()]}),{"Cache-Control":"public, max-age=3600, s-maxage=86400"});
+        } catch (error) { console.warn("Franchise Kinopoisk lookup failed", String(error)); }
+        return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()]}),{"Cache-Control":"no-store"});
       } catch {
         return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
       }
