@@ -262,10 +262,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const isHtmlRequest = request.headers.get("accept")?.includes("text/html");
   // Streaming API routes (SSE / JSON / Proxies) continue to the private Worker.
   if (
-    !isHtmlRequest &&
-    (url.pathname === "/movie" ||
-      url.pathname === "/tv" ||
-      url.pathname.startsWith("/api"))
+    (url.pathname.startsWith("/api/") || url.pathname === "/api" ||
+      (!isHtmlRequest && (url.pathname === "/movie" || url.pathname === "/tv")))
   ) {
     if (env.VYLA_WORKER) {
       return env.VYLA_WORKER.fetch(request);
