@@ -2061,11 +2061,11 @@ export default {
         };
         const movie = await get(type + "/" + id);
         const collection = movie.belongs_to_collection?.id ? await get("collection/" + movie.belongs_to_collection.id).catch(()=>null) : null;
-        type Part = {id:number;type:string;title:string;release_date:string;vote_average:number;kpId?:number;externalUrl?:string};
+        type Part = {id:number;type:string;title:string;release_date:string;vote_average:number;kpId?:number;externalUrl?:string;imdbId?:string;aliases?:string[]};
         const results = new Map<string,Part>();
-        const add = (p:any,t:string,kpId?:number) => {
+        const add = (p:any,t:string,kpId?:number,metadata?:any) => {
           if (!Number.isInteger(p.id) || !(p.title || p.name)) return;
-          results.set(t+":"+p.id,{id:p.id,type:t,title:p.title||p.name,release_date:p.release_date||p.first_air_date||"",vote_average:Number(p.vote_average)||0,kpId});
+          results.set(t+":"+p.id,{id:p.id,type:t,title:p.title||p.name,release_date:p.release_date||p.first_air_date||"",vote_average:Number(p.vote_average)||0,kpId,imdbId:metadata?.imdbId || p.imdb_id,aliases:[p.original_title,p.original_name,metadata?.nameOriginal,metadata?.nameEn,metadata?.nameRu].filter((v):v is string=>typeof v==="string" && !!v)});
         };
         add(movie,type);
         for (const p of collection?.parts || []) add(p,"movie");
@@ -2111,12 +2111,12 @@ export default {
               const detail = await kp("/"+link.filmId).catch(()=>link);
               const found = detail.imdbId ? await get("find/"+encodeURIComponent(detail.imdbId)+"?external_source=imdb_id").catch(()=>null) : null;
               const p = found?.movie_results?.[0] || found?.tv_results?.[0];
-              if (p) { add(p,found.movie_results?.length?"movie":"tv",link.filmId); return; }
+              if (p) { add(p,found.movie_results?.length?"movie":"tv",link.filmId,detail); return; }
               const title = detail.nameOriginal || detail.nameEn || link.nameOriginal || link.nameEn || detail.nameRu || link.nameRu;
               if (!title) return;
               const year = String(detail.year || link.year || "");
               if ([...results.values()].some(p=>p.title.toLowerCase()===title.toLowerCase() && (!year || p.release_date.startsWith(year)))) return;
-              results.set("kp:"+link.filmId,{id:-link.filmId,type:"movie",title,release_date:year,vote_average:Number(detail.ratingKinopoisk)||0,kpId:link.filmId,externalUrl:"https://www.kinopoisk.ru/film/"+link.filmId+"/"});
+              results.set("kp:"+link.filmId,{id:-link.filmId,type:"movie",title,release_date:year,vote_average:Number(detail.ratingKinopoisk)||0,kpId:link.filmId,imdbId:detail.imdbId,aliases:[detail.nameOriginal,detail.nameEn,detail.nameRu].filter((v):v is string=>typeof v==="string" && !!v),externalUrl:"https://www.kinopoisk.ru/film/"+link.filmId+"/"});
             }));
           }
         } catch (error) { providerStatus = error instanceof Error && /^Kinopoisk HTTP \d+$/.test(error.message) ? providerStatus + ": " + error.message : providerStatus + ": provider_request_failed"; console.warn("Franchise Kinopoisk lookup failed", providerStatus); }
@@ -2153,25 +2153,32 @@ export default {
           for (const [key, part] of results) {
             const name = normalize(part.title);
             if (part.release_date.startsWith("1977") && (name.includes("godfather") && (name.includes("novelfortelevision") || name.includes("godfathersaga")))) part.title = "The Godfather: A Novel for Television";
-            if (part.release_date.startsWith("1990") && name==="thegodfatherfamilyalookinside") results.delete(key);
           }
         }
         // Global deduplication: match normalized title/year across providers,
         // preferring the TMDB-backed record and preserving a real provider rating.
-        const seen = new Map<string,string>();
+        const unique: [string,Part][] = [];
+        const namesFor = (p:Part) => new Set([p.title,...(p.aliases || [])].map(normalize).filter(Boolean));
         for (const [key, part] of results) {
+          const names = namesFor(part);
           const year = part.release_date.slice(0,4);
-          const signature = normalize(part.title)+":"+year;
-          const previousKey = seen.get(signature);
-          if (!previousKey) { seen.set(signature,key); continue; }
-          const previous = results.get(previousKey)!;
+          const index = unique.findIndex(([,other])=>{
+            if (part.imdbId && other.imdbId) return part.imdbId===other.imdbId;
+            if (part.kpId && other.kpId) return part.kpId===other.kpId;
+            if (part.id>0 && other.id>0 && part.type===other.type && part.id===other.id) return true;
+            return !!year && year===other.release_date.slice(0,4) && part.type===other.type && [...namesFor(other)].some(n=>names.has(n));
+          });
+          if (index<0) { unique.push([key,part]); continue; }
+          const [previousKey,previous] = unique[index];
           const preferCurrent = (part.id===Number(id) && part.type===type) || (previous.id<0 && part.id>0) || (previous.id<0 && part.id<0 && !previous.vote_average && !!part.vote_average);
           const keep = preferCurrent ? part : previous;
           const discard = preferCurrent ? previous : part;
           if (!keep.vote_average && discard.vote_average) keep.vote_average=discard.vote_average;
-          if (!keep.kpId && discard.kpId) keep.kpId=discard.kpId;
+          keep.kpId ||= discard.kpId;
+          keep.imdbId ||= discard.imdbId;
+          keep.aliases = [...new Set([...(keep.aliases || []),discard.title,...(discard.aliases || [])])];
           results.delete(preferCurrent ? previousKey : key);
-          if (preferCurrent) seen.set(signature,key);
+          unique[index] = [preferCurrent ? key : previousKey,keep];
         }
         // Exclude anthology segments when their parent anthology is already listed.
         // Use explicit known segment identities rather than dropping all short films.
