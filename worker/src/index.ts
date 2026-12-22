@@ -2075,7 +2075,7 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
-      const cacheKey = "metadata/franchise/v3/"+type+"/"+id+".json";
+      const cacheKey = "metadata/franchise/v4/"+type+"/"+id+".json";
       const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
       if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
       const deadline = Date.now()+12000;
@@ -2094,7 +2094,7 @@ export default {
         const results = new Map<string,Part>();
         const add = (p:any,t:string,kpId?:number,metadata?:any) => {
           if (!Number.isInteger(p.id) || !(p.title || p.name)) return;
-          results.set(t+":"+p.id,{id:p.id,type:t,title:p.title||p.name,release_date:p.release_date||p.first_air_date||"",vote_average:Number(p.vote_average)||0,kpId,imdbId:metadata?.imdbId || p.imdb_id,aliases:[p.original_title,p.original_name,metadata?.nameOriginal,metadata?.nameEn,metadata?.nameRu].filter((v):v is string=>typeof v==="string" && !!v)});
+          results.set(t+":"+p.id,{id:p.id,type:t,title:p.title||p.name,release_date:p.release_date||p.first_air_date||"",vote_average:Number(p.vote_average)||Number(metadata?.ratingKinopoisk)||0,kpId,imdbId:metadata?.imdbId || p.imdb_id,aliases:[p.original_title,p.original_name,metadata?.nameOriginal,metadata?.nameEn,metadata?.nameRu].filter((v):v is string=>typeof v==="string" && !!v)});
         };
         add(movie,type);
         for (const p of collection?.parts || []) add(p,"movie");
@@ -2191,7 +2191,7 @@ export default {
             for (const branch of second) if (branch.status==="fulfilled") for (const p of branch.value) {
               if (p.filmId!==match.kinopoiskId && !linked.has(p.filmId)) linked.set(p.filmId,p);
             }
-            const links = [...linked.values()].slice(0,20);
+            const links = [...linked.values()].slice(0,Math.min(20,Math.max(0,Math.floor((budget-12)/2))));
             providerStatus = "related_count:" + links.length;
             for (let i=0;i<links.length;i+=10) await Promise.allSettled(links.slice(i,i+10).map(async (link:any)=>{
               const detail = await kp("/"+link.filmId).catch(()=>link);
@@ -2238,7 +2238,7 @@ export default {
             {title:"The Lord of the Rings: The Rings of Power",year:2022,aliases:["The Lord of the Rings: The Rings of Power"]}
           ],
           "230": [
-            {title:"The Godfather: A Novel for Television",year:1977,aliases:["The Godfather: A Novel for Television","The Godfather Saga","The Godfather: The Complete Novel for Television"]},
+            {title:"The Godfather: A Novel for Television",year:1977,aliases:["The Godfather: A Novel for Television","The Godfather Saga","The Godfather: The Complete Novel for Television","Mario Puzo’s The Godfather: The Complete Novel for Television","Mario Puzo's The Godfather: The Complete Novel for Television"]},
             {title:"The Godfather Trilogy: 1901–1980",year:1992,aliases:["The Godfather Trilogy: 1901–1980","The Godfather Trilogy: 1901-1980","The Godfather Trilogy"]},
             {title:"The Godfather Legacy",year:2012,aliases:["The Godfather Legacy"]},
 
@@ -2255,15 +2255,13 @@ export default {
           const names = entry.aliases.map(normalize);
           const existing = [...results.values()].find(p=>p.release_date.startsWith(String(entry.year)) && names.includes(normalize(p.title)));
           if (existing && existing.vote_average>0 && existing.id>0) return;
-          for (const alias of entry.aliases) {
-            const search = await get("search/multi?query="+encodeURIComponent(alias)).catch(()=>null);
-            const exact = (search?.results || []).find((p:any)=>["movie","tv"].includes(p.media_type) && (String(p.release_date || p.first_air_date || "").startsWith(String(entry.year)) || (entry.title==="Blade Runner 2099" && p.media_type==="tv")) && names.includes(normalize(p.title || p.name || "")));
-            if (exact) {
-              if (existing && !existing.vote_average && Number(exact.vote_average)>0) existing.vote_average=Number(exact.vote_average);
-              if (existing && existing.id<0) for (const [key,p] of results) if (p===existing) results.delete(key);
-              add(exact,exact.media_type);
-              return;
-            }
+          const searches = await Promise.allSettled(entry.aliases.map(alias=>get("search/multi?query="+encodeURIComponent(alias))));
+          const candidates = searches.flatMap(q=>q.status==="fulfilled"?(q.value?.results||[]):[]).filter((p:any)=>["movie","tv"].includes(p.media_type) && (String(p.release_date||p.first_air_date||"").startsWith(String(entry.year)) || (entry.title==="Blade Runner 2099" && p.media_type==="tv")) && names.includes(normalize(p.title||p.name||"")));
+          const exact = candidates.find((p:any)=>Number(p.vote_average)>0) || candidates[0];
+          if (exact) {
+            if (existing && existing.id<0) for (const [key,p] of results) if (p===existing) results.delete(key);
+            add({...exact,title:entry.title,vote_average:Number(exact.vote_average)||existing?.vote_average||0},exact.media_type);
+            return;
           }
           if (existing) return;
           const fallbackId = -900000000-index;
