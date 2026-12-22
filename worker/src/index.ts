@@ -736,11 +736,9 @@ export default {
     }
 
     if (url.pathname === "/api/kinopoisk-rating" && request.method === "GET") {
-      const account = await getAuthenticatedAccount(request, env);
-      if (!account || !env.IMDB_OWNER_USERNAME || account.username !== env.IMDB_OWNER_USERNAME) return authJson({error:"Not authorized"},403);
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
-      if (!/^\d+$/.test(id)) return authJson({error:"Invalid title"},400);
+      if (!/^\d{1,12}$/.test(id)) return authJson({error:"Invalid title"},400);
       if (!env.KINOPOISK_API_KEY || !tmdbKey) return authJson({error:"Not configured"},503);
       try {
         const cache = await caches.open("private-kinopoisk-v3");
@@ -752,7 +750,7 @@ export default {
         const external = await fetch("https://api.themoviedb.org/3/"+type+"/"+id+"/external_ids?api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(5000)});
         if (!external.ok) return authJson({error:"Title lookup failed"},502);
         const imdbId = ((await external.json()) as {imdb_id?:string}).imdb_id || "";
-        if (!/^tt\d+$/.test(imdbId)) return authJson({rating:null});
+        
         const kpFetch = async (path:string) => {
           const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(5000)});
           if (response.status===429 || response.status===402) {
@@ -761,7 +759,7 @@ export default {
           }
           return response.ok ? await response.json() as any : null;
         };
-        const data = await kpFetch("?imdbId="+encodeURIComponent(imdbId));
+        const data = /^tt\d+$/.test(imdbId) ? await kpFetch("?imdbId="+encodeURIComponent(imdbId)) : null;
         let match = data?.items?.find((item:any)=>item.imdbId===imdbId);
         if (!match) {
           const info = await fetch("https://api.themoviedb.org/3/"+type+"/"+id+"?api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(5000)});
@@ -771,12 +769,12 @@ export default {
             const year = Number(String(title.release_date || title.first_air_date || "").slice(0,4));
             if (name && year) {
               const candidates = (await kpFetch("?keyword="+encodeURIComponent(name)+"&page=1"))?.items || [];
-              match = candidates.find((p:any)=>p.imdbId===imdbId);
+              match = candidates.find((p:any)=>imdbId && p.imdbId===imdbId);
               if (!match) {
                 const exact = candidates.filter((p:any)=>Number(p.year)===year && [p.nameOriginal,p.nameEn].some(n=>typeof n==="string" && n.toLowerCase()===name.toLowerCase()));
                 if (exact.length===1 && exact[0].kinopoiskId) {
                   const detail = await kpFetch("/"+exact[0].kinopoiskId);
-                  if (detail?.imdbId===imdbId) match=detail;
+                  if (detail && (!detail.imdbId || detail.imdbId===imdbId)) match=detail;
                 }
               }
             }
