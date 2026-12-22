@@ -2075,9 +2075,16 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
+      const cacheKey = "metadata/franchise/v1/"+type+"/"+id+".json";
+      const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
+      if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
+      const deadline = Date.now()+12000;
+      let budget = 45;
+      const resolve = async (): Promise<Response> => {
       try {
         const get = async (path:string) => {
-          const response = await fetch("https://api.themoviedb.org/3/" + path + (path.includes("?") ? "&" : "?") + "api_key=" + encodeURIComponent(tmdbKey) + "&language=en-US", {signal:AbortSignal.timeout(8000),cf:{cacheTtl:86400,cacheEverything:true}} as any);
+          if (--budget<0 || Date.now()>=deadline) throw new Error("Franchise budget exhausted");
+          const response = await fetch("https://api.themoviedb.org/3/" + path + (path.includes("?") ? "&" : "?") + "api_key=" + encodeURIComponent(tmdbKey) + "&language=en-US", {signal:AbortSignal.timeout(Math.max(1,Math.min(4000,deadline-Date.now()))),cf:{cacheTtl:86400,cacheEverything:true}} as any);
           if (!response.ok) throw new Error("TMDB unavailable");
           return await response.json() as any;
         };
@@ -2129,7 +2136,8 @@ export default {
         let providerStatus = "missing_key";
         if (env.KINOPOISK_API_KEY) try {
           const kp = async (path:string) => {
-            const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(8000)});
+            if (--budget<0 || Date.now()>=deadline) throw new Error("Franchise budget exhausted");
+            const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(Math.max(1,Math.min(4000,deadline-Date.now())))});
             if (!response.ok) throw new Error("Kinopoisk HTTP "+response.status);
             return await response.json() as any;
           };
@@ -2161,7 +2169,8 @@ export default {
             // Follow one additional level of explicit franchise relationships.
             // Bound the fan-out and preserve first-level results on partial failure.
             const relatedFor = async (kpId:number,timeout:number) => {
-              const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.1/films/"+kpId+"/sequels_and_prequels",{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(timeout)});
+              if (--budget<0 || Date.now()>=deadline) throw new Error("Franchise budget exhausted");
+              const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.1/films/"+kpId+"/sequels_and_prequels",{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(Math.max(1,Math.min(timeout,deadline-Date.now())))});
               if (!response.ok) throw new Error("Kinopoisk HTTP "+response.status);
               const data = await response.json() as any;
               const rows = Array.isArray(data) ? data : (data.items || data.films || []);
@@ -2267,8 +2276,8 @@ export default {
           const names = namesFor(part);
           const year = part.release_date.slice(0,4);
           const index = unique.findIndex(([,other])=>{
-            if (part.imdbId && other.imdbId) return part.imdbId===other.imdbId;
-            if (part.kpId && other.kpId) return part.kpId===other.kpId;
+            if (part.imdbId && other.imdbId && part.imdbId===other.imdbId) return true;
+            if (part.kpId && other.kpId && part.kpId===other.kpId) return true;
             if (part.id>0 && other.id>0 && part.type===other.type && part.id===other.id) return true;
             return !!year && year===other.release_date.slice(0,4) && part.type===other.type && [...namesFor(other)].some(n=>names.has(n));
           });
@@ -2324,6 +2333,16 @@ export default {
       } catch {
         return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
       }
+      };
+      const response = await resolve();
+      const payload = await response.clone().json().catch(()=>null) as any;
+      if (saved?.payload?.results?.length && (!response.ok || !Array.isArray(payload?.results) || payload.results.length<saved.payload.results.length)) {
+        return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=60"});
+      }
+      if (response.ok && payload?.results?.length>1 && payload.complete!==false && Date.now()<deadline && (payload.providerStatus==="tmdb_saga" || /^related_count:/.test(payload.providerStatus||""))) {
+        await env.ARTWORK_BUCKET?.put(cacheKey,JSON.stringify({savedAt:Date.now(),payload})).catch(()=>{});
+      }
+      return response;
     }
 
     // 12. TMDB recommendations for the Related shelf.
