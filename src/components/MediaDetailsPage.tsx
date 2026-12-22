@@ -506,7 +506,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold text-white/95">
               {ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb rating${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}{ratings.votes != null && <span className="font-normal text-white/60">({ratings.votes >= 1000000 ? (Math.floor(ratings.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : ratings.votes >= 1000 ? Math.floor(ratings.votes / 1000) + "K" : ratings.votes})</span>}</span>}
-              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
+              {kpRating != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/60">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span>}
+              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-4 w-4 object-contain" />{ratings.metacritic}</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
 
             </div>
@@ -640,7 +641,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
             <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-[11px] font-semibold text-white/95">
-              {kpRating != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/60">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span>}
+              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-4 w-7"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
+              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
             </div>
 
 
@@ -652,8 +654,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
             <div className="mt-4 grid grid-cols-2 gap-4">
-              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-4 w-7"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
-              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-4 w-4 object-contain" />{ratings.metacritic}</span>}
               {(item.spoken_languages?.length || item.original_language) && <div><p className="text-xs text-[#77777d]">Language</p><p className="mt-0.5 text-sm text-[#252529]">{item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language}</p></div>}
             {budget && (
               <div>
