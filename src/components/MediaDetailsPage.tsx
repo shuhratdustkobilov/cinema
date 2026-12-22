@@ -96,18 +96,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
   const navigate = useNavigate();
-  const [franchise, setFranchise] = useState<{key:string;name:string;results:{id:number;title:string;release_date:string;vote_average:number}[]} | null>(null);
+  const [franchise, setFranchise] = useState<{key:string;name:string;results:{id:number;type?:"movie"|"tv";title:string;release_date:string;vote_average:number}[]} | null>(null);
   useEffect(() => {
-    if (item.type !== "movie" && item.media_type !== "movie") return;
     const controller = new AbortController();
-    const key = String(item.id);
-    fetch(API_BASE_URL + "/api/franchise?" + new URLSearchParams({id:key}), {signal:controller.signal})
+    const type = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
+    const key = type + ":" + item.id;
+    fetch(API_BASE_URL + "/api/franchise?" + new URLSearchParams({id:String(item.id),type}), {signal:controller.signal})
       .then(response => response.ok ? response.json() : null)
       .then(data => { if (!controller.signal.aborted && Array.isArray(data?.results)) setFranchise({key,name:data.name || "Film Collection",results:data.results}); })
       .catch(() => {});
     return () => controller.abort();
   }, [item.id,item.type,item.media_type]);
-  const franchiseParts = franchise?.key === String(item.id) && (item.type === "movie" || item.media_type === "movie") ? [...franchise.results].sort((a,b) => (a.release_date || "9999").localeCompare(b.release_date || "9999") || a.id-b.id) : [];
+  const franchiseParts = franchise?.key === ((item.type === "tv" || item.media_type === "tv" ? "tv" : "movie") + ":" + item.id) ? [...franchise.results].sort((a,b) => (a.release_date || "9999").localeCompare(b.release_date || "9999") || a.id-b.id) : [];
 
   const openCredit = (x: MediaItem) => {
     setPortfolioGroup(null);
@@ -674,8 +674,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <h3 className="mb-3 text-sm font-semibold text-white">{franchise?.name || "Film Collection"}</h3>
               <div className="divide-y divide-white/15">
                 {franchiseParts.map((part,index) => ({part,index})).reverse().map(({part,index}) => (
-                  <button key={part.id} type="button" aria-current={part.id === item.id ? "page" : undefined} onClick={() => { if (part.id !== item.id) navigate(buildMediaPath("movie",part.id,part.title)); }} className={`grid w-full grid-cols-[16px_minmax(0,1fr)_32px_28px] items-center gap-1.5 py-2.5 text-left text-xs ${part.id === item.id ? "font-bold text-white" : "text-white/75 hover:text-white"}`}>
-                    <span className="text-white/60">{part.id === item.id ? "▶" : index+1}</span>
+                  <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "page" : undefined} onClick={() => { if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className={`grid w-full grid-cols-[16px_minmax(0,1fr)_32px_28px] items-center gap-1.5 py-2.5 text-left text-xs ${(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "font-bold text-white" : "text-white/75 hover:text-white"}`}>
+                    <span className="text-white/60">{(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "▶" : index+1}</span>
                     <span className="break-words">{part.title}</span>
                     <span className="text-right text-white/60">{part.release_date.slice(0,4) || "—"}</span>
                     <span className="text-right font-semibold text-[#8bc98b]">{part.vote_average > 0 ? part.vote_average.toFixed(1) : "—"}</span>
