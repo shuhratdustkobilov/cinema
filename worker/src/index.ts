@@ -2075,7 +2075,7 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
-      const cacheKey = "metadata/franchise/v7/"+type+"/"+id+".json";
+      const cacheKey = "metadata/franchise/v8/"+type+"/"+id+".json";
       const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
       if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
       const deadline = Date.now()+18000;
@@ -2104,9 +2104,11 @@ export default {
             const property = type==="tv" ? "P4983" : "P4947";
             const query = `SELECT DISTINCT ?work ?imdb ?film ?tv WHERE {
               ?root wdt:${property} "${id}" .
-              { ?root (wdt:P155|wdt:P156|wdt:P4969|^wdt:P4969|wdt:P1441|^wdt:P1441) ?work . }
+              { ?root (wdt:P155|wdt:P156|wdt:P4969|^wdt:P4969) ?work . }
               UNION { ?root wdt:P179 ?series . ?work wdt:P179 ?series . ?series wdt:P31/wdt:P279* wd:Q24856 . }
               FILTER(?work != ?root)
+              FILTER NOT EXISTS { ?work wdt:P144 ?root }
+              FILTER NOT EXISTS { ?root wdt:P144 ?work }
               OPTIONAL { ?work wdt:P345 ?imdb }
               OPTIONAL { ?work wdt:P4947 ?film }
               OPTIONAL { ?work wdt:P4983 ?tv }
@@ -2312,6 +2314,14 @@ export default {
         // A shared media franchise or literary series alone does not establish
         // screen continuity. Do not import its entire membership into a film series.
         const wikidataStatus = await wikidataDiscovery;
+        // Known false continuity edge: Aile is a separate Turkish adaptation.
+        const sopranosRoot = /^(the sopranos|the many saints of newark|wise guy: david chase and the sopranos)$/i.test(movie.title || movie.name || "");
+        if (sopranosRoot) {
+          for (const [key,p] of results) if (p.release_date.startsWith("2023") && /^(the family|aile)$/i.test(p.title)) results.delete(key);
+          const doc = await get("search/tv?query="+encodeURIComponent("Wise Guy: David Chase and The Sopranos")).catch(()=>null);
+          const match = doc?.results?.find((p:any)=>normalize(p.name || "")==="wiseguydavidchaseandthesopranos" && String(p.first_air_date || "").startsWith("2024"));
+          if (match) add(match,"tv");
+        }
         // Respect the film-series scope rather than importing the entire TV universe.
         if (group==="star-wars") {
           const allowed = new Set(["starwars","starwarsepisodeivanewhope","starwarsanewhope","theempirestrikesback","starwarsepisodevtheempirestrikesback","returnofthejedi","starwarsepisodevireturnofthejedi","starwarsepisodeithephantommenace","starwarsepisodeiiattackoftheclones","starwarsepisodeiiirevengeofthesith","starwarstheforceawakens","starwarsthelastjedi","starwarstheriseofskywalker",...supplements["star-wars"].flatMap(p=>p.aliases.map(normalize))]);
