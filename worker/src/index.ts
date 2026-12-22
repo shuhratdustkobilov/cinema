@@ -2101,7 +2101,9 @@ export default {
           providerStatus = match?.kinopoiskId ? "matched" : "no_match";
           if (match?.kinopoiskId) {
             providerStatus = "related_lookup";
-            const related = await kp("/"+match.kinopoiskId+"/sequels_and_prequels");
+            const relatedResponse = await fetch("https://kinopoiskapiunofficial.tech/api/v2.1/films/"+match.kinopoiskId+"/sequels_and_prequels", {headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(8000)});
+            if (!relatedResponse.ok) throw new Error("Kinopoisk HTTP "+relatedResponse.status);
+            const related = await relatedResponse.json() as any;
             const rows = Array.isArray(related) ? related : (related.items || related.films || []);
             const links = rows.filter((p:any)=>Number.isInteger(p.filmId)).slice(0,40);
             providerStatus = "related_count:" + links.length;
