@@ -2179,6 +2179,58 @@ export default {
           const fallbackId = -900000000-index;
           results.set("supplement:"+group+":"+index,{id:fallbackId,type:entry.title==="Blade Runner 2099"?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
+        // Global deduplication: match normalized title/year across providers,
+        // preferring the TMDB-backed record and preserving a real provider rating.
+        const seen = new Map<string,string>();
+        for (const [key, part] of results) {
+          const year = part.release_date.slice(0,4);
+          const signature = normalize(part.title)+":"+year;
+          const previousKey = seen.get(signature);
+          if (!previousKey) { seen.set(signature,key); continue; }
+          const previous = results.get(previousKey)!;
+          const preferCurrent = (part.id===Number(id) && part.type===type) || (previous.id<0 && part.id>0);
+          const keep = preferCurrent ? part : previous;
+          const discard = preferCurrent ? previous : part;
+          if (!keep.vote_average && discard.vote_average) keep.vote_average=discard.vote_average;
+          if (!keep.kpId && discard.kpId) keep.kpId=discard.kpId;
+          results.delete(preferCurrent ? previousKey : key);
+          if (preferCurrent) seen.set(signature,key);
+        }
+        // Detect explicit part-of relationships between returned works.
+        // A segment is suppressed only when its containing film/series is present.
+        try {
+          const candidates = [...results.entries()].filter(([,p])=>p.id>0).slice(0,25);
+          const identified = await Promise.allSettled(candidates.map(async ([key,p])=>{
+            const ext = await get(p.type+"/"+p.id+"/external_ids");
+            return {key,imdb:String(ext.imdb_id || "")};
+          }));
+          const lookup = new Map<string,string>();
+          for (const item of identified) if (item.status==="fulfilled" && /^tt\d+$/.test(item.value.imdb)) lookup.set(item.value.imdb,item.value.key);
+          if (lookup.size>1) {
+            const values = [...lookup.keys()].map(v=>'"'+v+'"').join(" ");
+            const query = `SELECT DISTINCT ?childId ?parentId WHERE {
+              VALUES ?childId { ${values} }
+              VALUES ?parentId { ${values} }
+              ?child wdt:P345 ?childId; wdt:P361 ?parent .
+              ?parent wdt:P345 ?parentId .
+              FILTER(?child != ?parent)
+            } LIMIT 50`;
+            const response = await fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query),{headers:{Accept:"application/sparql-results+json","User-Agent":"ARTCinema/1.0 (franchise metadata)"},signal:AbortSignal.timeout(4000),cf:{cacheTtl:86400,cacheEverything:true}} as any);
+            if (response.ok) {
+              const data = await response.json() as any;
+              const pairs = (data.results?.bindings || []) as any[];
+              const parents = new Set(pairs.map(p=>String(p.parentId?.value || "")));
+              for (const pair of pairs) {
+                const child = String(pair.childId?.value || "");
+                const key = lookup.get(child);
+                const parentKey = lookup.get(String(pair.parentId?.value || ""));
+                if (!key || !parentKey || !results.has(parentKey) || parents.has(child)) continue;
+                const part = results.get(key);
+                if (part && !(part.id===Number(id) && part.type===type)) results.delete(key);
+              }
+            }
+          }
+        } catch { /* Keep existing franchise results if relationship provider is unavailable. */ }
         // Exclude anthology segments when their parent anthology is already listed.
         // Use explicit known segment identities rather than dropping all short films.
         const anthologySegments: Record<string,string[]> = {
