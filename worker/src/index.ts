@@ -2120,6 +2120,35 @@ export default {
             }));
           }
         } catch (error) { providerStatus = error instanceof Error && /^Kinopoisk HTTP \d+$/.test(error.message) ? providerStatus + ": " + error.message : providerStatus + ": provider_request_failed"; console.warn("Franchise Kinopoisk lookup failed", providerStatus); }
+        // Discover additional explicitly linked franchise members via Wikidata.
+        // Restrict to series membership, sequel/prequel and spin-off relations.
+        let wikidataStatus = "unavailable";
+        try {
+          const ext = movie.imdb_id ? movie : await get(type+"/"+id+"/external_ids");
+          if (/^tt\d+$/.test(ext.imdb_id || "")) {
+            const query = `SELECT DISTINCT ?imdb WHERE {
+              ?root wdt:P345 "${ext.imdb_id}" .
+              { ?root wdt:P179 ?series . ?item wdt:P179 ?series . }
+              UNION { ?root (wdt:P155|wdt:P156|wdt:P2512) ?item . }
+              UNION { ?item (wdt:P155|wdt:P156|wdt:P2512) ?root . }
+              ?item wdt:P345 ?imdb .
+              ?item wdt:P31/wdt:P279* ?kind .
+              VALUES ?kind { wd:Q11424 wd:Q5398426 }
+            } LIMIT 30`;
+            const response = await fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query),{headers:{Accept:"application/sparql-results+json","User-Agent":"ARTCinema/1.0 (franchise metadata)"},signal:AbortSignal.timeout(5000),cf:{cacheTtl:86400,cacheEverything:true}} as any);
+            if (response.ok) {
+              const data = await response.json() as any;
+              const ids = [...new Set<string>((data.results?.bindings || []).map((b:any)=>String(b.imdb?.value || "")).filter((v:string)=>/^tt\d+$/.test(v) && v!==ext.imdb_id))].slice(0,20);
+              await Promise.allSettled(ids.map(async imdb=>{
+                const found = await get("find/"+imdb+"?external_source=imdb_id");
+                const p = found.movie_results?.[0] || found.tv_results?.[0];
+                const t = found.movie_results?.length ? "movie" : "tv";
+                if (p && !results.has(t+":"+p.id)) add(p,t);
+              }));
+              wikidataStatus = "linked:"+ids.length;
+            }
+          }
+        } catch { /* Existing TMDB and Kinopoisk results remain available. */ }
         // Explicit editorial supplements for official editions absent from collection APIs.
         // Never infer franchise membership from a shared title alone.
         const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
@@ -2149,7 +2178,7 @@ export default {
             else if (part.release_date.startsWith("1977") && ["thegodfathersaga","thegodfatheranovelfortelevision","thegodfatherthecompletenovelfortelevision"].includes(normalize(part.title))) part.title = "The Godfather: A Novel for Television";
           }
         }
-        return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()].sort((a,b)=>b.release_date.localeCompare(a.release_date)),providerStatus}),{"Cache-Control":"no-store"});
+        return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()].sort((a,b)=>b.release_date.localeCompare(a.release_date)),providerStatus,wikidataStatus}),{"Cache-Control":"no-store"});
       } catch {
         return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
       }
