@@ -1,3 +1,4 @@
+import { rankCatalog } from "./services/catalogSearch.ts";
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Navbar, type NavCategory } from "./components/Navbar.tsx";
@@ -16,7 +17,7 @@ import {
   readCachedCustomShelves,
   getMediaDetails,
   getMediaList,
-  searchTitleScore,
+  cachedSearchItems,
   getWatchlistIds,
   getTmdbCustomShelves,
   toggleWatchlist,
@@ -204,15 +205,30 @@ export function App() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
+  const searchShelves = useMemo(() => [
+    ...heroItems, ...nowShowingHero, ...curatedPopularMovies, ...topMoviesList,
+    ...topTvList, ...topAnimeList, ...moviesList, ...tvList, ...animeList,
+    ...customShelves.flatMap(shelf => shelf.items),
+  ], [heroItems, nowShowingHero, curatedPopularMovies, topMoviesList, topTvList,
+    topAnimeList, moviesList, tvList, animeList, customShelves]);
+  const activeShelves = debouncedQuery ? searchShelves : undefined;
+  const [searchLoading, setSearchLoading] = useState(false);
+
   // ── Load category/search media grid ────────────────────────────────────────
   useEffect(() => {
-    let isMounted = true;
+    const controller = new AbortController();
+    setSearchLoading(Boolean(debouncedQuery));
     getMediaList({
-      category: currentCategory === "continue" ? "watchlist" : currentCategory === "browse" || debouncedQuery ? "all" : currentCategory,
+      category: debouncedQuery || currentCategory === "browse" ? "all" : currentCategory === "continue" ? "watchlist" : currentCategory,
+      shelves: activeShelves,
+      signal: controller.signal,
+      onResults: items => {
+        if (!controller.signal.aborted && items.length) setGridResult({key: gridKey, items});
+      },
       query: debouncedQuery,
       genre: debouncedQuery ? "All" : selectedGenre,
     }).then((items) => {
-      if (!isMounted) return;
+      if (controller.signal.aborted) return;
       if (publicGrid) {
         if (publicGridCache.current.size >= 40) publicGridCache.current.delete(publicGridCache.current.keys().next().value!);
         publicGridCache.current.set(gridKey, {items, expires: Date.now() + 60000});
@@ -220,11 +236,11 @@ export function App() {
       setGridResult({key: gridKey, items});
     }).catch(error => {
       console.error("[SHUHART] Catalog loading failed:", error);
+    }).finally(() => {
+      if (!controller.signal.aborted) setSearchLoading(false);
     });
-    return () => {
-      isMounted = false;
-    };
-  }, [currentCategory, debouncedQuery, selectedGenre, watchlistIds, gridKey, publicGrid]);
+    return () => controller.abort();
+  }, [currentCategory, debouncedQuery, selectedGenre, watchlistIds, gridKey, publicGrid, activeShelves]);
 
   // Load all homepage shelves from live TMDB discovery endpoints.
   useEffect(() => {
@@ -302,19 +318,12 @@ export function App() {
     detailModalItemRef.current = detailModalItem;
   }, [detailModalItem]);
 
-  // Search every catalogue currently displayed by the site, even when a remote shelf fails.
   const searchResults = useMemo(() => {
-    if (!searchQuery.trim()) return [];
-    const unique = new Map<string, MediaItem>();
-    const remote = debouncedQuery === searchQuery.trim() ? mediaList : [];
-    for (const item of [...remote, ...heroItems, ...nowShowingHero, ...curatedPopularMovies, ...topMoviesList, ...topTvList, ...topAnimeList, ...moviesList, ...tvList, ...animeList, ...customShelves.flatMap(shelf => shelf.items)]) {
-      if (searchTitleScore(item, searchQuery) > 0) {
-        const key = (item.media_type || (item.type === "anime" ? "tv" : item.type)) + ":" + item.id;
-        if (!unique.has(key)) unique.set(key, item);
-      }
-    }
-    return [...unique.values()].sort((a,b) => searchTitleScore(b, searchQuery) - searchTitleScore(a, searchQuery));
-  }, [searchQuery, debouncedQuery, mediaList, heroItems, nowShowingHero, curatedPopularMovies, topMoviesList, topTvList, topAnimeList, moviesList, tvList, animeList, customShelves]);
+    const query = searchQuery.trim();
+    if (!query) return [];
+    const verified = debouncedQuery === query ? mediaList : [];
+    return rankCatalog(query, [...searchShelves, ...cachedSearchItems()], verified);
+  }, [searchQuery, debouncedQuery, mediaList, searchShelves]);
 
   // Search the current TMDB result sets for a quick metadata hint.
   const findKnownItem = useCallback(
@@ -734,6 +743,7 @@ export function App() {
             <MediaGrid
               title={`Search Results for "${searchQuery}"`}
               items={searchResults}
+              loading={searchLoading || searchQuery.trim() !== debouncedQuery}
               onPlay={handlePlayMedia}
               onSelectItem={handleOpenDetails}
               watchlistIds={watchlistIds}

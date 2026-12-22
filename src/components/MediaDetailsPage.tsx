@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { API_BASE_URL } from "../services/vylaApi.ts";
-import { getMediaDetails } from "../services/tmdbApi.ts";
+import { getMediaDetails, rememberFranchise } from "../services/tmdbApi.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
 import { fetchTmdbBackdrops, fetchCatalogArtwork } from "../services/tmdbImages.ts";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -103,7 +103,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     const key = type + ":" + item.id;
     fetch(API_BASE_URL + "/api/franchise?" + new URLSearchParams({id:String(item.id),type}), {signal:controller.signal})
       .then(response => response.ok ? response.json() : null)
-      .then(data => { if (!controller.signal.aborted && Array.isArray(data?.results)) setFranchise({key,name:data.name || "Film Collection",results:data.results}); })
+      .then(data => {
+        if (controller.signal.aborted || !Array.isArray(data?.results)) return;
+        setFranchise({key,name:data.name || "Film Collection",results:data.results});
+        rememberFranchise(data);
+      })
       .catch(() => {});
     return () => controller.abort();
   }, [item.id,item.type,item.media_type]);

@@ -48,6 +48,8 @@ export interface MediaItem {
   id: number; // TMDB ID
   title: string;
   original_title?: string;
+  alternative_titles?: string[];
+  collection_title?: string;
   type: MediaType;
   media_type?: "movie" | "tv"; // Underlying TMDB entity type
   overview: string;

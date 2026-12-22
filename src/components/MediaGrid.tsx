@@ -5,6 +5,7 @@ interface MediaGridProps {
   title: string;
   icon?: React.ReactNode;
   items: MediaItem[];
+  loading?: boolean;
   onPlay: (item: MediaItem) => void;
   onSelectItem: (item: MediaItem) => void;
   watchlistIds: number[];
@@ -23,6 +24,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
   title,
   icon,
   items,
+  loading = false,
   onPlay,
   onSelectItem,
   watchlistIds,
@@ -109,13 +111,13 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           }}
         >
           <p className="text-zinc-500 text-sm">
-            No titles found in this category.
+            {loading ? "Searching…" : "No titles found in this category."}
           </p>
         </div>
       ) : horizontal && (title === "All Movies" || title === "Great Movies Now") ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-1 gap-y-9 pb-7">
           {items.map((item) => (
-            <div key={`${item.type}-${item.id}`} className="relative min-w-0">
+            <div key={`${item.media_type ?? item.type}-${item.id}`} className="relative min-w-0">
               <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem}
                 isWatchlisted={watchlistIds.includes(item.id)} onToggleWatchlist={onToggleWatchlist}
                 variant="landscape" mubiCatalog />
@@ -132,7 +134,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           }
         >
           {items.map((item) => (
-            <div key={`${item.type}-${item.id}`} className={"min-w-0"}>
+            <div key={`${item.media_type ?? item.type}-${item.id}`} className={"min-w-0"}>
             <MediaCard
               item={item}
               onPlay={onPlay}
