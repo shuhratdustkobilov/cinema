@@ -608,7 +608,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                     <span className="absolute inset-x-3 bottom-3">
                       <span className="block text-[10px] font-semibold uppercase opacity-80">Episode {ep.episode_number}</span>
                       <span className="block truncate text-sm font-semibold">{ep.name}</span>
-                      <span className="mt-1 block line-clamp-2 text-xs leading-tight opacity-80">{ep.overview}</span>
                       {ep.runtime ? <span className="mt-1 block text-xs opacity-80">{ep.runtime}m</span> : null}
                     </span>
                   </button>
