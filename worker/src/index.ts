@@ -2075,7 +2075,7 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
-      const cacheKey = "metadata/franchise/v8/"+type+"/"+id+".json";
+      const cacheKey = "metadata/franchise/v9/"+type+"/"+id+".json";
       const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
       if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
       const deadline = Date.now()+18000;
@@ -2321,6 +2321,9 @@ export default {
           const doc = await get("search/tv?query="+encodeURIComponent("Wise Guy: David Chase and The Sopranos")).catch(()=>null);
           const match = doc?.results?.find((p:any)=>normalize(p.name || "")==="wiseguydavidchaseandthesopranos" && String(p.first_air_date || "").startsWith("2024"));
           if (match) add(match,"tv");
+          // Preserve the verified prequel independently of provider relationship filters.
+          const prequel = await get("movie/524369").catch(()=>null);
+          if (prequel && normalize(prequel.title || "")==="themanysaintsofnewark" && String(prequel.release_date || "").startsWith("2021")) add(prequel,"movie");
         }
         // Respect the film-series scope rather than importing the entire TV universe.
         if (group==="star-wars") {
