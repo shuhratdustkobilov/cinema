@@ -2072,16 +2072,35 @@ export default {
         let providerStatus = "missing_key";
         if (env.KINOPOISK_API_KEY) try {
           const kp = async (path:string) => {
-            const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(5000),cache:"no-store"});
+            const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(8000)});
             if (!response.ok) throw new Error("Kinopoisk HTTP "+response.status);
             return await response.json() as any;
           };
           providerStatus = "lookup_started";
           const external = movie.imdb_id ? movie : await get(type+"/"+id+"/external_ids");
-          const matches = external.imdb_id ? (await kp("?imdbId="+encodeURIComponent(external.imdb_id))).items || [] : [];
-          const match = matches.find((p:any)=>p.imdbId===external.imdb_id) || (matches.length===1 ? matches[0] : null);
+          let matches:any[] = [];
+          if (/^tt\d+$/.test(external.imdb_id || "")) {
+            try { matches = (await kp("?imdbId="+encodeURIComponent(external.imdb_id))).items || []; }
+            catch (error) { if (!(error instanceof Error) || error.message !== "Kinopoisk HTTP 400") throw error; }
+          }
+          let match = matches.find((p:any)=>p.imdbId===external.imdb_id);
+          if (!match) {
+            providerStatus = "keyword_lookup";
+            const title = movie.original_title || movie.original_name || movie.title || movie.name;
+            const year = Number((movie.release_date || movie.first_air_date || "").slice(0,4));
+            const candidates = (await kp("?keyword="+encodeURIComponent(title)+"&page=1")).items || [];
+            match = candidates.find((p:any)=>p.imdbId && p.imdbId===external.imdb_id);
+            if (!match) {
+              const exact = candidates.filter((p:any)=>Number(p.year)===year && [p.nameOriginal,p.nameEn].some(n=>typeof n==="string" && n.toLowerCase()===title.toLowerCase()));
+              if (exact.length===1) {
+                const detail = await kp("/"+exact[0].kinopoiskId);
+                if (!detail.imdbId || detail.imdbId===external.imdb_id) match=exact[0];
+              }
+            }
+          }
           providerStatus = match?.kinopoiskId ? "matched" : "no_match";
           if (match?.kinopoiskId) {
+            providerStatus = "related_lookup";
             const related = await kp("/"+match.kinopoiskId+"/sequels_and_prequels");
             const rows = Array.isArray(related) ? related : (related.items || related.films || []);
             const links = rows.filter((p:any)=>Number.isInteger(p.filmId)).slice(0,40);
@@ -2098,7 +2117,7 @@ export default {
               results.set("kp:"+link.filmId,{id:-link.filmId,type:"movie",title,release_date:year,vote_average:Number(detail.ratingKinopoisk)||0,kpId:link.filmId,externalUrl:"https://www.kinopoisk.ru/film/"+link.filmId+"/"});
             }));
           }
-        } catch (error) { providerStatus = error instanceof Error && /^Kinopoisk HTTP \d+$/.test(error.message) ? error.message : "provider_request_failed"; console.warn("Franchise Kinopoisk lookup failed", providerStatus); }
+        } catch (error) { providerStatus = error instanceof Error && /^Kinopoisk HTTP \d+$/.test(error.message) ? providerStatus + ": " + error.message : providerStatus + ": provider_request_failed"; console.warn("Franchise Kinopoisk lookup failed", providerStatus); }
         return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()],providerStatus}),{"Cache-Control":"no-store"});
       } catch {
         return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
