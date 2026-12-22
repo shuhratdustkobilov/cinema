@@ -2091,12 +2091,19 @@ export default {
         };
         add(movie,type);
         for (const p of collection?.parts || []) add(p,"movie");
+        // A saga is a narrower editorial scope than a shared cinematic universe.
+        const infinitySagaIds = [1726,1724,10138,10195,1771,24428,68721,76338,100402,118340,99861,102899,271110,284052,283995,315635,284053,284054,299536,363088,299537,299534,429617];
+        if (type==="movie" && infinitySagaIds.includes(Number(id))) {
+          const settled = await Promise.allSettled(infinitySagaIds.filter(n=>n!==Number(id)).map(n=>get("movie/"+n)));
+          const saga = [movie,...settled.flatMap(p=>p.status==="fulfilled"?[p.value]:[])].map(p=>({id:p.id,type:"movie",title:p.title,release_date:p.release_date||"",vote_average:Number(p.vote_average)||0})).sort((a,b)=>b.release_date.localeCompare(a.release_date));
+          return addCorsHeaders(Response.json({name:"The Infinity Saga",results:saga,providerStatus:"tmdb_saga",complete:saga.length===23}),{"Cache-Control":"no-store"});
+        }
         // TMDB discovery independent of Kinopoisk: use explicit universe/franchise
         // keywords, not generic plot keywords or shared source novels.
         try {
           const keywordData = await get(type+"/"+id+"/keywords");
           const keywords = (keywordData.keywords || keywordData.results || []) as any[];
-          const specific = keywords.filter(k=>Number.isInteger(k.id) && /\b(franchise|cinematic universe|film universe|shared universe)\b/i.test(k.name || "") && !/^(franchise|cinematic universe|film universe|shared universe)$/i.test(String(k.name).trim())).slice(0,2);
+          const specific = keywords.filter(k=>Number.isInteger(k.id) && /\b(saga|film series|franchise)\b/i.test(k.name || "") && !/\b(universe|shared universe)\b/i.test(k.name || "") && !/^(franchise|cinematic universe|film universe|shared universe)$/i.test(String(k.name).trim())).slice(0,2);
           const discoveries = await Promise.allSettled(specific.flatMap(k=>["movie","tv"].map(async t=>{
             const data = await get("discover/"+t+"?with_keywords="+k.id+"&include_adult=false");
             for (const p of (data.results || []).slice(0,20)) add(p,t);
