@@ -379,7 +379,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <section className="relative isolate overflow-hidden bg-[#ded5d0] px-6 pb-6 pt-16 sm:pt-14">
         <div className="absolute inset-x-0 top-0 -z-10 h-[calc(100%+120px)] scale-125 bg-cover bg-center opacity-25 blur-[80px]" style={{backgroundImage: (profile?.profile_path || person.profile_path) ? `url("${profile?.profile_path || person.profile_path}")` : undefined}}/>
         <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
-        <div className="mx-auto grid w-full max-w-[850px] grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[160px_minmax(0,1fr)] sm:justify-items-stretch sm:gap-8">
+        <div className="mx-auto grid w-full max-w-[1552px] grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[160px_minmax(0,650px)] sm:justify-items-stretch sm:gap-8">
           <div className="flex w-40 shrink-0 flex-col items-center">
           <div className="flex h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-300 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_42%]"/> : person.name[0]}</div>
           <div className="mt-4 flex min-h-[21px] items-center justify-center gap-4">
