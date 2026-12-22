@@ -653,28 +653,25 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
 
-            <div className="mt-4 grid grid-cols-2 gap-4">
-              {(item.spoken_languages?.length || item.original_language) && <div><p className="text-xs text-[#77777d]">Language</p><p className="mt-0.5 text-sm text-[#252529]">{item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language}</p></div>}
-            {budget && (
-              <div>
-                <p className="text-xs text-[#77777d]">Budget</p>
-                <p className="mt-0.5 text-sm text-[#252529]">{budget}</p>
-              </div>
-            )}
-            {revenue && (
-              <div>
-                <p className="text-xs text-[#77777d]">Revenue</p>
-                <p className="mt-0.5 text-sm text-[#252529]">{revenue}</p>
-              </div>
-            )}
-            {item.production_countries && item.production_countries.length > 0 && (
-              <div>
-                <p className="text-xs text-[#77777d]">Countries</p>
-                <p className="mt-0.5 text-sm leading-5 text-[#252529]">
-                  {item.production_countries.join(" · ")}
-                </p>
-              </div>
-            )}
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4">
+              {[
+                ["Language", item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],
+                ["Budget", budget],
+                ["Revenue", revenue],
+                ["Countries", item.production_countries?.join(" · ")],
+                ["Release Date", (() => {
+                  const raw = item.release_date || item.first_air_date;
+                  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+                  const date = new Date(raw + "T00:00:00Z");
+                  return Number.isFinite(date.getTime()) ? date.toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric", timeZone:"UTC"}) : null;
+                })()],
+                ["Production", item.production_companies?.filter(Boolean).slice(0,2).join(" · ")],
+              ].map(([label,value]) => (
+                <div key={label} className="min-w-0">
+                  <p className="text-xs text-[#77777d]">{label}</p>
+                  <p className="mt-0.5 break-words text-sm leading-5 text-[#252529]">{value || "—"}</p>
+                </div>
+              ))}
             </div>
           </div>
 
