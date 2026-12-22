@@ -16,6 +16,7 @@ import {
   readCachedCustomShelves,
   getMediaDetails,
   getMediaList,
+  searchTitleScore,
   getWatchlistIds,
   getTmdbCustomShelves,
   toggleWatchlist,
@@ -303,18 +304,16 @@ export function App() {
 
   // Search every catalogue currently displayed by the site, even when a remote shelf fails.
   const searchResults = useMemo(() => {
-    const normalize = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    const needle = normalize(searchQuery);
-    if (!needle) return [];
+    if (!searchQuery.trim()) return [];
     const unique = new Map<string, MediaItem>();
     const remote = debouncedQuery === searchQuery.trim() ? mediaList : [];
     for (const item of [...remote, ...heroItems, ...nowShowingHero, ...curatedPopularMovies, ...topMoviesList, ...topTvList, ...topAnimeList, ...moviesList, ...tvList, ...animeList, ...customShelves.flatMap(shelf => shelf.items)]) {
-      if ([item.title, item.original_title || ""].some(title => normalize(title).includes(needle))) {
+      if (searchTitleScore(item, searchQuery) > 0) {
         const key = (item.media_type || (item.type === "anime" ? "tv" : item.type)) + ":" + item.id;
         if (!unique.has(key)) unique.set(key, item);
       }
     }
-    return [...unique.values()].sort((a,b) => Number(normalize(b.title) === needle) - Number(normalize(a.title) === needle));
+    return [...unique.values()].sort((a,b) => searchTitleScore(b, searchQuery) - searchTitleScore(a, searchQuery));
   }, [searchQuery, debouncedQuery, mediaList, heroItems, nowShowingHero, curatedPopularMovies, topMoviesList, topTvList, topAnimeList, moviesList, tvList, animeList, customShelves]);
 
   // Search the current TMDB result sets for a quick metadata hint.
