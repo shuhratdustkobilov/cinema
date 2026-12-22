@@ -315,7 +315,27 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const episodeRail = useRef<HTMLDivElement>(null);
   const seasons = (item.seasons || []).filter(s => s.season_number > 0);
   const selectedSeason = seasons.find(s => s.season_number === seasonNumber) || seasons[0];
-  const episodes = selectedSeason?.episodes || [];
+  type EpisodeList = NonNullable<NonNullable<MediaItem["seasons"]>[number]["episodes"]>;
+  const [seasonCache, setSeasonCache] = useState<Record<string, EpisodeList>>({});
+  const [seasonRetry, setSeasonRetry] = useState(0);
+  const [seasonError, setSeasonError] = useState("");
+  const activeSeason = selectedSeason?.season_number;
+  const seasonKey = item.id + ":" + activeSeason;
+  const episodes = selectedSeason?.episodes?.length ? selectedSeason.episodes : seasonCache[seasonKey] || [];
+  useEffect(() => {
+    if (!(item.media_type === "tv" || item.type === "tv") || activeSeason === undefined || episodes.length) return;
+    const controller = new AbortController();
+    setSeasonError("");
+    fetch(API_BASE_URL + "/api/season?" + new URLSearchParams({id:String(item.id),season:String(activeSeason)}), {signal:controller.signal})
+      .then(r => { if (!r.ok) throw Error("Season unavailable"); return r.json(); })
+      .then(data => {
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(data?.result?.episodes) || !data.result.episodes.length) throw Error("No episodes");
+        setSeasonCache(previous => ({...previous,[seasonKey]:data.result.episodes}));
+      })
+      .catch(() => { if (!controller.signal.aborted) setSeasonError(seasonKey); });
+    return () => controller.abort();
+  }, [item.id,item.type,item.media_type,activeSeason,seasonKey,episodes.length,seasonRetry]);
   useEffect(() => { setSeasonNumber(1); }, [item.id]);
   useEffect(() => { episodeRail.current?.scrollTo({left:0}); }, [seasonNumber, item.id]);
   const [kpRating, setKpRating] = useState<{rating:number;votes:number|null}|null>(null);
@@ -598,7 +618,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <button type="button" aria-label="Previous episodes" onClick={() => episodeRail.current?.scrollBy({left: -(episodeRail.current?.clientWidth || 0),behavior:"smooth"})} className="absolute -left-8 top-1/2 hidden -translate-y-1/2 text-zinc-500 lg:block"><ChevronLeft size={28}/></button>
                 <button type="button" aria-label="Next episodes" onClick={() => episodeRail.current?.scrollBy({left: episodeRail.current?.clientWidth || 0,behavior:"smooth"})} className="absolute -right-8 top-1/2 hidden -translate-y-1/2 text-zinc-500 lg:block"><ChevronRight size={28}/></button>
               </>}
-              {episodes.length === 0 && <p className="text-sm text-zinc-500">Episode information is unavailable.</p>}
+              {episodes.length === 0 && <div className="text-sm text-zinc-500">{seasonError === seasonKey ? <><span>Episode information is unavailable. </span><button type="button" onClick={() => setSeasonRetry(n=>n+1)} className="underline">Retry</button></> : "Loading episodes…"}</div>}
             </div>
           </section>
         )}
