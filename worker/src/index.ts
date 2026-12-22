@@ -2075,7 +2075,7 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
-      const cacheKey = "metadata/franchise/v1/"+type+"/"+id+".json";
+      const cacheKey = "metadata/franchise/v2/"+type+"/"+id+".json";
       const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
       if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
       const deadline = Date.now()+12000;
@@ -2115,7 +2115,12 @@ export default {
             const batch = await Promise.all(multiverseRows.slice(offset,offset+5).map(async ([n,t,title,year],index)=>{
               let p = n>0 ? await get(t+"/"+n).catch(()=>null) : null;
               if (p && sagaNormalize(p.title||p.name||"")!==sagaNormalize(title)) p=null;
-              if (!p && n===Number(id) && t===type) p=movie;
+              if (!p && t===type && sagaNormalize(movie.title||movie.name||"")===sagaNormalize(title)) p=movie;
+              if (!p) {
+                const found = await get("search/"+t+"?query="+encodeURIComponent(title)).catch(()=>null);
+                const matches = (found?.results || []).filter((candidate:any)=>sagaNormalize(candidate.title||candidate.name||"")===sagaNormalize(title) && String(candidate.release_date||candidate.first_air_date||"").startsWith(String(year)));
+                if (matches.length===1) p=matches[0];
+              }
               return {id:p?.id || -910000000-offset-index,type:t,title:p?.title||p?.name||title,release_date:p?.release_date||p?.first_air_date||String(year),vote_average:Number(p?.vote_average)||0,...(!p?{externalUrl:"https://www.themoviedb.org/search?query="+encodeURIComponent(title)}:{})};
             }));
             saga.push(...batch);
