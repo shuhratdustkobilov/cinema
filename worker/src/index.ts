@@ -2268,6 +2268,14 @@ export default {
             else if (part.release_date.startsWith("1977") && ["thegodfathersaga","thegodfatheranovelfortelevision","thegodfatherthecompletenovelfortelevision"].includes(normalize(part.title))) part.title = "The Godfather: A Novel for Television";
           }
         }
+        // Keep separate adaptations of the same source material apart.
+        const duneModern = new Set(["dune:2021","duneparttwo:2024","dunepartthree:2026","duneprophecy:2024"]);
+        const duneClassic = new Set(["dune:1984","frankherbertsdune:2000","frankherbertschildrenofdune:2003","childrenofdune:2003"]);
+        const rootSignature = normalize(movie.title || movie.name || "")+":"+String(movie.release_date || movie.first_air_date || "").slice(0,4);
+        if (duneModern.has(rootSignature) || duneClassic.has(rootSignature)) {
+          const excluded = duneModern.has(rootSignature) ? duneClassic : duneModern;
+          for (const [key,part] of results) if (excluded.has(normalize(part.title)+":"+part.release_date.slice(0,4))) results.delete(key);
+        }
         // Braveheart and Robert the Bruce are separate historical productions.
         if (type==="movie" && (id==="197" || normalize(movie.title || "")==="robertthebruce")) {
           for (const [key,part] of results) if (part.id!==Number(id) && ["braveheart","robertthebruce"].includes(normalize(part.title))) results.delete(key);
