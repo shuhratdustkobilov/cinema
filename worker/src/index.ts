@@ -2105,7 +2105,7 @@ export default {
             if (!relatedResponse.ok) throw new Error("Kinopoisk HTTP "+relatedResponse.status);
             const related = await relatedResponse.json() as any;
             const rows = Array.isArray(related) ? related : (related.items || related.films || []);
-            const links = rows.filter((p:any)=>Number.isInteger(p.filmId)).slice(0,40);
+            const links = rows.filter((p:any)=>Number.isInteger(p.filmId) && ["SEQUEL","PREQUEL","SPIN_OFF","SPINOFF"].includes(String(p.relationType || "").toUpperCase())).slice(0,40);
             providerStatus = "related_count:" + links.length;
             for (let i=0;i<links.length;i+=6) await Promise.allSettled(links.slice(i,i+6).map(async (link:any)=>{
               const detail = await kp("/"+link.filmId).catch(()=>link);
