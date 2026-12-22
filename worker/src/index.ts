@@ -2127,7 +2127,7 @@ export default {
             {title:"The Godfather Saga",year:1977,aliases:["The Godfather Saga","The Godfather: A Novel for Television","The Godfather: The Complete Novel for Television"]},
             {title:"The Godfather Trilogy: 1901–1980",year:1992,aliases:["The Godfather Trilogy: 1901–1980","The Godfather Trilogy: 1901-1980","The Godfather Trilogy"]},
             {title:"The Godfather Legacy",year:2012,aliases:["The Godfather Legacy"]},
-            {title:"The Godfather Coda: The Death of Michael Corleone",year:2020,aliases:["The Godfather Coda: The Death of Michael Corleone","Mario Puzo's The Godfather, Coda: The Death of Michael Corleone"]}
+
           ]
         };
         const group = collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
@@ -2142,6 +2142,12 @@ export default {
           const fallbackId = -900000000-index;
           results.set("supplement:"+group+":"+index,{id:fallbackId,type:"movie",title:entry.title,release_date:String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
+        // Match the requested six-project Godfather franchise listing.
+        if (group === "230") {
+          for (const [key, part] of results) {
+            if (part.release_date.startsWith("2020") && (normalize(part.title).includes("godfathercoda") || part.kpId === 7512633)) results.delete(key);
+          }
+        }
         return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()].sort((a,b)=>b.release_date.localeCompare(a.release_date)),providerStatus}),{"Cache-Control":"no-store"});
       } catch {
         return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
