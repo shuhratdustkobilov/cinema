@@ -333,16 +333,36 @@ export async function getMediaList({
   // Search only titles already present in SHUHART's visible catalogue shelves.
   if (trimmedQuery) {
     const catalogue = await getSiteSearchCatalog();
-    items = catalogue.filter((item) => {
-      const matchesCategory = category === "all" || item.type === category;
-      const matchesTitle = searchTitleScore(item, trimmedQuery) > 0;
-      const matchesGenre =
-        !genre ||
-        genre === "All" ||
-        item.genres.some((value) => value.toLocaleLowerCase().includes(genre.toLocaleLowerCase()));
-      return matchesCategory && matchesTitle && matchesGenre;
-    });
-    return items.sort((a,b)=>searchTitleScore(b,trimmedQuery)-searchTitleScore(a,trimmedQuery));
+    const keyOf = (item: MediaItem) => (item.media_type || (item.type === "anime" ? "tv" : item.type)) + ":" + item.id;
+    const matches = catalogue.filter(item => searchTitleScore(item, trimmedQuery) > 0)
+      .sort((a,b) => searchTitleScore(b,trimmedQuery)-searchTitleScore(a,trimmedQuery));
+    const unique = new Map(matches.map(item => [keyOf(item), item]));
+    const known = new Map(catalogue.map(item => [keyOf(item), item]));
+    // Expand verified franchise membership from catalogue matches, not arbitrary TMDB recommendations.
+    const seeds = matches.filter(item => searchTitleScore(item,trimmedQuery) >= 60).slice(0,3);
+    const groups = await Promise.allSettled(seeds.map(item =>
+      requestTmdb<{results?: {id:number;type:string}[]}>("/api/franchise?id="+item.id+"&type="+(item.media_type || (item.type==="anime"?"tv":item.type)))
+    ));
+    const missing = new Map<string,{id:number;type:"movie"|"tv"}>();
+    for (const group of groups) if (group.status==="fulfilled") {
+      for (const part of group.value?.results || []) {
+        if (!Number.isInteger(part.id) || part.id<=0 || (part.type!=="movie" && part.type!=="tv")) continue;
+        const key=part.type+":"+part.id;
+        if (unique.has(key)) continue;
+        const existing=known.get(key);
+        if (existing) unique.set(key,existing);
+        else missing.set(key,{id:part.id,type:part.type});
+      }
+    }
+    const pending=[...missing.values()];
+    for (let i=0;i<pending.length;i+=6) {
+      const batch=await Promise.allSettled(pending.slice(i,i+6).map(part=>getMediaDetails(part.id,part.type,part.type)));
+      for (const result of batch) if (result.status==="fulfilled" && result.value) unique.set(keyOf(result.value),result.value);
+    }
+    return [...unique.values()].filter(item =>
+      (category==="all" || item.type===category) &&
+      (!genre || genre==="All" || item.genres.some(value=>value.toLocaleLowerCase().includes(genre.toLocaleLowerCase())))
+    ).sort((a,b)=>searchTitleScore(b,trimmedQuery)-searchTitleScore(a,trimmedQuery));
   }
 
   const configuredShelves = await getTmdbCustomShelves();
