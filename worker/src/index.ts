@@ -660,6 +660,7 @@ export default {
       url.pathname.startsWith("/api/search") ||
       url.pathname.startsWith("/api/details") ||
       url.pathname === "/api/related" ||
+      url.pathname === "/api/franchise" ||
       url.pathname === "/api/person" ||
       url.pathname === "/api/person-awards" ||
       url.pathname.startsWith("/api/season") ||
@@ -2045,6 +2046,26 @@ export default {
             "Cache-Control": "no-store",
           },
         );
+      }
+    }
+
+    if (url.pathname === "/api/franchise" && request.method === "GET") {
+      const id = url.searchParams.get("id") || "";
+      if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid movie ID"}, {status:400}));
+      try {
+        const get = async (path: string) => {
+          const response = await fetch("https://api.themoviedb.org/3/" + path + "?api_key=" + encodeURIComponent(tmdbKey) + "&language=en-US", {signal:AbortSignal.timeout(8000), cf:{cacheTtl:86400,cacheEverything:true}} as any);
+          if (!response.ok) throw new Error("TMDB unavailable");
+          return await response.json() as any;
+        };
+        const movie = await get("movie/" + id);
+        const collectionId = movie.belongs_to_collection?.id;
+        const collection = collectionId ? await get("collection/" + collectionId) : null;
+        const parts = Array.isArray(collection?.parts) ? collection.parts : [];
+        const results = parts.filter((p:any) => Number.isInteger(p.id) && typeof p.title === "string").map((p:any) => ({id:p.id,title:p.title,release_date:p.release_date || "",vote_average:Number(p.vote_average)||0}));
+        return addCorsHeaders(Response.json({name:collection?.name || "",results}), {"Cache-Control":"public, max-age=3600, s-maxage=86400"});
+      } catch {
+        return addCorsHeaders(Response.json({results:[]},{status:502}), {"Cache-Control":"no-store"});
       }
     }
 
