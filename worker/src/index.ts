@@ -2075,7 +2075,7 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
-      const cacheKey = "metadata/franchise/v2/"+type+"/"+id+".json";
+      const cacheKey = "metadata/franchise/v3/"+type+"/"+id+".json";
       const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
       if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
       const deadline = Date.now()+12000;
@@ -2253,11 +2253,19 @@ export default {
         const normalize = (v:string) => v.toLowerCase().replace(/[^a-z0-9]/g,"");
         await Promise.allSettled((supplements[group] || []).map(async (entry,index)=>{
           const names = entry.aliases.map(normalize);
-          const exists = [...results.values()].some(p=>p.release_date.startsWith(String(entry.year)) && (names.includes(normalize(p.title))));
-          if (exists) return;
-          const search = await get("search/multi?query="+encodeURIComponent(entry.aliases[0])).catch(()=>null);
-          const exact = (search?.results || []).find((p:any)=>["movie","tv"].includes(p.media_type) && (String(p.release_date || p.first_air_date || "").startsWith(String(entry.year)) || (entry.title==="Blade Runner 2099" && p.media_type==="tv")) && names.includes(normalize(p.title || p.name || "")));
-          if (exact) { add(exact,exact.media_type); return; }
+          const existing = [...results.values()].find(p=>p.release_date.startsWith(String(entry.year)) && names.includes(normalize(p.title)));
+          if (existing && existing.vote_average>0 && existing.id>0) return;
+          for (const alias of entry.aliases) {
+            const search = await get("search/multi?query="+encodeURIComponent(alias)).catch(()=>null);
+            const exact = (search?.results || []).find((p:any)=>["movie","tv"].includes(p.media_type) && (String(p.release_date || p.first_air_date || "").startsWith(String(entry.year)) || (entry.title==="Blade Runner 2099" && p.media_type==="tv")) && names.includes(normalize(p.title || p.name || "")));
+            if (exact) {
+              if (existing && !existing.vote_average && Number(exact.vote_average)>0) existing.vote_average=Number(exact.vote_average);
+              if (existing && existing.id<0) for (const [key,p] of results) if (p===existing) results.delete(key);
+              add(exact,exact.media_type);
+              return;
+            }
+          }
+          if (existing) return;
           const fallbackId = -900000000-index;
           results.set("supplement:"+group+":"+index,{id:fallbackId,type:(entry.title==="Blade Runner 2099" || entry.title==="Dune: Prophecy" || entry.title.startsWith("The Continental") || entry.title.endsWith("The Rings of Power"))?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
