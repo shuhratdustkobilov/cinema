@@ -2120,7 +2120,35 @@ export default {
             }));
           }
         } catch (error) { providerStatus = error instanceof Error && /^Kinopoisk HTTP \d+$/.test(error.message) ? providerStatus + ": " + error.message : providerStatus + ": provider_request_failed"; console.warn("Franchise Kinopoisk lookup failed", providerStatus); }
-        const wikidataStatus = "disabled_for_reliability";
+        // Bounded shared-franchise discovery, without per-result external-ID requests.
+        let wikidataStatus = "unavailable";
+        try {
+          const property = type==="tv" ? "P4983" : "P4947";
+          const query = `SELECT DISTINCT ?movieId ?tvId WHERE {
+            ?root wdt:${property} "${id}" .
+            { ?root wdt:P8345 ?franchise . ?item wdt:P8345 ?franchise . }
+            UNION { ?root wdt:P179 ?series . ?item wdt:P179 ?series . }
+            OPTIONAL { ?item wdt:P4947 ?movieId . }
+            OPTIONAL { ?item wdt:P4983 ?tvId . }
+            FILTER(BOUND(?movieId) || BOUND(?tvId))
+          } LIMIT 20`;
+          const response = await fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query),{headers:{Accept:"application/sparql-results+json","User-Agent":"ARTCinema/1.0 (franchise metadata)"},signal:AbortSignal.timeout(2500),cf:{cacheTtl:86400,cacheEverything:true}} as any);
+          if (response.ok) {
+            const data = await response.json() as any;
+            const candidates = new Map<string,{id:string;type:string}>();
+            for (const row of data.results?.bindings || []) {
+              for (const [field,t] of [["movieId","movie"],["tvId","tv"]]) {
+                const v = String(row[field]?.value || "");
+                if (/^\d{1,12}$/.test(v) && !results.has(t+":"+v)) candidates.set(t+":"+v,{id:v,type:t});
+              }
+            }
+            await Promise.allSettled([...candidates.values()].slice(0,8).map(async p=>{
+              const detail = await get(p.type+"/"+p.id);
+              add(detail,p.type);
+            }));
+            wikidataStatus = "linked:"+candidates.size;
+          }
+        } catch { /* Preserve primary provider results. */ }
         // Explicit editorial supplements for official editions absent from collection APIs.
         // Never infer franchise membership from a shared title alone.
         const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
@@ -2129,6 +2157,11 @@ export default {
             {title:"Dangerous Days: Making Blade Runner",year:2007,aliases:["Dangerous Days: Making Blade Runner"]},
             {title:"Soldier",year:1998,aliases:["Soldier"]}
           ],
+          "middle-earth": [
+            {title:"The Lord of the Rings: The Hunt for Gollum",year:2027,aliases:["The Lord of the Rings: The Hunt for Gollum"]},
+            {title:"The Lord of the Rings: The War of the Rohirrim",year:2024,aliases:["The Lord of the Rings: The War of the Rohirrim"]},
+            {title:"The Lord of the Rings: The Rings of Power",year:2022,aliases:["The Lord of the Rings: The Rings of Power"]}
+          ],
           "230": [
             {title:"The Godfather: A Novel for Television",year:1977,aliases:["The Godfather: A Novel for Television","The Godfather Saga","The Godfather: The Complete Novel for Television"]},
             {title:"The Godfather Trilogy: 1901–1980",year:1992,aliases:["The Godfather Trilogy: 1901–1980","The Godfather Trilogy: 1901-1980","The Godfather Trilogy"]},
@@ -2136,7 +2169,7 @@ export default {
 
           ]
         };
-        const group = (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
+        const group = ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
         const normalize = (v:string) => v.toLowerCase().replace(/[^a-z0-9]/g,"");
         await Promise.allSettled((supplements[group] || []).map(async (entry,index)=>{
           const names = entry.aliases.map(normalize);
@@ -2146,7 +2179,7 @@ export default {
           const exact = (search?.results || []).find((p:any)=>["movie","tv"].includes(p.media_type) && (String(p.release_date || p.first_air_date || "").startsWith(String(entry.year)) || (entry.title==="Blade Runner 2099" && p.media_type==="tv")) && names.includes(normalize(p.title || p.name || "")));
           if (exact) { add(exact,exact.media_type); return; }
           const fallbackId = -900000000-index;
-          results.set("supplement:"+group+":"+index,{id:fallbackId,type:entry.title==="Blade Runner 2099"?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
+          results.set("supplement:"+group+":"+index,{id:fallbackId,type:(entry.title==="Blade Runner 2099" || entry.title.endsWith("The Rings of Power"))?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
         // Canonicalize alternate names before global deduplication.
         if (group === "230") {
