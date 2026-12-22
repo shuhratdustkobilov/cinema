@@ -1,4 +1,5 @@
 import { readAccountStorage, writeAccountStorage, accountStorageKey } from "./accountAuth.ts";
+import { catalogKey, entityType, franchiseCard, isCatalogPart, isPublished, rankCatalog, searchTitleScore, type FranchisePart } from "./catalogSearch.ts";
 import type { MediaItem, MediaType, WatchProgress } from "../types/media.ts";
 import { API_BASE_URL } from "./vylaApi.ts";
 
@@ -63,8 +64,16 @@ async function loadPublicCatalog(key: string, path: string, force = false): Prom
   if (!force && cached && Date.now() - cached.savedAt < PUBLIC_TTL) return cached.items;
   const pending = publicCatalogPending.get(key);
   if (pending) return pending;
-  const request = requestTmdb<{results?: MediaItem[]}>(path).then(data => {
+  const request = requestTmdb<{ results?: MediaItem[]; complete?: boolean }>(path).then(data => {
     if (!Array.isArray(data?.results)) return cached?.items || [];
+    if (data.complete === false) {
+      const combined = new Map((cached?.items ?? []).map(item => [catalogKey(item), item]));
+      for (const item of data.results) combined.set(catalogKey(item), item);
+      // Retry incomplete partitions after a short delay; leave the last good disk copy intact.
+      const items = [...combined.values()];
+      publicCatalogMemory.set(key, { items, savedAt: Date.now() - PUBLIC_TTL + 15000 });
+      return items;
+    }
     const items = cached && JSON.stringify(cached.items) === JSON.stringify(data.results) ? cached.items : data.results;
     const entry = {items, savedAt: Date.now()};
     publicCatalogMemory.set(key, entry);
@@ -102,16 +111,16 @@ function saveStoredWatchlistItems(items: Record<number, MediaItem>): void {
   }
 }
 
-async function requestTmdb<T>(path: string, forceRefresh = false): Promise<T | null> {
+async function requestTmdb<T>(path: string, forceRefresh = false, signal?: AbortSignal): Promise<T | null> {
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
-      signal: AbortSignal.timeout(12_000),
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12_000)]) : AbortSignal.timeout(12_000),
       ...(forceRefresh ? {cache: "no-store" as const} : {}),
     });
     if (!response.ok) return null;
     return (await response.json()) as T;
   } catch (error) {
-    console.warn("[SHUHART] TMDB request failed:", path, error);
+    if (!signal?.aborted) console.warn("[SHUHART] TMDB request failed:", path.split("?")[0], error);
     return null;
   }
 }
@@ -186,60 +195,130 @@ export async function getMediaDetails(
   return result;
 }
 
-/**
- * Search and browse the live TMDB catalogue. The old bundled library is no
- * longer the source of truth for search, category pages or discovery shelves.
- */
-let siteSearchCatalogCache: { items: MediaItem[]; expiresAt: number } | null = null;
-let siteSearchCatalogRequest: Promise<MediaItem[]> | null = null;
-
-/**
- * Build search results exclusively from the same TMDB shelves that SHUHART
- * displays on its pages. This deliberately does not search the entire TMDB.
- */
-async function getSiteSearchCatalog(): Promise<MediaItem[]> {
-  if (siteSearchCatalogCache && siteSearchCatalogCache.expiresAt > Date.now()) {
-    return siteSearchCatalogCache.items;
+// Keep a catalogue of public, navigable franchise cards already shown in this
+// session. Do not import watch history, personal lists or arbitrary detail URLs.
+const publicParts = new Map<string, MediaItem>();
+export function rememberFranchise(group: { name?: string; results: FranchisePart[] }) {
+  const name = group.name?.replace(/\s+collection$/i, "");
+  for (const part of group.results) {
+    const card = franchiseCard(part, name);
+    if (card) publicParts.set(catalogKey(card), card);
   }
-  if (siteSearchCatalogRequest) return siteSearchCatalogRequest;
+}
 
-  const sources: Promise<MediaItem[]>[] = [
-    ...TMDB_CUSTOM_LISTS.filter(shelf => shelf.listId.trim()).map(shelf => getTmdbCustomList(shelf.listId)),
-    getTmdbCustomCatalog(),
-    fetchHomeHero(),
+const indexTypes = ["collections", "movie", "tv", "anime"] as const;
+const indexKey = (type: string) => "search-v2:" + type;
+const listIds = [...new Set([...TMDB_CUSTOM_LISTS.map(shelf => shelf.listId), TMDB_CUSTOM_LIST_ID].filter(Boolean))];
+
+export function cachedSearchItems() {
+  return [
+    ...indexTypes.flatMap(type => readPublicCatalog(indexKey(type)) ?? []),
+    ...listIds.flatMap(id => readPublicCatalog("custom:" + id) ?? []),
+    ...publicParts.values(),
   ];
-  // Index the complete configured lists, not the display-limited shelves.
-  // Extend discovery to multiple pages with bounded parallelism.
-  const discovery = async (): Promise<MediaItem[]> => {
-    const items: MediaItem[] = [];
-    const feeds = ["trending:movie","trending:tv","trending:anime","popular:movie","popular:tv","popular:anime"];
-    for (let page=1;page<=10;page++) {
-      const rows = await Promise.allSettled(feeds.map(feed => {
-        const [kind,type]=feed.split(":");
-        return loadPublicCatalog(page===1?feed:feed+":page:"+page, "/api/"+kind+"?type="+type+"&page="+page);
-      }));
-      for (const row of rows) if (row.status==="fulfilled") items.push(...row.value);
-    }
-    return items;
-  };
-  sources.push(discovery());
-  siteSearchCatalogRequest = Promise.allSettled(sources)
-    .then(rows => {
-      const unique = new Map<string, MediaItem>();
-      for (const row of rows) if (row.status==="fulfilled") for (const item of row.value) unique.set((item.media_type || (item.type==="anime"?"tv":item.type))+":"+item.id,item);
-      for (const entry of publicCatalogMemory.values()) for (const item of entry.items) unique.set((item.media_type || (item.type==="anime"?"tv":item.type))+":"+item.id,item);
-      const items = [...unique.values()];
-      siteSearchCatalogCache = {
-        items,
-        expiresAt: Date.now() + (items.length ? 5 * 60 * 1000 : 0),
-      };
-      return items;
-    })
-    .finally(() => {
-      siteSearchCatalogRequest = null;
-    });
+}
 
-  return siteSearchCatalogRequest;
+type SearchOptions = {
+  shelves?: MediaItem[];
+  onResults?: (items: MediaItem[]) => void;
+  signal?: AbortSignal;
+};
+
+async function searchCatalog(query: string, { shelves = [], onResults, signal }: SearchOptions) {
+  const known = new Map<string, MediaItem>();
+  const include = (items: MediaItem[]) => {
+    for (const item of items) {
+      const key = catalogKey(item);
+      const current = known.get(key);
+      if (!current || item.collection_title || item.alternative_titles?.length) {
+        known.set(key, current ? {
+          ...current,
+          collection_title: item.collection_title || current.collection_title,
+          alternative_titles: [...new Set([...(current.alternative_titles ?? []), ...(item.alternative_titles ?? [])])],
+        } : item);
+      }
+    }
+  };
+  include(shelves);
+  include([...publicParts.values()]);
+
+  // The former client loop spent the entire discovery budget before the
+  // franchise request. Each public index partition is now cached independently.
+  const sources = [
+    ...listIds.map(id => getTmdbCustomList(id)),
+    ...indexTypes.map(type => loadPublicCatalog(indexKey(type), "/api/search-index?type=" + type)),
+    fetchHomeHero(),
+    getMediaDetails(278, "movie").then(item => item ? [item] : []),
+  ];
+  await Promise.allSettled(sources.map(async source => {
+    const rows = await source;
+    if (signal?.aborted || !rows.length) return;
+    include(rows);
+    if (onResults) onResults(rankCatalog(query, [...known.values()]));
+  }));
+  if (signal?.aborted) return [];
+  const catalog = [...known.values()];
+  const direct = rankCatalog(query, catalog);
+  if (query.length < 3 || /\s(?:19|20)\d{2}\s*$/.test(query)) return direct;
+
+  // Provider search can resolve translated titles, but only the exact
+  // media type + ID already in this catalogue is eligible for display.
+  const aliases = requestTmdb<{ results?: MediaItem[]; editorial?: string[] }>(
+    "/api/search?scope=catalogue&query=" + encodeURIComponent(query) + "&page=1", false, signal,
+  ).then(data => (data?.results ?? []).flatMap(candidate => {
+    const key = catalogKey(candidate);
+    const local = known.get(key);
+    if (local) return [local];
+    if (isPublished(candidate) || data?.editorial?.includes(key)) return [candidate];
+    return [];
+  }));
+
+  // One representative per known collection. Never fan out from every
+  // partial match while the user is still typing.
+  const seeds = new Map<string, MediaItem>();
+  for (const item of direct) {
+    const score = searchTitleScore(item, query);
+    if (score < 60 && !item.collection_title) continue;
+    const key = item.collection_title || catalogKey(item);
+    if (!seeds.has(key)) seeds.set(key, item);
+    if (seeds.size === 2) break;
+  }
+  const groups = [...seeds.values()].map(async seed => {
+    const group = await requestTmdb<{ name?: string; results?: FranchisePart[] }>(
+      "/api/franchise?id=" + seed.id + "&type=" + entityType(seed), false, signal,
+    );
+    const parts = group?.results?.filter(isCatalogPart) ?? [];
+    if (signal?.aborted || !parts.some(p => p.type + ":" + p.id === catalogKey(seed))) return [];
+    const collection = group?.name?.replace(/\s+collection$/i, "");
+    const isSeriesQuery = !!collection && searchTitleScore({ title: collection }, query) >= 25;
+    const results: MediaItem[] = [];
+    const missing: FranchisePart[] = [];
+    for (const part of parts) {
+      const existing = known.get(part.type + ":" + part.id);
+      const card = existing || franchiseCard(part, collection);
+      if (!isSeriesQuery && !searchTitleScore({ title: part.title, alternative_titles: part.aliases }, query)) continue;
+      if (card) results.push(card);
+      else missing.push(part);
+    }
+    // Older R2 entries lack posters. Resolve those by ID only and reject a
+    // media-type fallback to a different work with the same numeric ID.
+    for (let i = 0; i < missing.length && !signal?.aborted; i += 4) {
+      await Promise.allSettled(missing.slice(i, i + 4).map(async part => {
+        const item = await getMediaDetails(part.id, part.type, part.type);
+        if (item && catalogKey(item) === part.type + ":" + part.id) results.push(item);
+      }));
+    }
+    return results;
+  });
+  const verified: MediaItem[] = [];
+  await Promise.allSettled([aliases, ...groups].map(async source => {
+    const rows = await source;
+    if (!signal?.aborted && rows.length) {
+      verified.push(...rows);
+      onResults?.(rankCatalog(query, direct, verified));
+    }
+  }));
+  return rankCatalog(query, direct, verified);
 }
 
 // Fixed editorial Home selection, in display order (TMDB movie IDs).
@@ -272,39 +351,12 @@ export async function fetchHomeHero(): Promise<MediaItem[]> {
   return items;
 }
 
-export function searchTitleScore(item: MediaItem, query: string): number {
-  const normalize = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-  const needle=normalize(query);
-  if (!needle) return 0;
-  const tokens=needle.split(" ");
-  return Math.max(0,...[item.title,item.original_title || ""].map(value=>{
-    const title=normalize(value);
-    if (title===needle) return 100;
-    if (title.startsWith(needle)) return 80;
-    if (title.includes(needle)) return 60;
-    if (title.replace(/ /g,"").includes(needle.replace(/ /g,""))) return 50;
-    if (tokens.every(token=>title.split(" ").some(word=>word.startsWith(token)))) return 40;
-    const close = (a:string,b:string) => {
-      if (a===b || b.startsWith(a)) return true;
-      if (a.length<4 || Math.abs(a.length-b.length)>1) return false;
-      if (a.length===b.length) {
-        const diff=[...a].map((c,i)=>c!==b[i]?i:-1).filter(i=>i>=0);
-        return diff.length===1 || (diff.length===2 && diff[1]===diff[0]+1 && a[diff[0]]===b[diff[1]] && a[diff[1]]===b[diff[0]]);
-      }
-      const longer=a.length>b.length?a:b, shorter=a.length>b.length?b:a;
-      return [...longer].some((_,i)=>longer.slice(0,i)+longer.slice(i+1)===shorter);
-    };
-    const words=title.split(" ");
-    if (tokens.every(token=>words.some(word=>close(token,word)))) return 25;
-    return 0;
-  }));
-}
-
 export async function getMediaList({
   category = "all",
   query = "",
   genre = "",
-}: {
+  ...options
+}: SearchOptions & {
   category?: "all" | MediaType | "watchlist";
   query?: string;
   genre?: string;
@@ -330,39 +382,12 @@ export async function getMediaList({
   const trimmedQuery = query.trim();
   let items: MediaItem[] = [];
 
-  // Search only titles already present in SHUHART's visible catalogue shelves.
   if (trimmedQuery) {
-    const catalogue = await getSiteSearchCatalog();
-    const keyOf = (item: MediaItem) => (item.media_type || (item.type === "anime" ? "tv" : item.type)) + ":" + item.id;
-    const matches = catalogue.filter(item => searchTitleScore(item, trimmedQuery) > 0)
-      .sort((a,b) => searchTitleScore(b,trimmedQuery)-searchTitleScore(a,trimmedQuery));
-    const unique = new Map(matches.map(item => [keyOf(item), item]));
-    const known = new Map(catalogue.map(item => [keyOf(item), item]));
-    // Expand verified franchise membership from catalogue matches, not arbitrary TMDB recommendations.
-    const seeds = matches.filter(item => searchTitleScore(item,trimmedQuery) >= 60).slice(0,3);
-    const groups = await Promise.allSettled(seeds.map(item =>
-      requestTmdb<{results?: {id:number;type:string}[]}>("/api/franchise?id="+item.id+"&type="+(item.media_type || (item.type==="anime"?"tv":item.type)))
-    ));
-    const missing = new Map<string,{id:number;type:"movie"|"tv"}>();
-    for (const group of groups) if (group.status==="fulfilled") {
-      for (const part of group.value?.results || []) {
-        if (!Number.isInteger(part.id) || part.id<=0 || (part.type!=="movie" && part.type!=="tv")) continue;
-        const key=part.type+":"+part.id;
-        if (unique.has(key)) continue;
-        const existing=known.get(key);
-        if (existing) unique.set(key,existing);
-        else missing.set(key,{id:part.id,type:part.type});
-      }
-    }
-    const pending=[...missing.values()];
-    for (let i=0;i<pending.length;i+=6) {
-      const batch=await Promise.allSettled(pending.slice(i,i+6).map(part=>getMediaDetails(part.id,part.type,part.type)));
-      for (const result of batch) if (result.status==="fulfilled" && result.value) unique.set(keyOf(result.value),result.value);
-    }
-    return [...unique.values()].filter(item =>
-      (category==="all" || item.type===category) &&
-      (!genre || genre==="All" || item.genres.some(value=>value.toLocaleLowerCase().includes(genre.toLocaleLowerCase())))
-    ).sort((a,b)=>searchTitleScore(b,trimmedQuery)-searchTitleScore(a,trimmedQuery));
+    const matches = await searchCatalog(trimmedQuery, options);
+    return matches.filter(item =>
+      (category === "all" || item.type === category) &&
+      (!genre || genre === "All" || item.genres.some(value => value.toLowerCase().includes(genre.toLowerCase())))
+    );
   }
 
   const configuredShelves = await getTmdbCustomShelves();
@@ -376,13 +401,6 @@ export async function getMediaList({
 
     if (category !== "all") {
       items = items.filter((item) => item.type === category);
-    }
-    if (trimmedQuery) {
-      const needle = trimmedQuery.toLocaleLowerCase();
-      items = items.filter((item) =>
-        [item.title, item.original_title || "", item.overview, ...item.genres]
-          .some((value) => value.toLocaleLowerCase().includes(needle)),
-      );
     }
     if (genre && genre !== "All") {
       const selected = genre.toLocaleLowerCase();
@@ -404,7 +422,7 @@ export async function getMediaList({
     items = Array.isArray(data?.results) ? data.results : [];
   }
 
-  if (!items.length && !trimmedQuery && !(genre && genre !== "All" && category !== "anime")) {
+  if (!items.length && !(genre && genre !== "All" && category !== "anime")) {
     const type = category === "all" ? "all" : category;
     const data = await requestTmdb<{ results?: MediaItem[] }>(
       `/api/trending?type=${encodeURIComponent(type)}&page=1`,

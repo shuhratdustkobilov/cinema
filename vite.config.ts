@@ -1,3 +1,4 @@
+import { catalogRoutes } from './src/services/catalogRoutes.ts'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
@@ -17,23 +18,7 @@ export default defineConfig({
         '/tv',
         '/anime',
         '/watchlist',
-        '/movie/693134/dune-part-two',
-        '/movie/157336/interstellar',
-        '/anime/1429/attack-on-titan-shingeki-no-kyojin',
-        '/tv/1396/breaking-bad',
-        '/tv/94997/house-of-the-dragon',
-        '/movie/27205/inception',
-        '/anime/94605/jujutsu-kaisen',
-        '/movie/299536/avengers-infinity-war',
-        '/tv/209867/solo-leveling',
-        '/movie/438631/dune',
-        '/anime/85937/demon-slayer-kimetsu-no-yaiba',
-        '/tv/63333/the-last-of-us',
-        '/movie/155/the-dark-knight',
-        '/anime/31911/fullmetal-alchemist-brotherhood',
-        '/tv/66732/stranger-things',
-        '/movie/872585/oppenheimer',
-        '/anime/37854/one-piece',
+        ...catalogRoutes,
       ],
       priority: {
         '/': 1.0,

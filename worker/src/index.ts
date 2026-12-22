@@ -4,6 +4,7 @@
  * Runs the Vyla multi-provider streaming scrapers, subtitle aggregator,
  * and HLS/MP4 proxy directly inside the Cloudflare Worker runtime.
  */
+import { searchIndex, seriesFor } from "./searchIndex";
 import VylaSDK from "@vyla-entertainment/sdk";
 import type { StreamResult } from "@vyla-entertainment/sdk";
 
@@ -61,6 +62,7 @@ function addCorsHeaders(
 // ─── Rate Limiter (Sliding Window per IP) ─────────────────────────────────────
 interface RateBucket {
   discovery: number[];
+  index: number[];
   stream: number[];
   auth: number[];
 }
@@ -73,17 +75,18 @@ let lastPrune = Date.now();
 
 function checkRateLimit(
   ip: string,
-  type: "discovery" | "stream" | "auth",
+  type: "discovery" | "stream" | "auth" | "index",
 ): { allowed: boolean; retryAfter?: number } {
   const now = Date.now();
   // Prune map every 2 minutes to prevent unbounded memory growth
   if (now - lastPrune > 120_000) {
     lastPrune = now;
     for (const [key, bucket] of rateLimitMap.entries()) {
+      bucket.index = bucket.index.filter((t) => now - t < WINDOW_MS);
       bucket.discovery = bucket.discovery.filter((t) => now - t < WINDOW_MS);
       bucket.stream = bucket.stream.filter((t) => now - t < WINDOW_MS);
       bucket.auth = bucket.auth.filter((t) => now - t < WINDOW_MS);
-      if (bucket.discovery.length === 0 && bucket.stream.length === 0 && bucket.auth.length === 0) {
+      if (bucket.index.length === 0 && bucket.discovery.length === 0 && bucket.stream.length === 0 && bucket.auth.length === 0) {
         rateLimitMap.delete(key);
       }
     }
@@ -91,13 +94,13 @@ function checkRateLimit(
 
   let bucket = rateLimitMap.get(ip);
   if (!bucket) {
-    bucket = { discovery: [], stream: [], auth: [] };
+    bucket = { index: [], discovery: [], stream: [], auth: [] };
     rateLimitMap.set(ip, bucket);
   }
 
   bucket[type] = bucket[type].filter((t) => now - t < WINDOW_MS);
   const limit =
-    type === "discovery" ? DISCOVERY_LIMIT : type === "stream" ? STREAM_LIMIT : AUTH_LIMIT;
+    type === "index" ? 8 : type === "discovery" ? DISCOVERY_LIMIT : type === "stream" ? STREAM_LIMIT : AUTH_LIMIT;
 
   if (bucket[type].length >= limit) {
     const oldest = bucket[type][0];
@@ -638,6 +641,18 @@ function resolveTmdbKey(env: Env): string {
   return raw || "b7a308c99dc64382f38b48c737424b75";
 }
 
+// Keep search eligibility and editorial franchise membership in sync.
+const infinitySagaIds = [1726,1724,10138,10195,1771,24428,68721,76338,100402,118340,99861,102899,271110,284052,283995,315635,284053,284054,299536,363088,299537,299534,429617];
+const multiverseRows: [number,string,string,number][] = [[85271,"tv","WandaVision",2021],[88396,"tv","The Falcon and the Winter Soldier",2021],[84958,"tv","Loki",2021],[497698,"movie","Black Widow",2021],[91363,"tv","What If...?",2021],[566525,"movie","Shang-Chi and the Legend of the Ten Rings",2021],[524434,"movie","Eternals",2021],[88329,"tv","Hawkeye",2021],[634649,"movie","Spider-Man: No Way Home",2021],[92749,"tv","Moon Knight",2022],[453395,"movie","Doctor Strange in the Multiverse of Madness",2022],[92782,"tv","Ms. Marvel",2022],[616037,"movie","Thor: Love and Thunder",2022],[232125,"tv","I Am Groot",2022],[92783,"tv","She-Hulk: Attorney at Law",2022],[894205,"movie","Werewolf by Night",2022],[505642,"movie","Black Panther: Wakanda Forever",2022],[774752,"movie","The Guardians of the Galaxy Holiday Special",2022],[640146,"movie","Ant-Man and the Wasp: Quantumania",2023],[447365,"movie","Guardians of the Galaxy Vol. 3",2023],[114472,"tv","Secret Invasion",2023],[609681,"movie","The Marvels",2023],[122226,"tv","Echo",2024],[533535,"movie","Deadpool & Wolverine",2024],[138501,"tv","Agatha All Along",2024],[138503,"tv","Your Friendly Neighborhood Spider-Man",2025],[822119,"movie","Captain America: Brave New World",2025],[202555,"tv","Daredevil: Born Again",2025],[986056,"movie","Thunderbolts*",2025],[114471,"tv","Ironheart",2025],[617126,"movie","The Fantastic Four: First Steps",2025],[241388,"tv","Eyes of Wakanda",2025],[138505,"tv","Marvel Zombies",2025],[203085,"tv","Wonder Man",2026],[0,"movie","The Punisher: One Last Kill",2026],[0,"movie","Spider-Man: Brand New Day",2026],[0,"tv","VisionQuest",2026],[1003596,"movie","Avengers: Doomsday",2026]];
+
+function editorialMatch(item: {id: number; media_type: string; title: string}) {
+  if (seriesFor(item.media_type, item.id, 0)) return true;
+  if (item.media_type === "movie" && infinitySagaIds.includes(item.id)) return true;
+  return multiverseRows.some(([id, type, title]) =>
+    id > 0 && id === item.id && type === item.media_type && title.toLowerCase() === item.title.toLowerCase()
+  );
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     if (request.method === "OPTIONS") {
@@ -653,6 +668,7 @@ export default {
     const sdk = new VylaSDK({ tmdbApiKey: tmdbKey });
 
     // Rate limit checks for discovery and streaming
+    const isIndex = url.pathname === "/api/search-index";
     const isStreamRoute = url.pathname === "/movie" || url.pathname === "/tv";
     const isDiscoveryRoute =
       url.pathname.startsWith("/api/trending") ||
@@ -671,7 +687,7 @@ export default {
     if (isStreamRoute || isDiscoveryRoute) {
       const rl = checkRateLimit(
         clientIp,
-        isStreamRoute ? "stream" : "discovery",
+        isIndex ? "index" : isStreamRoute ? "stream" : "discovery",
       );
       if (!rl.allowed) {
         return addCorsHeaders(
@@ -1915,6 +1931,14 @@ export default {
       }
     }
 
+    if (isIndex) {
+      if (request.method !== "GET") return addCorsHeaders(new Response(null, { status: 405 }));
+      const kind = url.searchParams.get("type") || "";
+      return addCorsHeaders(await searchIndex(kind, tmdbKey, rows => mapTmdbResults(
+        rows, kind === "anime" ? "anime" : "all",
+      ), ctx));
+    }
+
     // 10. TMDB Search — /api/search?query=...&page=1
     if (url.pathname === "/api/search") {
       const query = url.searchParams.get("query") || "";
@@ -1937,6 +1961,9 @@ export default {
         return addCorsHeaders(
           Response.json({
             results: items,
+            ...(url.searchParams.get("scope") === "catalogue" ? {
+              editorial: items.filter(editorialMatch).map(item => item.media_type + ":" + item.id),
+            } : {}),
             page: data.page,
             total_pages: data.total_pages,
           }),
@@ -2030,7 +2057,7 @@ export default {
           signal: AbortSignal.timeout(12000),
           cf: { cacheTtl: fresh ? 0 : 86400, cacheEverything: !fresh },
         } as any);
-        const append = entity === "tv" ? "videos,credits,keywords,content_ratings,images" : "videos,credits,keywords,release_dates,images";
+        const append = entity === "tv" ? "videos,credits,keywords,content_ratings,images,alternative_titles" : "videos,credits,keywords,release_dates,images,alternative_titles";
         let res = await fetch(`${base}?${query}&append_to_response=${append}`, options(refresh)).catch(() => null);
         if (!res || (!res.ok && res.status !== 404)) {
           res = await fetch(`${base}?${query}`, options(true));
@@ -2108,11 +2135,11 @@ export default {
         };
         const movie = await get(type + "/" + id);
         const collection = movie.belongs_to_collection?.id ? await get("collection/" + movie.belongs_to_collection.id).catch(()=>null) : null;
-        type Part = {id:number;type:string;title:string;release_date:string;vote_average:number;kpId?:number;externalUrl?:string;imdbId?:string;aliases?:string[]};
+        type Part = {id:number;type:string;title:string;poster_path?:string;backdrop_path?:string;release_date:string;vote_average:number;kpId?:number;externalUrl?:string;imdbId?:string;aliases?:string[]};
         const results = new Map<string,Part>();
         const add = (p:any,t:string,kpId?:number,metadata?:any) => {
           if (!Number.isInteger(p.id) || !(p.title || p.name)) return;
-          results.set(t+":"+p.id,{id:p.id,type:t,title:p.title||p.name,release_date:p.release_date||p.first_air_date||"",vote_average:Number(p.vote_average)||Number(metadata?.ratingKinopoisk)||0,kpId,imdbId:metadata?.imdbId || p.imdb_id,aliases:[p.original_title,p.original_name,metadata?.nameOriginal,metadata?.nameEn,metadata?.nameRu].filter((v):v is string=>typeof v==="string" && !!v)});
+          results.set(t+":"+p.id,{id:p.id,type:t,title:p.title||p.name,poster_path:p.poster_path,backdrop_path:p.backdrop_path,release_date:p.release_date||p.first_air_date||"",vote_average:Number(p.vote_average)||Number(metadata?.ratingKinopoisk)||0,kpId,imdbId:metadata?.imdbId || p.imdb_id,aliases:[p.original_title,p.original_name,metadata?.nameOriginal,metadata?.nameEn,metadata?.nameRu].filter((v):v is string=>typeof v==="string" && !!v)});
         };
         add(movie,type);
         for (const p of collection?.parts || []) add(p,"movie");
@@ -2198,7 +2225,8 @@ export default {
 
           ]
         };
-        const group = ((type==="tv" && ["1396","60059"].includes(id)) || (type==="movie" && id==="559969") || supplements["breaking-bad"].some(e=>e.aliases.some(a=>a.toLowerCase()===(movie.title||movie.name||"").toLowerCase()) && String(movie.release_date||movie.first_air_date||"").startsWith(String(e.year)))) ? "breaking-bad" : (type==="movie" && (Number(collection?.id)===10 || ["11","1891","1892","1893","1894","1895","140607","181808","181812","330459","348350","74849","1228710"].includes(id))) ? "star-wars" : (Number(collection?.id)===404609 || (type==="movie" && ["245891","324552","458156","603692"].includes(id))) ? "john-wick" : (Number(collection?.id)===2344 || (type==="movie" && ["603","604","605","624860"].includes(id))) ? "matrix" : (collection?.id === 726871 || (type==="movie" && ["438631","693134"].includes(id)) || (type==="tv" && id==="90228")) ? "dune-modern" : ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
+        const group = ((type==="tv" && ["1396","60059"].includes(id)) || (type==="movie" && id==="559969") || supplements["breaking-bad"].some(e=>e.aliases.some(a=>a.toLowerCase()===(movie.title||movie.name||"").toLowerCase()) && String(movie.release_date||movie.first_air_date||"").startsWith(String(e.year))))
+          ? "breaking-bad" : seriesFor(type, Number(id), Number(collection?.id)) ?? String(collection?.id || "");
         // Resolve the known TV companion directly, independent of search indexing.
         if (group==="dune-modern" && ![...results.values()].some(p=>p.title==="Dune: Prophecy")) {
           const companion = await get("tv/90228").catch(()=>null);
@@ -2222,14 +2250,12 @@ export default {
           results.set("supplement:"+group+":"+index,{id:fallbackId,type:entry.type || (entry.title==="Blade Runner 2099" || entry.title==="Blade Runner: Black Lotus" || entry.title==="Dune: Prophecy" || entry.title.startsWith("The Continental") || entry.title.endsWith("The Rings of Power"))?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
         // A saga is a narrower editorial scope than a shared cinematic universe.
-        const infinitySagaIds = [1726,1724,10138,10195,1771,24428,68721,76338,100402,118340,99861,102899,271110,284052,283995,315635,284053,284054,299536,363088,299537,299534,429617];
         if (type==="movie" && infinitySagaIds.includes(Number(id))) {
           const settled = await Promise.allSettled(infinitySagaIds.filter(n=>n!==Number(id)).map(n=>get("movie/"+n)));
-          const saga = [movie,...settled.flatMap(p=>p.status==="fulfilled"?[p.value]:[])].map(p=>({id:p.id,type:"movie",title:p.title,release_date:p.release_date||"",vote_average:Number(p.vote_average)||0})).sort((a,b)=>b.release_date.localeCompare(a.release_date));
+          const saga = [movie,...settled.flatMap(p=>p.status==="fulfilled"?[p.value]:[])].map(p=>({id:p.id,type:"movie",title:p.title,poster_path:p.poster_path,backdrop_path:p.backdrop_path,release_date:p.release_date||"",vote_average:Number(p.vote_average)||0})).sort((a,b)=>b.release_date.localeCompare(a.release_date));
           return addCorsHeaders(Response.json({name:"The Infinity Saga",results:saga,providerStatus:"tmdb_saga",complete:saga.length===23}),{"Cache-Control":"no-store"});
         }
         // Editorial saga membership follows the requested 38-project reference.
-        const multiverseRows: [number,string,string,number][] = [[85271,"tv","WandaVision",2021],[88396,"tv","The Falcon and the Winter Soldier",2021],[84958,"tv","Loki",2021],[497698,"movie","Black Widow",2021],[91363,"tv","What If...?",2021],[566525,"movie","Shang-Chi and the Legend of the Ten Rings",2021],[524434,"movie","Eternals",2021],[88329,"tv","Hawkeye",2021],[634649,"movie","Spider-Man: No Way Home",2021],[92749,"tv","Moon Knight",2022],[453395,"movie","Doctor Strange in the Multiverse of Madness",2022],[92782,"tv","Ms. Marvel",2022],[616037,"movie","Thor: Love and Thunder",2022],[232125,"tv","I Am Groot",2022],[92783,"tv","She-Hulk: Attorney at Law",2022],[894205,"movie","Werewolf by Night",2022],[505642,"movie","Black Panther: Wakanda Forever",2022],[774752,"movie","The Guardians of the Galaxy Holiday Special",2022],[640146,"movie","Ant-Man and the Wasp: Quantumania",2023],[447365,"movie","Guardians of the Galaxy Vol. 3",2023],[114472,"tv","Secret Invasion",2023],[609681,"movie","The Marvels",2023],[122226,"tv","Echo",2024],[533535,"movie","Deadpool & Wolverine",2024],[138501,"tv","Agatha All Along",2024],[138503,"tv","Your Friendly Neighborhood Spider-Man",2025],[822119,"movie","Captain America: Brave New World",2025],[202555,"tv","Daredevil: Born Again",2025],[986056,"movie","Thunderbolts*",2025],[114471,"tv","Ironheart",2025],[617126,"movie","The Fantastic Four: First Steps",2025],[241388,"tv","Eyes of Wakanda",2025],[138505,"tv","Marvel Zombies",2025],[203085,"tv","Wonder Man",2026],[0,"movie","The Punisher: One Last Kill",2026],[0,"movie","Spider-Man: Brand New Day",2026],[0,"tv","VisionQuest",2026],[1003596,"movie","Avengers: Doomsday",2026]];
         const sagaNormalize = (v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
         const multiverseRoot = multiverseRows.some(([n,t,title])=>t===type && ((n>0 && n===Number(id)) || sagaNormalize(title)===sagaNormalize(movie.title||movie.name||"")));
         if (multiverseRoot) {
@@ -2244,7 +2270,7 @@ export default {
                 const matches = (found?.results || []).filter((candidate:any)=>sagaNormalize(candidate.title||candidate.name||"")===sagaNormalize(title) && String(candidate.release_date||candidate.first_air_date||"").startsWith(String(year)));
                 if (matches.length===1) p=matches[0];
               }
-              return {id:p?.id || -910000000-offset-index,type:t,title:p?.title||p?.name||title,release_date:p?.release_date||p?.first_air_date||String(year),vote_average:Number(p?.vote_average)||0,...(!p?{externalUrl:"https://www.themoviedb.org/search?query="+encodeURIComponent(title)}:{})};
+              return {id:p?.id || -910000000-offset-index,type:t,title:p?.title||p?.name||title,poster_path:p?.poster_path,backdrop_path:p?.backdrop_path,release_date:p?.release_date||p?.first_air_date||String(year),vote_average:Number(p?.vote_average)||0,...(!p?{externalUrl:"https://www.themoviedb.org/search?query="+encodeURIComponent(title)}:{})};
             }));
             saga.push(...batch);
           }
@@ -2647,6 +2673,9 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         id: r.id,
         title: r.title || r.name || "Untitled",
         original_title: r.original_title || r.original_name || undefined,
+        collection_title: r.collection_title,
+        alternative_titles: (r.alternative_titles?.titles || r.alternative_titles?.results)
+          ?.map((entry: {title?: string}) => entry.title).filter(Boolean),
         type,
         media_type,
         overview: r.overview || "No synopsis available.",
