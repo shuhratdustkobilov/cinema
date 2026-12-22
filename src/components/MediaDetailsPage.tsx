@@ -1,3 +1,5 @@
+import "./detailHero.css";
+import { artworkTone } from "./artworkTone.ts";
 import { createPortal } from "react-dom";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { getMediaDetails } from "../services/tmdbApi.ts";
@@ -198,9 +200,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
   const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
   const readTone = (url?: string) => {
-    try { const color = localStorage.getItem("art-tone-v1:"+url); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
+    try { const color = localStorage.getItem("art-tone-v2:"+url); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
   };
-  const pageTone = artTone?.url === heroBackdrop ? artTone.color : readTone(heroBackdrop) || "#191919";
+  const tone = artTone && artTone.url === heroBackdrop ? artTone.color : readTone(heroBackdrop);
+  const pageTone = tone || "#101115";
   useEffect(() => {
     const url = heroBackdrop;
     if (!url || readTone(url)) return;
@@ -216,30 +219,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         if (!ctx) return;
         ctx.drawImage(image, 0, 0, 48, 32);
         const pixels = ctx.getImageData(0, 0, 48, 32).data;
-        const bins = new Map<number, {r:number;g:number;b:number;weight:number}>();
-        for (let i=0;i<pixels.length;i+=4) {
-          const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-          const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
-          if (pixels[i+3]<128 || hi<30 || hi-lo<12) continue;
-          const weight=Math.pow((hi-lo)/255, 1.5);
-          const key=(r>>5)*64+(g>>5)*8+(b>>5);
-          const bin=bins.get(key) || {r:0,g:0,b:0,weight:0};
-          bin.r+=r*weight; bin.g+=g*weight; bin.b+=b*weight; bin.weight+=weight;
-          bins.set(key,bin);
-        }
-        const best=Array.from(bins.values()).sort((a,b)=>b.weight-a.weight)[0];
-        if (!best) return;
-        const rgb=[best.r,best.g,best.b].map(v=>v/best.weight);
-        const [r,g,b]=rgb.map(v=>v/255);
-        const hi=Math.max(r,g,b), lo=Math.min(r,g,b), delta=hi-lo;
-        const hue=delta===0?0:60*(hi===r?((g-b)/delta+6)%6:hi===g?(b-r)/delta+2:(r-g)/delta+4);
-        const saturation=0.30, lightness=0.10;
-        const chroma=(1-Math.abs(2*lightness-1))*saturation;
-        const x=chroma*(1-Math.abs((hue/60)%2-1));
-        const channels=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];
-        const color="#"+channels.map(v=>Math.round((v+lightness-chroma/2)*255).toString(16).padStart(2,"0")).join("");
-        if (active) { setArtTone({url,color}); try { localStorage.setItem("art-tone-v1:"+url,color); } catch { /* storage unavailable */ } }
-      } catch { /* Cross-origin or unavailable artwork: keep neutral fallback. */ }
+        const color = artworkTone(pixels);
+        if (!color) return;
+        if (active) { setArtTone({url,color}); try { localStorage.setItem("art-tone-v2:"+url,color); } catch { /* storage unavailable */ } }
+      } catch { /* Cross-origin or unavailable artwork: the CSS backdrop supplies the color. */ }
     };
     image.src=url;
     return () => { active=false; image.onload=null; };
@@ -457,27 +440,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: pageTone, transition:"background-color 350ms ease"}}>
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
-      {/* Cinematic title hero: only this area uses a dark image overlay. */}
-      <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
-      <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute top-0 z-0 flex h-full items-start justify-center overflow-hidden" style={{left:"32%",right:"calc(max(0px, (100% - 1440px) / 2) + clamp(16px, 3.333vw, 48px))"}}>
-          {heroBackdrop && (
-            <img
-              src={heroBackdrop}
-              alt=""
-              className="block h-auto w-auto max-h-full max-w-full object-contain object-top brightness-[.85]" style={{maskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",WebkitMaskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
-              loading="eager"
-              decoding="async"
-            />
-          )}
-        </div>
-
-
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[65%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 35%, ${pageTone}cc 50%, ${pageTone}66 72%, ${pageTone}00 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[35%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 12%, ${pageTone}99 40%, ${pageTone}00 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
-          <div className="flex w-full max-w-[650px] flex-col justify-start lg:w-[52%]">
+      <div className="detail-stage">
+        {!tone && heroBackdrop && (
+          <div className="detail-ambient" aria-hidden="true">
+            <img src={heroBackdrop} alt="" />
+          </div>
+        )}
+      <section className="detail-hero">
+        {heroBackdrop && (
+          <img className="detail-art" src={heroBackdrop} alt="" loading="eager" decoding="async" />
+        )}
+        <div className="detail-summary">
+          <div className="detail-copy flex flex-col justify-start">
             <div className="w-fit max-w-full">
             {String(item.id) === "597" && item.type === "movie" ? (
               <img
@@ -553,7 +527,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
         </div>
       </section>
-      </div>
 
       {(
         <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-hidden pb-2 pt-0" style={{width:"100%",maxWidth:"1440px",paddingInline:"clamp(16px, 3.333vw, 48px)",background:"transparent",color:"#e5e9ed"}}>
@@ -592,6 +565,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </section>
       )}
 
+      </div>
       <div className="movie-detail-information mx-auto w-full max-w-[1440px] space-y-12 pb-20 pt-8" style={{paddingInline:"clamp(16px, 3.333vw, 48px)"}}>
 
         {isSeries && seasons.length > 0 && (

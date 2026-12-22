@@ -1,0 +1,83 @@
+/* One background extends underneath both the artwork and the cast rail. */
+.detail-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Cross-origin images can be displayed even when canvas sampling is blocked.
+   Blur a small copy before scaling it up to keep the filter inexpensive. */
+.detail-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(black 80%, transparent);
+  pointer-events: none;
+}
+
+.detail-ambient img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 32px;
+  filter: blur(8px) saturate(1.55);
+  opacity: .24;
+  transform: translate(-50%, -50%) scale(50, 45);
+}
+
+.detail-hero {
+  position: relative;
+  display: flex;
+  min-height: calc(clamp(420px, 30vw, 540px) + 56px);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.detail-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 70%;
+  height: auto;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: 60% 30%;
+  pointer-events: none;
+  --sides: linear-gradient(to right, transparent, rgb(0 0 0 / .09) 16%,
+    rgb(0 0 0 / .34) 27%, rgb(0 0 0 / .92) 40%, black 45%, black 85%,
+    rgb(0 0 0 / .72) 92%, transparent);
+  --bottom: linear-gradient(black 62%, rgb(0 0 0 / .9) 71%,
+    rgb(0 0 0 / .32) 89%, transparent);
+  -webkit-mask-image: var(--sides), var(--bottom);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--sides), var(--bottom);
+  mask-composite: intersect;
+}
+
+.detail-summary {
+  position: relative;
+  width: 100%;
+  padding: 80px clamp(16px, 3.333vw, 48px) 28px;
+}
+
+.detail-copy {
+  width: 47%;
+  max-width: 650px;
+}
+
+@media (max-width: 899px) {
+  .detail-art {
+    top: 48px;
+    width: 100%;
+    --sides: linear-gradient(to right, transparent, black 12%, black 92%, transparent);
+  }
+
+  .detail-hero:has(.detail-art) .detail-summary {
+    padding-top: calc(48px + 48vw);
+  }
+
+  .detail-copy {
+    width: 100%;
+  }
+}
