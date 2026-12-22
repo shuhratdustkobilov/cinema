@@ -2069,19 +2069,23 @@ export default {
         };
         add(movie,type);
         for (const p of collection?.parts || []) add(p,"movie");
+        let providerStatus = "missing_key";
         if (env.KINOPOISK_API_KEY) try {
           const kp = async (path:string) => {
             const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(5000),cache:"no-store"});
             if (!response.ok) throw new Error("Kinopoisk HTTP "+response.status);
             return await response.json() as any;
           };
+          providerStatus = "lookup_started";
           const external = movie.imdb_id ? movie : await get(type+"/"+id+"/external_ids");
           const matches = external.imdb_id ? (await kp("?imdbId="+encodeURIComponent(external.imdb_id))).items || [] : [];
           const match = matches.find((p:any)=>p.imdbId===external.imdb_id) || (matches.length===1 ? matches[0] : null);
+          providerStatus = match?.kinopoiskId ? "matched" : "no_match";
           if (match?.kinopoiskId) {
             const related = await kp("/"+match.kinopoiskId+"/sequels_and_prequels");
             const rows = Array.isArray(related) ? related : (related.items || related.films || []);
             const links = rows.filter((p:any)=>Number.isInteger(p.filmId)).slice(0,40);
+            providerStatus = "related_count:" + links.length;
             for (let i=0;i<links.length;i+=6) await Promise.allSettled(links.slice(i,i+6).map(async (link:any)=>{
               const detail = await kp("/"+link.filmId).catch(()=>link);
               const found = detail.imdbId ? await get("find/"+encodeURIComponent(detail.imdbId)+"?external_source=imdb_id").catch(()=>null) : null;
@@ -2094,8 +2098,8 @@ export default {
               results.set("kp:"+link.filmId,{id:-link.filmId,type:"movie",title,release_date:year,vote_average:Number(detail.ratingKinopoisk)||0,kpId:link.filmId,externalUrl:"https://www.kinopoisk.ru/film/"+link.filmId+"/"});
             }));
           }
-        } catch (error) { console.warn("Franchise Kinopoisk lookup failed", String(error)); }
-        return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()]}),{"Cache-Control":"no-store"});
+        } catch (error) { providerStatus = error instanceof Error && /^Kinopoisk HTTP \d+$/.test(error.message) ? error.message : "provider_request_failed"; console.warn("Franchise Kinopoisk lookup failed", providerStatus); }
+        return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()],providerStatus}),{"Cache-Control":"no-store"});
       } catch {
         return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
       }
