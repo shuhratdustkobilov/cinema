@@ -203,26 +203,35 @@ async function getSiteSearchCatalog(): Promise<MediaItem[]> {
   }
   if (siteSearchCatalogRequest) return siteSearchCatalogRequest;
 
-  siteSearchCatalogRequest = Promise.allSettled([
-    fetchShelf("trending", "all", 20),
-    fetchShelf("trending", "movie", 20),
-    fetchShelf("trending", "tv", 20),
-    fetchShelf("trending", "anime", 20),
-    fetchShelf("popular", "movie", 20),
-    fetchShelf("popular", "tv", 20),
-    fetchShelf("popular", "anime", 20),
-    getTmdbCustomShelves().then(shelves => shelves.flatMap(shelf => shelf.items)),
+  const sources: Promise<MediaItem[]>[] = [
+    ...TMDB_CUSTOM_LISTS.filter(shelf => shelf.listId.trim()).map(shelf => getTmdbCustomList(shelf.listId)),
+    getTmdbCustomCatalog(),
     fetchHomeHero(),
-    Promise.allSettled([278,15,426,120,603,155,13,424,238,122,550,101,680,240,280].map(id=>getMediaDetails(id,"movie"))).then(rows=>rows.flatMap(row=>row.status==="fulfilled" && row.value ? [row.value] : [])),
-    Promise.allSettled([1920,1398,1396,1438,1399,60059,19885,87108,1405,46648].map(id=>getMediaDetails(id,"tv"))).then(rows=>rows.flatMap(row=>row.status==="fulfilled" && row.value ? [row.value] : [])),
-  ])
+  ];
+  // Index the complete configured lists, not the display-limited shelves.
+  // Extend discovery to multiple pages with bounded parallelism.
+  const discovery = async (): Promise<MediaItem[]> => {
+    const items: MediaItem[] = [];
+    const feeds = ["trending:movie","trending:tv","trending:anime","popular:movie","popular:tv","popular:anime"];
+    for (let page=1;page<=10;page++) {
+      const rows = await Promise.allSettled(feeds.map(feed => {
+        const [kind,type]=feed.split(":");
+        return loadPublicCatalog(page===1?feed:feed+":page:"+page, "/api/"+kind+"?type="+type+"&page="+page);
+      }));
+      for (const row of rows) if (row.status==="fulfilled") items.push(...row.value);
+    }
+    return items;
+  };
+  sources.push(discovery());
+  siteSearchCatalogRequest = Promise.allSettled(sources)
     .then(rows => {
       const unique = new Map<string, MediaItem>();
       for (const row of rows) if (row.status==="fulfilled") for (const item of row.value) unique.set((item.media_type || (item.type==="anime"?"tv":item.type))+":"+item.id,item);
+      for (const entry of publicCatalogMemory.values()) for (const item of entry.items) unique.set((item.media_type || (item.type==="anime"?"tv":item.type))+":"+item.id,item);
       const items = [...unique.values()];
       siteSearchCatalogCache = {
         items,
-        expiresAt: Date.now() + 2 * 60 * 1000,
+        expiresAt: Date.now() + (items.length ? 5 * 60 * 1000 : 0),
       };
       return items;
     })
@@ -333,7 +342,7 @@ export async function getMediaList({
         item.genres.some((value) => value.toLocaleLowerCase().includes(genre.toLocaleLowerCase()));
       return matchesCategory && matchesTitle && matchesGenre;
     });
-    return items;
+    return items.sort((a,b)=>searchTitleScore(b,trimmedQuery)-searchTitleScore(a,trimmedQuery));
   }
 
   const configuredShelves = await getTmdbCustomShelves();
