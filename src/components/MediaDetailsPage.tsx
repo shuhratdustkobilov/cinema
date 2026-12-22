@@ -360,10 +360,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return ()=>controller.abort();
   },[ratingsKey,item.id,isSeries]);
   const ratings = heroRatings.key===ratingsKey ? heroRatings : null;
-  const ageCertification = (item.certification || "").trim().toUpperCase();
-  const ageMatch = /^(?:TV-)?(7|12|13|14|15|16|17|18)\\+?$/.exec(ageCertification);
-  const ageGuide: Record<string, number> = {"PG-13":13,"R":17,"NC-17":18,"TV-Y7":7,"TV-14":14,"TV-MA":17};
-  const age = ageMatch ? Number(ageMatch[1]) : ageGuide[ageCertification];
   const directors = (item.crew || []).filter(p=>p.job==="Director" && p.id && p.name).filter((p,i,all)=>all.findIndex(q=>q.id===p.id)===i).slice(0,3);
   const runtime = formatRuntime(item.runtime);
   const year = item.release_date?.slice(0, 4) || item.year;
@@ -509,9 +505,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"><span title="Full HD · 1080p" className="rounded-md border border-white/35 px-1.5 py-0.5">1080p</span><span title="English subtitles" className="rounded-md border border-white/35 px-1.5 py-0.5">EN SUB</span></span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold text-white/95">
-              {age != null && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2 py-1 text-[11px] font-semibold text-white/95" title={`Age guidance based on ${item.certification}; not a Common Sense Media rating`}><svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5 text-emerald-200" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="8" cy="8" r="6"/><path d="m5 8 2 2 4-4" strokeLinecap="round" strokeLinejoin="round"/></svg>age {age}+ </span>}
-              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-4 w-7"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
-              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-4 w-4 object-contain" />{ratings.metacritic}</span>}
+              {ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb rating${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}{ratings.votes != null && <span className="font-normal text-white/60">({ratings.votes >= 1000000 ? (Math.floor(ratings.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : ratings.votes >= 1000 ? Math.floor(ratings.votes / 1000) + "K" : ratings.votes})</span>}</span>}
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
 
@@ -646,7 +640,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
             <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-[11px] font-semibold text-white/95">
-{ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb rating${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}{ratings.votes != null && <span className="font-normal text-white/60">({ratings.votes >= 1000000 ? (Math.floor(ratings.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : ratings.votes >= 1000 ? Math.floor(ratings.votes / 1000) + "K" : ratings.votes})</span>}</span>}
               {kpRating != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/60">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span>}
             </div>
 
@@ -656,15 +649,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <p className="mt-5 text-sm italic text-[#66666b]">“{item.tagline}”</p>
             )}
 
-            <div className="mt-4">
-              <h3 className="text-sm font-bold text-[#202024]">Overview</h3>
-              <p className="mt-1.5 text-sm leading-6 text-[#44444a]">
-                {item.overview || "No synopsis is available on TMDB."}
-              </p>
-            </div>
 
 
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-4 w-7"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
+              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-4 w-4 object-contain" />{ratings.metacritic}</span>}
+              {(item.spoken_languages?.length || item.original_language) && <div><p className="text-xs text-[#77777d]">Language</p><p className="mt-0.5 text-sm text-[#252529]">{item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language}</p></div>}
             {budget && (
               <div>
                 <p className="text-xs text-[#77777d]">Budget</p>
@@ -692,7 +682,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <aside className="self-start border-t border-white/15 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
               <h3 className="mb-3 text-sm font-semibold text-white">{franchise?.name || "Film Collection"}</h3>
               <div className="divide-y divide-white/15">
-                {franchiseParts.map((part,index) => ({part,index})).reverse().map(({part,index}) => (
+                {franchiseParts.map((part,index) => (
                   <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "page" : undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : undefined} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className={`grid w-full grid-cols-[16px_minmax(0,1fr)_32px_28px] items-center gap-1.5 py-2.5 text-left text-xs ${(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "font-bold text-white" : "text-white/75 hover:text-white"}`}>
                     <span className="text-white/60">{(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "▶" : index+1}</span>
                     <span className="break-words">{part.title}</span>
