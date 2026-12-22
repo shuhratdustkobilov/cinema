@@ -2091,6 +2091,17 @@ export default {
         };
         add(movie,type);
         for (const p of collection?.parts || []) add(p,"movie");
+        // TMDB discovery independent of Kinopoisk: use explicit universe/franchise
+        // keywords, not generic plot keywords or shared source novels.
+        try {
+          const keywordData = await get(type+"/"+id+"/keywords");
+          const keywords = (keywordData.keywords || keywordData.results || []) as any[];
+          const specific = keywords.filter(k=>Number.isInteger(k.id) && /\b(franchise|cinematic universe|film universe|shared universe)\b/i.test(k.name || "") && !/^(franchise|cinematic universe|film universe|shared universe)$/i.test(String(k.name).trim())).slice(0,2);
+          const discoveries = await Promise.allSettled(specific.flatMap(k=>["movie","tv"].map(async t=>{
+            const data = await get("discover/"+t+"?with_keywords="+k.id+"&include_adult=false");
+            for (const p of (data.results || []).slice(0,20)) add(p,t);
+          })));
+        } catch { /* Preserve collection results on discovery failure. */ }
         let providerStatus = "missing_key";
         if (env.KINOPOISK_API_KEY) try {
           const kp = async (path:string) => {
@@ -2163,6 +2174,12 @@ export default {
         // Explicit editorial supplements for official editions absent from collection APIs.
         // Never infer franchise membership from a shared title alone.
         const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
+          "john-wick": [
+            {title:"Ballerina",year:2025,aliases:["Ballerina","From the World of John Wick: Ballerina"]},
+            {title:"Wick Is Pain",year:2025,aliases:["Wick Is Pain"]},
+            {title:"John Wick: Extra",year:2023,aliases:["John Wick: Extra"]},
+            {title:"The Continental: From the World of John Wick",year:2023,aliases:["The Continental: From the World of John Wick","The Continental"]}
+          ],
           "matrix": [{title:"The Animatrix",year:2003,aliases:["The Animatrix"]},{title:"The Matrix Revisited",year:2001,aliases:["The Matrix Revisited"]}],
           "dune-modern": [{title:"Dune: Prophecy",year:2024,aliases:["Dune: Prophecy"]}],
           "422837": [
@@ -2182,7 +2199,7 @@ export default {
 
           ]
         };
-        const group = (Number(collection?.id)===2344 || (type==="movie" && ["603","604","605","624860"].includes(id))) ? "matrix" : (collection?.id === 726871 || (type==="movie" && ["438631","693134"].includes(id)) || (type==="tv" && id==="90228")) ? "dune-modern" : ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
+        const group = (Number(collection?.id)===404609 || (type==="movie" && ["245891","324552","458156","603692"].includes(id))) ? "john-wick" : (Number(collection?.id)===2344 || (type==="movie" && ["603","604","605","624860"].includes(id))) ? "matrix" : (collection?.id === 726871 || (type==="movie" && ["438631","693134"].includes(id)) || (type==="tv" && id==="90228")) ? "dune-modern" : ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
         // Resolve the known TV companion directly, independent of search indexing.
         if (group==="dune-modern" && ![...results.values()].some(p=>p.title==="Dune: Prophecy")) {
           const companion = await get("tv/90228").catch(()=>null);
@@ -2197,7 +2214,7 @@ export default {
           const exact = (search?.results || []).find((p:any)=>["movie","tv"].includes(p.media_type) && (String(p.release_date || p.first_air_date || "").startsWith(String(entry.year)) || (entry.title==="Blade Runner 2099" && p.media_type==="tv")) && names.includes(normalize(p.title || p.name || "")));
           if (exact) { add(exact,exact.media_type); return; }
           const fallbackId = -900000000-index;
-          results.set("supplement:"+group+":"+index,{id:fallbackId,type:(entry.title==="Blade Runner 2099" || entry.title==="Dune: Prophecy" || entry.title.endsWith("The Rings of Power"))?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
+          results.set("supplement:"+group+":"+index,{id:fallbackId,type:(entry.title==="Blade Runner 2099" || entry.title==="Dune: Prophecy" || entry.title.startsWith("The Continental") || entry.title.endsWith("The Rings of Power"))?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
         // Canonicalize alternate names before global deduplication.
         if (group === "230") {
