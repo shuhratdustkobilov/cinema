@@ -2120,7 +2120,29 @@ export default {
             }));
           }
         } catch (error) { providerStatus = error instanceof Error && /^Kinopoisk HTTP \d+$/.test(error.message) ? providerStatus + ": " + error.message : providerStatus + ": provider_request_failed"; console.warn("Franchise Kinopoisk lookup failed", providerStatus); }
-        return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()],providerStatus}),{"Cache-Control":"no-store"});
+        // Explicit editorial supplements for official editions absent from collection APIs.
+        // Never infer franchise membership from a shared title alone.
+        const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
+          "230": [
+            {title:"The Godfather Saga",year:1977,aliases:["The Godfather Saga","The Godfather: A Novel for Television","The Godfather: The Complete Novel for Television"]},
+            {title:"The Godfather Trilogy: 1901–1980",year:1992,aliases:["The Godfather Trilogy: 1901–1980","The Godfather Trilogy: 1901-1980","The Godfather Trilogy"]},
+            {title:"The Godfather Legacy",year:2012,aliases:["The Godfather Legacy"]},
+            {title:"The Godfather Coda: The Death of Michael Corleone",year:2020,aliases:["The Godfather Coda: The Death of Michael Corleone","Mario Puzo's The Godfather, Coda: The Death of Michael Corleone"]}
+          ]
+        };
+        const group = collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
+        const normalize = (v:string) => v.toLowerCase().replace(/[^a-z0-9]/g,"");
+        await Promise.allSettled((supplements[group] || []).map(async (entry,index)=>{
+          const names = entry.aliases.map(normalize);
+          const exists = [...results.values()].some(p=>p.release_date.startsWith(String(entry.year)) && (names.includes(normalize(p.title)) || (entry.year===2020 && normalize(p.title).includes("godfathercoda"))));
+          if (exists) return;
+          const search = await get("search/multi?query="+encodeURIComponent(entry.aliases[0])).catch(()=>null);
+          const exact = (search?.results || []).find((p:any)=>["movie","tv"].includes(p.media_type) && String(p.release_date || p.first_air_date || "").startsWith(String(entry.year)) && names.includes(normalize(p.title || p.name || "")));
+          if (exact) { add(exact,exact.media_type); return; }
+          const fallbackId = -900000000-index;
+          results.set("supplement:"+group+":"+index,{id:fallbackId,type:"movie",title:entry.title,release_date:String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
+        }));
+        return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()].sort((a,b)=>b.release_date.localeCompare(a.release_date)),providerStatus}),{"Cache-Control":"no-store"});
       } catch {
         return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
       }
