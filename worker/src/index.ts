@@ -2075,7 +2075,7 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
-      const cacheKey = "metadata/franchise/v5/"+type+"/"+id+".json";
+      const cacheKey = "metadata/franchise/v6/"+type+"/"+id+".json";
       const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
       if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
       const deadline = Date.now()+18000;
@@ -2100,7 +2100,14 @@ export default {
         for (const p of collection?.parts || []) add(p,"movie");
         // Explicit editorial supplements for official editions absent from collection APIs.
         // Never infer franchise membership from a shared title alone.
-        const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
+        const supplements: Record<string, {title:string;year:number;aliases:string[];type?:"movie"|"tv"}[]> = {
+          "breaking-bad": [
+            {title:"Breaking Bad",year:2008,aliases:["Breaking Bad"],type:"tv"},
+            {title:"Breaking Bad: Original Minisodes",year:2009,aliases:["Breaking Bad: Original Minisodes","Breaking Bad: Minisodes"],type:"tv"},
+            {title:"Better Call Saul",year:2015,aliases:["Better Call Saul"],type:"tv"},
+            {title:"El Camino: A Breaking Bad Movie",year:2019,aliases:["El Camino: A Breaking Bad Movie"],type:"movie"},
+            {title:"Better Call Saul Presents: Slippin' Jimmy",year:2022,aliases:["Better Call Saul Presents: Slippin' Jimmy","Slippin' Jimmy"],type:"tv"}
+          ],
           "star-wars": [
             {title:"Star Wars: Starfighter",year:2027,aliases:["Star Wars: Starfighter"]},
             {title:"The Mandalorian and Grogu",year:2026,aliases:["The Mandalorian and Grogu","Star Wars: The Mandalorian and Grogu"]},
@@ -2137,7 +2144,7 @@ export default {
 
           ]
         };
-        const group = (type==="movie" && (Number(collection?.id)===10 || ["11","1891","1892","1893","1894","1895","140607","181808","181812","330459","348350","74849","1228710"].includes(id))) ? "star-wars" : (Number(collection?.id)===404609 || (type==="movie" && ["245891","324552","458156","603692"].includes(id))) ? "john-wick" : (Number(collection?.id)===2344 || (type==="movie" && ["603","604","605","624860"].includes(id))) ? "matrix" : (collection?.id === 726871 || (type==="movie" && ["438631","693134"].includes(id)) || (type==="tv" && id==="90228")) ? "dune-modern" : ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
+        const group = ((type==="tv" && ["1396","60059"].includes(id)) || (type==="movie" && id==="559969") || supplements["breaking-bad"].some(e=>e.aliases.some(a=>a.toLowerCase()===(movie.title||movie.name||"").toLowerCase()) && String(movie.release_date||movie.first_air_date||"").startsWith(String(e.year)))) ? "breaking-bad" : (type==="movie" && (Number(collection?.id)===10 || ["11","1891","1892","1893","1894","1895","140607","181808","181812","330459","348350","74849","1228710"].includes(id))) ? "star-wars" : (Number(collection?.id)===404609 || (type==="movie" && ["245891","324552","458156","603692"].includes(id))) ? "john-wick" : (Number(collection?.id)===2344 || (type==="movie" && ["603","604","605","624860"].includes(id))) ? "matrix" : (collection?.id === 726871 || (type==="movie" && ["438631","693134"].includes(id)) || (type==="tv" && id==="90228")) ? "dune-modern" : ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
         // Resolve the known TV companion directly, independent of search indexing.
         if (group==="dune-modern" && ![...results.values()].some(p=>p.title==="Dune: Prophecy")) {
           const companion = await get("tv/90228").catch(()=>null);
@@ -2158,7 +2165,7 @@ export default {
           }
           if (existing) return;
           const fallbackId = -900000000-index;
-          results.set("supplement:"+group+":"+index,{id:fallbackId,type:(entry.title==="Blade Runner 2099" || entry.title==="Blade Runner: Black Lotus" || entry.title==="Dune: Prophecy" || entry.title.startsWith("The Continental") || entry.title.endsWith("The Rings of Power"))?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
+          results.set("supplement:"+group+":"+index,{id:fallbackId,type:entry.type || (entry.title==="Blade Runner 2099" || entry.title==="Blade Runner: Black Lotus" || entry.title==="Dune: Prophecy" || entry.title.startsWith("The Continental") || entry.title.endsWith("The Rings of Power"))?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
         // A saga is a narrower editorial scope than a shared cinematic universe.
         const infinitySagaIds = [1726,1724,10138,10195,1771,24428,68721,76338,100402,118340,99861,102899,271110,284052,283995,315635,284053,284054,299536,363088,299537,299534,429617];
@@ -2294,7 +2301,7 @@ export default {
             if (part.imdbId && other.imdbId && part.imdbId===other.imdbId) return true;
             if (part.kpId && other.kpId && part.kpId===other.kpId) return true;
             if (part.id>0 && other.id>0 && part.type===other.type && part.id===other.id) return true;
-            return !!year && year===other.release_date.slice(0,4) && part.type===other.type && [...namesFor(other)].some(n=>names.has(n));
+            return !!year && year===other.release_date.slice(0,4) && (part.type===other.type || part.id<0 || other.id<0) && [...namesFor(other)].some(n=>names.has(n));
           });
           if (index<0) { unique.push([key,part]); continue; }
           const [previousKey,previous] = unique[index];
@@ -2344,7 +2351,7 @@ export default {
         if (type==="movie" && (id==="197" || normalize(movie.title || "")==="robertthebruce")) {
           for (const [key,part] of results) if (part.id!==Number(id) && ["braveheart","robertthebruce"].includes(normalize(part.title))) results.delete(key);
         }
-        return addCorsHeaders(Response.json({name:group==="star-wars"?"Star Wars Collection":collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()].sort((a,b)=>b.release_date.localeCompare(a.release_date)),providerStatus,wikidataStatus}),{"Cache-Control":"no-store"});
+        return addCorsHeaders(Response.json({name:group==="breaking-bad"?"Breaking Bad Collection":group==="star-wars"?"Star Wars Collection":collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()].sort((a,b)=>b.release_date.localeCompare(a.release_date)),providerStatus,wikidataStatus}),{"Cache-Control":"no-store"});
       } catch {
         return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
       }
