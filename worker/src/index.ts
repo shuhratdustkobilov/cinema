@@ -2098,24 +2098,15 @@ export default {
           const saga = [movie,...settled.flatMap(p=>p.status==="fulfilled"?[p.value]:[])].map(p=>({id:p.id,type:"movie",title:p.title,release_date:p.release_date||"",vote_average:Number(p.vote_average)||0})).sort((a,b)=>b.release_date.localeCompare(a.release_date));
           return addCorsHeaders(Response.json({name:"The Infinity Saga",results:saga,providerStatus:"tmdb_saga",complete:saga.length===23}),{"Cache-Control":"no-store"});
         }
-        // Discover explicit series membership from every available collection seed.
-        // Never infer membership from a shared actor, novel, title prefix or recommendation.
+        // TMDB discovery independent of Kinopoisk: use explicit universe/franchise
+        // keywords, not generic plot keywords or shared source novels.
         try {
-          const seeds = [{id:Number(id),type},...(collection?.parts || []).filter((p:any)=>p.id!==Number(id)).slice(0,3).map((p:any)=>({id:p.id,type:"movie"}))];
-          const keywordSets = await Promise.allSettled(seeds.map(async p=>{
-            const data = await get(p.type+"/"+p.id+"/keywords");
-            return (data.keywords || data.results || []) as any[];
-          }));
-          const specific = new Map<number,any>();
-          for (const set of keywordSets) if (set.status==="fulfilled") for (const k of set.value) {
-            const name = String(k.name || "").trim();
-            if (Number.isInteger(k.id) && /\b(saga|film series|franchise)\b/i.test(name) && !/\b(universe|shared universe)\b/i.test(name) && !/^(saga|film series|franchise|media franchise|film franchise)$/i.test(name)) specific.set(k.id,k);
-          }
-          await Promise.allSettled([...specific.values()].slice(0,3).flatMap(k=>["movie","tv"].map(async t=>{
-            const first = await get("discover/"+t+"?with_keywords="+k.id+"&include_adult=false&page=1");
-            for (const p of first.results || []) add(p,t);
-            const pages = await Promise.allSettled(Array.from({length:Math.min(2,Math.max(0,Number(first.total_pages || 1)-1))},(_,n)=>get("discover/"+t+"?with_keywords="+k.id+"&include_adult=false&page="+(n+2))));
-            for (const page of pages) if (page.status==="fulfilled") for (const p of page.value.results || []) add(p,t);
+          const keywordData = await get(type+"/"+id+"/keywords");
+          const keywords = (keywordData.keywords || keywordData.results || []) as any[];
+          const specific = keywords.filter(k=>Number.isInteger(k.id) && /\b(saga|film series|franchise)\b/i.test(k.name || "") && !/\b(universe|shared universe)\b/i.test(k.name || "") && !/^(franchise|cinematic universe|film universe|shared universe)$/i.test(String(k.name).trim())).slice(0,2);
+          const discoveries = await Promise.allSettled(specific.flatMap(k=>["movie","tv"].map(async t=>{
+            const data = await get("discover/"+t+"?with_keywords="+k.id+"&include_adult=false");
+            for (const p of (data.results || []).slice(0,20)) add(p,t);
           })));
         } catch { /* Preserve collection results on discovery failure. */ }
         let providerStatus = "missing_key";
@@ -2169,7 +2160,7 @@ export default {
             for (const branch of second) if (branch.status==="fulfilled") for (const p of branch.value) {
               if (p.filmId!==match.kinopoiskId && !linked.has(p.filmId)) linked.set(p.filmId,p);
             }
-            const links = [...linked.values()].slice(0,40);
+            const links = [...linked.values()].slice(0,20);
             providerStatus = "related_count:" + links.length;
             for (let i=0;i<links.length;i+=10) await Promise.allSettled(links.slice(i,i+10).map(async (link:any)=>{
               const detail = await kp("/"+link.filmId).catch(()=>link);
