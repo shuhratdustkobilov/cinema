@@ -2124,6 +2124,7 @@ export default {
         // Never infer franchise membership from a shared title alone.
         const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
           "230": [
+            {title:"The Godfather: A Novel for Television",year:1977,aliases:["The Godfather: A Novel for Television","The Godfather Saga","The Godfather: The Complete Novel for Television"]},
             {title:"The Godfather Trilogy: 1901–1980",year:1992,aliases:["The Godfather Trilogy: 1901–1980","The Godfather Trilogy: 1901-1980","The Godfather Trilogy"]},
             {title:"The Godfather Legacy",year:2012,aliases:["The Godfather Legacy"]},
 
@@ -2141,10 +2142,11 @@ export default {
           const fallbackId = -900000000-index;
           results.set("supplement:"+group+":"+index,{id:fallbackId,type:"movie",title:entry.title,release_date:String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
-        // Match the requested five-project Godfather franchise listing.
+        // Match the requested six-project Godfather franchise listing.
         if (group === "230") {
           for (const [key, part] of results) {
-            if ((part.release_date.startsWith("2020") && (normalize(part.title).includes("godfathercoda") || part.kpId === 7512633)) || (part.release_date.startsWith("1977") && ["thegodfathersaga","thegodfatheranovelfortelevision","thegodfatherthecompletenovelfortelevision"].includes(normalize(part.title)))) results.delete(key);
+            if (part.release_date.startsWith("2020") && (normalize(part.title).includes("godfathercoda") || part.kpId === 7512633)) results.delete(key);
+            else if (part.release_date.startsWith("1977") && ["thegodfathersaga","thegodfatheranovelfortelevision","thegodfatherthecompletenovelfortelevision"].includes(normalize(part.title))) part.title = "The Godfather: A Novel for Television";
           }
         }
         return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()].sort((a,b)=>b.release_date.localeCompare(a.release_date)),providerStatus}),{"Cache-Control":"no-store"});
