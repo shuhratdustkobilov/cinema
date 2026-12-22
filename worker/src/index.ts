@@ -743,7 +743,7 @@ export default {
       if (!/^\d+$/.test(id)) return authJson({error:"Invalid title"},400);
       if (!env.KINOPOISK_API_KEY || !tmdbKey) return authJson({error:"Not configured"},503);
       try {
-        const cache = await caches.open("private-kinopoisk-v2");
+        const cache = await caches.open("private-kinopoisk-v3");
         const key = new Request("https://kp-cache.invalid/"+type+"/"+id);
         const hit = await cache.match(key);
         if (hit) return authJson(await hit.json());
@@ -753,23 +753,43 @@ export default {
         if (!external.ok) return authJson({error:"Title lookup failed"},502);
         const imdbId = ((await external.json()) as {imdb_id?:string}).imdb_id || "";
         if (!/^tt\d+$/.test(imdbId)) return authJson({rating:null});
-        const upstream = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films?imdbId="+encodeURIComponent(imdbId),{headers:{"X-API-KEY":env.KINOPOISK_API_KEY,"Accept":"application/json"},signal:AbortSignal.timeout(8000)});
-        if (upstream.status === 429 || upstream.status === 402) {
-          await cache.put(cooldown,Response.json({limited:true},{headers:{"Cache-Control":"max-age=3600"}})).catch(()=>{});
-          return authJson({error:"Rating temporarily unavailable"},429);
+        const kpFetch = async (path:string) => {
+          const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(5000)});
+          if (response.status===429 || response.status===402) {
+            await cache.put(cooldown,Response.json({limited:true},{headers:{"Cache-Control":"max-age=3600"}})).catch(()=>{});
+            throw Error("Rate limited");
+          }
+          return response.ok ? await response.json() as any : null;
+        };
+        const data = await kpFetch("?imdbId="+encodeURIComponent(imdbId));
+        let match = data?.items?.find((item:any)=>item.imdbId===imdbId);
+        if (!match) {
+          const info = await fetch("https://api.themoviedb.org/3/"+type+"/"+id+"?api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(5000)});
+          if (info.ok) {
+            const title = await info.json() as any;
+            const name = title.original_title || title.original_name || title.title || title.name;
+            const year = Number(String(title.release_date || title.first_air_date || "").slice(0,4));
+            if (name && year) {
+              const candidates = (await kpFetch("?keyword="+encodeURIComponent(name)+"&page=1"))?.items || [];
+              match = candidates.find((p:any)=>p.imdbId===imdbId);
+              if (!match) {
+                const exact = candidates.filter((p:any)=>Number(p.year)===year && [p.nameOriginal,p.nameEn].some(n=>typeof n==="string" && n.toLowerCase()===name.toLowerCase()));
+                if (exact.length===1 && exact[0].kinopoiskId) {
+                  const detail = await kpFetch("/"+exact[0].kinopoiskId);
+                  if (detail?.imdbId===imdbId) match=detail;
+                }
+              }
+            }
+          }
         }
-        if (!upstream.ok) return authJson({error:"Rating unavailable"},502);
-        const data = await upstream.json() as {items?:{imdbId?:string;kinopoiskId?:number;ratingKinopoisk?:number|null;ratingKinopoiskVoteCount?:number|null}[]};
-        const match = data.items?.find(item=>item.imdbId===imdbId);
+        if (match?.kinopoiskId && (match.ratingKinopoisk==null || match.ratingKinopoiskVoteCount==null)) {
+          const detail = await kpFetch("/"+match.kinopoiskId);
+          if (detail && (!detail.imdbId || detail.imdbId===imdbId)) match={...match,...detail};
+        }
         const value = match?.ratingKinopoisk;
-        let votes = match?.ratingKinopoiskVoteCount ?? null;
-        if (votes === null && typeof value === "number" && match?.kinopoiskId) try {
-          const details = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films/"+match.kinopoiskId,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY,"Accept":"application/json"},signal:AbortSignal.timeout(5000)});
-          if (details.ok) votes = ((await details.json()) as {ratingKinopoiskVoteCount?:number|null}).ratingKinopoiskVoteCount ?? null;
-          else if (details.status === 429 || details.status === 402) await cache.put(cooldown,Response.json({limited:true},{headers:{"Cache-Control":"max-age=3600"}})).catch(()=>{});
-        } catch {}
+        const votes = match?.ratingKinopoiskVoteCount ?? null;
         const result = {rating:typeof value==="number" && Number.isFinite(value) && value>0 && value<=10 ? value : null,votes:typeof votes==="number" && Number.isSafeInteger(votes) && votes>=0 ? votes : null};
-        await cache.put(key,Response.json(result,{headers:{"Cache-Control":"max-age=604800"}})).catch(()=>{});
+        await cache.put(key,Response.json(result,{headers:{"Cache-Control":result.rating===null?"max-age=300":"max-age=604800"}})).catch(()=>{});
         return authJson(result);
       } catch { return authJson({error:"Rating unavailable"},503); }
     }
@@ -2247,6 +2267,10 @@ export default {
             if (part.release_date.startsWith("2020") && (normalize(part.title).includes("godfathercoda") || part.kpId === 7512633)) results.delete(key);
             else if (part.release_date.startsWith("1977") && ["thegodfathersaga","thegodfatheranovelfortelevision","thegodfatherthecompletenovelfortelevision"].includes(normalize(part.title))) part.title = "The Godfather: A Novel for Television";
           }
+        }
+        // Braveheart and Robert the Bruce are separate historical productions.
+        if (type==="movie" && (id==="197" || normalize(movie.title || "")==="robertthebruce")) {
+          for (const [key,part] of results) if (part.id!==Number(id) && ["braveheart","robertthebruce"].includes(normalize(part.title))) results.delete(key);
         }
         return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()].sort((a,b)=>b.release_date.localeCompare(a.release_date)),providerStatus,wikidataStatus}),{"Cache-Control":"no-store"});
       } catch {
