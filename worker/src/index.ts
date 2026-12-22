@@ -639,7 +639,7 @@ function resolveTmdbKey(env: Env): string {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     if (request.method === "OPTIONS") {
       return handleCorsOptions();
     }
@@ -2075,10 +2075,10 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
-      const cacheKey = "metadata/franchise/v4/"+type+"/"+id+".json";
+      const cacheKey = "metadata/franchise/v5/"+type+"/"+id+".json";
       const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
       if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
-      const deadline = Date.now()+12000;
+      const deadline = Date.now()+18000;
       let budget = 45;
       const resolve = async (): Promise<Response> => {
       try {
@@ -2098,6 +2098,68 @@ export default {
         };
         add(movie,type);
         for (const p of collection?.parts || []) add(p,"movie");
+        // Explicit editorial supplements for official editions absent from collection APIs.
+        // Never infer franchise membership from a shared title alone.
+        const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
+          "star-wars": [
+            {title:"Star Wars: Starfighter",year:2027,aliases:["Star Wars: Starfighter"]},
+            {title:"The Mandalorian and Grogu",year:2026,aliases:["The Mandalorian and Grogu","Star Wars: The Mandalorian and Grogu"]},
+            {title:"Solo: A Star Wars Story",year:2018,aliases:["Solo: A Star Wars Story"]},
+            {title:"Rogue One: A Star Wars Story",year:2016,aliases:["Rogue One: A Star Wars Story"]},
+            {title:"The Star Wars Holiday Special",year:1978,aliases:["The Star Wars Holiday Special","Star Wars Holiday Special"]}
+          ],
+          "john-wick": [
+            {title:"Ballerina",year:2025,aliases:["Ballerina","From the World of John Wick: Ballerina"]},
+            {title:"Wick Is Pain",year:2025,aliases:["Wick Is Pain"]},
+            {title:"John Wick: Extra",year:2023,aliases:["John Wick: Extra"]},
+            {title:"The Continental: From the World of John Wick",year:2023,aliases:["The Continental: From the World of John Wick","The Continental"]}
+          ],
+          "matrix": [{title:"The Animatrix",year:2003,aliases:["The Animatrix"]},{title:"The Matrix Revisited",year:2001,aliases:["The Matrix Revisited"]}],
+          "dune-modern": [{title:"Dune: Prophecy",year:2024,aliases:["Dune: Prophecy"]}],
+          "422837": [
+            {title:"Blade Runner 2099",year:2026,aliases:["Blade Runner 2099"]},
+            {title:"Blade Runner: Black Lotus",year:2021,aliases:["Blade Runner: Black Lotus"]},
+            {title:"2048: Nowhere to Run",year:2017,aliases:["2048: Nowhere to Run"]},
+            {title:"2036: Nexus Dawn",year:2017,aliases:["2036: Nexus Dawn"]},
+            {title:"Blade Runner: Black Out 2022",year:2017,aliases:["Blade Runner: Black Out 2022","Blade Runner Black Out 2022"]},
+            {title:"Dangerous Days: Making Blade Runner",year:2007,aliases:["Dangerous Days: Making Blade Runner"]},
+            {title:"Soldier",year:1998,aliases:["Soldier"]}
+          ],
+          "middle-earth": [
+            {title:"The Lord of the Rings: The Hunt for Gollum",year:2027,aliases:["The Lord of the Rings: The Hunt for Gollum"]},
+            {title:"The Lord of the Rings: The War of the Rohirrim",year:2024,aliases:["The Lord of the Rings: The War of the Rohirrim"]},
+            {title:"The Lord of the Rings: The Rings of Power",year:2022,aliases:["The Lord of the Rings: The Rings of Power"]}
+          ],
+          "230": [
+            {title:"The Godfather: A Novel for Television",year:1977,aliases:["The Godfather: A Novel for Television","The Godfather Saga","The Godfather: The Complete Novel for Television","Mario Puzo’s The Godfather: The Complete Novel for Television","Mario Puzo's The Godfather: The Complete Novel for Television"]},
+            {title:"The Godfather Trilogy: 1901–1980",year:1992,aliases:["The Godfather Trilogy: 1901–1980","The Godfather Trilogy: 1901-1980","The Godfather Trilogy"]},
+            {title:"The Godfather Legacy",year:2012,aliases:["The Godfather Legacy"]},
+
+          ]
+        };
+        const group = (type==="movie" && (Number(collection?.id)===10 || ["11","1891","1892","1893","1894","1895","140607","181808","181812","330459","348350","74849","1228710"].includes(id))) ? "star-wars" : (Number(collection?.id)===404609 || (type==="movie" && ["245891","324552","458156","603692"].includes(id))) ? "john-wick" : (Number(collection?.id)===2344 || (type==="movie" && ["603","604","605","624860"].includes(id))) ? "matrix" : (collection?.id === 726871 || (type==="movie" && ["438631","693134"].includes(id)) || (type==="tv" && id==="90228")) ? "dune-modern" : ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
+        // Resolve the known TV companion directly, independent of search indexing.
+        if (group==="dune-modern" && ![...results.values()].some(p=>p.title==="Dune: Prophecy")) {
+          const companion = await get("tv/90228").catch(()=>null);
+          if (companion?.name==="Dune: Prophecy") add(companion,"tv");
+        }
+        const normalize = (v:string) => v.toLowerCase().replace(/[^a-z0-9]/g,"");
+        await Promise.allSettled((supplements[group] || []).map(async (entry,index)=>{
+          const names = entry.aliases.map(normalize);
+          const existing = [...results.values()].find(p=>p.release_date.startsWith(String(entry.year)) && names.includes(normalize(p.title)));
+          if (existing && existing.vote_average>0 && existing.id>0) return;
+          const searches = await Promise.allSettled(entry.aliases.map(alias=>get("search/multi?query="+encodeURIComponent(alias))));
+          const candidates = searches.flatMap(q=>q.status==="fulfilled"?(q.value?.results||[]):[]).filter((p:any)=>["movie","tv"].includes(p.media_type) && (String(p.release_date||p.first_air_date||"").startsWith(String(entry.year)) || (entry.title==="Blade Runner 2099" && p.media_type==="tv")) && names.includes(normalize(p.title||p.name||"")));
+          const exact = candidates.find((p:any)=>Number(p.vote_average)>0) || candidates[0];
+          if (exact) {
+            if (existing && existing.id<0) for (const [key,p] of results) if (p===existing) results.delete(key);
+            add({...exact,title:entry.title,vote_average:Number(exact.vote_average)||existing?.vote_average||0},exact.media_type);
+            return;
+          }
+          if (existing) return;
+          const fallbackId = -900000000-index;
+          results.set("supplement:"+group+":"+index,{id:fallbackId,type:(entry.title==="Blade Runner 2099" || entry.title==="Blade Runner: Black Lotus" || entry.title==="Dune: Prophecy" || entry.title.startsWith("The Continental") || entry.title.endsWith("The Rings of Power"))?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
+        }));
         // A saga is a narrower editorial scope than a shared cinematic universe.
         const infinitySagaIds = [1726,1724,10138,10195,1771,24428,68721,76338,100402,118340,99861,102899,271110,284052,283995,315635,284053,284054,299536,363088,299537,299534,429617];
         if (type==="movie" && infinitySagaIds.includes(Number(id))) {
@@ -2209,64 +2271,6 @@ export default {
         // A shared media franchise or literary series alone does not establish
         // screen continuity. Do not import its entire membership into a film series.
         const wikidataStatus = "broad_membership_disabled";
-        // Explicit editorial supplements for official editions absent from collection APIs.
-        // Never infer franchise membership from a shared title alone.
-        const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
-          "star-wars": [
-            {title:"Star Wars: Starfighter",year:2027,aliases:["Star Wars: Starfighter"]},
-            {title:"The Mandalorian and Grogu",year:2026,aliases:["The Mandalorian and Grogu","Star Wars: The Mandalorian and Grogu"]},
-            {title:"Solo: A Star Wars Story",year:2018,aliases:["Solo: A Star Wars Story"]},
-            {title:"Rogue One: A Star Wars Story",year:2016,aliases:["Rogue One: A Star Wars Story"]},
-            {title:"The Star Wars Holiday Special",year:1978,aliases:["The Star Wars Holiday Special","Star Wars Holiday Special"]}
-          ],
-          "john-wick": [
-            {title:"Ballerina",year:2025,aliases:["Ballerina","From the World of John Wick: Ballerina"]},
-            {title:"Wick Is Pain",year:2025,aliases:["Wick Is Pain"]},
-            {title:"John Wick: Extra",year:2023,aliases:["John Wick: Extra"]},
-            {title:"The Continental: From the World of John Wick",year:2023,aliases:["The Continental: From the World of John Wick","The Continental"]}
-          ],
-          "matrix": [{title:"The Animatrix",year:2003,aliases:["The Animatrix"]},{title:"The Matrix Revisited",year:2001,aliases:["The Matrix Revisited"]}],
-          "dune-modern": [{title:"Dune: Prophecy",year:2024,aliases:["Dune: Prophecy"]}],
-          "422837": [
-            {title:"Blade Runner 2099",year:2026,aliases:["Blade Runner 2099"]},
-            {title:"Dangerous Days: Making Blade Runner",year:2007,aliases:["Dangerous Days: Making Blade Runner"]},
-            {title:"Soldier",year:1998,aliases:["Soldier"]}
-          ],
-          "middle-earth": [
-            {title:"The Lord of the Rings: The Hunt for Gollum",year:2027,aliases:["The Lord of the Rings: The Hunt for Gollum"]},
-            {title:"The Lord of the Rings: The War of the Rohirrim",year:2024,aliases:["The Lord of the Rings: The War of the Rohirrim"]},
-            {title:"The Lord of the Rings: The Rings of Power",year:2022,aliases:["The Lord of the Rings: The Rings of Power"]}
-          ],
-          "230": [
-            {title:"The Godfather: A Novel for Television",year:1977,aliases:["The Godfather: A Novel for Television","The Godfather Saga","The Godfather: The Complete Novel for Television","Mario Puzo’s The Godfather: The Complete Novel for Television","Mario Puzo's The Godfather: The Complete Novel for Television"]},
-            {title:"The Godfather Trilogy: 1901–1980",year:1992,aliases:["The Godfather Trilogy: 1901–1980","The Godfather Trilogy: 1901-1980","The Godfather Trilogy"]},
-            {title:"The Godfather Legacy",year:2012,aliases:["The Godfather Legacy"]},
-
-          ]
-        };
-        const group = (type==="movie" && (Number(collection?.id)===10 || ["11","1891","1892","1893","1894","1895","140607","181808","181812","330459","348350","74849","1228710"].includes(id))) ? "star-wars" : (Number(collection?.id)===404609 || (type==="movie" && ["245891","324552","458156","603692"].includes(id))) ? "john-wick" : (Number(collection?.id)===2344 || (type==="movie" && ["603","604","605","624860"].includes(id))) ? "matrix" : (collection?.id === 726871 || (type==="movie" && ["438631","693134"].includes(id)) || (type==="tv" && id==="90228")) ? "dune-modern" : ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
-        // Resolve the known TV companion directly, independent of search indexing.
-        if (group==="dune-modern" && ![...results.values()].some(p=>p.title==="Dune: Prophecy")) {
-          const companion = await get("tv/90228").catch(()=>null);
-          if (companion?.name==="Dune: Prophecy") add(companion,"tv");
-        }
-        const normalize = (v:string) => v.toLowerCase().replace(/[^a-z0-9]/g,"");
-        await Promise.allSettled((supplements[group] || []).map(async (entry,index)=>{
-          const names = entry.aliases.map(normalize);
-          const existing = [...results.values()].find(p=>p.release_date.startsWith(String(entry.year)) && names.includes(normalize(p.title)));
-          if (existing && existing.vote_average>0 && existing.id>0) return;
-          const searches = await Promise.allSettled(entry.aliases.map(alias=>get("search/multi?query="+encodeURIComponent(alias))));
-          const candidates = searches.flatMap(q=>q.status==="fulfilled"?(q.value?.results||[]):[]).filter((p:any)=>["movie","tv"].includes(p.media_type) && (String(p.release_date||p.first_air_date||"").startsWith(String(entry.year)) || (entry.title==="Blade Runner 2099" && p.media_type==="tv")) && names.includes(normalize(p.title||p.name||"")));
-          const exact = candidates.find((p:any)=>Number(p.vote_average)>0) || candidates[0];
-          if (exact) {
-            if (existing && existing.id<0) for (const [key,p] of results) if (p===existing) results.delete(key);
-            add({...exact,title:entry.title,vote_average:Number(exact.vote_average)||existing?.vote_average||0},exact.media_type);
-            return;
-          }
-          if (existing) return;
-          const fallbackId = -900000000-index;
-          results.set("supplement:"+group+":"+index,{id:fallbackId,type:(entry.title==="Blade Runner 2099" || entry.title==="Dune: Prophecy" || entry.title.startsWith("The Continental") || entry.title.endsWith("The Rings of Power"))?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
-        }));
         // Respect the film-series scope rather than importing the entire TV universe.
         if (group==="star-wars") {
           const allowed = new Set(["starwars","starwarsepisodeivanewhope","starwarsanewhope","theempirestrikesback","starwarsepisodevtheempirestrikesback","returnofthejedi","starwarsepisodevireturnofthejedi","starwarsepisodeithephantommenace","starwarsepisodeiiattackoftheclones","starwarsepisodeiiirevengeofthesith","starwarstheforceawakens","starwarsthelastjedi","starwarstheriseofskywalker",...supplements["star-wars"].flatMap(p=>p.aliases.map(normalize))]);
@@ -2345,15 +2349,22 @@ export default {
         return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
       }
       };
+      const refresh = async () => {
       const response = await resolve();
       const payload = await response.clone().json().catch(()=>null) as any;
       if (saved?.payload?.results?.length && (!response.ok || !Array.isArray(payload?.results) || payload.results.length<saved.payload.results.length)) {
         return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=60"});
       }
-      if (response.ok && payload?.results?.length>1 && payload.complete!==false && Date.now()<deadline && (payload.providerStatus==="tmdb_saga" || /^related_count:/.test(payload.providerStatus||""))) {
+      if (response.ok && payload?.results?.length>1 && payload.complete!==false && Date.now()<deadline) {
         await env.ARTWORK_BUCKET?.put(cacheKey,JSON.stringify({savedAt:Date.now(),payload})).catch(()=>{});
       }
       return response;
+      };
+      if (saved?.payload?.results?.length) {
+        ctx.waitUntil(refresh().catch(()=>{}));
+        return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=60"});
+      }
+      return refresh();
     }
 
     // 12. TMDB recommendations for the Related shelf.
