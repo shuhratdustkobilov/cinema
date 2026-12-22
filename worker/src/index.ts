@@ -2179,6 +2179,23 @@ export default {
           const fallbackId = -900000000-index;
           results.set("supplement:"+group+":"+index,{id:fallbackId,type:entry.title==="Blade Runner 2099"?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
+        // Exclude anthology segments when their parent anthology is already listed.
+        // Use explicit known segment identities rather than dropping all short films.
+        const anthologySegments: Record<string,string[]> = {
+          "theanimatrix": ["kidsstory","finalflightoftheosiris","thesecondrenaissanceparti","thesecondrenaissancepartii","program","worldrecord","beyond","adetectivestory","matriculated"]
+        };
+        const listedTitles = new Set([...results.values()].map(p=>normalize(p.title)));
+        const suppressed = new Set<string>();
+        for (const [parent, segments] of Object.entries(anthologySegments)) {
+          if (listedTitles.has(parent)) for (const segment of segments) suppressed.add(segment);
+        }
+        for (const [key, part] of results) {
+          if (part.id===Number(id) && part.type===type) continue;
+          const title = normalize(part.title);
+          if (suppressed.has(title) && part.release_date.startsWith("2003")) results.delete(key);
+          // Keep named upcoming projects with announced dates; omit undated placeholders.
+          else if (!part.release_date && /^(matrix5|thematrix5)$/.test(title)) results.delete(key);
+        }
         // Match the requested six-project Godfather franchise listing.
         if (group === "230") {
           for (const [key, part] of results) {
