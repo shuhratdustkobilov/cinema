@@ -2075,7 +2075,7 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
-      const cacheKey = "metadata/franchise/v6/"+type+"/"+id+".json";
+      const cacheKey = "metadata/franchise/v7/"+type+"/"+id+".json";
       const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
       if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
       const deadline = Date.now()+18000;
@@ -2098,6 +2098,40 @@ export default {
         };
         add(movie,type);
         for (const p of collection?.parts || []) add(p,"movie");
+        // Independent, bounded discovery using explicit screen-work relationships.
+        const wikidataDiscovery = (async () => {
+          try {
+            const property = type==="tv" ? "P4983" : "P4947";
+            const query = `SELECT DISTINCT ?work ?imdb ?film ?tv WHERE {
+              ?root wdt:${property} "${id}" .
+              { ?root (wdt:P155|wdt:P156|wdt:P4969|^wdt:P4969|wdt:P1441|^wdt:P1441) ?work . }
+              UNION { ?root wdt:P179 ?series . ?work wdt:P179 ?series . ?series wdt:P31/wdt:P279* wd:Q24856 . }
+              FILTER(?work != ?root)
+              OPTIONAL { ?work wdt:P345 ?imdb }
+              OPTIONAL { ?work wdt:P4947 ?film }
+              OPTIONAL { ?work wdt:P4983 ?tv }
+              FILTER(BOUND(?film) || BOUND(?tv) || BOUND(?imdb))
+            } LIMIT 40`;
+            const response = await fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query),{headers:{Accept:"application/sparql-results+json","User-Agent":"ART-Cinema/1.0 (https://shuhart.pages.dev)"},signal:AbortSignal.timeout(5000)});
+            if (!response.ok) return "http:"+response.status;
+            const data:any = await response.json();
+            const rows:any[] = data.results?.bindings || [];
+            let count=0;
+            await Promise.allSettled(rows.slice(0,12).map(async row=>{
+              const film=row.film?.value, tv=row.tv?.value, imdb=row.imdb?.value;
+              let p:any, t:string;
+              if (/^\d+$/.test(film || "")) { t="movie"; p=await get("movie/"+film); }
+              else if (/^\d+$/.test(tv || "")) { t="tv"; p=await get("tv/"+tv); }
+              else if (/^tt\d+$/.test(imdb || "")) {
+                const found=await get("find/"+imdb+"?external_source=imdb_id");
+                t=found.movie_results?.length?"movie":"tv";
+                p=found.movie_results?.[0] || found.tv_results?.[0];
+              } else return;
+              if (p && (p.title || p.name)) { add(p,t,undefined,{imdbId:imdb}); count++; }
+            }));
+            return "linked:"+count;
+          } catch { return "unavailable"; }
+        })();
         // Explicit editorial supplements for official editions absent from collection APIs.
         // Never infer franchise membership from a shared title alone.
         const supplements: Record<string, {title:string;year:number;aliases:string[];type?:"movie"|"tv"}[]> = {
@@ -2277,7 +2311,7 @@ export default {
         } catch (error) { providerStatus = error instanceof Error && /^Kinopoisk HTTP \d+$/.test(error.message) ? providerStatus + ": " + error.message : providerStatus + ": provider_request_failed"; console.warn("Franchise Kinopoisk lookup failed", providerStatus); }
         // A shared media franchise or literary series alone does not establish
         // screen continuity. Do not import its entire membership into a film series.
-        const wikidataStatus = "broad_membership_disabled";
+        const wikidataStatus = await wikidataDiscovery;
         // Respect the film-series scope rather than importing the entire TV universe.
         if (group==="star-wars") {
           const allowed = new Set(["starwars","starwarsepisodeivanewhope","starwarsanewhope","theempirestrikesback","starwarsepisodevtheempirestrikesback","returnofthejedi","starwarsepisodevireturnofthejedi","starwarsepisodeithephantommenace","starwarsepisodeiiattackoftheclones","starwarsepisodeiiirevengeofthesith","starwarstheforceawakens","starwarsthelastjedi","starwarstheriseofskywalker",...supplements["star-wars"].flatMap(p=>p.aliases.map(normalize))]);
