@@ -739,6 +739,9 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return authJson({error:"Invalid title"},400);
+      const storedKey = "metadata/kinopoisk/"+type+"/"+id+".json";
+      const stored = await env.ARTWORK_BUCKET?.get(storedKey).then(o=>o?.json<{rating:number;votes:number|null}>()).catch(()=>undefined);
+      if (stored && stored.rating>0 && stored.rating<=10) return authJson(stored);
       if (!env.KINOPOISK_API_KEY || !tmdbKey) return authJson({error:"Not configured"},503);
       try {
         const cache = await caches.open("private-kinopoisk-v4");
@@ -788,6 +791,7 @@ export default {
         const votes = match?.ratingKinopoiskVoteCount ?? null;
         const result = {rating:typeof value==="number" && Number.isFinite(value) && value>0 && value<=10 ? value : null,votes:typeof votes==="number" && Number.isSafeInteger(votes) && votes>=0 ? votes : null};
         await cache.put(key,Response.json(result,{headers:{"Cache-Control":result.rating===null?"max-age=300":"max-age=604800"}})).catch(()=>{});
+        if (result.rating !== null) await env.ARTWORK_BUCKET?.put(storedKey,JSON.stringify(result)).catch(()=>{});
         return authJson(result);
       } catch { return authJson({error:"Rating unavailable"},503); }
     }
@@ -2159,6 +2163,7 @@ export default {
         // Explicit editorial supplements for official editions absent from collection APIs.
         // Never infer franchise membership from a shared title alone.
         const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
+          "matrix": [{title:"The Animatrix",year:2003,aliases:["The Animatrix"]},{title:"The Matrix Revisited",year:2001,aliases:["The Matrix Revisited"]}],
           "dune-modern": [{title:"Dune: Prophecy",year:2024,aliases:["Dune: Prophecy"]}],
           "422837": [
             {title:"Blade Runner 2099",year:2026,aliases:["Blade Runner 2099"]},
@@ -2177,7 +2182,12 @@ export default {
 
           ]
         };
-        const group = (collection?.id === 726871 || (type==="movie" && ["438631","693134"].includes(id)) || (type==="tv" && id==="90228")) ? "dune-modern" : ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
+        const group = (Number(collection?.id)===2344 || (type==="movie" && ["603","604","605","624860"].includes(id))) ? "matrix" : (collection?.id === 726871 || (type==="movie" && ["438631","693134"].includes(id)) || (type==="tv" && id==="90228")) ? "dune-modern" : ([119,121938].includes(Number(collection?.id)) || (type==="movie" && ["120","121","122","49051","57158","122917"].includes(id))) ? "middle-earth" : (collection?.id === 422837 || (type === "movie" && ["78","335984"].includes(id))) ? "422837" : collection?.id === 230 || (type === "movie" && ["238","240","242"].includes(id)) ? "230" : String(collection?.id || "");
+        // Resolve the known TV companion directly, independent of search indexing.
+        if (group==="dune-modern" && ![...results.values()].some(p=>p.title==="Dune: Prophecy")) {
+          const companion = await get("tv/90228").catch(()=>null);
+          if (companion?.name==="Dune: Prophecy") add(companion,"tv");
+        }
         const normalize = (v:string) => v.toLowerCase().replace(/[^a-z0-9]/g,"");
         await Promise.allSettled((supplements[group] || []).map(async (entry,index)=>{
           const names = entry.aliases.map(normalize);
