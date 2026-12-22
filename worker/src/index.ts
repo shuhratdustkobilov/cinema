@@ -742,18 +742,36 @@ export default {
       const storedKey = "metadata/kinopoisk/"+type+"/"+id+".json";
       const stored = await env.ARTWORK_BUCKET?.get(storedKey).then(o=>o?.json<{rating:number;votes:number|null}>()).catch(()=>undefined);
       if (stored && stored.rating>0 && stored.rating<=10) return authJson(stored);
-      if (!env.KINOPOISK_API_KEY || !tmdbKey) return authJson({error:"Not configured"},503);
+      if ((!env.KINOPOISK_API_KEY && !env.MDBLIST_API_KEY) || !tmdbKey) return authJson({error:"Not configured"},503);
       try {
-        const cache = await caches.open("private-kinopoisk-v4");
+        const cache = await caches.open("private-kinopoisk-v5");
         const key = new Request("https://kp-cache.invalid/"+type+"/"+id);
         const hit = await cache.match(key);
         if (hit) return authJson(await hit.json());
         const cooldown = new Request("https://kp-cache.invalid/cooldown");
-        if (await cache.match(cooldown)) return authJson({error:"Rating temporarily unavailable"},429);
-        const external = await fetch("https://api.themoviedb.org/3/"+type+"/"+id+"/external_ids?api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(5000)});
-        if (!external.ok) return authJson({error:"Title lookup failed"},502);
-        const imdbId = ((await external.json()) as {imdb_id?:string}).imdb_id || "";
-        
+        const external = await fetch("https://api.themoviedb.org/3/"+type+"/"+id+"/external_ids?api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(5000)}).catch(()=>null);
+        const imdbId = external?.ok ? ((await external.json()) as {imdb_id?:string}).imdb_id || "" : "";
+        // Independent rating provider fallback, including when Kinopoisk quota is exhausted.
+        const fallback = async () => {
+          if (!env.MDBLIST_API_KEY) return null;
+          try {
+            const response = await fetch("https://api.mdblist.com/tmdb/"+(type==="tv"?"show":"movie")+"/"+id+"?apikey="+encodeURIComponent(env.MDBLIST_API_KEY),{signal:AbortSignal.timeout(6000)});
+            if (!response.ok) return null;
+            const data = await response.json() as any;
+            if (imdbId && data.imdbid && data.imdbid!==imdbId) return null;
+            const row = data.ratings?.find((r:any)=>["kinopoisk","kp"].includes(String(r.source).toLowerCase()));
+            const rating = Number(row?.value);
+            const votes = Number(row?.votes);
+            return rating>0 && rating<=10 ? {rating,votes:row?.votes!=null && Number.isSafeInteger(votes) && votes>=0?votes:null} : null;
+          } catch { return null; }
+        };
+        const backup = await fallback();
+        if (backup) {
+          await cache.put(key,Response.json(backup,{headers:{"Cache-Control":"max-age=86400"}})).catch(()=>{});
+          await env.ARTWORK_BUCKET?.put(storedKey,JSON.stringify(backup)).catch(()=>{});
+          return authJson(backup);
+        }
+        if (!env.KINOPOISK_API_KEY || await cache.match(cooldown)) return authJson({error:"Rating temporarily unavailable"},503);
         const kpFetch = async (path:string) => {
           const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(5000)});
           if (response.status===429 || response.status===402) {
@@ -777,7 +795,7 @@ export default {
                 const exact = candidates.filter((p:any)=>Number(p.year)===year && [p.nameOriginal,p.nameEn].some(n=>typeof n==="string" && n.toLowerCase()===name.toLowerCase()));
                 if (exact.length===1 && exact[0].kinopoiskId) {
                   const detail = await kpFetch("/"+exact[0].kinopoiskId);
-                  if (detail && (!detail.imdbId || detail.imdbId===imdbId)) match=detail;
+                  if (detail && (!detail.imdbId || !imdbId || detail.imdbId===imdbId)) match=detail;
                 }
               }
             }
