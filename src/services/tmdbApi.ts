@@ -203,7 +203,7 @@ async function getSiteSearchCatalog(): Promise<MediaItem[]> {
   }
   if (siteSearchCatalogRequest) return siteSearchCatalogRequest;
 
-  siteSearchCatalogRequest = Promise.all([
+  siteSearchCatalogRequest = Promise.allSettled([
     fetchShelf("trending", "all", 20),
     fetchShelf("trending", "movie", 20),
     fetchShelf("trending", "tv", 20),
@@ -211,23 +211,14 @@ async function getSiteSearchCatalog(): Promise<MediaItem[]> {
     fetchShelf("popular", "movie", 20),
     fetchShelf("popular", "tv", 20),
     fetchShelf("popular", "anime", 20),
-    getTmdbCustomShelves(),
+    getTmdbCustomShelves().then(shelves => shelves.flatMap(shelf => shelf.items)),
     fetchHomeHero(),
+    Promise.allSettled([278,15,426,120,603,155,13,424,238,122,550,101,680,240,280].map(id=>getMediaDetails(id,"movie"))).then(rows=>rows.flatMap(row=>row.status==="fulfilled" && row.value ? [row.value] : [])),
+    Promise.allSettled([1920,1398,1396,1438,1399,60059,19885,87108,1405,46648].map(id=>getMediaDetails(id,"tv"))).then(rows=>rows.flatMap(row=>row.status==="fulfilled" && row.value ? [row.value] : [])),
   ])
-    .then(([trendingAll, trendingMovies, trendingTv, trendingAnime, popularMovies, popularTv, popularAnime, customShelves, homeHero]) => {
+    .then(rows => {
       const unique = new Map<string, MediaItem>();
-      [
-        ...trendingAll,
-        ...trendingMovies,
-        ...trendingTv,
-        ...trendingAnime,
-        ...popularMovies,
-        ...popularTv,
-        ...popularAnime,
-        ...customShelves.flatMap((shelf) => shelf.items),
-        ...homeHero,
-      ].forEach((item) => unique.set(`${item.type}:${item.id}`, item));
-
+      for (const row of rows) if (row.status==="fulfilled") for (const item of row.value) unique.set((item.media_type || (item.type==="anime"?"tv":item.type))+":"+item.id,item);
       const items = [...unique.values()];
       siteSearchCatalogCache = {
         items,
@@ -272,6 +263,22 @@ export async function fetchHomeHero(): Promise<MediaItem[]> {
   return items;
 }
 
+export function searchTitleScore(item: MediaItem, query: string): number {
+  const normalize = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const needle=normalize(query);
+  if (!needle) return 0;
+  const tokens=needle.split(" ");
+  return Math.max(0,...[item.title,item.original_title || ""].map(value=>{
+    const title=normalize(value);
+    if (title===needle) return 100;
+    if (title.startsWith(needle)) return 80;
+    if (title.includes(needle)) return 60;
+    if (title.replace(/ /g,"").includes(needle.replace(/ /g,""))) return 50;
+    if (tokens.every(token=>title.split(" ").some(word=>word.startsWith(token)))) return 40;
+    return 0;
+  }));
+}
+
 export async function getMediaList({
   category = "all",
   query = "",
@@ -305,12 +312,9 @@ export async function getMediaList({
   // Search only titles already present in SHUHART's visible catalogue shelves.
   if (trimmedQuery) {
     const catalogue = await getSiteSearchCatalog();
-    const needle = trimmedQuery.toLocaleLowerCase();
     items = catalogue.filter((item) => {
       const matchesCategory = category === "all" || item.type === category;
-      const matchesTitle = [item.title, item.original_title || ""].some((value) =>
-        value.toLocaleLowerCase().includes(needle),
-      );
+      const matchesTitle = searchTitleScore(item, trimmedQuery) > 0;
       const matchesGenre =
         !genre ||
         genre === "All" ||
