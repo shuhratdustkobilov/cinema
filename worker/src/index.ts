@@ -2148,6 +2148,14 @@ export default {
           const fallbackId = -900000000-index;
           results.set("supplement:"+group+":"+index,{id:fallbackId,type:entry.title==="Blade Runner 2099"?"tv":"movie",title:entry.title,release_date:entry.title==="Blade Runner 2099"?"":String(entry.year),vote_average:0,externalUrl:"https://www.imdb.com/find/?q="+encodeURIComponent(entry.title+" "+entry.year)});
         }));
+        // Canonicalize alternate names before global deduplication.
+        if (group === "230") {
+          for (const [key, part] of results) {
+            const name = normalize(part.title);
+            if (part.release_date.startsWith("1977") && (name.includes("godfather") && (name.includes("novelfortelevision") || name.includes("godfathersaga")))) part.title = "The Godfather: A Novel for Television";
+            if (part.release_date.startsWith("1990") && name==="thegodfatherfamilyalookinside") results.delete(key);
+          }
+        }
         // Global deduplication: match normalized title/year across providers,
         // preferring the TMDB-backed record and preserving a real provider rating.
         const seen = new Map<string,string>();
@@ -2157,7 +2165,7 @@ export default {
           const previousKey = seen.get(signature);
           if (!previousKey) { seen.set(signature,key); continue; }
           const previous = results.get(previousKey)!;
-          const preferCurrent = (part.id===Number(id) && part.type===type) || (previous.id<0 && part.id>0);
+          const preferCurrent = (part.id===Number(id) && part.type===type) || (previous.id<0 && part.id>0) || (previous.id<0 && part.id<0 && !previous.vote_average && !!part.vote_average);
           const keep = preferCurrent ? part : previous;
           const discard = preferCurrent ? previous : part;
           if (!keep.vote_average && discard.vote_average) keep.vote_average=discard.vote_average;
