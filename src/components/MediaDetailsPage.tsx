@@ -12,9 +12,7 @@ import {
   ChevronRight,
   Bookmark,
   Check,
-  Clapperboard,
   LockKeyhole,
-  Globe2,
 } from "lucide-react";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
@@ -98,6 +96,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
   const navigate = useNavigate();
+  const [franchise, setFranchise] = useState<{key:string;name:string;results:{id:number;title:string;release_date:string;vote_average:number}[]} | null>(null);
+  useEffect(() => {
+    if (item.type !== "movie" && item.media_type !== "movie") return;
+    const controller = new AbortController();
+    const key = String(item.id);
+    fetch(API_BASE_URL + "/api/franchise?" + new URLSearchParams({id:key}), {signal:controller.signal})
+      .then(response => response.ok ? response.json() : null)
+      .then(data => { if (!controller.signal.aborted && Array.isArray(data?.results)) setFranchise({key,name:data.name || "Film Collection",results:data.results}); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [item.id,item.type,item.media_type]);
+  const franchiseParts = franchise?.key === String(item.id) && (item.type === "movie" || item.media_type === "movie") ? [...franchise.results].sort((a,b) => (a.release_date || "9999").localeCompare(b.release_date || "9999") || a.id-b.id) : [];
+
   const openCredit = (x: MediaItem) => {
     setPortfolioGroup(null);
     setPersonState(null);
@@ -593,7 +604,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         )}
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
-        <section className="grid gap-7 border-t border-[#e5e5ea] pt-8 lg:grid-cols-[240px_minmax(0,1fr)_240px] lg:gap-8">
+        <section className={`grid gap-7 border-t border-[#e5e5ea] pt-8 lg:gap-8 ${franchiseParts.length > 1 ? "lg:grid-cols-[240px_minmax(0,1fr)_300px]" : "lg:grid-cols-[240px_minmax(0,1fr)]"}`}>
           <div className="mx-auto w-full max-w-[240px] self-start lg:mx-0">
             <div>
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
@@ -658,35 +669,22 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
           </div>
 
-          <aside className="space-y-4 border-t border-[#e5e5ea] pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
-            <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#252529]">
-              <Clapperboard className="h-4 w-4 text-[#007aff]" />
-              TMDB Information
-            </div>
-            {item.status && (
-              <div>
-                <p className="text-xs text-[#77777d]">Status</p>
-                <p className="mt-0.5 text-sm text-[#252529]">{item.status}</p>
+          {franchiseParts.length > 1 && (
+            <aside className="self-start border-t border-white/15 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
+              <h3 className="mb-3 text-sm font-semibold text-white">{franchise?.name || "Film Collection"}</h3>
+              <div className="divide-y divide-white/15">
+                {franchiseParts.map((part,index) => ({part,index})).reverse().map(({part,index}) => (
+                  <button key={part.id} type="button" aria-current={part.id === item.id ? "page" : undefined} onClick={() => { if (part.id !== item.id) navigate(buildMediaPath("movie",part.id,part.title)); }} className={`grid w-full grid-cols-[16px_minmax(0,1fr)_32px_28px] items-center gap-1.5 py-2.5 text-left text-xs ${part.id === item.id ? "font-bold text-white" : "text-white/75 hover:text-white"}`}>
+                    <span className="text-white/60">{part.id === item.id ? "▶" : index+1}</span>
+                    <span className="break-words">{part.title}</span>
+                    <span className="text-right text-white/60">{part.release_date.slice(0,4) || "—"}</span>
+                    <span className="text-right font-semibold text-[#8bc98b]">{part.vote_average > 0 ? part.vote_average.toFixed(1) : "—"}</span>
+                  </button>
+                ))}
               </div>
-            )}
-            {item.original_language && (
-              <div>
-                <p className="text-xs text-[#77777d]">Original Language</p>
-                <p className="mt-0.5 text-sm uppercase text-[#252529]">{item.original_language}</p>
-              </div>
-            )}
-            {item.homepage && (
-              <a
-                href={item.homepage}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-[#007aff] hover:text-[#0066cc]"
-              >
-                <Globe2 className="h-3.5 w-3.5" />
-                Official Website
-              </a>
-            )}
-          </aside>
+            </aside>
+          )}
+
         </section>
 
 
