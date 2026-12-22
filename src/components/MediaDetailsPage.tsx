@@ -311,7 +311,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const isSeries = item.media_type === "tv" || item.type === "tv";
   const [seasonNumber, setSeasonNumber] = useState(1);
   const episodeRail = useRef<HTMLDivElement>(null);
-  const seasons = (item.seasons || []).filter(s => s.season_number > 0);
+  const seasonRail = useRef<HTMLDivElement>(null);
+  const seasons = (item.seasons || []).filter(s => s.season_number > 0).sort((a,b)=>a.season_number-b.season_number);
   const selectedSeason = seasons.find(s => s.season_number === seasonNumber) || seasons[0];
   type EpisodeList = NonNullable<NonNullable<MediaItem["seasons"]>[number]["episodes"]>;
   const [seasonCache, setSeasonCache] = useState<Record<string, EpisodeList>>({});
@@ -589,9 +590,26 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
-            <select aria-label="Select season" value={selectedSeason?.season_number ?? 1} onChange={e => setSeasonNumber(Number(e.target.value))} className="mb-4 cursor-pointer bg-transparent text-lg font-semibold text-[#1d1d1f]">
-              {seasons.map(s => <option key={s.season_number} value={s.season_number}>Season {s.season_number}</option>)}
-            </select>
+            <h2 className="mb-3 text-lg font-semibold text-white">{seasons.length} {seasons.length === 1 ? "Season" : "Seasons"}</h2>
+            <div className="group/seasons relative mb-8">
+              <div ref={seasonRail} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scrollbar-none py-1">
+                {seasons.map(season => (
+                  <button key={season.season_number} type="button" aria-pressed={selectedSeason?.season_number === season.season_number} onClick={()=>setSeasonNumber(season.season_number)} className="w-[44%] shrink-0 snap-start text-left sm:w-[calc((100%_-_48px)/4)] lg:w-[calc((100%_-_80px)/6)]">
+                    <div className={`relative aspect-[2/3] overflow-hidden rounded-lg bg-white/10 ring-inset transition ${selectedSeason?.season_number === season.season_number ? "ring-2 ring-white" : "hover:ring-2 hover:ring-white/50"}`}>
+                      {season.poster_path ? <img src={season.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+season.poster_path : season.poster_path} alt={`Season ${season.season_number} poster`} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover"/> : <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-white/70">Season {season.season_number}</div>}
+                      {selectedSeason?.season_number === season.season_number && <span className="pointer-events-none absolute inset-0 rounded-lg border-2 border-white"/>}
+                    </div>
+                    <span className="mt-2 block text-sm font-semibold text-white">Season {season.season_number}</span>
+                    <span className="block text-xs text-white/65">{season.episode_count} {season.episode_count === 1 ? "Episode" : "Episodes"}</span>
+                  </button>
+                ))}
+              </div>
+              {seasons.length > 1 && <>
+                <button type="button" aria-label="Previous seasons" onClick={()=>seasonRail.current?.scrollBy({left:-(seasonRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute left-2 top-[45%] hidden -translate-y-1/2 rounded-full bg-white/85 p-1 text-black lg:group-hover/seasons:block lg:focus-visible:block"><ChevronLeft size={20}/></button>
+                <button type="button" aria-label="Next seasons" onClick={()=>seasonRail.current?.scrollBy({left:seasonRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute right-2 top-[45%] hidden -translate-y-1/2 rounded-full bg-white/85 p-1 text-black lg:group-hover/seasons:block lg:focus-visible:block"><ChevronRight size={20}/></button>
+              </>}
+            </div>
+            <h3 className="mb-3 text-base font-semibold text-white">Season {selectedSeason?.season_number} Episodes</h3>
             <div className="relative">
               <div ref={episodeRail} className="flex gap-5 overflow-x-auto scrollbar-none snap-x snap-mandatory">
                 {episodes.map(ep => (
