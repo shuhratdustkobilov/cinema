@@ -209,7 +209,7 @@ export function App() {
     getMediaList({
       category: currentCategory === "continue" ? "watchlist" : currentCategory === "browse" || debouncedQuery ? "all" : currentCategory,
       query: debouncedQuery,
-      genre: selectedGenre,
+      genre: debouncedQuery ? "All" : selectedGenre,
     }).then((items) => {
       if (!isMounted) return;
       if (publicGrid) {
@@ -300,6 +300,22 @@ export function App() {
   useEffect(() => {
     detailModalItemRef.current = detailModalItem;
   }, [detailModalItem]);
+
+  // Search every catalogue currently displayed by the site, even when a remote shelf fails.
+  const searchResults = useMemo(() => {
+    const normalize = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const needle = normalize(searchQuery);
+    if (!needle) return [];
+    const unique = new Map<string, MediaItem>();
+    const remote = debouncedQuery === searchQuery.trim() ? mediaList : [];
+    for (const item of [...remote, ...heroItems, ...nowShowingHero, ...curatedPopularMovies, ...topMoviesList, ...topTvList, ...topAnimeList, ...moviesList, ...tvList, ...animeList, ...customShelves.flatMap(shelf => shelf.items)]) {
+      if ([item.title, item.original_title || ""].some(title => normalize(title).includes(needle))) {
+        const key = (item.media_type || (item.type === "anime" ? "tv" : item.type)) + ":" + item.id;
+        if (!unique.has(key)) unique.set(key, item);
+      }
+    }
+    return [...unique.values()].sort((a,b) => Number(normalize(b.title) === needle) - Number(normalize(a.title) === needle));
+  }, [searchQuery, debouncedQuery, mediaList, heroItems, nowShowingHero, curatedPopularMovies, topMoviesList, topTvList, topAnimeList, moviesList, tvList, animeList, customShelves]);
 
   // Search the current TMDB result sets for a quick metadata hint.
   const findKnownItem = useCallback(
@@ -718,7 +734,7 @@ export function App() {
           <div className="py-6">
             <MediaGrid
               title={`Search Results for "${searchQuery}"`}
-              items={mediaList}
+              items={searchResults}
               onPlay={handlePlayMedia}
               onSelectItem={handleOpenDetails}
               watchlistIds={watchlistIds}
