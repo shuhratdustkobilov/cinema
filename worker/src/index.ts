@@ -2131,8 +2131,12 @@ export default {
               return rows.filter((p:any)=>Number.isInteger(p.filmId) && ["SEQUEL","PREQUEL","SPIN_OFF","SPINOFF"].includes(String(p.relationType || "").toUpperCase()));
             };
             const first = await relatedFor(match.kinopoiskId,5000);
+            // A remake/reboot edge must not connect otherwise separate continuities.
+            // The provider relation allowlist above applies at every traversal level.
             const linked = new Map<number,any>(first.map((p:any)=>[p.filmId,p]));
-            const second = await Promise.allSettled(first.slice(0,3).map((p:any)=>relatedFor(p.filmId,2000)));
+            // Expand only through sequel/prequel edges, not spin-offs which can
+            // themselves belong to a separate adaptation or crossover.
+            const second = await Promise.allSettled(first.filter((p:any)=>["SEQUEL","PREQUEL"].includes(String(p.relationType || "").toUpperCase())).slice(0,3).map((p:any)=>relatedFor(p.filmId,2000)));
             for (const branch of second) if (branch.status==="fulfilled") for (const p of branch.value) {
               if (p.filmId!==match.kinopoiskId && !linked.has(p.filmId)) linked.set(p.filmId,p);
             }
@@ -2151,35 +2155,9 @@ export default {
             }));
           }
         } catch (error) { providerStatus = error instanceof Error && /^Kinopoisk HTTP \d+$/.test(error.message) ? providerStatus + ": " + error.message : providerStatus + ": provider_request_failed"; console.warn("Franchise Kinopoisk lookup failed", providerStatus); }
-        // Bounded shared-franchise discovery, without per-result external-ID requests.
-        let wikidataStatus = "unavailable";
-        try {
-          const property = type==="tv" ? "P4983" : "P4947";
-          const query = `SELECT DISTINCT ?movieId ?tvId WHERE {
-            ?root wdt:${property} "${id}" .
-            { ?root wdt:P8345 ?franchise . ?item wdt:P8345 ?franchise . }
-            UNION { ?root wdt:P179 ?series . ?item wdt:P179 ?series . }
-            OPTIONAL { ?item wdt:P4947 ?movieId . }
-            OPTIONAL { ?item wdt:P4983 ?tvId . }
-            FILTER(BOUND(?movieId) || BOUND(?tvId))
-          } LIMIT 20`;
-          const response = await fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(query),{headers:{Accept:"application/sparql-results+json","User-Agent":"ARTCinema/1.0 (franchise metadata)"},signal:AbortSignal.timeout(2500),cf:{cacheTtl:86400,cacheEverything:true}} as any);
-          if (response.ok) {
-            const data = await response.json() as any;
-            const candidates = new Map<string,{id:string;type:string}>();
-            for (const row of data.results?.bindings || []) {
-              for (const [field,t] of [["movieId","movie"],["tvId","tv"]]) {
-                const v = String(row[field]?.value || "");
-                if (/^\d{1,12}$/.test(v) && !results.has(t+":"+v)) candidates.set(t+":"+v,{id:v,type:t});
-              }
-            }
-            await Promise.allSettled([...candidates.values()].slice(0,8).map(async p=>{
-              const detail = await get(p.type+"/"+p.id);
-              add(detail,p.type);
-            }));
-            wikidataStatus = "linked:"+candidates.size;
-          }
-        } catch { /* Preserve primary provider results. */ }
+        // A shared media franchise or literary series alone does not establish
+        // screen continuity. Do not import its entire membership into a film series.
+        const wikidataStatus = "broad_membership_disabled";
         // Explicit editorial supplements for official editions absent from collection APIs.
         // Never infer franchise membership from a shared title alone.
         const supplements: Record<string, {title:string;year:number;aliases:string[]}[]> = {
