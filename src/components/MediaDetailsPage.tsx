@@ -1,3 +1,4 @@
+import { loadFranchise, readFranchise, type Franchise } from "../services/franchise.ts";
 import { createPortal } from "react-dom";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { getMediaDetails } from "../services/tmdbApi.ts";
@@ -96,17 +97,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
   const navigate = useNavigate();
-  const [franchise, setFranchise] = useState<{key:string;name:string;results:{id:number;type?:"movie"|"tv";title:string;release_date:string;vote_average:number;externalUrl?:string}[]} | null>(null);
+  const franchiseType = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
+  const [franchise, setFranchise] = useState<Franchise|null>(()=>readFranchise(item.id,franchiseType));
   useEffect(() => {
-    const controller = new AbortController();
-    const type = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
-    const key = type + ":" + item.id;
-    fetch(API_BASE_URL + "/api/franchise?" + new URLSearchParams({id:String(item.id),type}), {signal:controller.signal})
-      .then(response => response.ok ? response.json() : null)
-      .then(data => { if (!controller.signal.aborted && Array.isArray(data?.results)) setFranchise({key,name:data.name || "Film Collection",results:data.results}); })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [item.id,item.type,item.media_type]);
+    let active = true;
+    setFranchise(readFranchise(item.id,franchiseType));
+    void loadFranchise(item.id,franchiseType).then(data=>{if(active && data) setFranchise(data);});
+    return ()=>{active=false;};
+  }, [item.id,franchiseType]);
   const franchiseParts = franchise?.key === ((item.type === "tv" || item.media_type === "tv" ? "tv" : "movie") + ":" + item.id) ? [...franchise.results].sort((a,b) => (a.release_date || "9999").localeCompare(b.release_date || "9999") || a.id-b.id) : [];
 
   const openCredit = (x: MediaItem) => {

@@ -1,3 +1,4 @@
+import { loadFranchise } from "./services/franchise.ts";
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Navbar, type NavCategory } from "./components/Navbar.tsx";
@@ -433,6 +434,7 @@ export function App() {
         const known = findKnownItem(id, type);
         const requestedMediaType =
           known?.media_type || (type === "tv" ? "tv" : type === "movie" ? "movie" : undefined);
+        if (requestedMediaType) void loadFranchise(id, requestedMediaType);
         const item =
           (await getMediaDetails(id, type, requestedMediaType)) || known;
         if (cancelled) return;
