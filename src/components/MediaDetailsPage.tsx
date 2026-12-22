@@ -634,25 +634,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
 
-          </div>
-
-          <aside className="space-y-4 border-t border-[#e5e5ea] pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
-            <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#252529]">
-              <Clapperboard className="h-4 w-4 text-[#007aff]" />
-              TMDB Information
-            </div>
-            {item.status && (
-              <div>
-                <p className="text-xs text-[#77777d]">Status</p>
-                <p className="mt-0.5 text-sm text-[#252529]">{item.status}</p>
-              </div>
-            )}
-            {item.original_language && (
-              <div>
-                <p className="text-xs text-[#77777d]">Original Language</p>
-                <p className="mt-0.5 text-sm uppercase text-[#252529]">{item.original_language}</p>
-              </div>
-            )}
+            <div className="mt-4 space-y-3">
             {budget && (
               <div>
                 <p className="text-xs text-[#77777d]">Budget</p>
@@ -679,6 +661,26 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <p className="mt-0.5 text-sm leading-5 text-[#252529]">
                   {item.production_countries.join(" · ")}
                 </p>
+              </div>
+            )}
+            </div>
+          </div>
+
+          <aside className="space-y-4 border-t border-[#e5e5ea] pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
+            <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#252529]">
+              <Clapperboard className="h-4 w-4 text-[#007aff]" />
+              TMDB Information
+            </div>
+            {item.status && (
+              <div>
+                <p className="text-xs text-[#77777d]">Status</p>
+                <p className="mt-0.5 text-sm text-[#252529]">{item.status}</p>
+              </div>
+            )}
+            {item.original_language && (
+              <div>
+                <p className="text-xs text-[#77777d]">Original Language</p>
+                <p className="mt-0.5 text-sm uppercase text-[#252529]">{item.original_language}</p>
               </div>
             )}
             {item.homepage && (
