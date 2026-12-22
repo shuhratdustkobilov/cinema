@@ -2061,7 +2061,7 @@ export default {
         };
         const movie = await get(type + "/" + id);
         const collection = movie.belongs_to_collection?.id ? await get("collection/" + movie.belongs_to_collection.id).catch(()=>null) : null;
-        type Part = {id:number;type:string;title:string;release_date:string;vote_average:number;kpId?:number};
+        type Part = {id:number;type:string;title:string;release_date:string;vote_average:number;kpId?:number;externalUrl?:string};
         const results = new Map<string,Part>();
         const add = (p:any,t:string,kpId?:number) => {
           if (!Number.isInteger(p.id) || !(p.title || p.name)) return;
@@ -2081,11 +2081,15 @@ export default {
             const related = await kp("/"+match.kinopoiskId+"/sequels_and_prequels");
             const links = Array.isArray(related) ? related.filter((p:any)=>Number.isInteger(p.filmId)).slice(0,40) : [];
             for (let i=0;i<links.length;i+=6) await Promise.allSettled(links.slice(i,i+6).map(async (link:any)=>{
-              const detail = await kp("/"+link.filmId);
-              if (!detail.imdbId) return;
-              const found = await get("find/"+encodeURIComponent(detail.imdbId)+"?external_source=imdb_id");
-              const p = found.movie_results?.[0] || found.tv_results?.[0];
-              if (p) add(p,found.movie_results?.length?"movie":"tv",link.filmId);
+              const detail = await kp("/"+link.filmId).catch(()=>link);
+              const found = detail.imdbId ? await get("find/"+encodeURIComponent(detail.imdbId)+"?external_source=imdb_id").catch(()=>null) : null;
+              const p = found?.movie_results?.[0] || found?.tv_results?.[0];
+              if (p) { add(p,found.movie_results?.length?"movie":"tv",link.filmId); return; }
+              const title = detail.nameOriginal || detail.nameEn || link.nameOriginal || link.nameEn || detail.nameRu || link.nameRu;
+              if (!title) return;
+              const year = String(detail.year || link.year || "");
+              if ([...results.values()].some(p=>p.title.toLowerCase()===title.toLowerCase() && (!year || p.release_date.startsWith(year)))) return;
+              results.set("kp:"+link.filmId,{id:-link.filmId,type:"movie",title,release_date:year,vote_average:Number(detail.ratingKinopoisk)||0,kpId:link.filmId,externalUrl:"https://www.kinopoisk.ru/film/"+link.filmId+"/"});
             }));
           }
         } catch { /* retain TMDB collection on provider failure */ }
