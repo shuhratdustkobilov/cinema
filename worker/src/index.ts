@@ -2071,8 +2071,8 @@ export default {
         for (const p of collection?.parts || []) add(p,"movie");
         if (env.KINOPOISK_API_KEY) try {
           const kp = async (path:string) => {
-            const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(5000),cf:{cacheTtl:86400,cacheEverything:true}} as any);
-            if (!response.ok) throw new Error("Kinopoisk unavailable");
+            const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(5000),cache:"no-store"});
+            if (!response.ok) throw new Error("Kinopoisk HTTP "+response.status);
             return await response.json() as any;
           };
           const external = movie.imdb_id ? movie : await get(type+"/"+id+"/external_ids");
@@ -2080,7 +2080,8 @@ export default {
           const match = matches.find((p:any)=>p.imdbId===external.imdb_id) || (matches.length===1 ? matches[0] : null);
           if (match?.kinopoiskId) {
             const related = await kp("/"+match.kinopoiskId+"/sequels_and_prequels");
-            const links = Array.isArray(related) ? related.filter((p:any)=>Number.isInteger(p.filmId)).slice(0,40) : [];
+            const rows = Array.isArray(related) ? related : (related.items || related.films || []);
+            const links = rows.filter((p:any)=>Number.isInteger(p.filmId)).slice(0,40);
             for (let i=0;i<links.length;i+=6) await Promise.allSettled(links.slice(i,i+6).map(async (link:any)=>{
               const detail = await kp("/"+link.filmId).catch(()=>link);
               const found = detail.imdbId ? await get("find/"+encodeURIComponent(detail.imdbId)+"?external_source=imdb_id").catch(()=>null) : null;
