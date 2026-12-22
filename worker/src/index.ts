@@ -2051,21 +2051,47 @@ export default {
 
     if (url.pathname === "/api/franchise" && request.method === "GET") {
       const id = url.searchParams.get("id") || "";
-      if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid movie ID"}, {status:400}));
+      const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
+      if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
       try {
-        const get = async (path: string) => {
-          const response = await fetch("https://api.themoviedb.org/3/" + path + "?api_key=" + encodeURIComponent(tmdbKey) + "&language=en-US", {signal:AbortSignal.timeout(8000), cf:{cacheTtl:86400,cacheEverything:true}} as any);
+        const get = async (path:string) => {
+          const response = await fetch("https://api.themoviedb.org/3/" + path + (path.includes("?") ? "&" : "?") + "api_key=" + encodeURIComponent(tmdbKey) + "&language=en-US", {signal:AbortSignal.timeout(8000),cf:{cacheTtl:86400,cacheEverything:true}} as any);
           if (!response.ok) throw new Error("TMDB unavailable");
           return await response.json() as any;
         };
-        const movie = await get("movie/" + id);
-        const collectionId = movie.belongs_to_collection?.id;
-        const collection = collectionId ? await get("collection/" + collectionId) : null;
-        const parts = Array.isArray(collection?.parts) ? collection.parts : [];
-        const results = parts.filter((p:any) => Number.isInteger(p.id) && typeof p.title === "string").map((p:any) => ({id:p.id,title:p.title,release_date:p.release_date || "",vote_average:Number(p.vote_average)||0}));
-        return addCorsHeaders(Response.json({name:collection?.name || "",results}), {"Cache-Control":"public, max-age=3600, s-maxage=86400"});
+        const movie = await get(type + "/" + id);
+        const collection = movie.belongs_to_collection?.id ? await get("collection/" + movie.belongs_to_collection.id).catch(()=>null) : null;
+        type Part = {id:number;type:string;title:string;release_date:string;vote_average:number;kpId?:number};
+        const results = new Map<string,Part>();
+        const add = (p:any,t:string,kpId?:number) => {
+          if (!Number.isInteger(p.id) || !(p.title || p.name)) return;
+          results.set(t+":"+p.id,{id:p.id,type:t,title:p.title||p.name,release_date:p.release_date||p.first_air_date||"",vote_average:Number(p.vote_average)||0,kpId});
+        };
+        add(movie,type);
+        for (const p of collection?.parts || []) add(p,"movie");
+        if (env.KINOPOISK_API_KEY) try {
+          const kp = async (path:string) => {
+            const response = await fetch("https://kinopoiskapiunofficial.tech/api/v2.2/films"+path,{headers:{"X-API-KEY":env.KINOPOISK_API_KEY!,"Accept":"application/json"},signal:AbortSignal.timeout(5000),cf:{cacheTtl:86400,cacheEverything:true}} as any);
+            if (!response.ok) throw new Error("Kinopoisk unavailable");
+            return await response.json() as any;
+          };
+          const external = movie.imdb_id ? movie : await get(type+"/"+id+"/external_ids");
+          const match = external.imdb_id ? (await kp("?imdbId="+encodeURIComponent(external.imdb_id))).items?.find((p:any)=>p.imdbId===external.imdb_id) : null;
+          if (match?.kinopoiskId) {
+            const related = await kp("/"+match.kinopoiskId+"/sequels_and_prequels");
+            const links = Array.isArray(related) ? related.filter((p:any)=>Number.isInteger(p.filmId)).slice(0,40) : [];
+            for (let i=0;i<links.length;i+=6) await Promise.allSettled(links.slice(i,i+6).map(async (link:any)=>{
+              const detail = await kp("/"+link.filmId);
+              if (!detail.imdbId) return;
+              const found = await get("find/"+encodeURIComponent(detail.imdbId)+"?external_source=imdb_id");
+              const p = found.movie_results?.[0] || found.tv_results?.[0];
+              if (p) add(p,found.movie_results?.length?"movie":"tv",link.filmId);
+            }));
+          }
+        } catch { /* retain TMDB collection on provider failure */ }
+        return addCorsHeaders(Response.json({name:collection?.name || (movie.title||movie.name)+" Collection",results:[...results.values()]}),{"Cache-Control":"public, max-age=3600, s-maxage=86400"});
       } catch {
-        return addCorsHeaders(Response.json({results:[]},{status:502}), {"Cache-Control":"no-store"});
+        return addCorsHeaders(Response.json({results:[]},{status:502}),{"Cache-Control":"no-store"});
       }
     }
 
