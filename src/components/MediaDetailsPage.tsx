@@ -96,7 +96,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
   const navigate = useNavigate();
-  const [franchise, setFranchise] = useState<{key:string;name:string;results:{id:number;type?:"movie"|"tv";title:string;release_date:string;vote_average:number}[]} | null>(null);
+  const [franchise, setFranchise] = useState<{key:string;name:string;results:{id:number;type?:"movie"|"tv";title:string;release_date:string;vote_average:number;externalUrl?:string}[]} | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     const type = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
@@ -674,7 +674,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <h3 className="mb-3 text-sm font-semibold text-white">{franchise?.name || "Film Collection"}</h3>
               <div className="divide-y divide-white/15">
                 {franchiseParts.map((part,index) => ({part,index})).reverse().map(({part,index}) => (
-                  <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "page" : undefined} onClick={() => { if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className={`grid w-full grid-cols-[16px_minmax(0,1fr)_32px_28px] items-center gap-1.5 py-2.5 text-left text-xs ${(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "font-bold text-white" : "text-white/75 hover:text-white"}`}>
+                  <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "page" : undefined} onClick={() => { if (part.externalUrl && /^https:\/\/www\.kinopoisk\.ru\/film\/\d+\/$/.test(part.externalUrl)) { window.open(part.externalUrl, "_blank", "noopener,noreferrer"); return; } if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className={`grid w-full grid-cols-[16px_minmax(0,1fr)_32px_28px] items-center gap-1.5 py-2.5 text-left text-xs ${(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "font-bold text-white" : "text-white/75 hover:text-white"}`}>
                     <span className="text-white/60">{(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "▶" : index+1}</span>
                     <span className="break-words">{part.title}</span>
                     <span className="text-right text-white/60">{part.release_date.slice(0,4) || "—"}</span>
