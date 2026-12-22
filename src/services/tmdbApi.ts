@@ -275,6 +275,18 @@ export function searchTitleScore(item: MediaItem, query: string): number {
     if (title.includes(needle)) return 60;
     if (title.replace(/ /g,"").includes(needle.replace(/ /g,""))) return 50;
     if (tokens.every(token=>title.split(" ").some(word=>word.startsWith(token)))) return 40;
+    const close = (a:string,b:string) => {
+      if (a===b || b.startsWith(a)) return true;
+      if (a.length<4 || Math.abs(a.length-b.length)>1) return false;
+      if (a.length===b.length) {
+        const diff=[...a].map((c,i)=>c!==b[i]?i:-1).filter(i=>i>=0);
+        return diff.length===1 || (diff.length===2 && diff[1]===diff[0]+1 && a[diff[0]]===b[diff[1]] && a[diff[1]]===b[diff[0]]);
+      }
+      const longer=a.length>b.length?a:b, shorter=a.length>b.length?b:a;
+      return [...longer].some((_,i)=>longer.slice(0,i)+longer.slice(i+1)===shorter);
+    };
+    const words=title.split(" ");
+    if (tokens.every(token=>words.some(word=>close(token,word)))) return 25;
     return 0;
   }));
 }
