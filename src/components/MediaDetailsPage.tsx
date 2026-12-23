@@ -19,6 +19,8 @@ import {
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
 
+const CUSTOM_BACKDROPS: Record<number, string> = {};
+
 interface MediaDetailsPageProps {
   item: MediaItem;
   onClose: () => void;
@@ -158,11 +160,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     window.addEventListener("keydown", close);
     return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", close); trigger?.focus(); };
   }, [castOpen]);
+  const customBackdrop = franchiseType === "movie" ? CUSTOM_BACKDROPS[item.id] : undefined;
   const heroKey = `${item.type}:${item.media_type || ""}:${item.id}`;
   type HeroArt = {key:string; backdrop?:string; logo?:string; expires?:number};
   const readHeroArt = (): HeroArt | null => {
     try {
-      const v = JSON.parse(localStorage.getItem("art-hero-v2:"+heroKey) || "null") as HeroArt | null;
+      const v = JSON.parse(localStorage.getItem("art-hero-v3:"+heroKey) || "null") as HeroArt | null;
       return v?.key === heroKey ? v : null;
     } catch { return null; }
   };
@@ -183,17 +186,17 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       return API_BASE_URL + "/api/curated-artwork?" + new URLSearchParams({id: String(item.id), type, kind});
     };
     void Promise.all([
-      preload(curated("backdrop")).then(value => value || fetchTmdbBackdrops(item).then(candidates => preload(candidates[0], cached?.backdrop || item.backdrop_path))).catch(() => undefined),
+      (customBackdrop ? preload(customBackdrop) : fetchTmdbBackdrops(item).then(candidates => preload(candidates[0], cached?.backdrop || item.backdrop_path))).catch(() => undefined),
       preload(curated("logo")).then(value => value || fetchCatalogArtwork(item).then(artwork => preload(artwork.logo, cached?.logo || item.logo_path))).catch(() => undefined),
     ]).then(([backdrop,logo]) => {
       if (!active || (!backdrop && !logo)) return;
-      const next = {key:heroKey, backdrop:backdrop || cached?.backdrop, logo:logo || cached?.logo, expires:Date.now()+3600000};
+      const next = {key:heroKey, backdrop:backdrop || item.backdrop_path, logo:logo || cached?.logo, expires:Date.now()+3600000};
       setPreferredArt(next);
-      try { localStorage.setItem("art-hero-v2:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem("art-hero-v3:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
     });
     return () => { active = false; };
   }, [heroKey]);
-  const heroBackdrop = (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined) || item.backdrop_path;
+  const heroBackdrop = customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined) || item.backdrop_path;
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
   const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
   const readTone = (url?: string) => {
@@ -474,7 +477,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <img
               src={heroBackdrop}
               alt=""
-              className="block h-full w-full object-cover object-[70%_20%]"
+              className="block h-full w-full object-cover object-[50%_20%]"
               loading="eager"
               decoding="async"
             />
