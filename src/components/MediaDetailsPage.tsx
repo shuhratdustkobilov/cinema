@@ -241,7 +241,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     } finally { setCreditsLoading(false); }
   };
   useEffect(() => {
-    if (!(item.cast?.length || item.crew?.length)) void loadCredits().catch(() => {});
+    if (!item.cast?.length || !item.crew?.some(p=>p.job?.trim().toLowerCase()==="director")) void loadCredits().catch(() => {});
   }, [creditsKey, item.cast?.length, item.crew?.length]);
   const castMembers = item.cast?.length ? item.cast : extraCredits?.key === creditsKey ? extraCredits.item.cast : undefined;
   const crewMembers = item.crew?.length ? item.crew : extraCredits?.key === creditsKey ? extraCredits.item.crew : undefined;
@@ -358,7 +358,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return ()=>controller.abort();
   },[ratingsKey,item.id,isSeries]);
   const ratings = heroRatings.key===ratingsKey ? heroRatings : null;
-  const directors = (item.crew || []).filter(p=>p.job==="Director" && p.id && p.name).filter((p,i,all)=>all.findIndex(q=>q.id===p.id)===i).slice(0,3);
+  const directors = [...(item.crew || []), ...(extraCredits?.key === creditsKey ? extraCredits.item.crew || [] : [])].filter(p=>p.job?.trim().toLowerCase()==="director" && p.id && p.name).filter((p,i,all)=>all.findIndex(q=>q.id===p.id)===i).slice(0,3);
   const runtime = formatRuntime(item.runtime);
   const year = item.release_date?.slice(0, 4) || item.year;
   const budget = formatMoney(item.budget);
@@ -543,7 +543,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
           </div>
-              {directors.length > 0 && <p className="flex max-w-[340px] flex-wrap items-baseline gap-x-1 self-start lg:self-end lg:justify-end lg:text-right text-[13px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+              {directors.length > 0 && <p className="flex max-w-[340px] flex-wrap items-baseline gap-x-1 shrink-0 self-start lg:self-end lg:justify-end lg:text-right text-[13px] font-medium text-white/90"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
         </div>
       </section>
       </div>
