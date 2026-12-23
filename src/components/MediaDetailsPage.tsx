@@ -482,7 +482,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
 
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[65%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 35%, ${pageTone}cc 50%, ${pageTone}66 72%, ${pageTone}00 100%)`}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[65%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 35%, ${pageTone}e6 50%, ${pageTone}80 72%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[35%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 12%, ${pageTone}99 40%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
@@ -517,11 +517,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <span>{item.genres.filter(g=>g!=="Anime").slice(0,3).map(g=>g==="Science Fiction"?"Sci-Fi":g).join(", ")}</span>
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"><span title="Full HD · 1080p" className="rounded-md border border-white/35 px-1.5 py-0.5">1080p</span><span title="English subtitles" className="rounded-md border border-white/35 px-1.5 py-0.5">EN SUB</span></span>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold text-white/95">
-              {ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb rating${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[9px] font-black leading-[12px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}{ratings.votes != null && <span className="font-normal text-white/60">({ratings.votes >= 1000000 ? (Math.floor(ratings.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : ratings.votes >= 1000 ? Math.floor(ratings.votes / 1000) + "K" : ratings.votes})</span>}</span>}
-              {kpRating != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/60">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span>}
-              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Metacritic"><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-4 w-4 object-contain" />{ratings.metacritic}</span>}
-              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title="Letterboxd rating"><span aria-hidden="true" className="inline-flex gap-[1px]"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
+            <div className="mt-1 flex flex-wrap items-center gap-3.5 text-[13px] font-semibold text-white/95">
+              {ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[10px] font-black leading-[16px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}{ratings.votes != null && <span className="font-normal text-white/70">({ratings.votes >= 1000000 ? (Math.floor(ratings.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : ratings.votes >= 1000 ? Math.floor(ratings.votes / 1000) + "K" : ratings.votes})</span>}</span>}
+              {kpRating != null && <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk ${kpRating.rating.toFixed(1)}/10${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="text-[16px] leading-4 font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/70">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span>}
+              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Metacritic ${ratings.metacritic}/100`}><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-4 w-4 object-contain" />{ratings.metacritic}</span>}
+              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
 
             </div>
             </div>
@@ -538,26 +538,26 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
             <div className="mt-4 flex flex-wrap items-start gap-2">
-              <button type="button" onClick={() => onToggleWatchlist(item.id, item)} aria-pressed={isWatchlisted} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
+              <button type="button" onClick={() => onToggleWatchlist(item.id, item)} aria-pressed={isWatchlisted} className="flex w-14 flex-col items-center gap-1 text-center text-xs leading-tight text-white/70">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
                 Watchlist
               </button>
-              <button type="button" disabled={!trailer} title={trailer ? "Watch Trailer" : "Trailer unavailable"} onClick={() => { if (trailer) window.open("https://www.youtube.com/watch?v=" + trailer.key, "_blank", "noopener,noreferrer"); }} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75 disabled:opacity-40">
+              <button type="button" disabled={!trailer} title={trailer ? "Watch Trailer" : "Trailer unavailable"} onClick={() => { if (trailer) window.open("https://www.youtube.com/watch?v=" + trailer.key, "_blank", "noopener,noreferrer"); }} className="flex w-16 flex-col items-center gap-1 text-center text-xs leading-tight text-white/70 disabled:opacity-40">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm12 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm-6 6a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/><path d="M19 17h3v2h-3z"/></svg></span>Trailer
               </button>
-              <button type="button" aria-pressed={watched} onClick={toggleWatched} className="flex w-16 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
+              <button type="button" aria-pressed={watched} onClick={toggleWatched} className="flex w-16 flex-col items-center gap-1 text-center text-xs leading-tight text-white/70">
                 <span className={"flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/[0.12]")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span>Watched
               </button>
-              <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else { await navigator.clipboard.writeText(window.location.href); setShareStatus("Link copied"); }}catch{}}} className="flex w-14 flex-col items-center gap-1 text-center text-[11px] leading-tight text-white/75">
+              <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else { await navigator.clipboard.writeText(window.location.href); setShareStatus("Link copied"); }}catch{}}} className="flex w-14 flex-col items-center gap-1 text-center text-xs leading-tight text-white/70">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span>Share
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
             <div className="relative mt-7 w-full">
-              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[650px] line-clamp-4 text-[14px] font-medium leading-[1.28]">{item.overview}</p>
-              <p className="max-w-[650px] text-[14px] font-medium leading-[1.28] text-white/80">{overviewOverflow && !overviewExpanded ? overviewShort : item.overview}{overviewOverflow && <>{overviewExpanded ? " " : "… "}<button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="inline whitespace-nowrap text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button></>}</p>
+              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[540px] line-clamp-4 text-[14px] font-medium leading-[1.28]">{item.overview}</p>
+              <p className="max-w-[540px] text-[14px] font-medium leading-[1.28] text-white/90 drop-shadow-sm">{overviewOverflow && !overviewExpanded ? overviewShort : item.overview}{overviewOverflow && <>{overviewExpanded ? " " : "… "}<button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="inline whitespace-nowrap text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button></>}</p>
             </div>
-            {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[12px] font-medium text-white/65"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+            {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-xs font-medium text-white/70"><span>Directed by</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
           </div>
         </div>
       </section>
@@ -582,7 +582,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                   {group.members.filter((p,i,a)=>a.findIndex(q=>q.id===p.id && q.role===p.role)===i).map(p => (
                     <button key={`${p.id}:${p.role}`} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="min-w-0 text-center transition hover:brightness-110">
                       <div className="relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-full bg-white/10">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[center_42%]"/> : <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-500 to-slate-800 text-5xl font-semibold">{p.name.split(" ").slice(0,2).map(n=>n[0]).join("")}</span>}</div>
-                      <span className="mt-2 block text-xs font-medium leading-tight">{p.name}</span><span className="block text-xs leading-tight text-white/65">{p.role}</span>
+                      <span className="mt-2 block text-xs font-medium leading-tight">{p.name}</span><span className="block text-xs leading-tight text-white/70">{p.role}</span>
                     </button>
                   ))}
                 </div>
@@ -593,7 +593,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             {(castMembers || []).map(p => ({...p,role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).slice(0,8).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_112px)/8)]">
                 <div className="mx-auto flex aspect-square w-full max-w-[162px] items-center justify-center overflow-hidden rounded-full border-0 bg-white/10 text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover object-[center_35%]"/> : p.name[0]}</div>
-                <span className="mt-2 block truncate text-[14px] font-semibold leading-[18px] text-white/95">{p.name}</span><span className="block truncate text-[12px] font-semibold leading-[16px] text-white/60">{p.role}</span>
+                <span className="mt-2 block truncate text-[14px] font-semibold leading-[18px] text-white/95">{p.name}</span><span className="block truncate text-[12px] font-semibold leading-[16px] text-white/70">{p.role}</span>
               </button>
             ))}
           </div>
@@ -670,7 +670,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {year && <span className="text-sm text-[#66666b]">({year})</span>}
             </div>
 
-            <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-[11px] font-semibold text-white/95">
+            <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-xs font-semibold text-white/95">
               {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-4 w-7"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
               {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
             </div>
@@ -714,7 +714,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                     <span className="text-white/60">{(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "▶" : index+1}</span>
                     <span className="break-words">{part.title}</span>
                     <span className="text-right text-white/60">{part.release_date.slice(0,4) || "—"}</span>
-                    <span className="text-right font-semibold text-[#8bc98b]">{part.vote_average > 0 ? part.vote_average.toFixed(1) : "—"}</span>
+                    <span className={"text-right font-semibold "+(part.vote_average<=0?"text-white/60":part.vote_average>=7?"text-emerald-400":part.vote_average>=5?"text-amber-400":"text-rose-400")}>{part.vote_average > 0 ? part.vote_average.toFixed(1) : "—"}</span>
                   </button>
                 ))}
               </div>
@@ -729,9 +729,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <div className="group/projects relative">
               <div ref={projectsRail} className="flex gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1">
                 {relatedItems.map(part=>(
-                  <button key={part.id} type="button" aria-label={part.title} onClick={()=>navigate(buildMediaPath("movie",part.id,part.title))} className="relative aspect-[2/3] w-[calc((100%_-_16px)/2)] shrink-0 snap-start overflow-hidden rounded-xl bg-white/10 transition hover:brightness-110 sm:w-[calc((100%_-_48px)/4)] lg:w-[calc((100%_-_80px)/6)]">
+                  <button key={part.id} type="button" aria-label={part.title} onClick={()=>navigate(buildMediaPath("movie",part.id,part.title))} className="group/card relative aspect-[2/3] w-[calc((100%_-_16px)/2)] shrink-0 snap-start overflow-hidden rounded-xl bg-white/10 transition hover:brightness-110 sm:w-[calc((100%_-_48px)/4)] lg:w-[calc((100%_-_80px)/6)]">
                     <img src={part.poster_path!.startsWith("/")?"https://image.tmdb.org/t/p/w500"+part.poster_path:part.poster_path!} alt={part.title} loading="eager" decoding="async" className="h-full w-full object-cover"/>
-                  </button>
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-3 pb-3 pt-12 text-left text-white opacity-0 transition-opacity group-hover/card:opacity-100 group-focus-visible/card:opacity-100"><span className="block text-sm font-semibold">{part.title}</span><span className="block text-xs text-white/80">{part.release_date?.slice(0,4)}{part.vote_average>0 ? " · TMDB "+part.vote_average.toFixed(1):""}</span></span></button>
                 ))}
               </div>
               {relatedItems.length>6 && <><button type="button" aria-label="Previous related movies" onClick={()=>projectsRail.current?.scrollBy({left:-(projectsRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute -left-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronLeft size={24}/></button><button type="button" aria-label="Next related movies" onClick={()=>projectsRail.current?.scrollBy({left:projectsRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute -right-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronRight size={24}/></button></>}
