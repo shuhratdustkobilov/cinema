@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "./vylaApi.ts";
 
-export type Franchise = {key:string;name:string;results:{id:number;type?:"movie"|"tv";title:string;release_date:string;vote_average:number;externalUrl?:string}[]};
+export type Franchise = {key:string;name:string;results:{id:number;type?:"movie"|"tv";title:string;release_date:string;vote_average:number;externalUrl?:string;poster_path?:string;genre?:string}[]};
 const memory = new Map<string,{data:Franchise;at:number}>();
 const pending = new Map<string,Promise<Franchise|null>>();
 const ttl = 86400000;
@@ -9,7 +9,7 @@ export function readFranchise(id:number,type:"movie"|"tv"): Franchise|null {
   const hit = memory.get(key);
   if (hit && Date.now()-hit.at<ttl) return hit.data;
   try {
-    const stored = JSON.parse(localStorage.getItem("art-franchise-v1:"+key)||"null");
+    const stored = JSON.parse(localStorage.getItem("art-franchise-v2:"+key)||"null");
     if (stored?.data?.key===key && Array.isArray(stored.data.results) && Date.now()-stored.at<ttl) {
       memory.set(key,stored);
       return stored.data;
@@ -33,7 +33,7 @@ export function loadFranchise(id:number,type:"movie"|"tv"):Promise<Franchise|nul
       const entry={data:result,at:Date.now()};
       memory.set(key,entry);
       if (memory.size>150) memory.delete(memory.keys().next().value!);
-      if (result.results.length>1) try {localStorage.setItem("art-franchise-v1:"+key,JSON.stringify(entry));} catch {}
+      if (result.results.length>1) try {localStorage.setItem("art-franchise-v2:"+key,JSON.stringify(entry));} catch {}
       return result;
     }).catch(()=>cached).finally(()=>pending.delete(key));
   pending.set(key,request);

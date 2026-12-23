@@ -2093,7 +2093,7 @@ export default {
       const id = url.searchParams.get("id") || "";
       const type = url.searchParams.get("type") === "tv" ? "tv" : "movie";
       if (!/^\d{1,12}$/.test(id)) return addCorsHeaders(Response.json({error:"Invalid ID"}, {status:400}));
-      const cacheKey = "metadata/franchise/v9/"+type+"/"+id+".json";
+      const cacheKey = "metadata/franchise/v10/"+type+"/"+id+".json";
       const saved = await env.ARTWORK_BUCKET?.get(cacheKey).then(o=>o?.json<{savedAt:number;payload:any}>()).catch(()=>undefined);
       if (saved?.payload?.results?.length && Date.now()-saved.savedAt<86400000) return addCorsHeaders(Response.json(saved.payload),{"Cache-Control":"public, max-age=300"});
       const deadline = Date.now()+18000;
@@ -2108,11 +2108,12 @@ export default {
         };
         const movie = await get(type + "/" + id);
         const collection = movie.belongs_to_collection?.id ? await get("collection/" + movie.belongs_to_collection.id).catch(()=>null) : null;
-        type Part = {id:number;type:string;title:string;release_date:string;vote_average:number;kpId?:number;externalUrl?:string;imdbId?:string;aliases?:string[]};
+        type Part = {id:number;type:string;title:string;release_date:string;vote_average:number;kpId?:number;externalUrl?:string;imdbId?:string;aliases?:string[];poster_path?:string;genre?:string};
+        const artwork = (p:any) => ({poster_path: typeof p?.poster_path==="string" ? p.poster_path : undefined, genre: p?.genres?.[0]?.name || ({28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"Crime",99:"Documentary",18:"Drama",10751:"Family",14:"Fantasy",36:"History",27:"Horror",10402:"Music",9648:"Mystery",10749:"Romance",878:"Science Fiction",53:"Thriller",10752:"War",37:"Western",10759:"Action & Adventure",10765:"Sci-Fi & Fantasy"} as Record<number,string>)[p?.genre_ids?.[0]]});
         const results = new Map<string,Part>();
         const add = (p:any,t:string,kpId?:number,metadata?:any) => {
           if (!Number.isInteger(p.id) || !(p.title || p.name)) return;
-          results.set(t+":"+p.id,{id:p.id,type:t,title:p.title||p.name,release_date:p.release_date||p.first_air_date||"",vote_average:Number(p.vote_average)||Number(metadata?.ratingKinopoisk)||0,kpId,imdbId:metadata?.imdbId || p.imdb_id,aliases:[p.original_title,p.original_name,metadata?.nameOriginal,metadata?.nameEn,metadata?.nameRu].filter((v):v is string=>typeof v==="string" && !!v)});
+          results.set(t+":"+p.id,{...artwork(p),id:p.id,type:t,title:p.title||p.name,release_date:p.release_date||p.first_air_date||"",vote_average:Number(p.vote_average)||Number(metadata?.ratingKinopoisk)||0,kpId,imdbId:metadata?.imdbId || p.imdb_id,aliases:[p.original_title,p.original_name,metadata?.nameOriginal,metadata?.nameEn,metadata?.nameRu].filter((v):v is string=>typeof v==="string" && !!v)});
         };
         add(movie,type);
         for (const p of collection?.parts || []) add(p,"movie");
@@ -2225,7 +2226,7 @@ export default {
         const infinitySagaIds = [1726,1724,10138,10195,1771,24428,68721,76338,100402,118340,99861,102899,271110,284052,283995,315635,284053,284054,299536,363088,299537,299534,429617];
         if (type==="movie" && infinitySagaIds.includes(Number(id))) {
           const settled = await Promise.allSettled(infinitySagaIds.filter(n=>n!==Number(id)).map(n=>get("movie/"+n)));
-          const saga = [movie,...settled.flatMap(p=>p.status==="fulfilled"?[p.value]:[])].map(p=>({id:p.id,type:"movie",title:p.title,release_date:p.release_date||"",vote_average:Number(p.vote_average)||0})).sort((a,b)=>b.release_date.localeCompare(a.release_date));
+          const saga = [movie,...settled.flatMap(p=>p.status==="fulfilled"?[p.value]:[])].map(p=>({...artwork(p),id:p.id,type:"movie",title:p.title,release_date:p.release_date||"",vote_average:Number(p.vote_average)||0})).sort((a,b)=>b.release_date.localeCompare(a.release_date));
           return addCorsHeaders(Response.json({name:"The Infinity Saga",results:saga,providerStatus:"tmdb_saga",complete:saga.length===23}),{"Cache-Control":"no-store"});
         }
         // Editorial saga membership follows the requested 38-project reference.
@@ -2244,7 +2245,7 @@ export default {
                 const matches = (found?.results || []).filter((candidate:any)=>sagaNormalize(candidate.title||candidate.name||"")===sagaNormalize(title) && String(candidate.release_date||candidate.first_air_date||"").startsWith(String(year)));
                 if (matches.length===1) p=matches[0];
               }
-              return {id:p?.id || -910000000-offset-index,type:t,title:p?.title||p?.name||title,release_date:p?.release_date||p?.first_air_date||String(year),vote_average:Number(p?.vote_average)||0,...(!p?{externalUrl:"https://www.themoviedb.org/search?query="+encodeURIComponent(title)}:{})};
+              return {...artwork(p),id:p?.id || -910000000-offset-index,type:t,title:p?.title||p?.name||title,release_date:p?.release_date||p?.first_air_date||String(year),vote_average:Number(p?.vote_average)||0,...(!p?{externalUrl:"https://www.themoviedb.org/search?query="+encodeURIComponent(title)}:{})};
             }));
             saga.push(...batch);
           }
@@ -2374,6 +2375,8 @@ export default {
           const keep = preferCurrent ? part : previous;
           const discard = preferCurrent ? previous : part;
           if (!keep.vote_average && discard.vote_average) keep.vote_average=discard.vote_average;
+          keep.poster_path ||= discard.poster_path;
+          keep.genre ||= discard.genre;
           keep.kpId ||= discard.kpId;
           keep.imdbId ||= discard.imdbId;
           keep.aliases = [...new Set([...(keep.aliases || []),discard.title,...(discard.aliases || [])])];
