@@ -11,6 +11,15 @@ import {
   type ShuhartAccount,
 } from "../services/accountAuth.ts";
 
+
+const uiWords: Record<string, [string,string]> = {"Movies":["Filmlar","Фильмы"],"Series":["Seriallar","Сериалы"],"Genres":["Janrlar","Жанры"],"Collections":["To‘plamlar","Коллекции"],"Search...":["Qidirish...","Поиск..."],"Sign In":["Kirish","Войти"],"Watchlist":["Tomosha ro‘yxati","Список просмотра"],"Continue Watching":["Tomoshani davom ettirish","Продолжить просмотр"],"Sign Out":["Chiqish","Выйти"],"Watch":["Tomosha qilish","Смотреть"],"Watch Now":["Hozir tomosha qilish","Смотреть сейчас"],"Trailer":["Treyler","Трейлер"],"Watched":["Ko‘rilgan","Просмотрено"],"Share":["Ulashish","Поделиться"],"Directed by":["Rejissyor","Режиссёр"],"Cast":["Aktyorlar","Актёры"],"Crew":["Ijodiy guruh","Съёмочная группа"],"Cast & Crew":["Aktyorlar va ijodiy guruh","Актёры и съёмочная группа"],"Details":["Tafsilotlar","Подробности"],"Related":["O‘xshash filmlar","Похожие фильмы"],"Language":["Til","Язык"],"Budget":["Byudjet","Бюджет"],"Revenue":["Daromad","Сборы"],"Countries":["Mamlakatlar","Страны"],"Release Date":["Chiqarilgan sana","Дата выхода"],"Production":["Studiyalar","Производство"],"Film Collection":["Filmlar to‘plami","Коллекция фильмов"],"Retry":["Qayta urinish","Повторить"],"Season":["Fasl","Сезон"],"Seasons":["Fasllar","Сезоны"],"Episode":["Qism","Серия"],"Episodes":["Qismlar","Серии"],"Now Showing":["Hozir namoyishda","Сейчас в показе"],"Loading cast…":["Aktyorlar yuklanmoqda…","Загрузка актёров…"],"Loading episodes…":["Qismlar yuklanmoqda…","Загрузка серий…"]};
+function useUiLanguage() {
+ const [lang,setLang] = useState<"EN"|"UZ"|"RU">(()=>{try {const v=localStorage.getItem("art-ui-language");return v==="UZ"||v==="RU"?v:"EN";}catch{return "EN";}});
+ useEffect(()=>{const update=()=>{const v=localStorage.getItem("art-ui-language");setLang(v==="UZ"||v==="RU"?v:"EN");};window.addEventListener("art-language",update);return()=>window.removeEventListener("art-language",update);},[]);
+ const t=(key:string)=>lang==="EN"?key:uiWords[key]?.[lang==="UZ"?0:1]||key;
+ return {lang,t};
+}
+
 export type NavCategory = "all" | MediaType | "watchlist" | "continue" | "browse";
 
 interface NavbarProps {
@@ -27,6 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSearchChange,
 }) => {
   const { pathname } = useLocation();
+  const {lang,t}=useUiLanguage();
   const isDetail = /^\/(movie|tv|anime)\/\d+(?:\/|$)/.test(pathname);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const update = () => setScrolled(window.scrollY > 8); update(); window.addEventListener("scroll", update, {passive:true}); return () => window.removeEventListener("scroll", update); }, []);
@@ -194,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="text-[14px] font-normal text-white/70">Cinema</span>
           </a>
 
-          {isDetail && <nav aria-label="Main navigation" className="hidden items-center gap-5 text-sm text-white/75 md:flex"><a href="/movies" className="hover:text-white">Movies</a><a href="/tv" className="hover:text-white">Series</a><a href="/movies?genres=1" className="hover:text-white">Genres</a><a href="#film-collection" className="hover:text-white">Collections</a></nav>}
+          {isDetail && <nav aria-label="Main navigation" className="hidden items-center gap-5 text-sm text-white/75 md:flex"><a href="/movies" className="hover:text-white">{t("Movies")}</a><a href="/tv" className="hover:text-white">{t("Series")}</a><a href="/movies?genres=1" className="hover:text-white">{t("Genres")}</a><a href="#film-collection" className="hover:text-white">{t("Collections")}</a></nav>}
           {!isDetail && <nav className="absolute left-1/2 flex -translate-x-1/2 items-center" aria-label="Main Navigation">
             <a href="/movies" onClick={(event) => {
               if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -213,7 +223,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <input
                   autoFocus
                   type="search"
-                  placeholder="Search..."
+                  placeholder={t("Search...")}
                   value={searchQuery}
                   onChange={(event) => onSearchChange(event.target.value)}
                   onKeyDown={(event) => {
@@ -246,11 +256,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-label="Open search"
                 title="Search"
               >
-                <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" /><span className="hidden sm:inline">Search...</span>
+                <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" /><span className="hidden sm:inline">{t("Search...")}</span>
               </button>
             )}
 
-            <div ref={profileRef} className="relative ml-3 shrink-0">
+            <select aria-label="Language" value={lang} onChange={e=>{localStorage.setItem("art-ui-language",e.target.value);document.documentElement.lang=e.target.value.toLowerCase();window.dispatchEvent(new Event("art-language"));}} className="ml-2 max-w-[64px] rounded-full bg-white/[.08] px-2 py-1 text-xs text-white outline-none hover:bg-white/15 focus-visible:ring-1 focus-visible:ring-white/50"><option className="bg-[#202020]" value="EN">English (EN)</option><option className="bg-[#202020]" value="UZ">O‘zbekcha (UZ)</option><option className="bg-[#202020]" value="RU">Русский (RU)</option></select><div ref={profileRef} className="relative ml-3 shrink-0">
               {account ? (
               <button type="button" aria-label="Profile" aria-expanded={profileOpen} aria-controls="profile-menu" title="Profile"
                 onClick={() => setProfileOpen(open => !open)}
@@ -260,7 +270,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               ) : (
                 <button type="button" onClick={openSignIn} className="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[6px] bg-[#007aff] px-3 text-[13px] font-semibold text-white transition hover:bg-[#1685ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><circle cx="8" cy="4.5" r="2.7"/><path d="M2.5 13c0-3 2.4-4.7 5.5-4.7s5.5 1.7 5.5 4.7v.7h-11z"/></svg>
-                  <span className="whitespace-nowrap">Sign In</span>
+                  <span className="whitespace-nowrap">{t("Sign In")}</span>
                 </button>
               )}
               {account && profileOpen && (
@@ -271,12 +281,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{account.username}</span>
                       <span aria-label="Active account" className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#30c85a] text-white"><Check className="h-3 w-3" strokeWidth={3}/></span>
                     </div>
-                    <button type="button" onClick={() => selectCategory("watchlist")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Bookmark className="h-4 w-4"/>Watchlist</button>
-                    <button type="button" onClick={() => selectCategory("continue")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Clock className="h-4 w-4"/>Continue Watching</button>
+                    <button type="button" onClick={() => selectCategory("watchlist")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Bookmark className="h-4 w-4"/>{t("Watchlist")}</button>
+                    <button type="button" onClick={() => selectCategory("continue")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Clock className="h-4 w-4"/>{t("Continue Watching")}</button>
                     <div className="border-t border-black/10">
-                      <button type="button" onClick={() => void handleSignOut()} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm text-[#c52232] hover:bg-black/5"><LogOut className="h-4 w-4"/>Sign Out</button>
+                      <button type="button" onClick={() => void handleSignOut()} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm text-[#c52232] hover:bg-black/5"><LogOut className="h-4 w-4"/>{t("Sign Out")}</button>
                     </div>
-                  </> : <button type="button" onClick={openSignIn} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><UserRound className="h-4 w-4"/>Sign In</button>}
+                  </> : <button type="button" onClick={openSignIn} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><UserRound className="h-4 w-4"/>{t("Sign In")}</button>}
                 </div>
               )}
             </div>
