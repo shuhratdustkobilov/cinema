@@ -664,7 +664,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         )}
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
-        <section className={`grid gap-7 rounded-xl border border-white/[.06] bg-white/[.03] p-5 lg:gap-8 ${franchiseParts.length > 1 ? "xl:grid-cols-[180px_minmax(0,1fr)_320px]" : "lg:grid-cols-[180px_minmax(0,1fr)]"}`}>
+        <section className={`grid gap-7 rounded-xl border border-white/[.06] bg-white/[.03] p-5 lg:gap-8 ${franchiseParts.length > 1 ? "xl:grid-cols-[180px_minmax(0,1fr)_minmax(380px,36%)]" : "lg:grid-cols-[180px_minmax(0,1fr)]"}`}>
           <div className="mx-auto w-full max-w-[180px] self-start lg:mx-0">
             <div>
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
@@ -717,13 +717,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
 
           {franchiseParts.length > 1 && (
-            <aside id="film-collection" className="self-start border-t border-white/15 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
+            <aside id="film-collection" className="self-start border-t border-white/15 pt-5 xl:border-l xl:border-t-0 xl:pl-4 xl:pt-1">
               <h3 className="mb-3 text-lg font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
               <div className="divide-y divide-white/15">
                 {franchiseParts.map((part,index) => (
-                  <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "page" : undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : undefined} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className={`grid w-full grid-cols-[12px_26px_minmax(0,1fr)_30px_42px] items-center gap-1.5 rounded-md px-1 py-2.5 text-left text-xs ${(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "bg-white/[.08] font-bold text-white" : "text-white/75 hover:text-white"}`}>
+                  <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "page" : undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : undefined} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className={`grid w-full grid-cols-[14px_40px_minmax(0,1fr)_32px_44px] items-center gap-2 rounded-md px-1 py-2 text-left text-xs ${(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "bg-white/[.08] font-bold text-white" : "text-white/75 hover:text-white"}`}>
                     <span className="text-white/60">{(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "▶" : index+1}</span>
-                    {part.poster_path ? <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w92"+part.poster_path:part.poster_path} alt="" className="h-9 w-6 rounded object-cover" loading="lazy"/> : <span/>}<span className="truncate" title={part.title}>{part.title}</span>
+                    {part.poster_path ? <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w185"+part.poster_path:part.poster_path} alt="" className="h-[60px] w-10 rounded object-cover" loading="lazy"/> : <span/>}<span className="min-w-0 whitespace-normal break-words text-[13px] leading-[18px]" title={part.title}>{part.title}</span>
                     <span className="text-right text-white/60">{part.release_date.slice(0,4) || "—"}</span>
                     <span className={"text-right font-semibold "+(part.vote_average<=0?"text-white/60":part.vote_average>=7?"text-emerald-400":part.vote_average>=5?"text-amber-400":"text-rose-400")}>{part.vote_average > 0 ? "★ "+part.vote_average.toFixed(1) : "—"}</span>
                   </button>
