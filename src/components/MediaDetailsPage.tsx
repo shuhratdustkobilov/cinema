@@ -713,7 +713,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         {!isSeries && franchiseParts.length > 1 && (
           <section aria-label="Franchise projects">
             <h2 className="mb-4 text-lg font-semibold text-white">{(franchise?.name || item.title).replace(/\s+Collection$/i,"")} Projects</h2>
-            <div className="relative">
+            <div className="group/projects relative">
               <div ref={projectsRail} className="flex gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1">
                 {franchiseParts.map((part,index)=>{
                   const current = part.id===item.id && (part.type || "movie")==="movie";
@@ -726,7 +726,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                   </button>;
                 })}
               </div>
-              {franchiseParts.length>4 && <><button type="button" aria-label="Previous projects" onClick={()=>projectsRail.current?.scrollBy({left:-(projectsRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute -left-7 top-1/2 hidden -translate-y-1/2 text-white/70 lg:block"><ChevronLeft size={24}/></button><button type="button" aria-label="Next projects" onClick={()=>projectsRail.current?.scrollBy({left:projectsRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute -right-7 top-1/2 hidden -translate-y-1/2 text-white/70 lg:block"><ChevronRight size={24}/></button></>}
+              {franchiseParts.length>4 && <><button type="button" aria-label="Previous projects" onClick={()=>projectsRail.current?.scrollBy({left:-(projectsRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute -left-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronLeft size={24}/></button><button type="button" aria-label="Next projects" onClick={()=>projectsRail.current?.scrollBy({left:projectsRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute -right-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronRight size={24}/></button></>}
             </div>
           </section>
         )}
