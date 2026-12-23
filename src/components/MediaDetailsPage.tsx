@@ -78,36 +78,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   onToggleWatchlist,
 }) => {
   const {t}=useUiLanguage();
-  const [overviewExpanded, setOverviewExpanded] = useState(false);
-  const [overviewOverflow, setOverviewOverflow] = useState(false);
-  const [overviewShort, setOverviewShort] = useState("");
-  const overviewMeasure = useRef<HTMLParagraphElement>(null);
-  useEffect(() => { setOverviewExpanded(false); }, [item.id, item.type]);
-  useEffect(() => {
-    const el = overviewMeasure.current;
-    if (!el) return;
-    const measure = () => {
-      const full = item.overview || "";
-      el.textContent = full;
-      const overflow = el.scrollHeight > el.clientHeight + 1;
-      setOverviewOverflow(overflow);
-      if (overflow) {
-        const words = full.split(/\s+/);
-        let lo = 0, hi = words.length;
-        while (lo < hi) {
-          const mid = Math.ceil((lo + hi) / 2);
-          el.textContent = words.slice(0, mid).join(" ") + "… More";
-          if (el.scrollHeight <= el.clientHeight + 1) lo = mid; else hi = mid - 1;
-        }
-        setOverviewShort(words.slice(0, lo).join(" "));
-      }
-      el.textContent = full;
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [item.overview, item.id]);
   const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
