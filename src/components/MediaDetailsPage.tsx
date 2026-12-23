@@ -20,7 +20,7 @@ import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts
 import type { MediaItem } from "../types/media.ts";
 
 const CUSTOM_BACKDROPS: Record<number, string> = {
-  238: "https://image.tmdb.org/t/p/original/tmU7GeKVybMWFButWEGl2M4GeiP.jpg",
+  238: "https://image.tmdb.org/t/p/original/ooYC2FG1SeQVVNtWL2pcobZnWIh.jpg",
 };
 
 interface MediaDetailsPageProps {
