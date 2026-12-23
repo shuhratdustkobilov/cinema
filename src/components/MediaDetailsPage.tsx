@@ -541,7 +541,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
                 {signedIn ? "Watch" : "Watch Now"}
               </button>
-              <button type="button" disabled={!trailer} onClick={()=>{if(trailer) window.open("https://www.youtube.com/watch?v="+trailer.key,"_blank","noopener,noreferrer");}} className="h-11 flex-1 rounded-full border border-white/40 bg-white/5 px-4 text-sm font-semibold text-white hover:bg-white/15 disabled:opacity-40">Trailer</button>
+              <button type="button" disabled={!trailer} onClick={()=>{if(trailer) window.open("https://www.youtube.com/watch?v="+trailer.key,"_blank","noopener,noreferrer");}} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/40 bg-white/5 px-4 text-sm font-semibold text-white hover:bg-white/15 disabled:opacity-40"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>Trailer</button>
             </div>
             <div className="mt-4 flex flex-wrap items-start gap-2">
               <button type="button" onClick={() => onToggleWatchlist(item.id, item)} aria-pressed={isWatchlisted} className="flex w-14 flex-col items-center gap-1 text-center text-[13px] leading-tight text-white/75">
@@ -683,7 +683,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
 
-            <div className="mt-4 grid grid-cols-2 gap-x-8 gap-y-4">
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-[minmax(160px,220px)_1fr] sm:gap-x-10">
               {[
                 ["Language", item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],
                 ["Budget", budget],
