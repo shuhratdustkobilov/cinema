@@ -450,8 +450,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     </div>
   );
   return (
-    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: `radial-gradient(ellipse at 70% 0%, ${ambientColor}2e, transparent 75%), ${pageTone}`, transition:"background-color 350ms ease"}}>
-      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
+    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "var(--ambient-bg)", transition:"background-color 350ms ease"}}>
+      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --ambient-bg: ${pageTone}; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
@@ -469,7 +469,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full lg:w-[70%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 42%, ${pageTone}cc 58%, ${pageTone}66 78%, ${pageTone}00 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[40%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 12%, ${pageTone}99 40%, ${pageTone}00 100%)`}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[40%]" style={{background:`linear-gradient(to top, var(--ambient-bg) 0%, transparent 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[650px] flex-col justify-start lg:w-[48%]">
@@ -538,6 +538,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
+          {(item.overview || directors.length > 0) && (
+            <div className="mt-5 w-full max-w-[540px] min-w-0">
+              {item.overview && <p className="text-sm leading-relaxed text-white/90">{item.overview}</p>}
+              {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[13px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+            </div>
+          )}
+
+
 
           </div>
         </div>
@@ -630,7 +638,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         )}
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
-        <section className={`grid gap-7 rounded-xl border border-white/[.06] bg-white/[.03] p-5 lg:gap-8 ${franchiseParts.length > 1 ? "xl:grid-cols-[180px_minmax(0,1fr)_minmax(380px,36%)] xl:grid-rows-[auto_1fr]" : "lg:grid-cols-[180px_minmax(0,1fr)]"}`}>
+        <section className={`grid gap-7 rounded-xl border border-white/[.06] bg-white/[.03] p-5 lg:gap-8 ${franchiseParts.length > 1 ? "xl:grid-cols-[180px_minmax(0,1fr)_minmax(380px,36%)]" : "lg:grid-cols-[180px_minmax(0,1fr)]"}`}>
           <div className="mx-auto w-full max-w-[180px] self-start lg:mx-0">
             <div>
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
@@ -682,15 +690,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
           </div>
 
-          {(item.overview || directors.length > 0) && (
-            <div className="min-w-0 self-start lg:col-span-2 xl:col-start-1 xl:row-start-2">
-              {item.overview && <p className="text-sm leading-relaxed text-white/90">{item.overview}</p>}
-              {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[13px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
-            </div>
-          )}
-
           {franchiseParts.length > 1 && (
-            <aside id="film-collection" className="self-start border-t border-white/15 pt-5 xl:col-start-3 xl:row-start-1 xl:row-span-2 xl:border-l xl:border-t-0 xl:pl-4 xl:pt-1">
+            <aside id="film-collection" className="self-start border-t border-white/15 pt-5 xl:col-start-3 xl:row-start-1 xl:border-l xl:border-t-0 xl:pl-4 xl:pt-1">
               <h3 className="mb-3 text-lg font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
               <div className="divide-y divide-white/15">
                 {franchiseParts.map((part,index) => (
