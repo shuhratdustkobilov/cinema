@@ -36,8 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSearchChange,
 }) => {
   const { pathname } = useLocation();
-  const {lang,t}=useUiLanguage();
-  const [languageOpen,setLanguageOpen]=useState(false);
+  const {t}=useUiLanguage();
   const isDetail = /^\/(movie|tv|anime)\/\d+(?:\/|$)/.test(pathname);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const update = () => setScrolled(window.scrollY > 8); update(); window.addEventListener("scroll", update, {passive:true}); return () => window.removeEventListener("scroll", update); }, []);
@@ -217,7 +216,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
           </nav>}
 
-          <div className="ml-auto flex items-center">
+          <div className={`ml-auto flex items-center ${isDetail ? "xl:fixed xl:right-4 xl:top-0 xl:h-[52px]" : ""}`}>
             {searchOpen && account ? (
               <div className={`flex h-8 w-[172px] max-w-[30vw] sm:max-w-[36vw] items-center gap-2 rounded-full border px-3 focus-within:ring-1 focus-within:ring-white/50 ${isDetail ? "border-white/15 bg-black/45 backdrop-blur-md text-white/80" : "border-white/10 bg-white/5 backdrop-blur-sm"}`}>
                 <Search className={`h-4 w-4 shrink-0 ${isDetail ? "text-white/80" : "text-white/70"}`} aria-hidden="true" />
@@ -261,7 +260,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            <div className="relative ml-2 shrink-0"><button type="button" aria-label="Language" aria-expanded={languageOpen} onClick={()=>setLanguageOpen(v=>!v)} onKeyDown={e=>{if(e.key==="Escape")setLanguageOpen(false);}} className="flex items-center gap-1 whitespace-nowrap rounded-full border border-white/[.12] bg-black/45 px-3 py-1.5 text-xs text-white backdrop-blur-[8px] hover:bg-black/60 focus-visible:ring-1 focus-visible:ring-white/50">{lang}<span aria-hidden="true">▾</span></button>{languageOpen && <><button type="button" aria-label="Close language menu" className="fixed inset-0 z-40 cursor-default" onClick={()=>setLanguageOpen(false)}/><div className="absolute right-0 top-full z-50 mt-2 min-w-[160px] rounded-xl border border-white/15 bg-[#202020] p-1 shadow-xl">{(["UZ","RU","EN"] as const).map(code=><button key={code} type="button" onClick={()=>{localStorage.setItem("art-ui-language",code);document.documentElement.lang=code.toLowerCase();window.dispatchEvent(new Event("art-language"));setLanguageOpen(false);}} className={"block w-full whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs text-white hover:bg-white/10 "+(lang===code?"bg-white/10":"")}>{code==="UZ"?"O‘zbekcha (UZ)":code==="RU"?"Русский (RU)":"English (EN)"}</button>)}</div></>}</div><div ref={profileRef} className="relative ml-3 shrink-0">
+            <div ref={profileRef} className="relative ml-3 shrink-0">
               {account ? (
               <button type="button" aria-label="Profile" aria-expanded={profileOpen} aria-controls="profile-menu" title="Profile"
                 onClick={() => setProfileOpen(open => !open)}
