@@ -1,3 +1,4 @@
+import { getRelatedMedia } from "../services/tmdbApi.ts";
 import { loadFranchise, readFranchise, type Franchise } from "../services/franchise.ts";
 import { createPortal } from "react-dom";
 import { API_BASE_URL } from "../services/vylaApi.ts";
@@ -313,6 +314,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const episodeRail = useRef<HTMLDivElement>(null);
   const seasonRail = useRef<HTMLDivElement>(null);
   const projectsRail = useRef<HTMLDivElement>(null);
+  const [related, setRelated] = useState<{id:number;items:MediaItem[]}>({id:0,items:[]});
+  useEffect(() => {
+    if (isSeries) return;
+    let active = true;
+    void getRelatedMedia(item.id,"movie").then(items => {
+      if (active) setRelated({id:item.id,items});
+    }).catch(()=>{});
+    return ()=>{active=false;};
+  }, [item.id,isSeries]);
+  useEffect(()=>{projectsRail.current?.scrollTo({left:0});},[item.id]);
+  const collectionIds = new Set(franchiseParts.filter(p=>(p.type || "movie")==="movie").map(p=>p.id));
+  const relatedItems = related.id===item.id ? related.items.filter((p,i,all)=>p.id!==item.id && !collectionIds.has(p.id) && !!p.poster_path && all.findIndex(x=>x.id===p.id)===i) : [];
   const seasons = (item.seasons || []).filter(s => s.season_number > 0).sort((a,b)=>a.season_number-b.season_number);
   const selectedSeason = seasons.find(s => s.season_number === seasonNumber) || seasons[0];
   type EpisodeList = NonNullable<NonNullable<MediaItem["seasons"]>[number]["episodes"]>;
@@ -710,23 +723,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         </section>
 
-        {!isSeries && franchiseParts.length > 1 && (
-          <section aria-label="Franchise projects">
-            <h2 className="mb-4 text-lg font-semibold text-white">{(franchise?.name || item.title).replace(/\s+Collection$/i,"")} Projects</h2>
+        {!isSeries && relatedItems.length > 0 && (
+          <section aria-label="Related" className="mx-auto w-full max-w-[1440px]">
+            <h2 className="mb-4 text-lg font-semibold text-white">Related</h2>
             <div className="group/projects relative">
               <div ref={projectsRail} className="flex gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1">
-                {franchiseParts.map((part,index)=>{
-                  const current = part.id===item.id && (part.type || "movie")==="movie";
-                  const poster = part.poster_path || (current ? item.poster_path : undefined);
-                  return <button key={(part.type || "movie")+":"+part.id} type="button" aria-label={part.title} aria-current={current?"page":undefined} disabled={!!part.externalUrl || part.id<=0} onClick={()=>{if(!current) navigate(buildMediaPath(part.type || "movie",part.id,part.title));}} className="relative isolate aspect-[2/3] w-[44%] shrink-0 snap-start overflow-hidden rounded-xl bg-white/10 text-white transition hover:brightness-110 sm:w-[calc((100%_-_48px)/4)] lg:w-[calc((100%_-_112px)/8)]">
-                    {poster && <img src={poster.startsWith("/")?"https://image.tmdb.org/t/p/w500"+poster:poster} alt="" loading="eager" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover"/>}
-                    <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/10 to-black/30"/>
-                    <span className="absolute left-3 top-2 text-4xl font-bold leading-none drop-shadow-md">{index+1}</span>
-                    <span className="absolute inset-x-2 bottom-4 text-center"><span className="block text-sm font-bold leading-tight drop-shadow-md">{part.title}</span><span className="mt-1 block text-xs text-white/75">{part.genre || part.release_date.slice(0,4)}</span></span>
-                  </button>;
-                })}
+                {relatedItems.map(part=>(
+                  <button key={part.id} type="button" aria-label={part.title} onClick={()=>navigate(buildMediaPath("movie",part.id,part.title))} className="relative aspect-[2/3] w-[calc((100%_-_16px)/2)] shrink-0 snap-start overflow-hidden rounded-xl bg-white/10 transition hover:brightness-110 sm:w-[calc((100%_-_48px)/4)] lg:w-[calc((100%_-_80px)/6)]">
+                    <img src={part.poster_path!.startsWith("/")?"https://image.tmdb.org/t/p/w500"+part.poster_path:part.poster_path!} alt={part.title} loading="eager" decoding="async" className="h-full w-full object-cover"/>
+                  </button>
+                ))}
               </div>
-              {franchiseParts.length>4 && <><button type="button" aria-label="Previous projects" onClick={()=>projectsRail.current?.scrollBy({left:-(projectsRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute -left-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronLeft size={24}/></button><button type="button" aria-label="Next projects" onClick={()=>projectsRail.current?.scrollBy({left:projectsRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute -right-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronRight size={24}/></button></>}
+              {relatedItems.length>6 && <><button type="button" aria-label="Previous related movies" onClick={()=>projectsRail.current?.scrollBy({left:-(projectsRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute -left-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronLeft size={24}/></button><button type="button" aria-label="Next related movies" onClick={()=>projectsRail.current?.scrollBy({left:projectsRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute -right-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronRight size={24}/></button></>}
             </div>
           </section>
         )}
