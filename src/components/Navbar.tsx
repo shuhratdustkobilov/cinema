@@ -169,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <style>{`#root:has(.movie-detail-page) .film-overlay-header { position: fixed; inset: 0 0 auto; background: linear-gradient(to bottom, rgba(18, 14, 11, 0.85) 0%, transparent 100%); transition: background-color 200ms ease, backdrop-filter 200ms ease; } #root:has(.movie-detail-page) .film-overlay-header[data-scrolled="true"] { background: color-mix(in srgb, var(--film-header-tone, #14181B) 82%, transparent); backdrop-filter: blur(16px); } #root:not(:has(.movie-detail-page)) .film-overlay-header { background: #14181B; }`}</style>
+      <style>{`#root:has(.movie-detail-page) .film-overlay-header { position: fixed; inset: 0 0 auto; background: linear-gradient(to bottom, rgba(15, 15, 15, 0.85) 0%, transparent 100%); transition: background-color 200ms ease, backdrop-filter 200ms ease; } #root:has(.movie-detail-page) .film-overlay-header[data-scrolled="true"] { background: color-mix(in srgb, var(--film-header-tone, #14181B) 82%, transparent); backdrop-filter: blur(16px); } #root:not(:has(.movie-detail-page)) .film-overlay-header { background: #14181B; }`}</style>
       <header data-scrolled={scrolled ? "true" : "false"} className={`sticky top-0 z-50 h-14 sm:h-[52px] ${isDetail && !searchQuery.trim() ? "film-overlay-header" : "bg-[#14181B]"}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
         <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: isDetail ? "100%" : "var(--catalog-width)", maxWidth: isDetail ? "1320px" : "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: isDetail ? "24px" : "0px" }}>
           <a
@@ -208,12 +208,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="ml-auto flex items-center">
             {searchOpen && account ? (
-              <div className={`flex h-7 w-[172px] max-w-[24vw] sm:max-w-[36vw] items-center gap-1.5 rounded-[4px] border px-1.5 ${isDetail ? "border-white/15 bg-black/45 backdrop-blur-md text-white/80" : "border-white/10 bg-white/5 backdrop-blur-sm"}`}>
+              <div className={`flex h-8 w-[172px] max-w-[30vw] sm:max-w-[36vw] items-center gap-2 rounded-full border px-3 focus-within:ring-1 focus-within:ring-white/50 ${isDetail ? "border-white/15 bg-black/45 backdrop-blur-md text-white/80" : "border-white/10 bg-white/5 backdrop-blur-sm"}`}>
                 <Search className={`h-4 w-4 shrink-0 ${isDetail ? "text-white/80" : "text-white/70"}`} aria-hidden="true" />
                 <input
                   autoFocus
                   type="search"
-                  placeholder="Search"
+                  placeholder="Search..."
                   value={searchQuery}
                   onChange={(event) => onSearchChange(event.target.value)}
                   onKeyDown={(event) => {
@@ -242,11 +242,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { if (!account) { openSignIn(); return; } selectCategory("browse"); setSearchOpen(true); }}
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-0 bg-black/[0.35] backdrop-blur-md p-0 text-white transition hover:bg-black/55 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-white/[.08] backdrop-blur-md px-3.5 py-1.5 text-sm text-white/85 transition hover:bg-white/15 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
                 aria-label="Open search"
                 title="Search"
               >
-                <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" /><span className="hidden sm:inline">Search...</span>
               </button>
             )}
 

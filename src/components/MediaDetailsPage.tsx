@@ -519,7 +519,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {item.certification && <span className="rounded-md border border-white/35 px-1.5 py-0.5">{item.certification}</span>}
               {year && <span>{year}</span>}
               {runtime && <span>{runtime}</span>}
-              {item.genres.filter(g=>g!=="Anime").slice(0,3).map(g=><button key={g} type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="rounded-full border border-white/25 px-2 py-0.5 hover:bg-white/15">{g==="Science Fiction"?"Sci-Fi":g}</button>)}
+              {item.genres.filter(g=>g!=="Anime").slice(0,3).map(g=><button key={g} type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="rounded-full border-0 bg-white/[.07] px-2 py-0.5 hover:bg-white/15">{g==="Science Fiction"?"Sci-Fi":g}</button>)}
               <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"><span title="Full HD · 1080p" className="rounded-md border border-white/35 px-1.5 py-0.5">1080p</span><span title="English subtitles" className="rounded-md border border-white/35 px-1.5 py-0.5">EN SUB</span></span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-3.5 text-[13px] font-semibold text-white/95">
@@ -570,7 +570,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {(
         <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-hidden pb-2 pt-0" style={{width:"100%",maxWidth:"1320px",paddingInline:"24px",background:"transparent",color:"#e5e9ed"}}>
           <h2 className="mb-3 flex items-center">
-            <button type="button" aria-label="View all cast and crew" aria-haspopup="dialog" onClick={() => setCastOpen(true)} className="inline-flex items-center gap-1 text-lg font-semibold text-left">
+            <button type="button" aria-label="View all cast and crew" aria-haspopup="dialog" onClick={() => setCastOpen(true)} className="inline-flex items-center gap-1 text-xl font-semibold text-left">
               Cast <ChevronRight size={17} className="text-white/50 transition hover:text-white/90" aria-hidden="true"/>
             </button>
           </h2>
@@ -585,31 +585,31 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <div className="grid grid-cols-3 gap-x-4 gap-y-5 sm:grid-cols-4 lg:grid-cols-8">
                   {group.members.filter((p,i,a)=>a.findIndex(q=>q.id===p.id && q.role===p.role)===i).map(p => (
                     <button key={`${p.id}:${p.role}`} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="min-w-0 text-center transition hover:brightness-110">
-                      <div className="relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-full bg-white/10">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[center_20%]"/> : <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-500 to-slate-800 text-5xl font-semibold">{p.name.split(" ").slice(0,2).map(n=>n[0]).join("")}</span>}</div>
-                      <span className="mt-2 block text-xs font-medium leading-tight">{p.name}</span><span className="block text-xs leading-tight text-white/70">{p.role}</span>
+                      <div className="relative mx-auto aspect-square w-full max-w-[160px] overflow-hidden rounded-full bg-white/10">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[center_20%]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-[#303030] p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
+                      <span className="mt-2 block text-xs font-medium leading-tight">{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-xs leading-tight text-white/70">{p.role}</span>}
                     </button>
                   ))}
                 </div>
                 </section>))}
               </div>
             </div>, document.body)}
-          <div ref={castRail} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory">
+          <div className="group/cast relative"><div ref={castRail} onScroll={e=>{const el=e.currentTarget;el.style.maskImage=el.scrollLeft+el.clientWidth<el.scrollWidth-2?"linear-gradient(to right, black 90%, transparent 100%)":"none";}} className="flex gap-4 overflow-x-auto pb-0 scrollbar-none snap-x snap-mandatory" style={{maskImage:(castMembers?.length||0)>3?"linear-gradient(to right, black 90%, transparent 100%)":"none"}}>
             {(castMembers || []).map(p => ({...p,role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
-              <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_32px)/3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_64px)/5)] lg:w-[calc((100%_-_112px)/8)]">
-                <div className="mx-auto flex aspect-square w-full max-w-[162px] items-center justify-center overflow-hidden rounded-full border-0 bg-white/10 text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover object-[center_20%]"/> : p.name[0]}</div>
-                <span className="mt-2 block truncate text-[14px] font-semibold leading-[18px] text-white/95">{p.name}</span><span className="block truncate text-[12px] font-semibold leading-[16px] text-white/70">{p.role}</span>
+              <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_40px)/3.3)] shrink-0 snap-start self-start text-center sm:w-[calc((100%_-_72px)/5.3)] lg:w-[calc((100%_-_120px)/8.3)]">
+                <div className="mx-auto flex aspect-square w-full max-w-[162px] items-center justify-center overflow-hidden rounded-full border-0 bg-white/10 text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover object-[center_20%]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-[#303030] p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
+                <span className="mt-2 block truncate text-[14px] font-semibold leading-[18px] text-white/95">{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block truncate text-[12px] font-semibold leading-[16px] text-white/70">{p.role}</span>}
               </button>
             ))}
           </div>
         {(castMembers?.length||0)>3 && <><button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute left-2 top-1/2 hidden rounded-full bg-black/70 p-2 text-white group-hover/cast:block focus-visible:block"><ChevronLeft size={20}/></button><button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute right-2 top-1/2 hidden rounded-full bg-black/70 p-2 text-white group-hover/cast:block focus-visible:block"><ChevronRight size={20}/></button></>}
-        </section>
+        </div></section>
       )}
 
       <div className="movie-detail-information mx-auto w-full max-w-[1320px] space-y-12 pb-20 pt-8" style={{paddingInline:"24px"}}>
 
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
-            <h2 className="mb-3 text-lg font-semibold text-white">{seasons.length} {seasons.length === 1 ? "Season" : "Seasons"}</h2>
+            <h2 className="mb-3 text-xl font-semibold text-white">{seasons.length} {seasons.length === 1 ? "Season" : "Seasons"}</h2>
             <div className="group/seasons relative mb-8">
               <div ref={seasonRail} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scrollbar-none py-1">
                 {seasons.map(season => (
@@ -668,7 +668,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
 
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-white">Details</h2>
+            <h2 className="text-xl font-semibold text-white">Details</h2>
             <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-xs font-semibold text-white/95">
               {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-4 w-7"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
               {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Metacritic ${ratings.metacritic}/100`}><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-4 w-4 object-contain" />{ratings.metacritic}</span>}
@@ -707,7 +707,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
           {franchiseParts.length > 1 && (
             <aside id="film-collection" className="self-start border-t border-white/15 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-1">
-              <h3 className="mb-3 text-sm font-semibold text-white">{franchise?.name || "Film Collection"}</h3>
+              <h3 className="mb-3 text-lg font-semibold text-white">{franchise?.name || "Film Collection"}</h3>
               <div className="divide-y divide-white/15">
                 {franchiseParts.map((part,index) => (
                   <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "page" : undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : undefined} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className={`grid w-full grid-cols-[12px_26px_minmax(0,1fr)_30px_42px] items-center gap-1.5 rounded-md px-1 py-2.5 text-left text-xs ${(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "bg-white/[.08] font-bold text-white" : "text-white/75 hover:text-white"}`}>
@@ -725,7 +725,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {!isSeries && relatedItems.length > 0 && (
           <section aria-label="Related" className="mx-auto w-full max-w-[1320px]">
-            <h2 className="mb-4 text-lg font-semibold text-white">Related</h2>
+            <h2 className="mb-4 text-xl font-semibold text-white">Related</h2>
             <div className="group/projects relative">
               <div ref={projectsRail} className="flex gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1">
                 {relatedItems.map(part=>(
