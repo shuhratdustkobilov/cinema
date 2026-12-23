@@ -78,36 +78,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   onToggleWatchlist,
 }) => {
   const {t}=useUiLanguage();
-  const [overviewExpanded, setOverviewExpanded] = useState(false);
-  const [overviewOverflow, setOverviewOverflow] = useState(false);
-  const [overviewShort, setOverviewShort] = useState("");
-  const overviewMeasure = useRef<HTMLParagraphElement>(null);
-  useEffect(() => { setOverviewExpanded(false); }, [item.id, item.type]);
-  useEffect(() => {
-    const el = overviewMeasure.current;
-    if (!el) return;
-    const measure = () => {
-      const full = item.overview || "";
-      el.textContent = full;
-      const overflow = el.scrollHeight > el.clientHeight + 1;
-      setOverviewOverflow(overflow);
-      if (overflow) {
-        const words = full.split(/\s+/);
-        let lo = 0, hi = words.length;
-        while (lo < hi) {
-          const mid = Math.ceil((lo + hi) / 2);
-          el.textContent = words.slice(0, mid).join(" ") + "… More";
-          if (el.scrollHeight <= el.clientHeight + 1) lo = mid; else hi = mid - 1;
-        }
-        setOverviewShort(words.slice(0, lo).join(" "));
-      }
-      el.textContent = full;
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [item.overview, item.id]);
   const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
   useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
@@ -568,11 +538,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
-            <div className="relative mt-7 w-full">
-              <p ref={overviewMeasure} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 max-w-[540px] line-clamp-4 text-[14px] font-medium leading-[1.28]">{item.overview}</p>
-              <p className="max-w-[540px] text-[14px] font-medium leading-[1.28] text-white/90 drop-shadow-sm">{overviewOverflow && !overviewExpanded ? overviewShort : item.overview}{overviewOverflow && <>{overviewExpanded ? " " : "… "}<button type="button" aria-expanded={overviewExpanded} onClick={() => setOverviewExpanded(v => !v)} className="inline whitespace-nowrap text-[13px] font-semibold text-white/90 hover:underline">{overviewExpanded ? "Less" : "More"}</button></>}</p>
-            </div>
-            {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[13px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+
           </div>
         </div>
       </section>
@@ -664,7 +630,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         )}
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
-        <section className={`grid gap-7 rounded-xl border border-white/[.06] bg-white/[.03] p-5 lg:gap-8 ${franchiseParts.length > 1 ? "xl:grid-cols-[180px_minmax(0,1fr)_minmax(380px,36%)]" : "lg:grid-cols-[180px_minmax(0,1fr)]"}`}>
+        <section className={`grid gap-7 rounded-xl border border-white/[.06] bg-white/[.03] p-5 lg:gap-8 ${franchiseParts.length > 1 ? "xl:grid-cols-[180px_minmax(0,1fr)_minmax(380px,36%)] xl:grid-rows-[auto_1fr]" : "lg:grid-cols-[180px_minmax(0,1fr)]"}`}>
           <div className="mx-auto w-full max-w-[180px] self-start lg:mx-0">
             <div>
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
@@ -716,8 +682,15 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
           </div>
 
+          {(item.overview || directors.length > 0) && (
+            <div className="min-w-0 self-start lg:col-span-2 xl:col-start-1 xl:row-start-2">
+              {item.overview && <p className="text-sm leading-relaxed text-white/90">{item.overview}</p>}
+              {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[13px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+            </div>
+          )}
+
           {franchiseParts.length > 1 && (
-            <aside id="film-collection" className="self-start border-t border-white/15 pt-5 xl:border-l xl:border-t-0 xl:pl-4 xl:pt-1">
+            <aside id="film-collection" className="self-start border-t border-white/15 pt-5 xl:col-start-3 xl:row-start-1 xl:row-span-2 xl:border-l xl:border-t-0 xl:pl-4 xl:pt-1">
               <h3 className="mb-3 text-lg font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
               <div className="divide-y divide-white/15">
                 {franchiseParts.map((part,index) => (
