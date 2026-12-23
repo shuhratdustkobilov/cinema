@@ -936,10 +936,11 @@ export default {
       }
 
       try {
+        const heroOnly = url.searchParams.get("hero") === "1";
         const endpoint =
           "https://api.themoviedb.org/3/" + mediaType + "/" + id +
           "/images?api_key=" + encodeURIComponent(tmdbKey) +
-          "&include_image_language=en,null";
+          "&include_image_language=" + (heroOnly ? "null" : "en,null");
         const response = await fetch(endpoint, {
           signal: AbortSignal.timeout(8000),
           cf: { cacheTtl: 86400, cacheEverything: true },
@@ -978,9 +979,9 @@ export default {
         const logo = (Array.isArray(data.logos) ? data.logos : []).filter((x: any) => x.iso_639_1 === "en" && typeof x.file_path === "string" && x.file_path.startsWith("/")).sort((a: any,b: any) => Number(Number(b.aspect_ratio || (b.width / b.height)) >= 2.5) - Number(Number(a.aspect_ratio || (a.width / a.height)) >= 2.5) || Number(b.vote_count || 0) - Number(a.vote_count || 0) || Number(b.vote_average || 0) - Number(a.vote_average || 0) || Number(b.width || 0) - Number(a.width || 0))[0];
         const poster = chooseArtwork(Array.isArray(data.posters) ? data.posters : [], false);
         const artwork = chooseArtwork(Array.isArray(data.backdrops) ? data.backdrops : [], true);
-        const backdrops = ranked
+        const backdrops = (heroOnly ? available.filter((image: any) => image.language === null && image.width >= 1920).sort((a: any,b: any) => b.voteCount-a.voteCount || b.voteAverage-a.voteAverage || b.width-a.width) : ranked)
           .slice(0, 10)
-          .map((image: any) => "https://image.tmdb.org/t/p/w1280" + image.filePath);
+          .map((image: any) => "https://image.tmdb.org/t/p/" + (heroOnly ? "original" : "w1280") + image.filePath);
 
         return addCorsHeaders(
           Response.json({ id: Number(id), type: mediaType, backdrops, logo: logo ? "https://image.tmdb.org/t/p/w500" + logo.file_path : null, poster: poster ? "https://image.tmdb.org/t/p/w500" + poster.file_path : null, artwork: artwork ? "https://image.tmdb.org/t/p/w1280" + artwork.file_path : null }),

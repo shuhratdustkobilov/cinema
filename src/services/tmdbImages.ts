@@ -15,6 +15,7 @@ export function fetchTmdbBackdrops(item: ArtworkItem): Promise<string[]> {
   const params = new URLSearchParams({
     id: String(item.id),
     type: mediaType,
+    hero: "1",
   });
 
   const request = fetch(API_BASE_URL + "/api/images?" + params.toString(), {
@@ -36,6 +37,7 @@ export function fetchTmdbBackdrops(item: ArtworkItem): Promise<string[]> {
       return [];
     });
 
+  void request.then(values => { if (!values.length) backdropCache.delete(cacheKey); });
   backdropCache.set(cacheKey, request);
   return request;
 }
