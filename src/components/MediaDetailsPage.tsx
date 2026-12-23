@@ -469,12 +469,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full overflow-hidden lg:w-[72%]">
+        <div className="pointer-events-none absolute top-0 z-0 flex h-full items-start justify-center overflow-hidden" style={{left:"32%",right:"calc(max(0px, (100% - 1440px) / 2) + clamp(16px, 3.333vw, 48px))"}}>
           {heroBackdrop && (
             <img
               src={heroBackdrop}
               alt=""
-              className="block h-full w-full object-cover object-[70%_20%]"
+              className="block h-auto w-auto max-h-full max-w-full object-contain object-top brightness-[.85]" style={{maskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",WebkitMaskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.35) 8%, rgba(0,0,0,.85) 18%, black 27%, black 73%, rgba(0,0,0,.85) 82%, rgba(0,0,0,.35) 92%, transparent 100%), linear-gradient(to bottom, black 0%, black 62%, rgba(0,0,0,.85) 72%, rgba(0,0,0,.4) 85%, transparent 100%)",maskComposite:"intersect",WebkitMaskComposite:"source-in"}}
               loading="eager"
               decoding="async"
             />
@@ -482,8 +482,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
 
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full lg:w-[72%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 38%, ${pageTone}cc 58%, ${pageTone}66 78%, ${pageTone}00 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[42%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone}e6 15%, ${pageTone}99 42%, ${pageTone}33 75%, ${pageTone}00 100%)`}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[65%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 35%, ${pageTone}cc 50%, ${pageTone}66 72%, ${pageTone}00 100%)`}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[35%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 12%, ${pageTone}99 40%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"clamp(16px, 3.333vw, 48px)",paddingRight:"clamp(16px, 3.333vw, 48px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[650px] flex-col justify-start lg:w-[52%]">
