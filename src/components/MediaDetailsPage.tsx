@@ -294,7 +294,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     if (watched) localStorage.removeItem(watchedKey); else localStorage.setItem(watchedKey, "1");
     setWatched(!watched);
   };
-  const trailer = (item.videos || []).filter(v => v.site === "YouTube" && v.type === "Trailer" && /^[a-zA-Z0-9_-]{11}$/.test(v.key)).sort((a,b) => Number(Boolean(b.official)) - Number(Boolean(a.official)))[0];
   const isSeries = item.media_type === "tv" || item.type === "tv";
   const [seasonNumber, setSeasonNumber] = useState(1);
   const episodeRail = useRef<HTMLDivElement>(null);
@@ -496,49 +495,46 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             )}
 
             {String(item.id) === "597" && item.type === "movie" && <h1 className="hidden mb-5 text-5xl font-serif tracking-widest text-white">TITANIC</h1>}
-            <div className="mb-1 flex w-fit min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold text-white/85">
+            <div className="flex w-fit min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-white/85">
               {item.certification && <span className="rounded-md border border-white/35 px-1.5 py-0.5">{item.certification}</span>}
               {year && <span>{year}</span>}
-              {runtime && <span>{runtime}</span>}
-              {item.genres.filter(g=>g!=="Anime").slice(0,3).map(g=><button key={g} type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="rounded-full border-0 bg-white/[.07] px-2 py-0.5 hover:bg-white/15">{g==="Science Fiction"?"Sci-Fi":g}</button>)}
-              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"><span title="Full HD · 1080p" className="rounded-md border border-white/35 px-1.5 py-0.5">1080p</span><span title="English subtitles" className="rounded-md border border-white/35 px-1.5 py-0.5">EN SUB</span></span>
+              {runtime && <>{year && <span aria-hidden="true">·</span>}<span>{runtime}</span></>}
+              {item.genres.filter(g=>g!=="Anime").slice(0,3).length>0 && <>{(year || runtime) && <span aria-hidden="true">·</span>}<span>{item.genres.filter(g=>g!=="Anime").slice(0,3).map((g,i)=><span key={g}>{i>0?", ":""}<button type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="hover:underline focus-visible:underline">{g==="Science Fiction"?"Sci-Fi":g}</button></span>)}</span></>}
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-3.5 text-[13px] font-semibold text-white/95">
-              {ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[10px] font-black leading-[16px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}{ratings.votes != null && <span className="font-normal text-white/70">({ratings.votes >= 1000000 ? (Math.floor(ratings.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : ratings.votes >= 1000 ? Math.floor(ratings.votes / 1000) + "K" : ratings.votes})</span>}</span>}
+            <div className="mt-[18px] flex flex-wrap items-center gap-3.5 text-[14px] font-semibold text-white">
+              {ratings?.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10${ratings.votes != null ? ` · ${ratings.votes.toLocaleString("en-US")} votes` : ""}`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[10px] font-black leading-[16px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}{ratings.votes != null && <span className="text-[12px] font-normal text-white/45">· {ratings.votes >= 1000000 ? (Math.floor(ratings.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : ratings.votes >= 1000 ? Math.floor(ratings.votes / 1000) + "K" : ratings.votes}</span>}</span>}
               
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
 
             </div>
             </div>
-            <div className="mt-7 flex w-full max-w-[400px] gap-3">
+            <div className="mt-[18px] flex w-full flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={play}
                 style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: "#ffffff", color: "#000000", transition: "none" }}
               disabled={signedIn === null}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-3 rounded-full bg-white px-5 text-[14px] font-bold text-black active:scale-[0.98]"
+              className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-8 py-3 text-[14px] font-bold text-black active:scale-[0.98]"
               >
                 {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
                 {signedIn ? t("Watch") : t("Watch Now")}
               </button>
-              <button type="button" disabled={!trailer} onClick={()=>{if(trailer) window.open("https://www.youtube.com/watch?v="+trailer.key,"_blank","noopener,noreferrer");}} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/40 bg-white/5 px-4 text-sm font-semibold text-white hover:bg-white/15 disabled:opacity-40"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>{t("Trailer")}</button>
-            </div>
-            <div className="mt-4 flex flex-wrap items-start gap-2">
-              <button type="button" onClick={() => onToggleWatchlist(item.id, item)} aria-pressed={isWatchlisted} className="flex w-14 flex-col items-center gap-1 text-center text-[13px] leading-tight text-white/75">
+
+              <button type="button" onClick={() => onToggleWatchlist(item.id, item)} aria-pressed={isWatchlisted} aria-label={t("Watchlist")} className="group/action relative flex shrink-0 items-center text-white/85">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
-                {t("Watchlist")}
+                <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watchlist")}</span>
               </button>
               
-              <button type="button" aria-pressed={watched} onClick={toggleWatched} className="flex w-16 flex-col items-center gap-1 text-center text-xs leading-tight text-white/70">
-                <span className={"flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/[0.12]")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span>{t("Watched")}
+              <button type="button" aria-pressed={watched} onClick={toggleWatched} aria-label={t("Watched")} className="group/action relative flex shrink-0 items-center text-white/85">
+                <span className={"flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/[0.12]")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watched")}</span>
               </button>
-              <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else { await navigator.clipboard.writeText(window.location.href); setShareStatus("Link copied"); }}catch{}}} className="flex w-14 flex-col items-center gap-1 text-center text-xs leading-tight text-white/70">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span>{t("Share")}
+              <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else { await navigator.clipboard.writeText(window.location.href); setShareStatus("Link copied"); }}catch{}}} aria-label={t("Share")} className="group/action relative flex shrink-0 items-center text-white/85">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Share")}</span>
               </button>
             </div>
             {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
           {(item.overview || directors.length > 0) && (
-            <div className="mt-5 w-full max-w-[540px] min-w-0">
+            <div className="mt-[18px] w-full max-w-[540px] min-w-0">
               {item.overview && <p className="text-sm leading-relaxed text-white/90">{item.overview}</p>}
               {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-[13px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
             </div>
