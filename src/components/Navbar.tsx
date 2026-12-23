@@ -169,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <style>{`#root:has(.movie-detail-page) .film-overlay-header { position: fixed; inset: 0 0 auto; background: transparent; transition: background-color 200ms ease, backdrop-filter 200ms ease; } #root:has(.movie-detail-page) .film-overlay-header[data-scrolled="true"] { background: color-mix(in srgb, var(--film-header-tone, #14181B) 82%, transparent); backdrop-filter: blur(16px); } #root:not(:has(.movie-detail-page)) .film-overlay-header { background: #14181B; }`}</style>
+      <style>{`#root:has(.movie-detail-page) .film-overlay-header { position: fixed; inset: 0 0 auto; background: linear-gradient(to bottom, rgba(18, 14, 11, 0.85) 0%, transparent 100%); transition: background-color 200ms ease, backdrop-filter 200ms ease; } #root:has(.movie-detail-page) .film-overlay-header[data-scrolled="true"] { background: color-mix(in srgb, var(--film-header-tone, #14181B) 82%, transparent); backdrop-filter: blur(16px); } #root:not(:has(.movie-detail-page)) .film-overlay-header { background: #14181B; }`}</style>
       <header data-scrolled={scrolled ? "true" : "false"} className={`sticky top-0 z-50 h-14 sm:h-[52px] ${isDetail && !searchQuery.trim() ? "film-overlay-header" : "bg-[#14181B]"}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
         <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: isDetail ? "100%" : "var(--catalog-width)", maxWidth: isDetail ? "1320px" : "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: isDetail ? "24px" : "0px" }}>
           <a
@@ -194,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="text-[14px] font-normal text-white/70">Cinema</span>
           </a>
 
-          {isDetail && <nav aria-label="Main navigation" className="hidden items-center gap-5 text-sm text-white/75 md:flex"><a href="/movies" className="hover:text-white">Filmlar</a><a href="/tv" className="hover:text-white">Seriallar</a><a href="/movies?genres=1" className="hover:text-white">Janrlar</a><a href="#film-collection" className="hover:text-white">To‘plamlar</a></nav>}
+          {isDetail && <nav aria-label="Main navigation" className="hidden items-center gap-5 text-sm text-white/75 md:flex"><a href="/movies" className="hover:text-white">Movies</a><a href="/tv" className="hover:text-white">Series</a><a href="/movies?genres=1" className="hover:text-white">Genres</a><a href="#film-collection" className="hover:text-white">Collections</a></nav>}
           {!isDetail && <nav className="absolute left-1/2 flex -translate-x-1/2 items-center" aria-label="Main Navigation">
             <a href="/movies" onClick={(event) => {
               if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
