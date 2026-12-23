@@ -454,7 +454,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full overflow-hidden lg:w-[76%]">
+        <div className="pointer-events-none absolute bottom-0 top-[64px] right-0 z-0 w-full overflow-hidden lg:w-[76%]">
           {heroBackdrop && (
             <img
               src={heroBackdrop}
@@ -469,7 +469,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full lg:w-[70%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 42%, ${pageTone}cc 58%, ${pageTone}66 78%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[40%]" style={{background:`linear-gradient(to top, var(--ambient-bg) 0%, transparent 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[64px] bottom-0 z-[1]" style={{background:"linear-gradient(to bottom, var(--ambient-bg) 0%, transparent 18%)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]">
             <div className="w-fit max-w-full">
