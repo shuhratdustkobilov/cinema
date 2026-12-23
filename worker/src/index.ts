@@ -2465,11 +2465,23 @@ export default {
           if (!response.ok) throw new Error(`TMDB related request failed with status ${response.status}`);
           return await response.json() as any;
         };
-        let data = await fetchRelated("recommendations");
+        const meta = async (path:string) => { try {const res=await fetch("https://api.themoviedb.org/3/"+path+(path.includes("?")?"&":"?")+"api_key="+encodeURIComponent(tmdbKey),{signal:AbortSignal.timeout(3500),cf:{cacheTtl:86400,cacheEverything:true}} as any);return res.ok?await res.json() as any:null;}catch{return null;}};
+        const [initial,source] = await Promise.all([fetchRelated("recommendations"),meta(mediaType+"/"+id+"?append_to_response=keywords")]);
+        let data = initial;
         if (!Array.isArray(data.results) || data.results.length === 0) {
           data = await fetchRelated("similar");
         }
-        const results = mapTmdbResults(data.results || [], hint as BrowseType);
+        const rows:any[] = Array.isArray(data.results)?data.results:[];
+        const genres = new Set<number>((source?.genres||[]).map((g:any)=>g.id));
+        const keywords = new Set<number>((source?.keywords?.keywords||source?.keywords?.results||[]).map((k:any)=>k.id));
+        const ranked = await Promise.all(rows.map(async (row:any,index:number)=>{
+          const detail = keywords.size ? await meta(mediaType+"/"+row.id+"/keywords") : null;
+          const overlap = (detail?.keywords||detail?.results||[]).filter((k:any)=>keywords.has(k.id)).length;
+          const genreScore = (row.genre_ids||[]).filter((g:number)=>genres.has(g)).length / Math.max(1,genres.size);
+          return {row,score:genreScore*5+Math.min(overlap,5)*1.5+(Number(row.vote_average)||0)/10-index*.015};
+        }));
+        ranked.sort((a,b)=>b.score-a.score);
+        const results = mapTmdbResults(ranked.map(x=>x.row), hint as BrowseType);
         return addCorsHeaders(Response.json({ results }), {
           "Cache-Control": "public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400",
         });
