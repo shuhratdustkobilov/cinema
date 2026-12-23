@@ -501,10 +501,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {runtime && <>{year && <span aria-hidden="true">·</span>}<span>{runtime}</span></>}
               {item.genres.filter(g=>g!=="Anime").slice(0,3).length>0 && <>{(year || runtime) && <span aria-hidden="true">·</span>}<span>{item.genres.filter(g=>g!=="Anime").slice(0,3).map((g,i)=><span key={g}>{i>0?", ":""}<button type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="hover:underline focus-visible:underline">{g==="Science Fiction"?"Sci-Fi":g}</button></span>)}</span></>}
             </div>
-          {(item.overview || directors.length > 0) && (
+          {item.overview && (
             <div className="mt-2 w-full max-w-[390px] min-w-0">
               {item.overview && <p className="text-[13px] leading-[19px] text-white/85">{item.overview}</p>}
-              {directors.length > 0 && <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1 text-[13px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
             </div>
           )}
             <div className="mt-2 flex flex-wrap items-center gap-3.5 text-[14px] font-semibold text-white">
@@ -544,6 +543,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
           </div>
+              {directors.length > 0 && <p className="flex max-w-[340px] flex-wrap items-baseline gap-x-1 self-start lg:self-end lg:justify-end lg:text-right text-[13px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
         </div>
       </section>
       </div>
