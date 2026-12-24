@@ -634,7 +634,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         )}
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
-        <section className={`grid gap-7 rounded-xl border border-white/[.06] bg-white/[.03] p-5 lg:gap-8 ${franchiseParts.length > 1 ? "xl:grid-cols-[180px_minmax(0,1fr)_minmax(380px,36%)]" : "lg:grid-cols-[180px_minmax(0,1fr)]"}`}>
+        <section className={`grid items-start gap-5 ${franchiseParts.length > 1 ? "xl:grid-cols-[minmax(0,1fr)_minmax(380px,36%)]" : ""}`}>
+          <div className="grid min-w-0 self-start gap-7 rounded-xl border border-white/[.06] bg-white/[.03] p-5 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
           <div className="mx-auto w-full max-w-[180px] self-start lg:mx-0">
             <div>
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
@@ -687,8 +688,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
           </div>
 
+          </div>
           {franchiseParts.length > 1 && (
-            <aside id="film-collection" className="self-start border-t border-white/15 pt-5 xl:col-start-3 xl:row-start-1 xl:border-l xl:border-t-0 xl:pl-4 xl:pt-1">
+            <aside id="film-collection" className="min-w-0 self-start rounded-xl border border-white/[.06] bg-white/[.03] p-5">
               <h3 className="mb-3 text-lg font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
               <div className="divide-y divide-white/15">
                 {franchiseParts.map((part,index) => (
