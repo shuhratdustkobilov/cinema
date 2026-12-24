@@ -230,6 +230,56 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return () => { active=false; image.onload=null; };
   }, [heroBackdrop]);
 
+  const posterAccentUrl = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
+  const [posterTone, setPosterTone] = useState<{url:string;color:string} | null>(null);
+  const readPosterTone = (url?: string) => {
+    try { const color = localStorage.getItem("art-poster-accent-v1:"+url); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
+  };
+  const accentColor = (item.type !== "tv" && item.media_type !== "tv" && item.id === 238) ? "#d4a65e" : (posterTone?.url === posterAccentUrl ? posterTone.color : readPosterTone(posterAccentUrl)) || "#b5b5b5";
+  useEffect(() => {
+    const url = posterAccentUrl;
+    if (!url || readPosterTone(url)) return;
+    let active = true;
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      if (!active) return;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 48; canvas.height = 32;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(image, 0, 0, 48, 32);
+        const pixels = ctx.getImageData(0, 0, 48, 32).data;
+        const bins = new Map<number, {r:number;g:number;b:number;weight:number}>();
+        for (let i=0;i<pixels.length;i+=4) {
+          const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+          const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+          if (pixels[i+3]<128 || hi<30 || hi-lo<12) continue;
+          const weight=Math.pow((hi-lo)/255, 1.5);
+          const key=(r>>5)*64+(g>>5)*8+(b>>5);
+          const bin=bins.get(key) || {r:0,g:0,b:0,weight:0};
+          bin.r+=r*weight; bin.g+=g*weight; bin.b+=b*weight; bin.weight+=weight;
+          bins.set(key,bin);
+        }
+        const best=Array.from(bins.values()).sort((a,b)=>b.weight-a.weight)[0];
+        if (!best) return;
+        const rgb=[best.r,best.g,best.b].map(v=>v/best.weight);
+        const [r,g,b]=rgb.map(v=>v/255);
+        const hi=Math.max(r,g,b), lo=Math.min(r,g,b), delta=hi-lo;
+        const hue=delta===0?0:60*(hi===r?((g-b)/delta+6)%6:hi===g?(b-r)/delta+2:(r-g)/delta+4);
+        const saturation=0.65, lightness=0.68;
+        const chroma=(1-Math.abs(2*lightness-1))*saturation;
+        const x=chroma*(1-Math.abs((hue/60)%2-1));
+        const channels=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];
+        const color="#"+channels.map(v=>Math.round((v+lightness-chroma/2)*255).toString(16).padStart(2,"0")).join("");
+        if (active) { setPosterTone({url,color}); try { localStorage.setItem("art-poster-accent-v1:"+url,color); } catch { /* storage unavailable */ } }
+      } catch { /* Cross-origin or unavailable artwork: keep neutral fallback. */ }
+    };
+    image.src=url;
+    return () => { active=false; image.onload=null; };
+  }, [posterAccentUrl]);
+
   const [extraCredits, setExtraCredits] = useState<{key:string;item:MediaItem} | null>(null);
   const [creditsLoading, setCreditsLoading] = useState(false);
   const creditsKey = `${item.type}:${item.media_type || ""}:${item.id}`;
@@ -287,8 +337,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   }, []);
   const watchedKey = accountStorageKey("watched:" + (item.media_type || item.type) + ":" + item.id);
   const [watched, setWatched] = useState(false);
-  const [shareStatus, setShareStatus] = useState("");
-  useEffect(() => { setWatched(Boolean(watchedKey && localStorage.getItem(watchedKey) === "1")); setShareStatus(""); }, [watchedKey, item.id]);
+  useEffect(() => { setWatched(Boolean(watchedKey && localStorage.getItem(watchedKey) === "1")); }, [watchedKey, item.id]);
   const toggleWatched = () => {
     if (!watchedKey) { window.dispatchEvent(new CustomEvent("shuhart:open-sign-in")); return; }
     if (watched) localStorage.removeItem(watchedKey); else localStorage.setItem(watchedKey, "1");
@@ -449,8 +498,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     </div>
   );
   return (
-    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "var(--ambient-bg)", transition:"background-color 350ms ease"}}>
-      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --ambient-bg: ${pageTone}; } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
+    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "radial-gradient(ellipse 85% 620px at 75% 0%, color-mix(in srgb, var(--film-accent) 9%, transparent), transparent), var(--ambient-bg)", transition:"background-color 350ms ease"}}>
+      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --ambient-bg: ${pageTone}; --film-accent: ${accentColor}; } .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
@@ -528,11 +577,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <button type="button" aria-pressed={watched} onClick={toggleWatched} aria-label={t("Watched")} className="group/action relative flex shrink-0 items-center text-white/85">
                 <span className={"flex h-9 w-9 items-center justify-center rounded-full border border-white/10 backdrop-blur-md hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/[0.12]")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watched")}</span>
               </button>
-              <button type="button" onClick={async()=>{try{if(navigator.share) await navigator.share({title:item.title,url:window.location.href});else { await navigator.clipboard.writeText(window.location.href); setShareStatus("Link copied"); }}catch{}}} aria-label={t("Share")} className="group/action relative flex shrink-0 items-center text-white/85">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Share")}</span>
-              </button>
             </div>
-            {shareStatus && <p role="status" className="mt-2 text-xs text-white/75">{shareStatus}</p>}
 
 
 
@@ -694,7 +739,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                     <span className="text-white/60">{(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "▶" : index+1}</span>
                     {part.poster_path ? <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w185"+part.poster_path:part.poster_path} alt="" className="h-[60px] w-10 rounded object-cover" loading="lazy"/> : <span/>}<span className="min-w-0 whitespace-normal break-words text-[13px] leading-[18px]" title={part.title}>{part.title}</span>
                     <span className="text-right text-white/60">{part.release_date.slice(0,4) || "—"}</span>
-                    <span className={"text-right font-semibold "+(part.vote_average<=0?"text-white/60":part.vote_average>=7?"text-emerald-400":part.vote_average>=5?"text-amber-400":"text-rose-400")}>{part.vote_average > 0 ? "★ "+part.vote_average.toFixed(1) : "—"}</span>
+                    <span className={"text-right font-semibold "+(part.vote_average<=0?"text-white/60":"text-[var(--film-accent)]")}>{part.vote_average > 0 ? "★ "+part.vote_average.toFixed(1) : "—"}</span>
                   </button>
                 ))}
               </div>

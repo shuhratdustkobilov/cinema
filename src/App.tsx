@@ -977,7 +977,7 @@ export function App() {
       </div>
       <footer className="mt-auto bg-[#090c11] text-[#a1a7b5]" style={detailModalItem ? {background:"var(--film-header-tone, #211d18)",color:"rgba(255,255,255,.65)"}:undefined}>
         <div className="mx-auto flex w-full max-w-[1320px] min-h-[56px] flex-wrap items-center justify-between gap-3 px-6 py-3 text-[13px]">
-          <span>Copyright © 2026, ART. All Rights Reserved.</span>
+          <span>Copyright © 2026, ART.</span>
           <button type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition-colors">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 15 7-7 7 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
