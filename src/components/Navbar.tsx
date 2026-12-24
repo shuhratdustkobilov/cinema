@@ -204,7 +204,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="text-[14px] font-normal text-white/70">Cinema</span>
           </a>
 
-          {isDetail && <nav aria-label="Main navigation" className="hidden items-center gap-5 text-sm text-white/75 md:flex"><a href="/movies" className="hover:text-white">{t("Movies")}</a><a href="/tv" className="hover:text-white">{t("Series")}</a><a href="/movies?genres=1" className="hover:text-white">{t("Genres")}</a><a href="#film-collection" className="hover:text-white">{t("Collections")}</a></nav>}
           {!isDetail && <nav className="absolute left-1/2 flex -translate-x-1/2 items-center" aria-label="Main Navigation">
             <a href="/movies" onClick={(event) => {
               if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
