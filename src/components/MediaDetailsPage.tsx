@@ -554,7 +554,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               {year && <span>{year}</span>}
               {runtime && <>{year && <span aria-hidden="true">·</span>}<span>{runtime}</span></>}
               {item.genres.filter(g=>g!=="Anime").slice(0,3).length>0 && <>{(year || runtime) && <span aria-hidden="true">·</span>}<span>{item.genres.filter(g=>g!=="Anime").slice(0,3).map((g,i)=><span key={g}>{i>0?", ":""}<button type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="hover:underline focus-visible:underline">{g==="Science Fiction"?"Sci-Fi":g}</button></span>)}</span></>}
-              {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <><span aria-hidden="true">·</span><span className="whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10`}>IMDb {ratings.rating.toFixed(1)}</span></>}
+              {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <><span aria-hidden="true">·</span><span className="inline-flex items-center gap-1 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[10px] font-black leading-[16px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}</span></>}
             </div>
           {(item.overview || directors.length > 0) && (
             <div className="mt-2 w-full max-w-[390px] min-w-0">
