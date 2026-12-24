@@ -19,6 +19,10 @@ import {
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
 
+const BACKDROP_FOCUS: Record<string, string> = {
+  "movie:28": "50% 65%", // Apocalypse Now
+};
+
 const CUSTOM_BACKDROPS: Record<number, string> = {
   238: "https://image.tmdb.org/t/p/original/ooYC2FG1SeQVVNtWL2pcobZnWIh.jpg",
 };
@@ -508,7 +512,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <img
               src={heroBackdrop}
               alt=""
-              className="block h-full w-full object-cover object-[50%_20%]"
+              className="block h-full w-full object-cover"
+              style={{objectPosition: BACKDROP_FOCUS[`${franchiseType}:${item.id}`] || "50% 20%"}}
               loading="eager"
               decoding="async"
             />
