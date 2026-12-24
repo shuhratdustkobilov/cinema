@@ -215,7 +215,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
           </nav>}
 
-          <div className={`ml-auto flex items-center ${isDetail ? "xl:fixed xl:right-4 xl:top-0 xl:h-[52px]" : ""}`}>
+          <div className="ml-auto flex shrink-0 items-center">
             {searchOpen && account ? (
               <div className={`flex h-8 w-[172px] max-w-[30vw] sm:max-w-[36vw] items-center gap-2 rounded-full border px-3 focus-within:ring-1 focus-within:ring-white/50 ${isDetail ? "border-white/15 bg-black/45 backdrop-blur-md text-white/80" : "border-white/10 bg-white/5 backdrop-blur-sm"}`}>
                 <Search className={`h-4 w-4 shrink-0 ${isDetail ? "text-white/80" : "text-white/70"}`} aria-hidden="true" />
