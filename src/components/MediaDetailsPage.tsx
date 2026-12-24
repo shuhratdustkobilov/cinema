@@ -235,7 +235,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const readPosterTone = (url?: string) => {
     try { const color = localStorage.getItem("art-poster-accent-v1:"+url); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
   };
-  const accentColor = (!isSeries && item.id === 238) ? "#d4a65e" : (posterTone?.url === posterAccentUrl ? posterTone.color : readPosterTone(posterAccentUrl)) || "#b5b5b5";
+  const accentColor = (item.type !== "tv" && item.media_type !== "tv" && item.id === 238) ? "#d4a65e" : (posterTone?.url === posterAccentUrl ? posterTone.color : readPosterTone(posterAccentUrl)) || "#b5b5b5";
   useEffect(() => {
     const url = posterAccentUrl;
     if (!url || readPosterTone(url)) return;
