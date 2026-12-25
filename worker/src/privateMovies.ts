@@ -1,25 +1,6 @@
 const noStore = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: noStore });
 
-async function hash(value: string) {
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
-}
-
-export async function issueMovieGrant(db: D1Database, owner: string, session: string) {
-  await db.prepare(`CREATE TABLE IF NOT EXISTS manual_movie_access (
-    session TEXT PRIMARY KEY, owner TEXT NOT NULL, grant_hash TEXT NOT NULL, expires INTEGER NOT NULL
-  )`).run();
-  const token = crypto.randomUUID();
-  const now = Date.now();
-  await db.batch([
-    db.prepare("DELETE FROM manual_movie_access WHERE expires <= ?").bind(now),
-    db.prepare("INSERT OR REPLACE INTO manual_movie_access VALUES (?,?,?,?)")
-      .bind(session, owner, await hash(token), now + 7200000)
-  ]);
-  return token;
-}
-
 function directLink(raw: string) {
   try {
     const url = new URL(raw);
@@ -39,17 +20,7 @@ async function imageType(file: File) {
 }
 
 export async function privateMovies(request: Request, db: D1Database, bucket: R2Bucket | undefined,
-  owner: string, session: string, keys: {tmdb:string;omdb?:string}) {
-  const token = request.headers.get("X-Movie-Grant");
-  if (!token || token.length !== 36) return reply({},403);
-  const digest = await hash(token);
-  const access = await db.prepare("SELECT owner FROM manual_movie_access WHERE session=? AND owner=? AND grant_hash=? AND expires>?")
-    .bind(session,owner,digest,Date.now()).first();
-  if (!access) return reply({},403);
-  if (request.method === "DELETE") {
-    await db.prepare("DELETE FROM manual_movie_access WHERE session=? AND grant_hash=?").bind(session,digest).run();
-    return reply({locked:true});
-  }
+  owner: string, keys: {tmdb:string;omdb?:string}) {
   if (!bucket) return reply({error:"Artwork storage unavailable"},503);
   await db.prepare(`CREATE TABLE IF NOT EXISTS manual_movies (
     id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, metadata TEXT NOT NULL
