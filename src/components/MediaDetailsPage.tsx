@@ -27,35 +27,52 @@ const CUSTOM_BACKDROPS: Record<number, string> = {
   238: "https://image.tmdb.org/t/p/original/ooYC2FG1SeQVVNtWL2pcobZnWIh.jpg",
 };
 
-// Evaluate detected subjects in the actual desktop cover crop, not the source image.
+// Load the object model lazily; the existing hero remains usable if inference fails.
 type ArtworkBox = {boundingBox:DOMRectReadOnly};
 type ArtworkDetector = {detect(image:HTMLImageElement):Promise<ArtworkBox[]>};
 type DetectorConstructor = new(options?:{fastMode:boolean;maxDetectedFaces:number})=>ArtworkDetector;
-async function rankHeroComposition(candidates:string[], focus:string):Promise<{url?:string;review:boolean;score:number}> {
+type ObjectModel = {detect(image:HTMLImageElement,max?:number,minScore?:number):Promise<{bbox:number[];class:string;score:number}[]>};
+let objectModel:Promise<ObjectModel>|undefined;
+function loadObjectModel():Promise<ObjectModel>{
+  if(!objectModel) objectModel=(async()=>{
+    const tfUrl="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/+esm";
+    const modelUrl="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/+esm";
+    const tf=await import(/* @vite-ignore */ tfUrl);
+    await tf.ready();
+    const coco=await import(/* @vite-ignore */ modelUrl);
+    return coco.load({base:"lite_mobilenet_v2"}) as Promise<ObjectModel>;
+  })().catch(error=>{objectModel=undefined;throw error;});
+  return objectModel;
+}
+async function rankHeroComposition(candidates:string[],focus:string):Promise<{url?:string;review:boolean;score:number}>{
   const api=globalThis as unknown as {FaceDetector?:DetectorConstructor;TextDetector?:DetectorConstructor};
-  if(!api.FaceDetector) return {url:candidates[0],review:true,score:0};
-  try {
-    const detector=new api.FaceDetector({fastMode:true,maxDetectedFaces:30});
+  try{
+    const model=await loadObjectModel();
+    const faceDetector=api.FaceDetector?new api.FaceDetector({fastMode:true,maxDetectedFaces:30}):undefined;
     const textDetector=api.TextDetector?new api.TextDetector():undefined;
-    const results=await Promise.all(candidates.map(async url=>{
-      try {
+    const results:{url:string;score:number;review:boolean}[]=[];
+    for(const url of candidates){
+      try{
         const image=new Image();image.crossOrigin="anonymous";image.src=url.replace("/original/","/w780/");
         await image.decode();
-        const faces=await detector.detect(image);
-        const texts=textDetector?await textDetector.detect(image):[];
+        const objects=await model.detect(image,40,.45);
+        const faces=await faceDetector?.detect(image).catch(()=>[])||[];
+        const texts=await textDetector?.detect(image).catch(()=>[])||[];
         const W=1920,H=590,boxW=W*.76;
         const scale=Math.max(boxW/image.naturalWidth,H/image.naturalHeight);
         const [fx,fy]=focus.split(" ").map(v=>parseFloat(v)/100);
         const ox=W-boxW+(boxW-image.naturalWidth*scale)*fx;
         const oy=(H-image.naturalHeight*scale)*fy;
-        const map=({boundingBox:b}:ArtworkBox)=>({x:(ox+b.x*scale)/W,y:(oy+b.y*scale)/H,r:(ox+(b.x+b.width)*scale)/W,d:(oy+(b.y+b.height)*scale)/H});
-        const boxes=faces.map(map);
-        const fraction=(test:(b:ReturnType<typeof map>)=>boolean)=>boxes.length?boxes.filter(test).length/boxes.length:0;
+        const map=(x:number,y:number,w:number,h:number)=>({x:(ox+x*scale)/W,y:(oy+y*scale)/H,r:(ox+(x+w)*scale)/W,d:(oy+(y+h)*scale)/H});
+        const subjects=objects.filter(o=>o.class==="person"||o.bbox[2]*o.bbox[3]>image.naturalWidth*image.naturalHeight*.035).map(o=>map(o.bbox[0],o.bbox[1],o.bbox[2],o.bbox[3]));
+        const faceBoxes=faces.map(({boundingBox:b})=>map(b.x,b.y,b.width,b.height));
+        const textBoxes=texts.map(({boundingBox:b})=>map(b.x,b.y,b.width,b.height));
+        const all=[...subjects,...faceBoxes,...textBoxes];
+        const fraction=(test:(b:ReturnType<typeof map>)=>boolean)=>all.length?all.filter(test).length/all.length:0;
         const score=30*fraction(b=>b.x>=.52&&b.r<=.87)+25*fraction(b=>b.x>=.52)+15*fraction(b=>b.y>=.10)+15*fraction(b=>b.r<=.87)+10*fraction(b=>b.d<=.75);
-        const textPenalty=texts.map(map).some(b=>b.x<.52||b.r>.87||b.y<.10||b.d>.75)?25:0;
-        return {url,score:Math.max(0,score-textPenalty),review:true};
-      }catch{return {url,score:0,review:true};}
-    }));
+        results.push({url,score,review:true});
+      }catch{results.push({url,score:0,review:true});}
+    }
     return results.sort((a,b)=>b.score-a.score)[0]||{review:true,score:0};
   }catch{return {url:candidates[0],review:true,score:0};}
 }
