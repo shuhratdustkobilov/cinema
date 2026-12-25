@@ -294,7 +294,8 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
     if (!owner || owner.username.toLowerCase() !== "shuhratuz" || !sameOriginMutation(request))
       return authJson({}, 403);
     return privateMovies(request, env.AUTH_DB, env.ARTWORK_BUCKET, owner.id,
-      await sha256Hex(readCookie(request, ACCOUNT_SESSION_COOKIE)!));
+      await sha256Hex(readCookie(request, ACCOUNT_SESSION_COOKIE)!),
+      {tmdb:resolveTmdbKey(env), omdb:owner.username === env.IMDB_OWNER_USERNAME ? env.OMDB_API_KEY : undefined});
   }
 
   if (url.pathname === "/api/auth/adult-profile") {

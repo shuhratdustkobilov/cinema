@@ -6,8 +6,44 @@ import { VideoPlayerModal } from "./VideoPlayerModal.tsx";
 
 type Movie = {
   id:number; title:string; year:string; genres:string; overview:string; cast:string;
-  video:string; subtitles:string; images:string[]; rating:string;
+  video?:string; subtitles?:string; images:string[]; rating:string;
 };
+
+const scales = [
+  ["rating","IMDb",10], ["letterboxd","Letterboxd",5], ["critics","Rotten Tomatoes",100],
+  ["tmdb","TMDB",10], ["metacritic","Metacritic",100],
+] as const;
+
+function MovieRatings({id}:{id:number}) {
+  const [scores,setScores] = useState<Record<string,unknown>>({});
+  useEffect(()=>{
+    const controller = new AbortController();
+    const {signal} = controller;
+    async function load() {
+      const response = await movieRequest("?ratings="+id,{signal});
+      const match = await response.json();
+      if (signal.aborted || !match) return;
+      setScores(match);
+      if (!Number.isSafeInteger(match.tmdbId) || match.tmdbId <= 0) return;
+      const extra = await fetch("/api/rt-rating?type=movie&id="+match.tmdbId,
+        {credentials:"same-origin",cache:"no-store",signal});
+      if (!extra.ok) return;
+      const other = await extra.json();
+      if (!signal.aborted) setScores({...other,tmdb:match.tmdb});
+    }
+    void load().catch(()=>{ /* Keep any ratings already available. */ });
+    return ()=>controller.abort();
+  },[id]);
+  const labels = scales.flatMap(([key,label,max])=>{
+    const raw = scores[key];
+    if (typeof raw !== "number" && !(typeof raw === "string" && /^\d+(\.\d+)?$/.test(raw))) return [];
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0 || n > max || (n === 0 && max < 100)) return [];
+    const value = key === "critics" ? n+"%" : Math.round(n*10)/10+"/"+max;
+    return [<span key={key} className="whitespace-nowrap">{label} <strong>{value}</strong></span>];
+  });
+  return labels.length ? <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/90">{labels}</div> : null;
+}
 
 function Artwork({movie, kind, style}: {movie:Movie; kind:string; style:string}) {
   const key = movie.images.find(path => path.endsWith("/"+kind));
@@ -34,7 +70,7 @@ function Artwork({movie, kind, style}: {movie:Movie; kind:string; style:string})
 }
 
 const field = "mt-1 block w-full rounded-xl border border-white/20 bg-white/5 px-3 py-2.5 text-sm text-white focus:border-white";
-const links = ["video","subtitles"];
+
 function Upload({close,saved}:{close:()=>void;saved:(movie:Movie)=>void}) {
   const modal = useRef<HTMLDialogElement>(null);
   const [busy,setBusy] = useState(false);
@@ -52,10 +88,8 @@ function Upload({close,saved}:{close:()=>void;saved:(movie:Movie)=>void}) {
         const f = data.get(name);
         if (f instanceof File && f.size > 5242880) return setError("Maximum image size is 5 MB each.");
       }
-      for (const name of links) {
-        const value = String(data.get(name)||"").trim();
-        if (value && !/^https:\/\/([a-z0-9-]+\.)*filedn\.eu\//i.test(value)) return setError("Use a pCloud filedn.eu direct link.");
-      }
+      const video = String(data.get("video") || "").trim();
+      if (video && !/^https:\/\/([a-z0-9-]+\.)*filedn\.eu\//i.test(video)) return setError("Use a pCloud filedn.eu direct link.");
       setBusy(true); setError("");
       try {
         const response = await movieRequest("",{method:"POST",body:data});
@@ -76,8 +110,8 @@ function Upload({close,saved}:{close:()=>void;saved:(movie:Movie)=>void}) {
         {["poster","backdrop","logo"].map(name=><label key={name} className="grid grid-cols-[6rem_1fr] items-center capitalize">{name}{name==="poster"?" *":""}
           <input className="min-w-0 text-xs file:mr-2 file:rounded-full file:bg-white/15 file:px-3 file:py-2" name={name} required={name==="poster"} type="file" accept="image/png,image/jpeg,image/webp"/></label>)}
       </fieldset>
-      {links.map(name=><label key={name}>{name==="video"?"pCloud video *":"Subtitles (.srt or .vtt)"}
-        <input type="url" required={name==="video"} name={name} maxLength={2048} autoComplete="off" placeholder="https://filedn.eu/…" className={field}/></label>)}
+      <label>pCloud video (optional)
+        <input type="url" name="video" maxLength={2048} autoComplete="off" placeholder="https://filedn.eu/…" className={field}/></label>
       {error && <p role="alert" className="text-red-300">{error}</p>}
       <button disabled={busy} className="rounded-full bg-white py-3 font-semibold text-black disabled:opacity-60">{busy?"Saving…":"Save Movie"}</button>
     </form>
@@ -121,11 +155,12 @@ export function PrivateMovies({query,adding,onDismiss}:{query:string;adding:bool
         <Artwork movie={selected} kind="logo" style="block h-14 w-40"/>
         <h2 className="text-xl font-semibold">{selected.title}</h2>
         <p className="text-sm text-white/70">{selected.year} · {selected.rating} {selected.genres}</p>
-        <button className="flex items-center gap-2 rounded-full bg-white px-8 py-2 font-semibold text-black" onClick={()=>setPlaying(true)}><Play size={16}/> Watch</button>
+        <MovieRatings key={selected.id} id={selected.id}/>
+        {selected.video && <button className="flex items-center gap-2 rounded-full bg-white px-8 py-2 font-semibold text-black" onClick={()=>setPlaying(true)}><Play size={16}/> Watch</button>}
         <p>{selected.overview}</p>{selected.cast && <p className="text-sm text-white/70">Cast · {selected.cast}</p>}
       </div>
     </dialog>,document.body)}
-    {playing && selected && <VideoPlayerModal onClose={()=>setPlaying(false)} item={{
+    {playing && selected?.video && <VideoPlayerModal onClose={()=>setPlaying(false)} item={{
       id:-selected.id,type:"movie",title:selected.title,overview:selected.overview,video_url:selected.video,
       poster_path:"",backdrop_path:"",genres:selected.genres.split(","),release_date:selected.year,vote_average:0,
       subtitles:selected.subtitles?[{url:selected.subtitles,label:"Subtitles",language:"und"}]:[]
