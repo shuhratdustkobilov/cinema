@@ -72,13 +72,13 @@ async function rankHeroComposition(candidates:string[],focus:string):Promise<{ur
         const fraction=(test:(b:ReturnType<typeof map>)=>boolean)=>all.length?all.filter(test).length/all.length:0;
         const score=30*fraction(b=>b.x>=.52&&b.r<=.87)+25*fraction(b=>b.x>=.52)+15*fraction(b=>b.y>=.10)+15*fraction(b=>b.r<=.87)+10*fraction(b=>b.d<=.75);
         const heads=[...faceBoxes.map(b=>({...b,y:b.y-(b.d-b.y)*.35})),...objects.filter(o=>o.class==="person").map(o=>map(o.bbox[0],o.bbox[1],o.bbox[2],o.bbox[3]*.24))];
-        const safe=heads.length>0&&heads.every(b=>b.y>=Math.max(.10,76/H)&&b.d<=1&&b.x>=0&&b.r<=1);
+        const safe=heads.length>0&&heads.every(b=>b.y>=Math.max(.10,76/H)&&b.d<=.90&&b.x>=.52&&b.r<=.87)&&all.every(b=>b.y>=.10&&b.x>=.38&&b.r<=.87);
         results.push({url,score,review:true,safe,focus:`${fx*100}% ${fy*100}%`});
         }
       }catch{results.push({url,score:0,review:true});}
     }
-    return results.sort((a,b)=>Number(!!b.safe)-Number(!!a.safe)||b.score-a.score)[0]||{review:true,score:0};
-  }catch{return {url:candidates[0],review:true,score:0};}
+    return results.filter(a=>a.safe).sort((a,b)=>b.score-a.score)[0]||{review:true,score:0};
+  }catch{return {review:true,score:0};}
 }
 
 interface MediaDetailsPageProps {
@@ -202,10 +202,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   }, [castOpen]);
   const customBackdrop = franchiseType === "movie" ? CUSTOM_BACKDROPS[item.id] : undefined;
   const heroKey = `${item.type}:${item.media_type || ""}:${item.id}`;
-  type HeroArt = {key:string; backdrop?:string; logo?:string; focus?:string; expires?:number};
+  type HeroArt = {key:string; backdrop?:string; logo?:string; focus?:string; checked?:boolean; expires?:number};
   const readHeroArt = (): HeroArt | null => {
     try {
-      const v = JSON.parse(localStorage.getItem("art-hero-v6:"+heroKey) || "null") as HeroArt | null;
+      const v = JSON.parse(localStorage.getItem("art-hero-v8:"+heroKey) || "null") as HeroArt | null;
       return v?.key === heroKey ? v : null;
     } catch { return null; }
   };
@@ -227,8 +227,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     };
     let selectedFocus:string|undefined;
     void Promise.all([
-      (customBackdrop ? preload(customBackdrop) : fetchTmdbBackdrops(item).then(async candidates => {
-        const result=await rankHeroComposition(candidates,BACKDROP_FOCUS[`${franchiseType}:${item.id}`]||"50% 20%");
+      (fetchTmdbBackdrops(item).catch(()=>[] as string[]).then(async candidates => {
+        const result=await rankHeroComposition([...new Set([...(customBackdrop?[customBackdrop]:[]),...candidates])],BACKDROP_FOCUS[`${franchiseType}:${item.id}`]||"50% 20%");
         selectedFocus=result.focus;
         if(active) try {
           const key="art-needs-review-v1";
@@ -240,14 +240,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       })).catch(() => undefined),
       preload(curated("logo")).then(value => value || fetchCatalogArtwork(item).then(artwork => preload(artwork.logo, cached?.logo || item.logo_path))).catch(() => undefined),
     ]).then(([backdrop,logo]) => {
-      if (!active || (!backdrop && !logo)) return;
-      const next = {key:heroKey, backdrop:backdrop || item.backdrop_path, logo:logo || cached?.logo, focus:selectedFocus, expires:Date.now()+3600000};
+      if (!active) return;
+      const next = {key:heroKey, backdrop, checked:true, logo:logo || cached?.logo, focus:selectedFocus, expires:Date.now()+3600000};
       setPreferredArt(next);
-      try { localStorage.setItem("art-hero-v6:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem("art-hero-v8:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
     });
     return () => { active = false; };
   }, [heroKey]);
-  const heroBackdrop = customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined) || item.backdrop_path;
+  const heroBackdrop = preferredArt?.key === heroKey && preferredArt.checked ? preferredArt.backdrop : undefined;
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
   const ambientPoster = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
   const toneKey = "art-tone-v3:"+heroBackdrop+":"+ambientPoster;
@@ -591,7 +591,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               src={heroBackdrop}
               alt=""
               className="block h-full w-full object-cover"
-              style={{objectPosition: (!customBackdrop && preferredArt?.key === heroKey ? preferredArt.focus : undefined) || BACKDROP_FOCUS[`${franchiseType}:${item.id}`] || "50% 20%"}}
+              style={{objectPosition: (preferredArt?.key === heroKey ? preferredArt.focus : undefined) || BACKDROP_FOCUS[`${franchiseType}:${item.id}`] || "50% 20%"}}
               loading="eager"
               decoding="async"
             />
