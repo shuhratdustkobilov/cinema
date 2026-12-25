@@ -59,11 +59,11 @@ async function rankHeroComposition(candidates:string[],focus:string):Promise<{ur
         const faces=await faceDetector?.detect(image).catch(()=>[])||[];
         const texts=await textDetector?.detect(image).catch(()=>[])||[];
         const W=1920,H=590,boxW=W*.76;
-        const scale=Math.max(boxW/image.naturalWidth,H/image.naturalHeight);
+        const scale=Math.max(boxW/image.naturalWidth,(H-76)/image.naturalHeight);
         const [fx,initialY]=focus.split(" ").map(v=>parseFloat(v)/100);
         for(const fy of [...new Set([initialY,0,.1,.2,.35,.5,.65,.8,1])]){
         const ox=W-boxW+(boxW-image.naturalWidth*scale)*fx;
-        const oy=(H-image.naturalHeight*scale)*fy;
+        const oy=76+(H-76-image.naturalHeight*scale)*fy;
         const map=(x:number,y:number,w:number,h:number)=>({x:(ox+x*scale)/W,y:(oy+y*scale)/H,r:(ox+(x+w)*scale)/W,d:(oy+(y+h)*scale)/H});
         const subjects=objects.filter(o=>o.class==="person"||o.bbox[2]*o.bbox[3]>image.naturalWidth*image.naturalHeight*.035).map(o=>map(o.bbox[0],o.bbox[1],o.bbox[2],o.bbox[3]));
         const faceBoxes=faces.map(({boundingBox:b})=>map(b.x,b.y,b.width,b.height));
@@ -205,7 +205,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   type HeroArt = {key:string; backdrop?:string; logo?:string; focus?:string; expires?:number};
   const readHeroArt = (): HeroArt | null => {
     try {
-      const v = JSON.parse(localStorage.getItem("art-hero-v6:"+heroKey) || "null") as HeroArt | null;
+      const v = JSON.parse(localStorage.getItem("art-hero-v7:"+heroKey) || "null") as HeroArt | null;
       return v?.key === heroKey ? v : null;
     } catch { return null; }
   };
@@ -243,7 +243,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       if (!active || (!backdrop && !logo)) return;
       const next = {key:heroKey, backdrop:backdrop || item.backdrop_path, logo:logo || cached?.logo, focus:selectedFocus, expires:Date.now()+3600000};
       setPreferredArt(next);
-      try { localStorage.setItem("art-hero-v6:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem("art-hero-v7:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
     });
     return () => { active = false; };
   }, [heroKey]);
@@ -585,7 +585,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full overflow-hidden lg:w-[76%]">
+        <div className="pointer-events-none absolute bottom-0 right-0 top-[76px] z-0 w-full overflow-hidden lg:w-[76%]">
           {heroBackdrop && (
             <img
               src={heroBackdrop}
@@ -601,7 +601,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full lg:w-[70%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 42%, ${pageTone}cc 58%, ${pageTone}66 78%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[40%]" style={{background:`linear-gradient(to top, var(--ambient-bg) 0%, transparent 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[124px]" style={{background:"linear-gradient(to bottom, var(--ambient-bg) 0px, var(--ambient-bg) 76px, transparent 124px)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]">
             <div className="w-fit max-w-full">
