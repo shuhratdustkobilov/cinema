@@ -27,6 +27,39 @@ const CUSTOM_BACKDROPS: Record<number, string> = {
   238: "https://image.tmdb.org/t/p/original/ooYC2FG1SeQVVNtWL2pcobZnWIh.jpg",
 };
 
+// Evaluate detected subjects in the actual desktop cover crop, not the source image.
+type ArtworkBox = {boundingBox:DOMRectReadOnly};
+type ArtworkDetector = {detect(image:HTMLImageElement):Promise<ArtworkBox[]>};
+type DetectorConstructor = new(options?:{fastMode:boolean;maxDetectedFaces:number})=>ArtworkDetector;
+async function rankHeroComposition(candidates:string[], focus:string):Promise<{url?:string;review:boolean;score:number}> {
+  const api=globalThis as unknown as {FaceDetector?:DetectorConstructor;TextDetector?:DetectorConstructor};
+  if(!api.FaceDetector) return {url:candidates[0],review:true,score:0};
+  try {
+    const detector=new api.FaceDetector({fastMode:true,maxDetectedFaces:30});
+    const textDetector=api.TextDetector?new api.TextDetector():undefined;
+    const results=await Promise.all(candidates.map(async url=>{
+      try {
+        const image=new Image();image.crossOrigin="anonymous";image.src=url.replace("/original/","/w780/");
+        await image.decode();
+        const faces=await detector.detect(image);
+        const texts=textDetector?await textDetector.detect(image):[];
+        const W=1920,H=590,boxW=W*.76;
+        const scale=Math.max(boxW/image.naturalWidth,H/image.naturalHeight);
+        const [fx,fy]=focus.split(" ").map(v=>parseFloat(v)/100);
+        const ox=W-boxW+(boxW-image.naturalWidth*scale)*fx;
+        const oy=(H-image.naturalHeight*scale)*fy;
+        const map=({boundingBox:b}:ArtworkBox)=>({x:(ox+b.x*scale)/W,y:(oy+b.y*scale)/H,r:(ox+(b.x+b.width)*scale)/W,d:(oy+(b.y+b.height)*scale)/H});
+        const boxes=faces.map(map);
+        const fraction=(test:(b:ReturnType<typeof map>)=>boolean)=>boxes.length?boxes.filter(test).length/boxes.length:0;
+        const score=30*fraction(b=>b.x>=.52&&b.r<=.87)+25*fraction(b=>b.x>=.52)+15*fraction(b=>b.y>=.10)+15*fraction(b=>b.r<=.87)+10*fraction(b=>b.d<=.75);
+        const textPenalty=texts.map(map).some(b=>b.x<.52||b.r>.87||b.y<.10||b.d>.75)?25:0;
+        return {url,score:Math.max(0,score-textPenalty),review:true};
+      }catch{return {url,score:0,review:true};}
+    }));
+    return results.sort((a,b)=>b.score-a.score)[0]||{review:true,score:0};
+  }catch{return {url:candidates[0],review:true,score:0};}
+}
+
 interface MediaDetailsPageProps {
   item: MediaItem;
   onClose: () => void;
@@ -151,7 +184,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   type HeroArt = {key:string; backdrop?:string; logo?:string; expires?:number};
   const readHeroArt = (): HeroArt | null => {
     try {
-      const v = JSON.parse(localStorage.getItem("art-hero-v3:"+heroKey) || "null") as HeroArt | null;
+      const v = JSON.parse(localStorage.getItem("art-hero-v5:"+heroKey) || "null") as HeroArt | null;
       return v?.key === heroKey ? v : null;
     } catch { return null; }
   };
@@ -172,13 +205,22 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       return API_BASE_URL + "/api/curated-artwork?" + new URLSearchParams({id: String(item.id), type, kind});
     };
     void Promise.all([
-      (customBackdrop ? preload(customBackdrop) : fetchTmdbBackdrops(item).then(candidates => preload(candidates[0], cached?.backdrop || item.backdrop_path))).catch(() => undefined),
+      (customBackdrop ? preload(customBackdrop) : fetchTmdbBackdrops(item).then(async candidates => {
+        const result=await rankHeroComposition(candidates,BACKDROP_FOCUS[`${franchiseType}:${item.id}`]||"50% 20%");
+        if(active) try {
+          const key="art-needs-review-v1";
+          const records=JSON.parse(localStorage.getItem(key)||"{}");
+          records[heroKey]={id:item.id,type:franchiseType,title:item.title,score:result.score,reason:"Object and background analysis not verified",backdrop:result.url};
+          localStorage.setItem(key,JSON.stringify(records));
+        }catch{/* storage unavailable */}
+        return preload(result.url,cached?.backdrop||item.backdrop_path);
+      })).catch(() => undefined),
       preload(curated("logo")).then(value => value || fetchCatalogArtwork(item).then(artwork => preload(artwork.logo, cached?.logo || item.logo_path))).catch(() => undefined),
     ]).then(([backdrop,logo]) => {
       if (!active || (!backdrop && !logo)) return;
       const next = {key:heroKey, backdrop:backdrop || item.backdrop_path, logo:logo || cached?.logo, expires:Date.now()+3600000};
       setPreferredArt(next);
-      try { localStorage.setItem("art-hero-v3:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem("art-hero-v5:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
     });
     return () => { active = false; };
   }, [heroKey]);
