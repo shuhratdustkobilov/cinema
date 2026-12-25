@@ -1,3 +1,4 @@
+import { PrivateMovies } from "./components/PrivateMovies.tsx";
 import { loadFranchise } from "./services/franchise.ts";
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -5,7 +6,7 @@ import { Navbar, type NavCategory } from "./components/Navbar.tsx";
 import { HeroBanner } from "./components/HeroBanner.tsx";
 import { MediaRow } from "./components/MediaRow.tsx";
 import { saveWatchHistory } from "./services/watchHistory.ts";
-import { getCurrentAccount, accountStorageKey } from "./services/accountAuth.ts";
+import { hasPrivateLibrary, getCurrentAccount, accountStorageKey } from "./services/accountAuth.ts";
 import { MediaGrid } from "./components/MediaGrid.tsx";
 import { ContinueWatchingPage } from "./components/ContinueWatchingPage.tsx";
 import { MediaDetailsPage } from "./components/MediaDetailsPage.tsx";
@@ -182,6 +183,8 @@ export function App() {
   const [nowShowingHero, setNowShowingHero] = useState<MediaItem[]>([]);
   const [heroItems, setHeroItems] = useState<MediaItem[]>(readCachedHomeHero);
   const [customShelves, setCustomShelves] = useState<TmdbCustomShelfData[]>(readCachedCustomShelves);
+  const [privateLibrary, setPrivateLibrary] = useState(hasPrivateLibrary);
+  const [addingMovie, setAddingMovie] = useState(false);
   const [watchlistIds, setWatchlistIds] = useState<number[]>(getWatchlistIds);
   const [detailModalItem, setDetailModalItem] = useState<MediaItem | null>(
     null,
@@ -192,7 +195,11 @@ export function App() {
 
 
   useEffect(() => {
-    const refresh = () => { setWatchlistIds(getWatchlistIds()); };
+    const refresh = () => {
+      setWatchlistIds(getWatchlistIds());
+      setPrivateLibrary(hasPrivateLibrary());
+      setAddingMovie(false);
+    };
     window.addEventListener("shuhart:library-scope-changed", refresh);
     void getCurrentAccount().then(refresh);
     return () => window.removeEventListener("shuhart:library-scope-changed", refresh);
@@ -703,6 +710,7 @@ export function App() {
       
       {/* Main Glass Navbar */}
       <Navbar
+        onAddMovie={privateLibrary ? () => setAddingMovie(true) : undefined}
         currentCategory={currentCategory}
         onSelectCategory={handleSelectCategory}
         searchQuery={searchQuery}
@@ -731,6 +739,9 @@ export function App() {
             : "pt-0"
         } pb-12`}
       >
+        {privateLibrary && (addingMovie || currentCategory === "all" || currentCategory === "movie" || searchQuery.trim()) && (
+          <PrivateMovies query={searchQuery} adding={addingMovie} onDismiss={() => setAddingMovie(false)} />
+        )}
         {/* ── Search Results ── */}
         {searchQuery.trim() ? (
           <div className="py-6">

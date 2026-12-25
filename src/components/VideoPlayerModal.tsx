@@ -51,6 +51,7 @@ function getPCloudProxyUrl(directUrl: string): string {
 
 function getPosterUrl(path?: string): string | undefined {
   if (!path) return undefined;
+  if (path.startsWith("blob:")) return path;
   if (/^https?:\/\//i.test(path)) return path;
   return (
     "https://image.tmdb.org/t/p/w1280" +
@@ -149,6 +150,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
           audioTracks = String(error);
         }
 
+        if (item.id < 0) return;
         console.info("[SHUHART] MoviPlayer audio diagnostics", {
           event: eventName,
           title: item.title,
@@ -181,11 +183,12 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
         });
       }
     },
-    [item.title],
+    [item.id, item.title],
   );
 
   const handlePlayerError = useCallback(
     (error: unknown) => {
+      if (item.id < 0) return;
       console.error("[SHUHART] MoviPlayer runtime error", {
         title: item.title,
         source: playerUrl,
@@ -193,7 +196,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       });
       setIsPlayerLoading(false);
     },
-    [item.title, playerUrl],
+    [item.id, item.title, playerUrl],
   );
 
   const handleErrorDisplay = useCallback(
@@ -203,6 +206,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       canRetry: boolean;
       canTrySoftware: boolean;
     }) => {
+      if (item.id < 0) return;
       console.error("[SHUHART] MoviPlayer playback diagnostic", {
         ...info,
         mediaTitle: item.title,
@@ -210,7 +214,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
       });
       setIsPlayerLoading(false);
     },
-    [item.title, playerUrl],
+    [item.id, item.title, playerUrl],
   );
 
   return (
@@ -323,7 +327,7 @@ export const VideoPlayerModal: FC<VideoPlayerModalProps> = ({
                 {(item.subtitles ?? []).map((subtitle, index) => (
                   <MoviTrack
                     key={subtitle.url + "-" + index}
-                    src={subtitle.url}
+                    src={item.id < 0 ? getPCloudProxyUrl(subtitle.url) : subtitle.url}
                     kind="subtitles"
                     label={subtitle.label}
                     srcLang={subtitle.language}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { Search, X, Bookmark, UserRound, LogOut, Check, Clock, LockKeyhole } from "lucide-react";
+import { Search, X, Bookmark, UserRound, LogOut, Check, Clock, LockKeyhole, Plus } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 import {
   adultProfileRequest, isAdultProfile, selectStandardProfile,
@@ -33,6 +33,7 @@ function useUiLanguage() {
 export type NavCategory = "all" | MediaType | "watchlist" | "continue" | "browse";
 
 interface NavbarProps {
+  onAddMovie?: () => void;
   currentCategory: NavCategory;
   onSelectCategory: (cat: NavCategory) => void;
   searchQuery: string;
@@ -40,6 +41,7 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
+  onAddMovie,
   currentCategory,
   onSelectCategory,
   searchQuery,
@@ -358,6 +360,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span className="ml-auto rounded-full bg-black/5 px-2 py-0.5 text-xs">18+</span>
                       </button>
                     </div>
+                    {adultActive && onAddMovie && <button type="button" onClick={() => { selectCategory("all"); onAddMovie(); }}
+                      className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-sm font-semibold hover:bg-black/5">
+                      <Plus size={16}/> Add Movie
+                    </button>}
                     <div className="border-t border-black/10">
                       <button type="button" onClick={() => void handleSignOut()} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm text-[#c52232] hover:bg-black/5"><LogOut className="h-4 w-4"/>{t("Sign Out")}</button>
                     </div>
