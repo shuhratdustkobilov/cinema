@@ -83,9 +83,9 @@ export async function privateMovies(request: Request, db: D1Database, bucket: R2
   const directory = crypto.randomUUID();
   const files: {key:string;file:File;type:string}[] = [];
   for (const name of ["poster","backdrop","logo"]) {
-    const file = data.get(name);
+    const file = data.get(name) as File | string | null;
     if (name !== "poster" && (!file || (typeof file !== "string" && !file.size))) continue;
-    if (!file || typeof file === "string") return reply({},400);
+    if (!(file instanceof File)) return reply({},400);
     const type = await imageType(file);
     if (!type) return reply({error:"Use JPG, PNG or WebP up to 5 MB each"},400);
     files.push({key:directory+"/"+name,file,type});
