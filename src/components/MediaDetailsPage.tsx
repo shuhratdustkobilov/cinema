@@ -185,12 +185,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const heroBackdrop = customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined) || item.backdrop_path;
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
   const ambientPoster = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
-  const toneKey = "art-tone-v3:"+heroBackdrop+":"+ambientPoster;
+  const toneKey = "art-tone-v4:"+heroBackdrop+":"+ambientPoster;
   const [artTone, setArtTone] = useState<{key:string;color:string} | null>(null);
   const readTone = (key:string) => {
     try { const color = localStorage.getItem(key); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
   };
-  const pageTone = (artTone?.key === toneKey ? artTone.color : readTone(toneKey)) || "#202020";
+  const pageTone = (artTone?.key === toneKey ? artTone.color : readTone(toneKey)) || "#141414";
   useEffect(() => {
     if (readTone(toneKey)) return;
     let active = true;
@@ -238,10 +238,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           resolve("#"+rgb.map(v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))).toString(16).padStart(2,"0")).join(""));
         } catch { resolve(null); }
       };
-      image.src=url;
+      image.src=url.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+url : url.replace(/\/t\/p\/(original|w1280|w780)\//,"/t/p/w342/");
     });
     void (async()=>{
-      const color=await analyze(heroBackdrop)||await analyze(ambientPoster)||"#202020";
+      const color=await analyze(heroBackdrop)||await analyze(ambientPoster)||"#141414";
       if(active){setArtTone({key:toneKey,color});try{localStorage.setItem(toneKey,color);}catch{/* storage unavailable */}}
     })();
     return ()=>{active=false;};
@@ -515,7 +515,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     </div>
   );
   return (
-    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "radial-gradient(ellipse 85% 620px at 75% 0%, color-mix(in srgb, var(--film-accent) 9%, transparent), transparent), var(--ambient-bg)", transition:"background-color 350ms ease"}}>
+    <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "var(--ambient-bg)", transition:"background-color 350ms ease"}}>
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
@@ -535,7 +535,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full lg:w-[70%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 42%, ${pageTone}cc 58%, ${pageTone}66 78%, ${pageTone}00 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[40%]" style={{background:`linear-gradient(to top, var(--ambient-bg) 0%, transparent 100%)`}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[45%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 8%, ${pageTone}cc 30%, ${pageTone}66 65%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]">
