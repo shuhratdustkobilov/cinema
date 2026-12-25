@@ -155,6 +155,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       return v?.key === heroKey ? v : null;
     } catch { return null; }
   };
+  const [overviewOpen,setOverviewOpen] = useState(false);
+  useEffect(()=>setOverviewOpen(false),[heroKey]);
   const [preferredArt, setPreferredArt] = useState<HeroArt | null>(readHeroArt);
   useEffect(() => {
     let active = true;
@@ -562,16 +564,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             )}
 
             {String(item.id) === "597" && item.type === "movie" && <h1 className="hidden mb-5 text-5xl font-serif tracking-widest text-white">TITANIC</h1>}
-            <div className="flex w-fit min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-white/85">
+            <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-medium text-white/85 sm:flex-nowrap">
               {item.certification && <><span className="rounded-md border border-white/35 px-1.5 py-0.5">{item.certification}</span>{(year || runtime || item.genres.length > 0 || ratings?.rating != null) && <span aria-hidden="true">·</span>}</>}
               {year && <span>{year}</span>}
               {runtime && <>{year && <span aria-hidden="true">·</span>}<span>{runtime}</span></>}
-              {item.genres.filter(g=>g!=="Anime").slice(0,3).length>0 && <>{(year || runtime) && <span aria-hidden="true">·</span>}<span>{item.genres.filter(g=>g!=="Anime").slice(0,3).map((g,i)=><span key={g}>{i>0?", ":""}<button type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="hover:underline focus-visible:underline">{g==="Science Fiction"?"Sci-Fi":g}</button></span>)}</span></>}
-              {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <><span aria-hidden="true">·</span><span className="inline-flex items-center gap-1 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[10px] font-black leading-[16px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}</span></>}
+              {item.genres.filter(g=>g!=="Anime").slice(0,3).length>0 && <>{(year || runtime) && <span aria-hidden="true">·</span>}<span className="min-w-0 truncate" title={item.genres.join(", ")}>{item.genres.filter(g=>g!=="Anime").slice(0,3).map((g,i)=><span key={g}>{i>0?", ":""}<button type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="hover:underline focus-visible:underline">{g==="Science Fiction"?"Sci-Fi":g}</button></span>)}</span></>}
+              {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <><span aria-hidden="true">·</span><span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[10px] font-black leading-[16px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}</span></>}
             </div>
           {(item.overview || directors.length > 0) && (
             <div className="mt-2 w-full max-w-[390px] min-w-0">
-              {item.overview && <p className="text-[13px] leading-[19px] text-white/85">{item.overview}</p>}
+              {item.overview && <><p className={`text-[13px] leading-[19px] text-white/85 ${overviewOpen ? "" : "line-clamp-3"}`}>{item.overview}</p>{item.overview.length>150 && <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className="mt-1 text-xs font-medium text-white/70 hover:text-white">{overviewOpen?"Less":"More"}</button>}</>}
               {directors.length > 0 && <p className="mt-2 flex flex-wrap items-baseline gap-x-1 text-left text-[13px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
             </div>
           )}
