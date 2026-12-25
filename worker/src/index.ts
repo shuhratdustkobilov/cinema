@@ -937,6 +937,11 @@ export default {
 
       try {
         const heroOnly = url.searchParams.get("hero") === "1";
+        const artworkCacheKey = "metadata/hero-candidates-v2/"+mediaType+"/"+id+".json";
+        if (heroOnly) {
+          const cached = await env.ARTWORK_BUCKET?.get(artworkCacheKey).then(o=>o?.json<{expires:number;payload:Record<string,unknown>}>()).catch(()=>undefined);
+          if (cached && cached.expires > Date.now()) return addCorsHeaders(Response.json(cached.payload), {"Cache-Control":"public, max-age=86400"});
+        }
         const endpoint =
           "https://api.themoviedb.org/3/" + mediaType + "/" + id +
           "/images?api_key=" + encodeURIComponent(tmdbKey) +
@@ -979,12 +984,14 @@ export default {
         const logo = (Array.isArray(data.logos) ? data.logos : []).filter((x: any) => x.iso_639_1 === "en" && typeof x.file_path === "string" && x.file_path.startsWith("/")).sort((a: any,b: any) => Number(Number(b.aspect_ratio || (b.width / b.height)) >= 2.5) - Number(Number(a.aspect_ratio || (a.width / a.height)) >= 2.5) || Number(b.vote_count || 0) - Number(a.vote_count || 0) || Number(b.vote_average || 0) - Number(a.vote_average || 0) || Number(b.width || 0) - Number(a.width || 0))[0];
         const poster = chooseArtwork(Array.isArray(data.posters) ? data.posters : [], false);
         const artwork = chooseArtwork(Array.isArray(data.backdrops) ? data.backdrops : [], true);
-        const backdrops = (heroOnly ? available.filter((image: any) => image.language === null && image.width >= 1920).sort((a: any,b: any) => b.voteCount-a.voteCount || b.voteAverage-a.voteAverage || b.width-a.width) : ranked)
+        const backdrops = (heroOnly ? available.filter((image: any) => image.language === null && image.width >= 1920 && image.aspectRatio >= 1.6).sort((a: any,b: any) => b.voteCount-a.voteCount || b.voteAverage-a.voteAverage || b.width-a.width) : ranked)
           .slice(0, 10)
           .map((image: any) => "https://image.tmdb.org/t/p/" + (heroOnly ? "original" : "w1280") + image.filePath);
 
+        const payload = { id: Number(id), type: mediaType, backdrops, logo: logo ? "https://image.tmdb.org/t/p/w500" + logo.file_path : null, poster: poster ? "https://image.tmdb.org/t/p/w500" + poster.file_path : null, artwork: artwork ? "https://image.tmdb.org/t/p/w1280" + artwork.file_path : null, ...(heroOnly ? {candidateStatus: backdrops.length ? "available" : "no-qualified-backdrop"} : {}) };
+        if (heroOnly) await env.ARTWORK_BUCKET?.put(artworkCacheKey, JSON.stringify({expires:Date.now()+(backdrops.length?604800000:86400000),payload})).catch(()=>{});
         return addCorsHeaders(
-          Response.json({ id: Number(id), type: mediaType, backdrops, logo: logo ? "https://image.tmdb.org/t/p/w500" + logo.file_path : null, poster: poster ? "https://image.tmdb.org/t/p/w500" + poster.file_path : null, artwork: artwork ? "https://image.tmdb.org/t/p/w1280" + artwork.file_path : null }),
+          Response.json(payload),
           {
             "Cache-Control":
               "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
