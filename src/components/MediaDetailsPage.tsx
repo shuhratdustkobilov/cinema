@@ -27,6 +27,27 @@ const CUSTOM_BACKDROPS: Record<number, string> = {
   238: "https://image.tmdb.org/t/p/original/ooYC2FG1SeQVVNtWL2pcobZnWIh.jpg",
 };
 
+// Native face detection is optional; unsupported browsers retain the safe layout.
+type NativeFaceDetector = { detect(image:HTMLImageElement):Promise<{boundingBox:DOMRectReadOnly}[]> };
+async function chooseSafeBackdrop(candidates:string[]):Promise<string|undefined> {
+  const Detector=(globalThis as unknown as {FaceDetector?:new(options:{fastMode:boolean;maxDetectedFaces:number})=>NativeFaceDetector}).FaceDetector;
+  if(!Detector) return candidates[0];
+  try {
+    const detector=new Detector({fastMode:true,maxDetectedFaces:12});
+    for(const url of candidates.slice(0,5)){
+      const image=new Image();
+      image.crossOrigin="anonymous";
+      image.src=url.replace("/original/","/w780/");
+      try {
+        await image.decode();
+        const faces=await detector.detect(image);
+        if(faces.length && faces.every(({boundingBox:b})=>b.x/image.naturalWidth>=.08 && (b.x+b.width)/image.naturalWidth<=.92 && b.y/image.naturalHeight>=.06 && (b.y+b.height)/image.naturalHeight<=.85)) return url;
+      } catch { /* try next candidate */ }
+    }
+  } catch { /* native detector unavailable */ }
+  return candidates[0];
+}
+
 interface MediaDetailsPageProps {
   item: MediaItem;
   onClose: () => void;
@@ -151,7 +172,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   type HeroArt = {key:string; backdrop?:string; logo?:string; expires?:number};
   const readHeroArt = (): HeroArt | null => {
     try {
-      const v = JSON.parse(localStorage.getItem("art-hero-v3:"+heroKey) || "null") as HeroArt | null;
+      const v = JSON.parse(localStorage.getItem("art-hero-v4:"+heroKey) || "null") as HeroArt | null;
       return v?.key === heroKey ? v : null;
     } catch { return null; }
   };
@@ -172,13 +193,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       return API_BASE_URL + "/api/curated-artwork?" + new URLSearchParams({id: String(item.id), type, kind});
     };
     void Promise.all([
-      (customBackdrop ? preload(customBackdrop) : fetchTmdbBackdrops(item).then(candidates => preload(candidates[0], cached?.backdrop || item.backdrop_path))).catch(() => undefined),
+      (customBackdrop ? preload(customBackdrop) : fetchTmdbBackdrops(item).then(chooseSafeBackdrop).then(candidate => preload(candidate, cached?.backdrop || item.backdrop_path))).catch(() => undefined),
       preload(curated("logo")).then(value => value || fetchCatalogArtwork(item).then(artwork => preload(artwork.logo, cached?.logo || item.logo_path))).catch(() => undefined),
     ]).then(([backdrop,logo]) => {
       if (!active || (!backdrop && !logo)) return;
       const next = {key:heroKey, backdrop:backdrop || item.backdrop_path, logo:logo || cached?.logo, expires:Date.now()+3600000};
       setPreferredArt(next);
-      try { localStorage.setItem("art-hero-v3:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem("art-hero-v4:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
     });
     return () => { active = false; };
   }, [heroKey]);
@@ -519,11 +540,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
-      <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full overflow-hidden lg:w-[76%]">
+      <section className="relative flex flex-col items-stretch pt-14 sm:pt-[52px] lg:min-h-[clamp(480px,36vw,650px)] lg:flex-row">
+        <div className="pointer-events-none relative z-0 aspect-video w-full overflow-hidden lg:absolute lg:bottom-0 lg:right-0 lg:top-[52px] lg:aspect-auto lg:w-[55%]">
           {heroBackdrop && (
             <img
               src={heroBackdrop}
+              srcSet={heroBackdrop.startsWith("https://image.tmdb.org/t/p/original/") ? heroBackdrop.replace("/original/","/w1280/")+" 1280w, "+heroBackdrop+" 1920w" : undefined}
+              sizes="(min-width: 1024px) 55vw, 100vw"
               alt=""
               className="block h-full w-full object-cover"
               style={{objectPosition: BACKDROP_FOCUS[`${franchiseType}:${item.id}`] || "50% 20%"}}
@@ -534,11 +557,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
 
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full lg:w-[70%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 42%, ${pageTone}cc 58%, ${pageTone}66 78%, ${pageTone}00 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[40%]" style={{background:`linear-gradient(to top, var(--ambient-bg) 0%, transparent 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
-          <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] hidden w-[55%] lg:block" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 42%, ${pageTone}cc 58%, ${pageTone}66 78%, ${pageTone}00 100%)`}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] hidden h-[40%] lg:block" style={{background:`linear-gradient(to top, var(--ambient-bg) 0%, transparent 100%)`}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[52px] z-[1] hidden h-[12%] lg:block" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
+        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"24px"}}>
+          <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[45%]">
             <div className="w-fit max-w-full">
             {String(item.id) === "597" && item.type === "movie" ? (
               <img
