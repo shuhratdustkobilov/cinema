@@ -3,71 +3,37 @@ export interface ShuhartAccount {
   username: string;
 }
 
-let adult = false;
-let grant = "";
-let grantTimeout: number | undefined;
-export function hasPrivateLibrary() { return adult && !!grant; }
-export async function movieRequest(suffix: string, init: RequestInit = {}) {
-  if (!hasPrivateLibrary()) throw new Error("Unlock Adult Profile");
-  const current = grant;
-  const response = await fetch("/api/auth/private-movies" + suffix, {
-    ...init, headers: {"X-Movie-Grant":current}, cache:"no-store", credentials:"same-origin"
-  });
-  if (grant !== current) throw new Error("Profile locked");
-  if (response.status === 401 || response.status === 403) selectStandardProfile();
-  if (!response.ok) throw new Error("Movie request failed");
-  return response;
-}
-function clearGrant() {
-  window.clearTimeout(grantTimeout);
-  if (grant) void fetch("/api/auth/private-movies", {
-    method:"DELETE", headers:{"X-Movie-Grant":grant}, keepalive:true
-  }).catch(()=>{});
-  grant = "";
-}
-export function isAdultProfile() { return adult; }
-export function selectStandardProfile() {
-  clearGrant();
-  adult = false;
-  window.dispatchEvent(new Event("shuhart:library-scope-changed"));
-  window.dispatchEvent(new Event("vplay_history_updated"));
-}
-
-export async function adultProfileRequest(user: ShuhartAccount, action: "status" | "setup" | "unlock", pin?: string, password?: string) {
-  const epoch = accountEpoch;
-  const passwordKey = action === "setup" && password
-    ? await derivePasswordKey(password, await getPasswordSalt(user.username)) : undefined;
-  const response = await fetch("/api/auth/adult-profile", {
-    method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({action,id:user.id,pin,passwordKey})
-  });
-  if (!response.ok) throw new Error(String(response.status));
-  const data = await response.json();
-  if (epoch !== accountEpoch || activeAccount?.id !== user.id) throw new Error("401");
-  if (action === "status" && typeof data.configured === "boolean") return data.configured as boolean;
-  if (action === "status" || data.unlocked !== true || data.id !== user.id) throw new Error("401");
-  clearGrant();
-  grant = typeof data.movieGrant === "string" ? data.movieGrant : "";
-  if (grant) grantTimeout = window.setTimeout(selectStandardProfile, 7200000);
-  adult = true;
-  window.dispatchEvent(new Event("shuhart:library-scope-changed"));
-  window.dispatchEvent(new Event("vplay_history_updated"));
-  return true;
-}
-
 let activeAccount: ShuhartAccount | null = null;
 let accountEpoch = 0;
 let accountResolved = false;
+export function hasPrivateLibrary() {
+  return activeAccount?.username.toLowerCase() === "shuhratuz";
+}
+
+export async function movieRequest(suffix: string, init: RequestInit = {}) {
+  if (!hasPrivateLibrary()) throw new Error("Sign in required");
+  const epoch = accountEpoch;
+  const response = await fetch("/api/auth/private-movies" + suffix, {
+    ...init, headers: {"X-ART-Library":"private"}, cache:"no-store", credentials:"same-origin"
+  });
+  if (epoch !== accountEpoch || !hasPrivateLibrary()) throw new Error("Account changed");
+  if (response.status === 401 || response.status === 403) {
+    accountEpoch++;
+    setActiveAccount(null);
+    window.dispatchEvent(new Event("shuhart:account-logged-out"));
+  }
+  if (!response.ok) throw new Error("Movie request failed");
+  return response;
+}
+
 export function isAccountResolved(): boolean { return accountResolved; }
 export function accountStorageKey(key: string): string | null {
-  return activeAccount ? key + ":" + encodeURIComponent(activeAccount.id) + (adult ? ":adult" : "") : null;
+  return activeAccount ? key + ":" + encodeURIComponent(activeAccount.id) : null;
 }
 function setActiveAccount(account: ShuhartAccount | null) {
   const firstResolution = !accountResolved;
   accountResolved = true;
   if (!firstResolution && activeAccount?.id === account?.id) return;
-  clearGrant();
-  adult = false;
   activeAccount = account;
   window.dispatchEvent(new Event("shuhart:library-scope-changed"));
   window.dispatchEvent(new Event("vplay_history_updated"));
