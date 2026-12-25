@@ -1,3 +1,4 @@
+import { privateMovies, issueMovieGrant } from "./privateMovies";
 /**
  * Vi-Play Cloudflare Worker - Self-Contained Vyla Streaming Backend
  *
@@ -288,6 +289,14 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
     });
   }
 
+  if (url.pathname === "/api/auth/private-movies") {
+    const owner = await getAuthenticatedAccount(request, env);
+    if (!owner || owner.username.toLowerCase() !== "shuhratuz" || !sameOriginMutation(request))
+      return authJson({}, 403);
+    return privateMovies(request, env.AUTH_DB, env.ARTWORK_BUCKET, owner.id,
+      await sha256Hex(readCookie(request, ACCOUNT_SESSION_COOKIE)!));
+  }
+
   if (url.pathname === "/api/auth/adult-profile") {
     if (request.method !== "POST" || !sameOriginMutation(request) ||
         !request.headers.get("Content-Type")?.startsWith("application/json")) return authJson({}, 403);
@@ -333,7 +342,10 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
       WHERE user_id=? AND (digest IS NULL OR digest=?) RETURNING user_id`)
       .bind(salt,digest,user.id,digest).first();
     if (!updated) return authJson({}, 409);
-    return authJson({unlocked:true, id:user.id});
+    const movieGrant = user.username.toLowerCase() === "shuhratuz"
+      ? await issueMovieGrant(db, user.id, await sha256Hex(readCookie(request, ACCOUNT_SESSION_COOKIE)!))
+      : undefined;
+    return authJson({unlocked:true, id:user.id, movieGrant});
   }
 
   if (url.pathname === "/api/auth/me" && request.method === "GET") {

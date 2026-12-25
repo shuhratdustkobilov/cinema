@@ -4,8 +4,30 @@ export interface ShuhartAccount {
 }
 
 let adult = false;
+let grant = "";
+let grantTimeout: number | undefined;
+export function hasPrivateLibrary() { return adult && !!grant; }
+export async function movieRequest(suffix: string, init: RequestInit = {}) {
+  if (!hasPrivateLibrary()) throw new Error("Unlock Adult Profile");
+  const current = grant;
+  const response = await fetch("/api/auth/private-movies" + suffix, {
+    ...init, headers: {"X-Movie-Grant":current}, cache:"no-store", credentials:"same-origin"
+  });
+  if (grant !== current) throw new Error("Profile locked");
+  if (response.status === 401 || response.status === 403) selectStandardProfile();
+  if (!response.ok) throw new Error("Movie request failed");
+  return response;
+}
+function clearGrant() {
+  window.clearTimeout(grantTimeout);
+  if (grant) void fetch("/api/auth/private-movies", {
+    method:"DELETE", headers:{"X-Movie-Grant":grant}, keepalive:true
+  }).catch(()=>{});
+  grant = "";
+}
 export function isAdultProfile() { return adult; }
 export function selectStandardProfile() {
+  clearGrant();
   adult = false;
   window.dispatchEvent(new Event("shuhart:library-scope-changed"));
   window.dispatchEvent(new Event("vplay_history_updated"));
@@ -24,6 +46,9 @@ export async function adultProfileRequest(user: ShuhartAccount, action: "status"
   if (epoch !== accountEpoch || activeAccount?.id !== user.id) throw new Error("401");
   if (action === "status" && typeof data.configured === "boolean") return data.configured as boolean;
   if (action === "status" || data.unlocked !== true || data.id !== user.id) throw new Error("401");
+  clearGrant();
+  grant = typeof data.movieGrant === "string" ? data.movieGrant : "";
+  if (grant) grantTimeout = window.setTimeout(selectStandardProfile, 7200000);
   adult = true;
   window.dispatchEvent(new Event("shuhart:library-scope-changed"));
   window.dispatchEvent(new Event("vplay_history_updated"));
@@ -41,6 +66,7 @@ function setActiveAccount(account: ShuhartAccount | null) {
   const firstResolution = !accountResolved;
   accountResolved = true;
   if (!firstResolution && activeAccount?.id === account?.id) return;
+  clearGrant();
   adult = false;
   activeAccount = account;
   window.dispatchEvent(new Event("shuhart:library-scope-changed"));
