@@ -184,55 +184,68 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   }, [heroKey]);
   const heroBackdrop = customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined) || item.backdrop_path;
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
-  const [artTone, setArtTone] = useState<{url:string;color:string} | null>(null);
-  const readTone = (url?: string) => {
-    try { const color = localStorage.getItem("art-tone-v2:"+url); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
+  const ambientPoster = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
+  const toneKey = "art-tone-v3:"+heroBackdrop+":"+ambientPoster;
+  const [artTone, setArtTone] = useState<{key:string;color:string} | null>(null);
+  const readTone = (key:string) => {
+    try { const color = localStorage.getItem(key); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
   };
-  const ambientColor = (artTone?.url === heroBackdrop ? artTone.color : readTone(heroBackdrop)) || "#0f0f0f";
-  const pageTone = "#"+[1,3,5].map(i=>Math.round(15*.84+parseInt(ambientColor.slice(i,i+2),16)*.16).toString(16).padStart(2,"0")).join("");
+  const pageTone = (artTone?.key === toneKey ? artTone.color : readTone(toneKey)) || "#202020";
   useEffect(() => {
-    const url = heroBackdrop;
-    if (!url || readTone(url)) return;
+    if (readTone(toneKey)) return;
     let active = true;
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.onload = () => {
-      if (!active) return;
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 48; canvas.height = 32;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.drawImage(image, 0, 0, 48, 32);
-        const pixels = ctx.getImageData(0, 0, 48, 32).data;
-        const bins = new Map<number, {r:number;g:number;b:number;weight:number}>();
-        for (let i=0;i<pixels.length;i+=4) {
-          const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-          const hi=Math.max(r,g,b),lo=Math.min(r,g,b);
-          if (pixels[i+3]<128 || hi<30 || hi-lo<12) continue;
-          const weight=Math.pow((hi-lo)/255, 1.5);
-          const key=(r>>5)*64+(g>>5)*8+(b>>5);
-          const bin=bins.get(key) || {r:0,g:0,b:0,weight:0};
-          bin.r+=r*weight; bin.g+=g*weight; bin.b+=b*weight; bin.weight+=weight;
-          bins.set(key,bin);
-        }
-        const best=Array.from(bins.values()).sort((a,b)=>b.weight-a.weight)[0];
-        if (!best) return;
-        const rgb=[best.r,best.g,best.b].map(v=>v/best.weight);
-        const [r,g,b]=rgb.map(v=>v/255);
-        const hi=Math.max(r,g,b), lo=Math.min(r,g,b), delta=hi-lo;
-        const hue=delta===0?0:60*(hi===r?((g-b)/delta+6)%6:hi===g?(b-r)/delta+2:(r-g)/delta+4);
-        const saturation=0.65, lightness=0.48;
-        const chroma=(1-Math.abs(2*lightness-1))*saturation;
-        const x=chroma*(1-Math.abs((hue/60)%2-1));
-        const channels=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];
-        const color="#"+channels.map(v=>Math.round((v+lightness-chroma/2)*255).toString(16).padStart(2,"0")).join("");
-        if (active) { setArtTone({url,color}); try { localStorage.setItem("art-tone-v2:"+url,color); } catch { /* storage unavailable */ } }
-      } catch { /* Cross-origin or unavailable artwork: keep neutral fallback. */ }
-    };
-    image.src=url;
-    return () => { active=false; image.onload=null; };
-  }, [heroBackdrop]);
+    const analyze = (url?:string):Promise<string|null> => new Promise(resolve => {
+      if (!url) { resolve(null); return; }
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.onerror = () => resolve(null);
+      image.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width=64; canvas.height=40;
+          const ctx=canvas.getContext("2d");
+          if (!ctx) { resolve(null); return; }
+          ctx.drawImage(image,0,0,64,40);
+          const pixels=ctx.getImageData(0,0,64,40).data;
+          const bins=Array.from({length:36},()=>({a:0,b:0,w:0}));
+          const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
+          let count=0;
+          for(let i=0;i<pixels.length;i+=4){
+            if(pixels[i+3]<128) continue;
+            const r=linear(pixels[i]),g=linear(pixels[i+1]),b=linear(pixels[i+2]);
+            const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b);
+            const m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b);
+            const n=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+            const L=.2104542553*l+.793617785*m-.0040720468*n;
+            const A=1.9779984951*l-2.428592205*m+.4505937099*n;
+            const B=.0259040371*l+.7827717662*m-.808675766*n;
+            const C=Math.hypot(A,B);
+            if(L<.16||L>.92||C<.025) continue;
+            count++;
+            const h=(Math.atan2(B,A)*180/Math.PI+360)%360;
+            const bin=bins[Math.floor(h/10)];
+            const w=Math.min(C,.16);
+            bin.a+=A*w;bin.b+=B*w;bin.w+=w;
+          }
+          if(count<64){resolve(null);return;}
+          const best=bins.sort((a,b)=>b.w-a.w)[0];
+          const h=Math.atan2(best.b,best.a);
+          const L=.24,C=.045,A=C*Math.cos(h),B=C*Math.sin(h);
+          const l=(L+.3963377774*A+.2158037573*B)**3;
+          const m=(L-.1055613458*A-.0638541728*B)**3;
+          const n=(L-.0894841775*A-1.291485548*B)**3;
+          const rgb=[4.0767416621*l-3.3077115913*m+.2309699292*n,-1.2684380046*l+2.6097574011*m-.3413193965*n,-.0041960863*l-.7034186147*m+1.707614701*n];
+          resolve("#"+rgb.map(v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))).toString(16).padStart(2,"0")).join(""));
+        } catch { resolve(null); }
+      };
+      image.src=url;
+    });
+    void (async()=>{
+      const color=await analyze(heroBackdrop)||await analyze(ambientPoster)||"#202020";
+      if(active){setArtTone({key:toneKey,color});try{localStorage.setItem(toneKey,color);}catch{/* storage unavailable */}}
+    })();
+    return ()=>{active=false;};
+  }, [heroBackdrop, ambientPoster, toneKey]);
 
   const posterAccentUrl = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
   const [posterTone, setPosterTone] = useState<{url:string;color:string} | null>(null);
@@ -503,7 +516,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   );
   return (
     <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "radial-gradient(ellipse 85% 620px at 75% 0%, color-mix(in srgb, var(--film-accent) 9%, transparent), transparent), var(--ambient-bg)", transition:"background-color 350ms ease"}}>
-      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --ambient-bg: ${pageTone}; --film-accent: ${accentColor}; } .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
+      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
@@ -680,7 +693,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className={`grid items-start gap-5 ${franchiseParts.length > 1 ? "xl:grid-cols-[minmax(0,1fr)_minmax(380px,36%)]" : ""}`}>
-          <div className="grid min-w-0 self-start gap-7 rounded-xl border border-white/[.06] bg-white/[.03] p-5 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
+          <div className="grid min-w-0 self-start gap-7 rounded-xl border border-white/[.06] bg-white/[.05] p-5 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
           <div className="mx-auto w-full max-w-[180px] self-start lg:mx-0">
             <div>
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
@@ -736,7 +749,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
           </div>
           {franchiseParts.length > 1 && (
-            <aside id="film-collection" className="min-w-0 self-start rounded-xl border border-white/[.06] bg-white/[.03] p-5">
+            <aside id="film-collection" className="min-w-0 self-start rounded-xl border border-white/[.06] bg-white/[.05] p-5">
               <h3 className="mb-3 text-lg font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
               <div className="divide-y divide-white/15">
                 {franchiseParts.map((part,index) => (
