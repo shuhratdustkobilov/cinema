@@ -186,16 +186,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   }, [heroKey]);
   const heroBackdrop = customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined) || item.backdrop_path;
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
-  const [darkLogo,setDarkLogo]=useState<string|null>(null);
-  useEffect(()=>{
-    if(!heroLogo)return;
-    let active=true;
-    const image=new Image();image.crossOrigin="anonymous";
-    image.onload=()=>{try{const canvas=document.createElement("canvas");canvas.width=64;canvas.height=32;const ctx=canvas.getContext("2d");if(!ctx)return;ctx.drawImage(image,0,0,64,32);const d=ctx.getImageData(0,0,64,32).data;let sum=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;sum+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];n++;}if(active&&n&&sum/n<100)setDarkLogo(heroLogo);}catch{/* keep original */}};
-    image.src=heroLogo;return()=>{active=false;};
-  },[heroLogo]);
   const ambientPoster = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
-  const toneKey = "art-tone-v5:"+heroBackdrop+":"+ambientPoster;
+  const toneKey = "art-tone-v4:"+heroBackdrop+":"+ambientPoster;
   const [artTone, setArtTone] = useState<{key:string;color:string} | null>(null);
   const readTone = (key:string) => {
     try { const color = localStorage.getItem(key); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
@@ -219,7 +211,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           const pixels=ctx.getImageData(0,0,64,40).data;
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
-          let count=0, neutralSum=0, neutralCount=0;
+          let count=0;
           for(let i=0;i<pixels.length;i+=4){
             if(pixels[i+3]<128) continue;
             const r=linear(pixels[i]),g=linear(pixels[i+1]),b=linear(pixels[i+2]);
@@ -230,7 +222,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             const A=1.9779984951*l-2.428592205*m+.4505937099*n;
             const B=.0259040371*l+.7827717662*m-.808675766*n;
             const C=Math.hypot(A,B);
-            if(L>=.08&&L<=.95){neutralSum+=L;neutralCount++;}
             if(L<.16||L>.92||C<.025) continue;
             count++;
             const h=(Math.atan2(B,A)*180/Math.PI+360)%360;
@@ -238,13 +229,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             const w=Math.min(C,.16);
             bin.a+=A*w;bin.b+=B*w;bin.w+=w;
           }
-          if(count<64){
-            if(!neutralCount){resolve(null);return;}
-            const L=Math.max(.15,Math.min(.29,neutralSum/neutralCount*.48));
-            const v=L**3;
-            const hex=Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)).toString(16).padStart(2,"0");
-            resolve("#"+hex.repeat(3));return;
-          }
+          if(count<64){resolve(null);return;}
           const best=bins.sort((a,b)=>b.w-a.w)[0];
           const h=Math.atan2(best.b,best.a);
           const L=.24,C=.045,A=C*Math.cos(h),B=C*Math.sin(h);
@@ -568,7 +553,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             ) : heroLogo ? (
               <img
                 src={heroLogo}
-                style={darkLogo===heroLogo?{filter:"brightness(0) invert(1)"}:undefined}
                 alt={item.title}
                 className="mb-3 h-auto w-[280px] max-w-full max-h-[90px] object-contain object-left"
                 loading="eager"
