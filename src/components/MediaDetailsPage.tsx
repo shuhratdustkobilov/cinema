@@ -44,13 +44,13 @@ function loadObjectModel():Promise<ObjectModel>{
   })().catch(error=>{objectModel=undefined;throw error;});
   return objectModel;
 }
-async function rankHeroComposition(candidates:string[],focus:string):Promise<{url?:string;review:boolean;score:number}>{
+async function rankHeroComposition(candidates:string[],focus:string):Promise<{url?:string;review:boolean;score:number;focus?:string}>{
   const api=globalThis as unknown as {FaceDetector?:DetectorConstructor;TextDetector?:DetectorConstructor};
   try{
     const model=await loadObjectModel();
     const faceDetector=api.FaceDetector?new api.FaceDetector({fastMode:true,maxDetectedFaces:30}):undefined;
     const textDetector=api.TextDetector?new api.TextDetector():undefined;
-    const results:{url:string;score:number;review:boolean}[]=[];
+    const results:{url:string;score:number;review:boolean;focus?:string;safe?:boolean}[]=[];
     for(const url of candidates){
       try{
         const image=new Image();image.crossOrigin="anonymous";image.src=url.replace("/original/","/w780/");
@@ -60,7 +60,8 @@ async function rankHeroComposition(candidates:string[],focus:string):Promise<{ur
         const texts=await textDetector?.detect(image).catch(()=>[])||[];
         const W=1920,H=590,boxW=W*.76;
         const scale=Math.max(boxW/image.naturalWidth,H/image.naturalHeight);
-        const [fx,fy]=focus.split(" ").map(v=>parseFloat(v)/100);
+        const [fx,initialY]=focus.split(" ").map(v=>parseFloat(v)/100);
+        for(const fy of [...new Set([initialY,0,.1,.2,.35,.5,.65,.8,1])]){
         const ox=W-boxW+(boxW-image.naturalWidth*scale)*fx;
         const oy=(H-image.naturalHeight*scale)*fy;
         const map=(x:number,y:number,w:number,h:number)=>({x:(ox+x*scale)/W,y:(oy+y*scale)/H,r:(ox+(x+w)*scale)/W,d:(oy+(y+h)*scale)/H});
@@ -70,10 +71,13 @@ async function rankHeroComposition(candidates:string[],focus:string):Promise<{ur
         const all=[...subjects,...faceBoxes,...textBoxes];
         const fraction=(test:(b:ReturnType<typeof map>)=>boolean)=>all.length?all.filter(test).length/all.length:0;
         const score=30*fraction(b=>b.x>=.52&&b.r<=.87)+25*fraction(b=>b.x>=.52)+15*fraction(b=>b.y>=.10)+15*fraction(b=>b.r<=.87)+10*fraction(b=>b.d<=.75);
-        results.push({url,score,review:true});
+        const heads=[...faceBoxes.map(b=>({...b,y:b.y-(b.d-b.y)*.35})),...objects.filter(o=>o.class==="person").map(o=>map(o.bbox[0],o.bbox[1],o.bbox[2],o.bbox[3]*.24))];
+        const safe=heads.length>0&&heads.every(b=>b.y>=Math.max(.10,76/H)&&b.d<=1&&b.x>=0&&b.r<=1);
+        results.push({url,score,review:true,safe,focus:`${fx*100}% ${fy*100}%`});
+        }
       }catch{results.push({url,score:0,review:true});}
     }
-    return results.sort((a,b)=>b.score-a.score)[0]||{review:true,score:0};
+    return results.sort((a,b)=>Number(!!b.safe)-Number(!!a.safe)||b.score-a.score)[0]||{review:true,score:0};
   }catch{return {url:candidates[0],review:true,score:0};}
 }
 
@@ -198,10 +202,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   }, [castOpen]);
   const customBackdrop = franchiseType === "movie" ? CUSTOM_BACKDROPS[item.id] : undefined;
   const heroKey = `${item.type}:${item.media_type || ""}:${item.id}`;
-  type HeroArt = {key:string; backdrop?:string; logo?:string; expires?:number};
+  type HeroArt = {key:string; backdrop?:string; logo?:string; focus?:string; expires?:number};
   const readHeroArt = (): HeroArt | null => {
     try {
-      const v = JSON.parse(localStorage.getItem("art-hero-v5:"+heroKey) || "null") as HeroArt | null;
+      const v = JSON.parse(localStorage.getItem("art-hero-v6:"+heroKey) || "null") as HeroArt | null;
       return v?.key === heroKey ? v : null;
     } catch { return null; }
   };
@@ -221,9 +225,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       const type = item.media_type === "tv" || item.type === "tv" ? "tv" : "movie";
       return API_BASE_URL + "/api/curated-artwork?" + new URLSearchParams({id: String(item.id), type, kind});
     };
+    let selectedFocus:string|undefined;
     void Promise.all([
       (customBackdrop ? preload(customBackdrop) : fetchTmdbBackdrops(item).then(async candidates => {
         const result=await rankHeroComposition(candidates,BACKDROP_FOCUS[`${franchiseType}:${item.id}`]||"50% 20%");
+        selectedFocus=result.focus;
         if(active) try {
           const key="art-needs-review-v1";
           const records=JSON.parse(localStorage.getItem(key)||"{}");
@@ -235,9 +241,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       preload(curated("logo")).then(value => value || fetchCatalogArtwork(item).then(artwork => preload(artwork.logo, cached?.logo || item.logo_path))).catch(() => undefined),
     ]).then(([backdrop,logo]) => {
       if (!active || (!backdrop && !logo)) return;
-      const next = {key:heroKey, backdrop:backdrop || item.backdrop_path, logo:logo || cached?.logo, expires:Date.now()+3600000};
+      const next = {key:heroKey, backdrop:backdrop || item.backdrop_path, logo:logo || cached?.logo, focus:selectedFocus, expires:Date.now()+3600000};
       setPreferredArt(next);
-      try { localStorage.setItem("art-hero-v5:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem("art-hero-v6:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
     });
     return () => { active = false; };
   }, [heroKey]);
@@ -585,7 +591,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               src={heroBackdrop}
               alt=""
               className="block h-full w-full object-cover"
-              style={{objectPosition: BACKDROP_FOCUS[`${franchiseType}:${item.id}`] || "50% 20%"}}
+              style={{objectPosition: (!customBackdrop && preferredArt?.key === heroKey ? preferredArt.focus : undefined) || BACKDROP_FOCUS[`${franchiseType}:${item.id}`] || "50% 20%"}}
               loading="eager"
               decoding="async"
             />
