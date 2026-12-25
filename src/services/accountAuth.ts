@@ -3,17 +3,45 @@ export interface ShuhartAccount {
   username: string;
 }
 
+let adult = false;
+export function isAdultProfile() { return adult; }
+export function selectStandardProfile() {
+  adult = false;
+  window.dispatchEvent(new Event("shuhart:library-scope-changed"));
+  window.dispatchEvent(new Event("vplay_history_updated"));
+}
+
+export async function adultProfileRequest(user: ShuhartAccount, action: "status" | "setup" | "unlock", pin?: string, password?: string) {
+  const epoch = accountEpoch;
+  const passwordKey = action === "setup" && password
+    ? await derivePasswordKey(password, await getPasswordSalt(user.username)) : undefined;
+  const response = await fetch("/api/auth/adult-profile", {
+    method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action,id:user.id,pin,passwordKey})
+  });
+  if (!response.ok) throw new Error(String(response.status));
+  const data = await response.json();
+  if (epoch !== accountEpoch || activeAccount?.id !== user.id) throw new Error("401");
+  if (action === "status" && typeof data.configured === "boolean") return data.configured as boolean;
+  if (action === "status" || data.unlocked !== true || data.id !== user.id) throw new Error("401");
+  adult = true;
+  window.dispatchEvent(new Event("shuhart:library-scope-changed"));
+  window.dispatchEvent(new Event("vplay_history_updated"));
+  return true;
+}
+
 let activeAccount: ShuhartAccount | null = null;
 let accountEpoch = 0;
 let accountResolved = false;
 export function isAccountResolved(): boolean { return accountResolved; }
 export function accountStorageKey(key: string): string | null {
-  return activeAccount ? key + ":" + encodeURIComponent(activeAccount.id) : null;
+  return activeAccount ? key + ":" + encodeURIComponent(activeAccount.id) + (adult ? ":adult" : "") : null;
 }
 function setActiveAccount(account: ShuhartAccount | null) {
   const firstResolution = !accountResolved;
   accountResolved = true;
   if (!firstResolution && activeAccount?.id === account?.id) return;
+  adult = false;
   activeAccount = account;
   window.dispatchEvent(new Event("shuhart:library-scope-changed"));
   window.dispatchEvent(new Event("vplay_history_updated"));

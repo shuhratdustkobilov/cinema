@@ -288,6 +288,54 @@ async function handleAccountAuth(request: Request, env: Env, clientIp: string): 
     });
   }
 
+  if (url.pathname === "/api/auth/adult-profile") {
+    if (request.method !== "POST" || !sameOriginMutation(request) ||
+        !request.headers.get("Content-Type")?.startsWith("application/json")) return authJson({}, 403);
+    const user = await getAuthenticatedAccount(request, env);
+    if (!user) return authJson({}, 401);
+    const body = await request.json().catch(() => null) as {action?: string; id?: string; pin?: string; passwordKey?: string} | null;
+    if (!body || body.id !== user.id) return authJson({}, 403);
+    const db = env.AUTH_DB;
+    await db.prepare(`CREATE TABLE IF NOT EXISTS adult_profiles (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      salt TEXT, digest TEXT, attempts INTEGER NOT NULL DEFAULT 0, until_ms INTEGER NOT NULL DEFAULT 0
+    )`).run();
+    const profile = await db.prepare("SELECT salt, digest FROM adult_profiles WHERE user_id = ?")
+      .bind(user.id).first<{salt:string|null;digest:string|null}>();
+    const configured = Boolean(profile?.digest);
+    if (body.action === "status") return authJson({configured});
+    if (!["setup","unlock"].includes(body.action || "") || typeof body.pin !== "string" || !/^[0-9]{4}$/.test(body.pin))
+      return authJson({}, 400);
+    if ((body.action === "setup") === configured) return authJson({}, 409);
+
+    // Reserve one attempt atomically before verifying either credential.
+    const now = Date.now();
+    const reservation = await db.prepare(`INSERT INTO adult_profiles(user_id, attempts, until_ms) VALUES (?,1,?)
+      ON CONFLICT(user_id) DO UPDATE SET
+        attempts = CASE WHEN until_ms <= ? THEN 1 ELSE attempts + 1 END,
+        until_ms = CASE WHEN until_ms <= ? THEN excluded.until_ms ELSE until_ms END
+      WHERE attempts < 5 OR until_ms <= ? RETURNING attempts`)
+      .bind(user.id, now + 900000, now, now, now).first();
+    if (!reservation) return authJson({}, 429);
+    if (!configured) {
+      const owner = await db.prepare("SELECT password_hash FROM users WHERE id = ?").bind(user.id).first<{password_hash:string}>();
+      if (!owner || typeof body.passwordKey !== "string" || body.passwordKey.length !== owner.password_hash.length ||
+          !safeEqualHex(body.passwordKey, owner.password_hash)) return authJson({}, 403);
+    }
+    const salt = profile?.salt || crypto.randomUUID();
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", encoder.encode(body.pin), "PBKDF2", false, ["deriveBits"]);
+    const digest = toHex(new Uint8Array(await crypto.subtle.deriveBits({
+      name:"PBKDF2", hash:"SHA-256", salt:encoder.encode(salt), iterations:100000
+    }, key, 256)));
+    if (profile?.digest && !safeEqualHex(profile.digest, digest)) return authJson({}, 403);
+    const updated = await db.prepare(`UPDATE adult_profiles SET salt=?,digest=?,attempts=0,until_ms=0
+      WHERE user_id=? AND (digest IS NULL OR digest=?) RETURNING user_id`)
+      .bind(salt,digest,user.id,digest).first();
+    if (!updated) return authJson({}, 409);
+    return authJson({unlocked:true, id:user.id});
+  }
+
   if (url.pathname === "/api/auth/me" && request.method === "GET") {
     const account = await getAuthenticatedAccount(request, env);
     return authJson({ authenticated: Boolean(account), user: account });

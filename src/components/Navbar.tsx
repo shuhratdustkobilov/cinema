@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { Search, X, Bookmark, UserRound, LogOut, Check, Clock } from "lucide-react";
+import { Search, X, Bookmark, UserRound, LogOut, Check, Clock, LockKeyhole } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 import {
+  adultProfileRequest, isAdultProfile, selectStandardProfile,
   getCurrentAccount,
   loginAccount,
   logoutAccount,
@@ -12,7 +13,16 @@ import {
 } from "../services/accountAuth.ts";
 
 
-const uiWords: Record<string, [string,string]> = {"Movies":["Filmlar","Фильмы"],"Series":["Seriallar","Сериалы"],"Genres":["Janrlar","Жанры"],"Collections":["To‘plamlar","Коллекции"],"Search...":["Qidirish...","Поиск..."],"Sign In":["Kirish","Войти"],"Watchlist":["Tomosha ro‘yxati","Список просмотра"],"Continue Watching":["Tomoshani davom ettirish","Продолжить просмотр"],"Sign Out":["Chiqish","Выйти"],"Watch":["Tomosha qilish","Смотреть"],"Watch Now":["Hozir tomosha qilish","Смотреть сейчас"],"Trailer":["Treyler","Трейлер"],"Watched":["Ko‘rilgan","Просмотрено"],"Share":["Ulashish","Поделиться"],"Directed by":["Rejissyor","Режиссёр"],"Cast":["Aktyorlar","Актёры"],"Crew":["Ijodiy guruh","Съёмочная группа"],"Cast & Crew":["Aktyorlar va ijodiy guruh","Актёры и съёмочная группа"],"Details":["Tafsilotlar","Подробности"],"Related":["O‘xshash filmlar","Похожие фильмы"],"Language":["Til","Язык"],"Budget":["Byudjet","Бюджет"],"Revenue":["Daromad","Сборы"],"Countries":["Mamlakatlar","Страны"],"Release Date":["Chiqarilgan sana","Дата выхода"],"Production":["Studiyalar","Производство"],"Film Collection":["Filmlar to‘plami","Коллекция фильмов"],"Retry":["Qayta urinish","Повторить"],"Season":["Fasl","Сезон"],"Seasons":["Fasllar","Сезоны"],"Episode":["Qism","Серия"],"Episodes":["Qismlar","Серии"],"Now Showing":["Hozir namoyishda","Сейчас в показе"],"Loading cast…":["Aktyorlar yuklanmoqda…","Загрузка актёров…"],"Loading episodes…":["Qismlar yuklanmoqda…","Загрузка серий…"]};
+const uiWords: Record<string, [string,string]> = {
+  "My Profile":["Mening profilim","Мой профиль"], "Adult Profile":["Kattalar profili","Взрослый профиль"],
+  "Create PIN":["PIN yaratish","Создать PIN"], "Enter PIN":["PIN kiriting","Введите PIN"],
+  "Confirm PIN":["PINni takrorlang","Повторите PIN"], "Account password":["Hisob paroli","Пароль аккаунта"],
+  "Cancel":["Bekor qilish","Отмена"], "Unlock":["Ochish","Открыть"],
+  "PINs do not match":["PINlar mos kelmadi","PIN не совпадают"],
+  "Try again in 15 minutes":["15 daqiqadan so‘ng qayta urining","Повторите через 15 минут"],
+  "Incorrect PIN or password":["PIN yoki parol noto‘g‘ri","Неверный PIN или пароль"],
+  "Profile unavailable":["Profilni ochib bo‘lmadi","Профиль недоступен"],
+  "Movies":["Filmlar","Фильмы"],"Series":["Seriallar","Сериалы"],"Genres":["Janrlar","Жанры"],"Collections":["To‘plamlar","Коллекции"],"Search...":["Qidirish...","Поиск..."],"Sign In":["Kirish","Войти"],"Watchlist":["Tomosha ro‘yxati","Список просмотра"],"Continue Watching":["Tomoshani davom ettirish","Продолжить просмотр"],"Sign Out":["Chiqish","Выйти"],"Watch":["Tomosha qilish","Смотреть"],"Watch Now":["Hozir tomosha qilish","Смотреть сейчас"],"Trailer":["Treyler","Трейлер"],"Watched":["Ko‘rilgan","Просмотрено"],"Share":["Ulashish","Поделиться"],"Directed by":["Rejissyor","Режиссёр"],"Cast":["Aktyorlar","Актёры"],"Crew":["Ijodiy guruh","Съёмочная группа"],"Cast & Crew":["Aktyorlar va ijodiy guruh","Актёры и съёмочная группа"],"Details":["Tafsilotlar","Подробности"],"Related":["O‘xshash filmlar","Похожие фильмы"],"Language":["Til","Язык"],"Budget":["Byudjet","Бюджет"],"Revenue":["Daromad","Сборы"],"Countries":["Mamlakatlar","Страны"],"Release Date":["Chiqarilgan sana","Дата выхода"],"Production":["Studiyalar","Производство"],"Film Collection":["Filmlar to‘plami","Коллекция фильмов"],"Retry":["Qayta urinish","Повторить"],"Season":["Fasl","Сезон"],"Seasons":["Fasllar","Сезоны"],"Episode":["Qism","Серия"],"Episodes":["Qismlar","Серии"],"Now Showing":["Hozir namoyishda","Сейчас в показе"],"Loading cast…":["Aktyorlar yuklanmoqda…","Загрузка актёров…"],"Loading episodes…":["Qismlar yuklanmoqda…","Загрузка серий…"]};
 function useUiLanguage() {
  const [lang,setLang] = useState<"EN"|"UZ"|"RU">(()=>{try {const v=localStorage.getItem("art-ui-language");return v==="UZ"||v==="RU"?v:"EN";}catch{return "EN";}});
  useEffect(()=>{const update=()=>{const v=localStorage.getItem("art-ui-language");setLang(v==="UZ"||v==="RU"?v:"EN");};window.addEventListener("art-language",update);return()=>window.removeEventListener("art-language",update);},[]);
@@ -40,6 +50,16 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isDetail = /^\/(movie|tv|anime)\/\d+(?:\/|$)/.test(pathname);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const update = () => setScrolled(window.scrollY > 8); update(); window.addEventListener("scroll", update, {passive:true}); return () => window.removeEventListener("scroll", update); }, []);
+  const [adultActive, setAdultActive] = useState(isAdultProfile);
+  const [pinMode, setPinMode] = useState<"setup"|"unlock"|"loading"|"failed"|null>(null);
+  const [pinError, setPinError] = useState("");
+  const [pinBusy, setPinBusy] = useState(false);
+  const pinDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const sync = () => setAdultActive(isAdultProfile());
+    window.addEventListener("shuhart:library-scope-changed", sync);
+    return () => window.removeEventListener("shuhart:library-scope-changed", sync);
+  }, []);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -170,6 +190,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
+  const openAdult = async () => {
+    if (!account || adultActive) return;
+    setProfileOpen(false);
+    setPinError("");
+    setPinMode("loading");
+    pinDialog.current?.showModal();
+    try {
+      const configured = await adultProfileRequest(account,"status");
+      setPinMode(configured ? "unlock" : "setup");
+    } catch { setPinMode("failed"); }
+  };
+
   const selectCategory = (cat: NavCategory) => {
     setProfileOpen(false);
     onSelectCategory(cat);
@@ -179,6 +211,43 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
+      {account && createPortal(
+        <dialog ref={pinDialog} aria-labelledby="adult-title" onCancel={e => { if (pinBusy) e.preventDefault(); }}
+          onClose={() => setPinMode(null)}
+          className="fixed m-auto w-[min(360px,92vw)] rounded-2xl bg-white p-6 text-[#171719] shadow-xl backdrop:bg-black/65">
+          <h2 id="adult-title" className="mb-4 flex items-center gap-2 text-lg font-semibold"><LockKeyhole size={18}/>{t("Adult Profile")} · 18+</h2>
+          <form className="grid gap-3" onSubmit={async e => {
+            e.preventDefault();
+            if (pinBusy || !account || (pinMode !== "setup" && pinMode !== "unlock")) return;
+            const fields = new FormData(e.currentTarget);
+            const pin = String(fields.get("pin"));
+            if (pinMode === "setup" && pin !== fields.get("repeat")) return setPinError("PINs do not match");
+            setPinBusy(true);
+            setPinError("");
+            try {
+              await adultProfileRequest(account,pinMode,pin,String(fields.get("password") || ""));
+              pinDialog.current?.close();
+              selectCategory("all");
+            } catch (err) {
+              const code = err instanceof Error ? err.message : "";
+              setPinError(code === "429" ? "Try again in 15 minutes" : code === "403" ? "Incorrect PIN or password" : "Profile unavailable");
+            } finally { setPinBusy(false); }
+          }}>
+            {pinMode === "loading" && <p role="status">…</p>}
+            {pinMode === "failed" && <p role="alert">{t("Profile unavailable")}</p>}
+            {(pinMode === "setup" || pinMode === "unlock") && <>
+              {pinMode === "setup" && <input required type="password" name="password" autoComplete="current-password" aria-label={t("Account password")} placeholder={t("Account password")} className="rounded-xl border border-black/20 p-3"/>}
+              {(pinMode === "setup" ? ["pin","repeat"] : ["pin"]).map(name => (
+                <label key={name} className="text-sm">{t(name === "repeat" ? "Confirm PIN" : pinMode === "setup" ? "Create PIN" : "Enter PIN")}
+                  <input name={name} required type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" placeholder="••••" className="mt-1 block w-full rounded-xl border border-black/20 p-3 text-center text-xl tracking-[.5em]"/>
+                </label>
+              ))}
+              {pinError && <p role="alert" className="text-sm text-red-700">{t(pinError)}</p>}
+              <button disabled={pinBusy} className="rounded-full bg-black py-3 text-sm font-medium text-white">{pinBusy ? "…" : t(pinMode === "setup" ? "Create PIN" : "Unlock")}</button>
+            </>}
+            <button type="button" disabled={pinBusy} onClick={() => pinDialog.current?.close()} className="py-2 text-sm">{t("Cancel")}</button>
+          </form>
+        </dialog>,document.body)}
       <style>{`#root:has(.movie-detail-page) .film-overlay-header { position: fixed; inset: 0 0 auto; background: linear-gradient(to bottom, rgba(15, 15, 15, 0.85) 0%, transparent 100%); transition: background-color 200ms ease, backdrop-filter 200ms ease; } #root:has(.movie-detail-page) .film-overlay-header[data-scrolled="true"] { background: color-mix(in srgb, var(--film-header-tone, #14181B) 82%, transparent); backdrop-filter: blur(16px); } #root:not(:has(.movie-detail-page)) .film-overlay-header { background: #14181B; }`}</style>
       <header data-scrolled={scrolled ? "true" : "false"} className={`sticky top-0 z-50 h-14 sm:h-[52px] ${isDetail && !searchQuery.trim() ? "film-overlay-header" : "bg-[#14181B]"}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
         <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: isDetail ? "100%" : "var(--catalog-width)", maxWidth: isDetail ? "1320px" : "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: isDetail ? "24px" : "0px" }}>
@@ -273,15 +342,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
               {account && profileOpen && (
-                <div id="profile-menu" className="absolute right-0 top-full z-50 mt-2 w-[210px] overflow-hidden rounded-[14px] border border-black/10 bg-white/75 p-1 text-[#252525] shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl backdrop-saturate-150">
+                <div id="profile-menu" className="absolute right-0 top-full z-50 mt-2 w-[238px] overflow-hidden rounded-[16px] border border-black/10 bg-white p-1 text-[#252525] shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl backdrop-saturate-150">
                   {account ? <>
-                    <div className="flex items-center gap-2.5 border-b border-black/10 px-2.5 py-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#8295bc] text-[10px] font-semibold text-white">{account.username.trim().split(/[\s_.-]+/).map(part => part[0]).join("").slice(0,2).toUpperCase() || "U"}</span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{account.username}</span>
-                      <span aria-label="Active account" className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#30c85a] text-white"><Check className="h-3 w-3" strokeWidth={3}/></span>
-                    </div>
+                    <button type="button" title={account.username} aria-pressed={!adultActive} onClick={() => {
+                      if (adultActive) { selectStandardProfile(); selectCategory("all"); }
+                      else setProfileOpen(false);
+                    }} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-sm hover:bg-black/5">
+                      <UserRound size={16}/>{t("My Profile")}{!adultActive && <Check className="ml-auto text-green-600" size={16}/>}
+                    </button>
                     <button type="button" onClick={() => selectCategory("watchlist")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Bookmark className="h-4 w-4"/>{t("Watchlist")}</button>
                     <button type="button" onClick={() => selectCategory("continue")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Clock className="h-4 w-4"/>{t("Continue Watching")}</button>
+                    <div className="my-1 border-t border-black/10 pt-1">
+                      <button type="button" aria-pressed={adultActive} onClick={() => void openAdult()} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-3 text-sm font-semibold hover:bg-black/5">
+                        <LockKeyhole size={16}/>{t("Adult Profile")}{adultActive && <Check size={15} className="text-green-600"/>}
+                        <span className="ml-auto rounded-full bg-black/5 px-2 py-0.5 text-xs">18+</span>
+                      </button>
+                    </div>
                     <div className="border-t border-black/10">
                       <button type="button" onClick={() => void handleSignOut()} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm text-[#c52232] hover:bg-black/5"><LogOut className="h-4 w-4"/>{t("Sign Out")}</button>
                     </div>
