@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback } from "react";
 import {
   LockKeyhole,
   Plus,
+  Bookmark,
   Check,
   Star,
   ChevronLeft,
@@ -50,6 +51,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     ? Math.min(Math.max(0, currentIndex), heroList.length - 1)
     : 0;
   const currentItem = heroList[safeIndex];
+  const [overviewOpen,setOverviewOpen]=useState(false);
+  const watchedKey=currentItem ? accountStorageKey("watched:"+(currentItem.media_type || currentItem.type)+":"+currentItem.id) : null;
+  const [watched,setWatched]=useState(false);
+  useEffect(()=>{setOverviewOpen(false);setWatched(Boolean(watchedKey && localStorage.getItem(watchedKey)==="1"));},[watchedKey,currentItem?.id]);
+  const toggleWatched=()=>{if(!watchedKey){window.dispatchEvent(new CustomEvent("shuhart:open-sign-in"));return;} if(watched) localStorage.removeItem(watchedKey);else localStorage.setItem(watchedKey,"1");setWatched(!watched);};
   const [tones, setTones] = useState<Record<string,string>>({});
   const toneKey = (item: MediaItem) => JSON.stringify([item.backdrop_path,item.poster_path]);
   useEffect(() => {
@@ -196,12 +202,33 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       >
         <div className={"w-full max-w-[24rem] space-y-2 " + (isNowShowing ? "hero-copy " : "") + (hasTicker ? "md:max-w-[42%]" : "")}>
           <h1
-            className="font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"
+            className={isNowShowing ? "mb-3 w-full text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl" : "font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"}
             style={{ textShadow: "0 3px 26px rgba(0,0,0,0.8)" }}
           >
             <TitleLogo item={currentItem} className={isNowShowing ? "max-h-[90px] max-w-[min(280px,100%)]" : "max-h-28 max-w-full"} />
           </h1>
 
+          {isNowShowing ? <>
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-medium text-white/85">
+              {metadata?.certification && <><span className="rounded-md border border-white/35 px-1.5 py-0.5">{metadata.certification}</span><span>·</span></>}
+              {currentItem.release_date && <span>{currentItem.release_date.slice(0,4)}</span>}
+              {duration && <><span>·</span><span>{duration}</span></>}
+              {currentItem.genres.length>0 && <><span>·</span><span>{currentItem.genres.filter(g=>g!=="Anime").slice(0,3).map(g=>g==="Science Fiction"?"Sci-Fi":g).join(", ")}</span></>}
+              {signedIn && imdbRating?.key===imdbKey && <><span>·</span><span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap"><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[10px] font-black leading-[16px] tracking-tight text-black">IMDb</span>{imdbRating.rating.toFixed(1)}</span></>}
+            </div>
+            <div className="mt-2 w-full max-w-[390px] min-w-0">
+              <p className={"text-[13px] leading-[19px] text-white/85 "+(overviewOpen?"max-h-32 overflow-y-auto pointer-events-auto":"line-clamp-3")}>{currentItem.overview}</p>
+              {currentItem.overview && currentItem.overview.length>150 && <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className="pointer-events-auto mt-1 text-xs font-medium text-white/70 hover:text-white">{overviewOpen?"Less":"More"}</button>}
+              {director.length>0 && <p className="pointer-events-auto mt-2 flex flex-wrap items-baseline gap-x-1 text-[13px] font-medium text-white/75"><span>Directed by</span>{director.map((p,i)=><button type="button" key={p.id} onClick={()=>openPerson(p)} className="hover:underline">{p.name}{i<director.length-1?",":""}</button>)}</p>}
+            </div>
+            <div className="pointer-events-auto mt-3 flex w-full flex-wrap items-center gap-3">
+              <button type="button" onClick={()=>onPlay(currentItem)} disabled={signedIn===null} style={{visibility:signedIn===null?"hidden":"visible"}} className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-6 py-2 text-[13px] font-bold text-black active:scale-[0.98]">
+                {signedIn?<svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg>:<LockKeyhole className="h-4 w-4"/>}{signedIn?"Watch":"Watch Now"}
+              </button>
+              <button type="button" onClick={()=>onToggleWatchlist(currentItem.id)} aria-pressed={isWatchlisted} aria-label="Watchlist" title="Watchlist" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.12] text-white/85 backdrop-blur-md hover:bg-white/20">{isWatchlisted?<Check className="h-5 w-5"/>:<Bookmark className="h-5 w-5"/>}</button>
+              <button type="button" onClick={toggleWatched} aria-pressed={watched} aria-label="Watched" title="Watched" className={"flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/85 backdrop-blur-md hover:bg-white/20 "+(watched?"bg-white/30":"bg-white/[0.12]")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></button>
+            </div>
+          </> : <>
           <div className="flex flex-wrap items-center gap-1 text-[13px] font-medium text-white/90">
             <span>{typeLabel}</span>
             {currentItem.genres.slice(0,2).map(g=><span key={g}>· {g}</span>)}
@@ -259,6 +286,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </button>
 
           </div>
+          </>}
         </div>
         {!isNowShowing && (starring.length > 0 || director.length > 0) && <div className={"pointer-events-auto max-w-full text-[12px] leading-[1.4] text-white/85 md:pb-1 " + (isNowShowing ? "hero-credits" : "")}>
           {starring.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 md:flex-nowrap"><span>Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>openPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
