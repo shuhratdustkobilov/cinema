@@ -51,3 +51,54 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
       };
       image.src=url.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+url : url.replace(/\/t\/p\/(original|w1280|w780)\//,"/t/p/w342/");
     });
+
+
+export type AmbientCorners = { tl:string; tr:string; bl:string; br:string };
+export const neutralCorners: AmbientCorners = {tl:"#141414",tr:"#141414",bl:"#141414",br:"#141414"};
+
+// Small, single-pass artwork analysis; no persistent cache or image blur.
+export const analyzeAmbientCorners = (url?:string):Promise<AmbientCorners|null> => new Promise(resolve => {
+  if (!url) { resolve(null); return; }
+  const image = new Image();
+  image.crossOrigin = "anonymous";
+  image.onerror = () => resolve(null);
+  image.onload = () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width=64; canvas.height=40;
+      const ctx=canvas.getContext("2d");
+      if (!ctx) { resolve(null); return; }
+      ctx.drawImage(image,0,0,64,40);
+      const data=ctx.getImageData(0,0,64,40).data;
+      const sample=(right:boolean,bottom:boolean):string=>{
+        const bins=Array.from({length:36},()=>({r:0,g:0,b:0,w:0}));
+        let nr=0,ng=0,nb=0,nw=0;
+        for(let y=0;y<40;y++) for(let x=0;x<64;x++){
+          const i=(y*64+x)*4;
+          if(data[i+3]<128) continue;
+          const u=right?x/63:1-x/63,v=bottom?y/39:1-y/39;
+          const w=u**3*v**3;
+          const r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255;
+          const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+          nr+=r*w;ng+=g*w;nb+=b*w;nw+=w;
+          if(d<.045||max<.07) continue;
+          const hue=((max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360;
+          const bin=bins[Math.floor(hue/10)];
+          const weight=w*d;
+          bin.r+=r*weight;bin.g+=g*weight;bin.b+=b*weight;bin.w+=weight;
+        }
+        if(!nw) return "#141414";
+        const best=bins.reduce((a,b)=>a.w>b.w?a:b);
+        const useColor=best.w>nw*.035;
+        const rgb=useColor?[best.r/best.w,best.g/best.w,best.b/best.w]:[nr/nw,ng/nw,nb/nw];
+        const linear=(v:number)=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+        const lum=.2126*linear(rgb[0])+.7152*linear(rgb[1])+.0722*linear(rgb[2]);
+        // Scale linear light equally to retain hue and limit background luminance.
+        const scale=Math.min(1,.075/Math.max(lum,.0001));
+        return "#"+rgb.map(v=>{const l=linear(v)*scale;return Math.round(255*(l<=.0031308?12.92*l:1.055*l**(1/2.4)-.055)).toString(16).padStart(2,"0");}).join("");
+      };
+      resolve({tl:sample(false,false),tr:sample(true,false),bl:sample(false,true),br:sample(true,true)});
+    } catch { resolve(null); }
+  };
+  image.src=url.startsWith("/")?"https://image.tmdb.org/t/p/w342"+url:url.replace(/\/t\/p\/(original|w1280|w780)\//,"/t/p/w342/");
+});
