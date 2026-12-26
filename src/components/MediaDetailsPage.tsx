@@ -596,62 +596,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         )}
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
-        <section className={`grid items-start gap-5 ${franchiseParts.length > 1 ? "xl:grid-cols-[minmax(0,1fr)_minmax(380px,36%)]" : ""}`}>
-          <div className="grid min-w-0 self-start gap-7 rounded-xl border border-white/[.06] bg-white/[.05] p-5 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
-          <div className="mx-auto w-full max-w-[180px] self-start lg:mx-0">
-            <div>
-          <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
-            <img
-              src={item.poster_path}
-              alt={`${item.title} poster`}
-              loading="lazy"
-              className="block aspect-[2/3] w-full object-cover"
-            />
-          </div>
-            </div>
-          </div>
-
-          <div className="min-w-0">
-            <h2 className="text-xl font-semibold text-white">{t("Details")}</h2>
-            <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-xs font-semibold text-white/95">
-              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
-              {kpRating != null ? <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk ${kpRating.rating.toFixed(1)}/10${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="text-[12px] leading-4 font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/70">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span> : <span className="inline-flex items-center gap-1 whitespace-nowrap" title="Kinopoisk rating unavailable"><span className="text-[12px] font-bold text-[#ff6600]">КП</span><span className="text-white/45">—</span></span>}
-              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-4 w-7"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
-              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Metacritic ${ratings.metacritic}/100`}><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-4 w-4 object-contain" />{ratings.metacritic}</span>}
-              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
-            </div>
-
-
-
-            {item.tagline && (
-              <p className="mt-5 text-sm italic text-[#66666b]">“{item.tagline}”</p>
-            )}
-
-
-
-            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-[minmax(160px,220px)_1fr] sm:gap-x-10">
-              {[
-                [t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],
-                [t("Budget"), budget],
-                [t("Revenue"), revenue],
-                [t("Countries"), item.production_countries?.join(" · ")],
-                [t("Release Date"), (() => {
-                  const raw = item.release_date || item.first_air_date;
-                  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
-                  const date = new Date(raw + "T00:00:00Z");
-                  return Number.isFinite(date.getTime()) ? date.toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric", timeZone:"UTC"}) : null;
-                })()],
-                [t("Production"), item.production_companies?.filter(Boolean).slice(0,2).join(" · ")],
-              ].map(([label,value]) => (
-                <div key={label} className="min-w-0">
-                  <p className="text-xs text-[#77777d]">{label}</p>
-                  <p className="mt-0.5 break-words text-sm leading-5 text-[#252529]">{value || "—"}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          </div>
+        <section className={`grid items-start gap-5 ${franchiseParts.length > 1 ? "xl:grid-cols-[minmax(0,1fr)_minmax(320px,36%)]" : ""}`}>
           {franchiseParts.length > 1 && (
             <aside id="film-collection" className="min-w-0 self-start rounded-xl border border-white/[.06] bg-white/[.05] p-5">
               <h3 className="mb-3 text-lg font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
@@ -667,6 +612,69 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </div>
             </aside>
           )}
+
+          <div className="flex min-w-0 self-start flex-col gap-6 rounded-xl border border-white/[.06] bg-white/[.05] p-5">
+          <div className="mx-auto w-full max-w-[180px] self-start">
+            <div>
+          <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
+            <img
+              src={item.poster_path}
+              alt={`${item.title} poster`}
+              loading="lazy"
+              className="block aspect-[2/3] w-full object-cover"
+            />
+          </div>
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold text-white">{t("Details")}</h2>
+            <div className="border-b border-white/10 py-5"><p className="text-sm font-semibold uppercase text-white/50">Director</p><p className="mt-2 text-sm text-white/90">{directors.map(p=>p.name).join(", ") || "—"}</p></div>
+            <div className="pt-5"><p className="mb-3 text-sm font-semibold uppercase text-white/50">Rating</p>
+            <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-xs font-semibold text-white/95">
+              {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <span className="inline-flex items-center gap-1"><span className="rounded-sm bg-[#f5c518] px-1 text-[10px] font-black text-black">IMDb</span>{ratings.rating.toFixed(1)}</span>}
+              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
+              {kpRating != null ? <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk ${kpRating.rating.toFixed(1)}/10${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="text-[12px] leading-4 font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/70">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span> : <span className="inline-flex items-center gap-1 whitespace-nowrap" title="Kinopoisk rating unavailable"><span className="text-[12px] font-bold text-[#ff6600]">КП</span><span className="text-white/45">—</span></span>}
+              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-4 w-7"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
+              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Metacritic ${ratings.metacritic}/100`}><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-4 w-4 object-contain" />{ratings.metacritic}</span>}
+              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
+            </div>
+
+
+
+            </div>
+            {item.tagline && (
+              <p className="mt-5 text-sm italic text-white/65">“{item.tagline}”</p>
+            )}
+
+
+
+            <div className="mt-4 divide-y divide-white/10 border-t border-white/10">
+              {[
+                ["Genres", item.genres.join(", ")],
+                ["Runtime", runtime],
+                ["Age Rating", item.certification],
+                [t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],
+                [t("Budget"), budget],
+                [t("Revenue"), revenue],
+                [t("Countries"), item.production_countries?.join(" · ")],
+                [t("Release Date"), (() => {
+                  const raw = item.release_date || item.first_air_date;
+                  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+                  const date = new Date(raw + "T00:00:00Z");
+                  return Number.isFinite(date.getTime()) ? date.toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric", timeZone:"UTC"}) : null;
+                })()],
+                [t("Production"), item.production_companies?.filter(Boolean).slice(0,2).join(" · ")],
+              ].map(([label,value]) => (
+                <div key={label} className="min-w-0 py-5">
+                  <p className="text-sm font-semibold uppercase text-white/50">{label}</p>
+                  <p className="mt-2 break-words text-sm leading-5 text-white/90">{value || "—"}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          </div>
 
         </section>
 
