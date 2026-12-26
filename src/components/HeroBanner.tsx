@@ -125,16 +125,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       onMouseLeave={() => setIsPaused(false)}
       className={"group relative mx-auto mb-9 overflow-hidden " + (isNowShowing ? "now-showing-tone" : "bg-[#00060d]")}
       style={{
-        width: isNowShowing ? "100%" : "min(var(--catalog-width, 78vw), 1600px)",
+        width: isNowShowing ? "100vw" : "min(var(--catalog-width, 78vw), 1600px)",
         height: isNowShowing ? "calc(clamp(420px, 30vw, 540px) + 56px)" : "max(430px, calc(100svh - 64px))",
-        marginLeft: "auto",
-        marginRight: "auto",
-        maxWidth: "100%",
+        marginLeft: isNowShowing ? "calc(50% - 50vw)" : "auto",
+        marginRight: isNowShowing ? "calc(50% - 50vw)" : "auto",
+        maxWidth: isNowShowing ? "none" : "100%",
         borderRadius: isNowShowing ? 0 : "4px",
         ...(isNowShowing ? {backgroundColor:"var(--page-bg)", isolation:"isolate"} : {}),
       }}
     >
-      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone .tone-art { left: auto; width: 100%; } @media (min-width: 1024px) { .now-showing-tone .tone-art { width: 76%; } } .now-showing-tone .hero-copy { position: relative; isolation: isolate; text-shadow: 0 1px 4px #000, 0 2px 9px #000; } .now-showing-tone .hero-copy h1 img { filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); } #root:has(.now-showing-tone) header { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } .now-showing-tone .hero-credits { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } `}</style>}
+      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone { --hero-shell: min(84vw, 1600px, calc(100vw - 32px)); } @media (max-width: 767px) { .now-showing-tone { --hero-shell: calc(100vw - 32px); } } .now-showing-tone .tone-art { left: auto; right: calc((100vw - var(--hero-shell)) / 2); width: var(--hero-shell); mask-image: linear-gradient(to right, transparent, black 5%, black 85%, transparent); } @media (min-width: 1024px) { .now-showing-tone .tone-art { width: calc(var(--hero-shell) * .76); } } .now-showing-tone .hero-copy { position: relative; isolation: isolate; text-shadow: 0 1px 4px #000, 0 2px 9px #000; } .now-showing-tone .hero-copy h1 img { filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); } #root:has(.now-showing-tone) header { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } .now-showing-tone .hero-credits { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } `}</style>}
       {heroList.map((item, index) => {
         const active = index === safeIndex;
         return (
@@ -186,7 +186,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       <div
         className={"relative" + " z-20 pointer-events-none flex h-full flex-col justify-end gap-3 md:flex-row md:items-end md:justify-between"}
         style={{
-          maxWidth: isNowShowing ? "1320px" : undefined,
+          maxWidth: isNowShowing ? "min(1320px, var(--hero-shell))" : undefined,
           marginInline: "auto",
           paddingLeft: isNowShowing ? "24px" : "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: isNowShowing ? "24px" : "clamp(1.5rem, 3.35vw, 4rem)",
