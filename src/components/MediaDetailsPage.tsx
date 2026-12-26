@@ -501,7 +501,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full lg:w-[70%]" style={{background:`linear-gradient(to right, ${pageTone} 0%, ${pageTone} 42%, ${pageTone}cc 58%, ${pageTone}66 78%, ${pageTone}00 100%)`}} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[45%]" style={{background:`linear-gradient(to top, ${pageTone} 0%, ${pageTone} 8%, ${pageTone}cc 30%, ${pageTone}66 65%, ${pageTone}00 100%)`}} />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[20%]" style={{background:"linear-gradient(to bottom, rgba(0,0,0,0.45), transparent)"}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]">
             <div className="w-fit max-w-full">

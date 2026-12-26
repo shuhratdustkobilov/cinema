@@ -161,3 +161,144 @@ body {
 /* Catalog gutters follow the MUBI reference; mobile retains 16px margins. */
 :root { --catalog-width: 78vw; }
 @media (max-width: 767px) { :root { --catalog-width: calc(100vw - 32px); } }
+
+@property --page-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #141414;
+}
+
+body:has(.cinema-page) {
+  background: var(--page-bg);
+  transition: --page-bg 0.6s ease-in-out;
+}
+
+.cinema-page > footer,
+.cinema-page:has(.cinema-hero[data-past]) > header {
+  background: var(--page-bg);
+}
+
+.cinema-page > header {
+  position: fixed;
+  inset: 0 0 auto;
+  background: transparent;
+}
+
+:is(.cinema-page, .film-overlay-header) :is([aria-label="ART TV Home"], nav[aria-label="Main Navigation"]) {
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 75%));
+  text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
+}
+
+:is(.cinema-page, .film-overlay-header) :is([aria-label="Open search"], [aria-label="Profile"], .nav-search) {
+  background-color: rgba(0,0,0,.35);
+}
+
+.cinema-hero {
+  width: 100%;
+  /* The control rail extends just beyond the still, without scaling the picture. */
+  --still-height: min(56.25vw, 843.75px);
+  height: max(480px, var(--still-height) + 45px);
+  background-color: var(--page-bg);
+}
+
+/* Keep both sides and the still together during each crossfade. */
+.cinema-hero .cinema-frame {
+  bottom: auto;
+  height: var(--still-height);
+  background-position: left top, right top;
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  --bottom-fade: linear-gradient(to bottom, black 60%,
+    rgb(0 0 0 / 96%) 64%, rgb(0 0 0 / 85%) 68%,
+    rgb(0 0 0 / 68%) 72%, rgb(0 0 0 / 50%) 76%,
+    rgb(0 0 0 / 32%) 80%, rgb(0 0 0 / 18%) 84%,
+    rgb(0 0 0 / 8%) 88%, rgb(0 0 0 / 2%) 94%, transparent);
+  mask-image: var(--bottom-fade);
+}
+
+.cinema-still {
+  display: block;
+  margin-inline: auto;
+  width: min(100%, 1500px);
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+@media (width > 1500px) {
+  /* The color ramp crosses the image boundary without a stop at the join.
+     Mirror the same easing on both sides, leaving the center at full opacity. */
+  .cinema-hero .cinema-frame {
+    --wing: transparent calc(50% - 1110px),
+      rgb(0 0 0 / 2%) calc(50% - 1000px),
+      rgb(0 0 0 / 7%) calc(50% - 900px),
+      rgb(0 0 0 / 16%) calc(50% - 800px),
+      rgb(0 0 0 / 30%) calc(50% - 700px),
+      rgb(0 0 0 / 49%) calc(50% - 600px),
+      rgb(0 0 0 / 70%) calc(50% - 500px),
+      rgb(0 0 0 / 87%) calc(50% - 400px),
+      rgb(0 0 0 / 97%) calc(50% - 300px), black calc(50% - 210px);
+    mask-image: var(--bottom-fade), linear-gradient(to right, var(--wing)),
+      linear-gradient(to left, var(--wing));
+    mask-composite: intersect;
+  }
+
+  .cinema-still {
+    --edge: transparent, rgb(0 0 0 / 5%) 12px, rgb(0 0 0 / 24%) 26px,
+      rgb(0 0 0 / 50%) 40px, rgb(0 0 0 / 76%) 54px, rgb(0 0 0 / 95%) 68px, black 80px;
+    --soft-edge: transparent, rgb(0 0 0 / 3%) 40px, rgb(0 0 0 / 17%) 80px,
+      rgb(0 0 0 / 50%) 120px, rgb(0 0 0 / 83%) 160px, rgb(0 0 0 / 97%) 200px, black 240px;
+    mask-image: linear-gradient(to right, var(--left-edge, var(--edge))),
+      linear-gradient(to left, var(--right-edge, var(--edge)));
+    mask-composite: intersect;
+  }
+
+  [data-contrast-left] .cinema-still { --left-edge: var(--soft-edge); }
+  [data-contrast-right] .cinema-still { --right-edge: var(--soft-edge); }
+}
+
+.cinema-hero .hero-copy {
+  min-width: 0;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 85%), 0 1px 5px rgb(0 0 0 / 55%);
+}
+
+/* Keep lettering legible on pale artwork without a panel behind the copy. */
+.cinema-hero .hero-copy h1 img {
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 75%));
+}
+
+.cinema-page header :is(.nav-search, [aria-label="Open search"]) {
+  backdrop-filter: none;
+}
+
+.cinema-hero .hero-ratings {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  width: max-content;
+  max-width: min(32rem, calc(100vw - 5rem));
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+.cinema-hero .hero-ratings > * { flex-shrink: 0; }
+.cinema-hero .hero-credits { position: relative; text-shadow: 0 1px 2px rgb(0 0 0 / 85%), 0 1px 5px var(--page-bg); }
+
+@media (max-width: 1000px) {
+  .cinema-hero { height: max(490px, var(--still-height) + 45px); }
+  .cinema-hero > .hero-content {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    width: 100% !important;
+  }
+  .cinema-hero .hero-credits p { flex-wrap: wrap; }
+  .cinema-hero .hero-ratings { max-width: calc(100vw - 3rem); }
+}
+
+@media (max-width: 520px) {
+  .cinema-hero .hero-ratings {
+    gap: 4px;
+    max-width: calc((100vw - 3rem) / var(--ratings-scale));
+    --ratings-scale: clamp(.72, calc((100vw - 3rem) / 460px), 1);
+    zoom: var(--ratings-scale);
+  }
+}

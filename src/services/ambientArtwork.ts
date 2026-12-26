@@ -1,4 +1,53 @@
-export const analyzeAmbientArtwork = (url?:string):Promise<string|null> => new Promise(resolve => {
+// Share the five samples per side with the page color. Average narrow patches
+// in the existing 64 x 40 thumbnail, avoiding a second canvas or image fetch.
+type Edge = { gradient: string; highContrast: boolean };
+export type EdgeColors = { left: Edge; right: Edge; base: string };
+
+function brightness(rgb: number[]) {
+  return .213 * rgb[0] + .715 * rgb[1] + .072 * rgb[2];
+}
+
+function sampleEdges(pixels: ImageData): EdgeColors {
+  const {data, width, height} = pixels;
+  const mean = [0, 0, 0];
+  const stops = [0, 25, 50, 75, 100];
+
+  function sample(x: number): Edge {
+    const levels: number[] = [];
+    const colors = stops.map(stop => {
+      const center = Math.round((height - 1) * stop / 100);
+      const start = Math.max(0, center - 3);
+      const end = Math.min(height - 1, center + 3);
+      const rgb = [0, 1, 2].map(channel => {
+        let sum = 0;
+        for (let y = start; y <= end; y++) {
+          sum += data[(y * width + x) * 4 + channel];
+        }
+        const value = sum / (end - start + 1);
+        mean[channel] += value / (2 * stops.length);
+        return Math.round(value);
+      });
+      levels.push(brightness(rgb));
+      return `rgb(${rgb.join(" ")}) ${stop}%`;
+    });
+    return {
+      gradient: `linear-gradient(to bottom, ${colors.join(", ")})`,
+      // When light and dark patches meet, five colors alone cannot match
+      // the detail at the join. Let the texture fade more gradually.
+      highContrast: Math.max(...levels) - Math.min(...levels) > 75,
+    };
+  }
+
+  const left = sample(0);
+  const right = sample(width - 1);
+  // Keep black borders dark and preserve the hue of brighter edges, while
+  // limiting their brightness behind the white catalog labels.
+  const scale = 44 / Math.max(44, brightness(mean));
+  const base = `rgb(${mean.map(value => Math.round(value * scale)).join(" ")})`;
+  return {left, right, base};
+}
+
+export const analyzeAmbientArtwork = (url?:string, onEdges?: (edges: EdgeColors) => void):Promise<string|null> => new Promise(resolve => {
       if (!url) { resolve(null); return; }
       const image = new Image();
       image.crossOrigin = "anonymous";
@@ -10,7 +59,9 @@ export const analyzeAmbientArtwork = (url?:string):Promise<string|null> => new P
           const ctx=canvas.getContext("2d");
           if (!ctx) { resolve(null); return; }
           ctx.drawImage(image,0,0,64,40);
-          const pixels=ctx.getImageData(0,0,64,40).data;
+          const thumbnail = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          if (onEdges) onEdges(sampleEdges(thumbnail));
+          const pixels = thumbnail.data;
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
           let count=0, neutralSum=0, neutralCount=0;
