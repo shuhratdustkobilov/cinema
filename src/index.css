@@ -195,19 +195,22 @@ body:has(.cinema-page) {
 
 .cinema-hero {
   width: 100%;
-  height: max(480px, min(56.25vw, 843.75px));
+  /* The control rail extends just beyond the still, without scaling the picture. */
+  --still-height: min(56.25vw, 843.75px);
+  height: max(480px, var(--still-height) + 45px);
   background-color: var(--page-bg);
 }
 
 /* Keep both sides and the still together during each crossfade. */
 .cinema-hero .cinema-frame {
   bottom: auto;
-  height: min(56.25vw, 843.75px);
+  height: var(--still-height);
   background-position: left top, right top;
   background-size: 50% 100%;
   background-repeat: no-repeat;
-  mask-image: linear-gradient(to bottom, black 60%, rgb(0 0 0 / 49%) 70%,
-    rgb(0 0 0 / 19%) 83%, rgb(0 0 0 / 3%) 95%, transparent);
+  --bottom-fade: linear-gradient(to bottom, black 60%, rgb(0 0 0 / 88%) 66%,
+    rgb(0 0 0 / 55%) 76%, rgb(0 0 0 / 21%) 88%, rgb(0 0 0 / 4%) 96%, transparent);
+  mask-image: var(--bottom-fade);
 }
 
 .cinema-still {
@@ -219,6 +222,21 @@ body:has(.cinema-page) {
 }
 
 @media (width > 1500px) {
+  /* Fade the sampled side strips into the film tone. Anchor the stops to
+     the frame, so wider screens leave the faces and center untouched. */
+  .cinema-hero .cinema-frame {
+    --side-fade: linear-gradient(to right,
+      transparent, rgb(0 0 0 / 8%) calc(50% - 750px),
+      rgb(0 0 0 / 16%) calc(50% - 640px),
+      rgb(0 0 0 / 63%) calc(50% - 475px),
+      black calc(50% - 270px), black calc(50% + 300px),
+      rgb(0 0 0 / 75%) calc(50% + 490px),
+      rgb(0 0 0 / 23%) calc(50% + 655px),
+      rgb(0 0 0 / 8%) calc(50% + 750px), transparent);
+    mask-image: var(--bottom-fade), var(--side-fade);
+    mask-composite: intersect;
+  }
+
   .cinema-still {
     mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 14%) 18px, black 72px,
       black calc(100% - 72px), rgb(0 0 0 / 14%) calc(100% - 18px), transparent);
@@ -247,7 +265,7 @@ body:has(.cinema-page) {
 .cinema-hero .hero-credits { position: relative; text-shadow: 0 1px 4px var(--page-bg); }
 
 @media (max-width: 1000px) {
-  .cinema-hero { height: max(56.25vw, 490px); }
+  .cinema-hero { height: max(490px, var(--still-height) + 45px); }
   .cinema-hero > .hero-content {
     flex-direction: column;
     justify-content: flex-end;
