@@ -3,7 +3,7 @@ import { loadFranchise } from "./services/franchise.ts";
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Navbar, type NavCategory } from "./components/Navbar.tsx";
-import { HeroBanner } from "./components/HeroBanner.tsx";
+import { HeroBanner, preloadBackdropTone } from "./components/HeroBanner.tsx";
 import { MediaRow } from "./components/MediaRow.tsx";
 import { saveWatchHistory } from "./services/watchHistory.ts";
 import { hasPrivateLibrary, getCurrentAccount, accountStorageKey } from "./services/accountAuth.ts";
@@ -247,6 +247,9 @@ export function App() {
     load("trending", "anime", items => setTopAnimeList([...items].sort((a,b) => b.vote_average - a.vote_average).slice(0,10)));
     load("popular", "movie", setMoviesList);
     const featuredMovies = [{id: 15, backdrop: "https://image.tmdb.org/t/p/original/9Y85oA1y6toL2OACXdaC6iTl7eQ.jpg"}, {id: 426, backdrop: "https://image.tmdb.org/t/p/original/rtVwkTqllcmyY4TVOycgVBHppWf.jpg"}, {id: 120, backdrop: "https://image.tmdb.org/t/p/original/2u7zbn8EudG6kLlBzUYqP8RyFU4.jpg"}, {id: 603, backdrop: "https://image.tmdb.org/t/p/original/gWKuriZ4IUTwFoKoa39wl8c9LRk.jpg"}, {id: 155, backdrop: "https://image.tmdb.org/t/p/original/q7VUv626hH855EkZP5aJCBYeK8Q.jpg"}];
+    if (["/movies","/movie"].includes(window.location.pathname)) {
+      featuredMovies.forEach(({backdrop}) => { void preloadBackdropTone(backdrop); });
+    }
     void Promise.allSettled(featuredMovies.map(async ({id, backdrop}) => { const item = await getMediaDetails(id, "movie"); return item ? {...item, backdrop_path: backdrop} : null; })).then(results => { if (active) setNowShowingHero(results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : [])); });
     void Promise.allSettled([13, 424, 238, 122, 550, 101, 680, 120, 155, 240, 603, 280].map(id => getMediaDetails(id, "movie"))).then(results => { if (active) setCuratedPopularMovies(results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : [])); });
     load("popular", "tv", setTvList);
@@ -698,14 +701,14 @@ export function App() {
     return () => animation?.cancel();
   }, [location.pathname, currentCategory, Boolean(detailModalItem)]);
 
-  const lightGuestHome = guestHomeAccount === false && currentCategory === "all" && location.pathname === "/" && !searchQuery.trim() && !detailModalItem;
-
-  const lightGuestMovies = guestHomeAccount === false && currentCategory === "movie" && location.pathname === "/movies" && !searchQuery.trim() && !detailModalItem;
+  const cinematic = !searchQuery.trim() && !detailModalItem &&
+    ((currentCategory === "all" && location.pathname === "/") ||
+    (currentCategory === "movie" && ["/movies", "/movie"].includes(location.pathname)));
 
   return (
     <div
-      className="min-h-screen text-[#e5e9ed] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
-      style={{ background: (lightGuestHome || lightGuestMovies) ? "#FFFFFF" : "var(--page-background)" }}
+      className={`min-h-screen text-[#e5e9ed] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f] ${cinematic ? "cinema-page" : ""}`}
+      style={{ background: cinematic ? "var(--page-bg)" : "var(--page-background)" }}
     >
       
       {/* Main Glass Navbar */}
@@ -718,6 +721,20 @@ export function App() {
       />
 
       <div ref={pageRef} className="flex flex-1 flex-col">
+      {/* Hero Carousel */}
+      {cinematic && categoryHeroItems.length > 0 && (
+        <HeroBanner
+          cinematic
+          key={currentCategory}
+          items={categoryHeroItems}
+          tickerItems={currentCategory === "movie" ? (customShelves.find(shelf => shelf.key === "topMovies")?.items ?? topMoviesList) : undefined}
+          onPlay={handlePlayMedia}
+          onOpenDetails={handleOpenDetails}
+          watchlistIds={watchlistIds}
+          onToggleWatchlist={handleToggleWatchlist}
+        />
+      )}
+
       {/* Catalogue or full TMDB title page */}
       {!searchQuery.trim() && /^\/(movie|tv|anime)\/\d+(?:\/|$)/.test(location.pathname) && (!detailModalItem || detailModalItem.id !== Number(location.pathname.split("/")[2]) || detailModalItem.type !== location.pathname.split("/")[1]) ? (
         <div className="flex min-h-[55vh] flex-col items-center justify-center gap-4 text-white/80" role="status">
@@ -850,7 +867,7 @@ export function App() {
           /* ── Standard Browsing ── */
           <>
             {/* Hero Carousel */}
-            {categoryHeroItems.length > 0 && (
+            {!cinematic && categoryHeroItems.length > 0 && (
               <HeroBanner
                 items={categoryHeroItems}
                 tickerItems={currentCategory === "movie" ? (customShelves.find(shelf => shelf.key === "topMovies")?.items ?? topMoviesList) : undefined}
@@ -863,8 +880,7 @@ export function App() {
 
             {/* Home shelves */}
             {currentCategory === "all" && (
-              <div className={`space-y-0 ${lightGuestHome ? "guest-home-shelves" : ""}`}>
-                {lightGuestHome && <style>{`.guest-home-shelves h2 { color: #1d1d1f; } .guest-home-shelves [class*="text-[#99aabb]"], .guest-home-shelves [class*="text-[#aabbcc]"] { color: #55555a; } .guest-home-shelves h3[style*="color"] { color: #1d1d1f !important; }`}</style>}
+              <div className="space-y-0">
                 {customShelves.filter(shelf => shelf.key !== "topTv").map((shelf) => (
                   <div key={shelf.key}>
                   <MediaRow
@@ -902,7 +918,7 @@ export function App() {
                 )}
 
 
-                <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={lightGuestHome} />
+                <ShawshankFeature onPlay={handlePlayMedia} onToggle={handleToggleWatchlist} saved={watchlistIds.includes(278)} light={guestHomeAccount === false} />
                 {!customShelfKeys.has("topTv") && (
                 <MediaRow
                   title="Top 10 TV Shows"
@@ -934,8 +950,7 @@ export function App() {
             )}
 
             {currentCategory === "movie" && (
-              <div className={lightGuestMovies ? "guest-movies-grid" : undefined}>
-                {lightGuestMovies && <style>{`.guest-movies-grid h1, .guest-movies-grid h2 { color: #1d1d1f !important; } .guest-movies-grid [class*="text-[#99aabb]"], .guest-movies-grid [class*="text-[#aabbcc]"] { color: #55555a; }`}</style>}
+              <div>
               <MediaGrid
                 title="Great Movies Now"
                 horizontal

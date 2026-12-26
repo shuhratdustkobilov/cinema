@@ -1,7 +1,8 @@
+import { analyzeArtworkTone } from "../utils/artworkTone.ts";
 import { useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react";
 import {
   LockKeyhole,
   Plus,
@@ -14,7 +15,24 @@ import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts
 import { getMediaDetails } from "../services/tmdbApi.ts";
 import type { MediaItem } from "../types/media.ts";
 
+// Prefer the upper part of the still when a wide display crops it vertically.
+const framing: Record<number, string> = {
+  15: "50% 0%", 426: "50% 24%", 120: "22% 4%", 603: "51% 10%", 155: "48% 32%",
+  238: "50% 0%", 78: "54% 22%", 496243: "78% 10%", 389: "82% 12%",
+};
+
+const tones = new Map<string, Promise<string | null>>();
+export function preloadBackdropTone(url: string) {
+  let pending = tones.get(url);
+  if (!pending) {
+    pending = analyzeArtworkTone(url);
+    tones.set(url, pending);
+  }
+  return pending;
+}
+
 interface HeroBannerProps {
+  cinematic?: boolean;
   items: MediaItem[];
   tickerItems?: MediaItem[];
   onPlay: (item: MediaItem) => void;
@@ -25,6 +43,7 @@ interface HeroBannerProps {
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   items,
+  cinematic = false,
   tickerItems,
   onPlay,
   onOpenDetails,
@@ -49,6 +68,36 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     ? Math.min(Math.max(0, currentIndex), heroList.length - 1)
     : 0;
   const currentItem = heroList[safeIndex];
+  const section = useRef<HTMLElement>(null);
+  const [palette, setPalette] = useState<Record<string,string>>({});
+  useEffect(() => {
+    if (!cinematic) return;
+    let active = true;
+    items.forEach(item => {
+      const url = item.backdrop_path || item.poster_path;
+      void preloadBackdropTone(url).then(color => color || analyzeArtworkTone(item.poster_path)).then(color => {
+        if (active) setPalette(previous => ({...previous, [url]: color || "#141414"}));
+      });
+    });
+    return () => { active = false; };
+  }, [cinematic, items]);
+  const ready = !cinematic || items.every(item => palette[item.backdrop_path || item.poster_path]);
+  const tone = currentItem && palette[currentItem.backdrop_path || currentItem.poster_path];
+  useLayoutEffect(() => {
+    if (!cinematic || !tone) return;
+    document.body.style.setProperty("--page-bg", tone);
+    return () => { document.body.style.removeProperty("--page-bg"); };
+  }, [cinematic, tone]);
+  useEffect(() => {
+    const hero = section.current;
+    if (!cinematic || !hero) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      hero.toggleAttribute("data-past", !entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [cinematic]);
+
   const imdbId = currentItem?.id;
   const imdbType = currentItem?.type === "tv" || currentItem?.media_type === "tv" ? "tv" : "movie";
   const imdbKey = imdbType + ":" + imdbId;
@@ -90,10 +139,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
 
   useEffect(() => {
-    if (isPaused || heroList.length <= 1) return;
+    if (!ready || isPaused || heroList.length <= 1) return;
     const interval = window.setInterval(handleNext, 7000);
     return () => window.clearInterval(interval);
-  }, [isPaused, handleNext, heroList.length]);
+  }, [ready, isPaused, handleNext, heroList.length]);
 
   if (!currentItem) return null;
 
@@ -110,10 +159,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   return (
     <section
+      ref={section}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
-      style={{
+      className={`group relative mx-auto mb-9 overflow-hidden ${cinematic ? "cinema-hero" : "bg-[#00060d]"}`}
+      style={cinematic ? undefined : {
         width: "min(var(--catalog-width, 78vw), 1600px)",
         height: "max(430px, calc(100svh - 64px))",
         marginLeft: "auto",
@@ -128,7 +178,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <div
             key={item.type + "-" + item.id}
             className={
-              "absolute inset-0 " + "transition-opacity duration-300 ease-in-out " +
+              "absolute inset-0 transition-opacity ease-in-out " +
+              (cinematic ? "cinema-frame duration-600 " : "duration-300 ") +
               (active ? "z-[1] opacity-100" : "pointer-events-none z-0 opacity-0")
             }
             aria-hidden={!active}
@@ -137,8 +188,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               src={item.backdrop_path || item.poster_path}
               alt={item.title + (item.release_date ? " (" + item.release_date.slice(0, 4) + ")" : "")}
               fetchPriority={index === safeIndex ? "high" : "low"}
-              loading={isNowShowing || index === safeIndex ? "eager" : "lazy"}
+              loading={cinematic || isNowShowing || index === safeIndex ? "eager" : "lazy"}
               decoding="async"
+              style={cinematic ? {objectPosition: framing[item.id] || "50% 20%"} : undefined}
               className={"relative h-full w-full " + "object-cover object-center"}
             />
           </div>
@@ -146,7 +198,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       })}
 
       <button type="button" aria-label={`Open ${currentItem.title} details`} onClick={() => onOpenDetails(currentItem)} className="absolute inset-0 z-[11] cursor-pointer bg-transparent" />
-      <div className="pointer-events-none absolute inset-0 z-10">
+      {!cinematic && <div className="pointer-events-none absolute inset-0 z-10">
         <div
           className="absolute inset-0"
           style={{
@@ -167,18 +219,19 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             background: "linear-gradient(180deg, rgba(0,6,13,0.15), transparent)",
           }}
         />
-      </div>
+      </div>}
 
       <div
-        className={"relative" + " z-20 pointer-events-none flex h-full flex-col justify-end gap-3 md:flex-row md:items-end md:justify-between"}
+        className={"hero-content relative" + " z-20 pointer-events-none flex h-full flex-col justify-end gap-3 md:flex-row md:items-end md:justify-between"}
         style={{
+          ...(cinematic && {width: "min(var(--catalog-width), 1600px)", marginInline:"auto"}),
           paddingLeft: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: "clamp(1.5rem, 3.35vw, 4rem)",
           paddingTop: "0",
           paddingBottom: "54px",
         }}
       >
-        <div className={"w-full max-w-[24rem] space-y-2 " + (hasTicker ? "md:max-w-[42%]" : "")}>
+        <div className={"hero-copy w-full max-w-[24rem] space-y-2 " + (hasTicker ? "md:max-w-[42%]" : "")}>
           <h1
             className="font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"
             style={{ textShadow: "0 3px 26px rgba(0,0,0,0.8)" }}
@@ -201,7 +254,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             {currentItem.overview}
           </p>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/80">
+          <div className="hero-ratings flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-white/80">
             {currentItem.release_date && <span>{currentItem.release_date.slice(0,4)}</span>}
             {duration && <span>· {duration}</span>}
             {signedIn && imdbRating?.key === imdbKey && (
@@ -243,7 +296,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
           </div>
         </div>
-        {(starring.length > 0 || director.length > 0) && <div className="pointer-events-auto max-w-full text-[12px] leading-[1.4] text-white/85 md:pb-1">
+        {(starring.length > 0 || director.length > 0) && <div className="hero-credits pointer-events-auto max-w-full text-[12px] leading-[1.4] text-white/85 md:pb-1">
           {starring.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 md:flex-nowrap"><span>Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>openPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
           {director.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 md:flex-nowrap"><span>Director</span>{director.map((p,i)=><button type="button" key={p.id} onClick={()=>openPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<director.length-1?",":""}</button>)}</p>}
         </div>}
@@ -271,6 +324,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 type="button"
                 onClick={() => setCurrentIndex(index)}
                 className="flex h-8 w-5 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-1 focus-visible:outline-white"
+                disabled={cinematic && !palette[item.backdrop_path || item.poster_path]}
                 aria-label={"Go to featured title " + (index + 1)}
                 aria-current={index === safeIndex ? "true" : undefined}
               >

@@ -161,3 +161,101 @@ body {
 /* Catalog gutters follow the MUBI reference; mobile retains 16px margins. */
 :root { --catalog-width: 78vw; }
 @media (max-width: 767px) { :root { --catalog-width: calc(100vw - 32px); } }
+
+@property --page-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #141414;
+}
+
+body:has(.cinema-page) {
+  background: var(--page-bg);
+  transition: --page-bg 0.6s ease-in-out;
+}
+
+.cinema-page > footer,
+.cinema-page:has(.cinema-hero[data-past]) > header {
+  background: var(--page-bg);
+}
+
+.cinema-page > header {
+  position: fixed;
+  inset: 0 0 auto;
+  background: transparent;
+}
+
+:is(.cinema-page, .film-overlay-header) :is([aria-label="ART TV Home"], nav[aria-label="Main Navigation"]) {
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 75%));
+  text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
+}
+
+:is(.cinema-page, .film-overlay-header) :is([aria-label="Open search"], [aria-label="Profile"], .nav-search) {
+  background-color: rgba(0,0,0,.35);
+}
+
+.cinema-hero {
+  width: 100%;
+  height: max(480px, 100svh);
+  background-color: var(--page-bg);
+  isolation: isolate;
+}
+
+/* Blend each image against the same color before crossfading the layers. */
+.cinema-frame {
+  isolation: isolate;
+  background-color: var(--page-bg);
+  mask-image: linear-gradient(to bottom, black 65%, rgb(0 0 0 / 80%) 74%, rgb(0 0 0 / 25%) 90%, transparent 100%);
+}
+
+.cinema-frame > img {
+  mix-blend-mode: lighten;
+}
+
+.cinema-hero .hero-copy {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+.cinema-hero .hero-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -45% -60% -55% -85%;
+  background: radial-gradient(ellipse closest-side at 55% 50%,
+    color-mix(in srgb, var(--page-bg) 90%, transparent) 0%,
+    color-mix(in srgb, var(--page-bg) 76%, transparent) 52%,
+    transparent 100%);
+}
+
+.cinema-hero .hero-ratings {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  width: max-content;
+  max-width: min(32rem, calc(100vw - 5rem));
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+.cinema-hero .hero-ratings > * { flex-shrink: 0; }
+.cinema-hero .hero-credits { position: relative; text-shadow: 0 1px 4px var(--page-bg); }
+
+@media (max-width: 1000px) {
+  .cinema-hero > .hero-content {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    width: 100% !important;
+  }
+  .cinema-hero .hero-credits p { flex-wrap: wrap; }
+  .cinema-hero .hero-ratings { max-width: calc(100vw - 3rem); }
+}
+
+@media (max-width: 520px) {
+  .cinema-hero .hero-ratings {
+    gap: 4px;
+    max-width: calc((100vw - 3rem) / var(--ratings-scale));
+    --ratings-scale: clamp(.72, calc((100vw - 3rem) / 460px), 1);
+    zoom: var(--ratings-scale);
+  }
+}
