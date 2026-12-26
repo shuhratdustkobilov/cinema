@@ -134,7 +134,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         ...(isNowShowing ? {backgroundColor:"var(--page-bg)", isolation:"isolate"} : {}),
       }}
     >
-      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone .tone-art { mix-blend-mode: normal; mask-image: linear-gradient(to bottom, black 90%, transparent); } .now-showing-tone .hero-copy { position: relative; isolation: isolate; text-shadow: 0 1px 4px #000, 0 2px 9px #000; } .now-showing-tone .hero-copy h1 img { filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); } #root:has(.now-showing-tone) header { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } .now-showing-tone .hero-credits { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } `}</style>}
+      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone ? `color-mix(in oklch, ${tone} 65%, #141414)` : "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone .tone-art { mix-blend-mode: normal; mask-image: linear-gradient(to bottom, black 90%, transparent); } .now-showing-tone .hero-copy { position: relative; isolation: isolate; text-shadow: 0 1px 4px #000, 0 2px 9px #000; } .now-showing-tone .hero-copy h1 img { filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); } #root:has(.now-showing-tone) header { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } .now-showing-tone .hero-credits { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } `}</style>}
       {heroList.map((item, index) => {
         const active = index === safeIndex;
         return (
@@ -160,12 +160,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
       <button type="button" aria-label={`Open ${currentItem.title} details`} onClick={() => onOpenDetails(currentItem)} className="absolute inset-0 z-[11] cursor-pointer bg-transparent" />
       <div className="pointer-events-none absolute inset-0 z-10">
-        {isNowShowing && <div className="absolute inset-0" style={{ background: "linear-gradient(to right, var(--page-bg) 0%, color-mix(in srgb, var(--page-bg) 80%, transparent) 2%, transparent 10%), linear-gradient(to left, var(--page-bg) 0%, color-mix(in srgb, var(--page-bg) 80%, transparent) 2%, transparent 10%)" }} />}
+        {isNowShowing && <div className="absolute inset-0" style={{ background: "linear-gradient(to right, var(--page-bg) 0%, color-mix(in srgb, var(--page-bg) 94%, transparent) 2%, color-mix(in srgb, var(--page-bg) 50%, transparent) 7%, color-mix(in srgb, var(--page-bg) 8%, transparent) 12%, transparent 15%), linear-gradient(to left, var(--page-bg) 0%, color-mix(in srgb, var(--page-bg) 94%, transparent) 2%, color-mix(in srgb, var(--page-bg) 50%, transparent) 7%, color-mix(in srgb, var(--page-bg) 8%, transparent) 12%, transparent 15%)" }} />}
         <div
           className="absolute inset-0"
           style={{
             background:
-              isNowShowing ? "radial-gradient(ellipse at 5% 95%, color-mix(in srgb, var(--page-bg) 94%, transparent), color-mix(in srgb, var(--page-bg) 65%, transparent) 25%, transparent 58%)" : "linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)",
+              isNowShowing ? "none" : "linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)",
           }}
         />
         <div
