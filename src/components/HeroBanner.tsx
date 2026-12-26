@@ -1,4 +1,4 @@
-import { analyzeArtworkTone, type EdgeColors } from "../utils/artworkTone.ts";
+import { analyzeAmbientArtwork, type EdgeColors } from "../services/ambientArtwork.ts";
 import { useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
@@ -21,7 +21,7 @@ export function preloadBackdropTone(url: string) {
   let pending = tones.get(url);
   if (!pending) {
     let edges: EdgeColors | undefined;
-    pending = analyzeArtworkTone(url, sampled => { edges = sampled; })
+    pending = analyzeAmbientArtwork(url, sampled => { edges = sampled; })
       .then(tone => ({tone, edges}));
     tones.set(url, pending);
   }
@@ -73,7 +73,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     items.forEach(item => {
       const url = item.backdrop_path || item.poster_path;
       void preloadBackdropTone(url).then(async ({tone, edges}) => {
-        const color = tone || await analyzeArtworkTone(item.poster_path) || "#141414";
+        const color = tone || await analyzeAmbientArtwork(item.poster_path) || "#141414";
         if (active) setPalette(previous => ({...previous, [url]: {tone: color, edges}}));
       });
     });

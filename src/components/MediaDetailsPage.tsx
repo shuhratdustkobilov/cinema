@@ -1,4 +1,4 @@
-import { analyzeArtworkTone as analyze } from "../utils/artworkTone.ts";
+import { analyzeAmbientArtwork } from "../services/ambientArtwork.ts";
 import { getRelatedMedia } from "../services/tmdbApi.ts";
 import { loadFranchise, readFranchise, type Franchise } from "../services/franchise.ts";
 import { createPortal } from "react-dom";
@@ -206,7 +206,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     if (readTone(toneKey)) return;
     let active = true;
     void (async()=>{
-      const color=await analyze(heroBackdrop)||await analyze(ambientPoster)||"#141414";
+      const color=await analyzeAmbientArtwork(heroBackdrop)||await analyzeAmbientArtwork(ambientPoster)||"#141414";
       if(active){setArtTone({key:toneKey,color});try{localStorage.setItem(toneKey,color);}catch{/* storage unavailable */}}
     })();
     return ()=>{active=false;};
