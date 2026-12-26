@@ -134,7 +134,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         ...(isNowShowing ? {backgroundColor:"var(--page-bg)", isolation:"isolate"} : {}),
       }}
     >
-      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div, #root:has(.now-showing-tone) header { background: var(--page-bg) !important; } .now-showing-tone .tone-art { mix-blend-mode: lighten; mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent), linear-gradient(to bottom, black 85%, transparent); mask-composite: intersect; } `}</style>}
+      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone .tone-art { mix-blend-mode: lighten; mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent), linear-gradient(to bottom, black 85%, transparent); mask-composite: intersect; } `}</style>}
       {heroList.map((item, index) => {
         const active = index === safeIndex;
         return (
@@ -177,7 +177,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         <div
           className="absolute inset-x-0 top-0 h-32"
           style={{
-            background: isNowShowing ? "linear-gradient(180deg, color-mix(in srgb, var(--page-bg) 15%, transparent), transparent)" : "linear-gradient(180deg, rgba(0,6,13,0.15), transparent)",
+            background: isNowShowing ? "none" : "linear-gradient(180deg, rgba(0,6,13,0.15), transparent)",
           }}
         />
       </div>
