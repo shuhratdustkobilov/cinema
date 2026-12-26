@@ -55,7 +55,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   useEffect(() => {
     if (!isNowShowing) return;
     let active = true;
-    void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientArtwork(item.backdrop_path) || await analyzeAmbientArtwork(item.poster_path) || "#141414"] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
+    void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientArtwork(item.backdrop_path, true) || await analyzeAmbientArtwork(item.poster_path, true) || "#141414"] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
     return () => { active = false; };
   }, [heroList, isNowShowing]);
   const tone = currentItem ? tones[toneKey(currentItem)] : undefined;
