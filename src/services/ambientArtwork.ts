@@ -1,4 +1,4 @@
-export const analyzeAmbientArtwork = (url?:string):Promise<string|null> => new Promise(resolve => {
+export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<string|null> => new Promise(resolve => {
       if (!url) { resolve(null); return; }
       const image = new Image();
       image.crossOrigin = "anonymous";
@@ -11,7 +11,7 @@ export const analyzeAmbientArtwork = (url?:string):Promise<string|null> => new P
           if (!ctx) { resolve(null); return; }
           ctx.drawImage(image,0,0,64,40);
           const pixels=ctx.getImageData(0,0,64,40).data;
-          const bins=Array.from({length:36},()=>({a:0,b:0,w:0}));
+          const bins=Array.from({length:36},()=>({a:0,b:0,w:0,l:0,c:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
           let count=0, neutralSum=0, neutralCount=0;
           for(let i=0;i<pixels.length;i+=4){
@@ -30,7 +30,7 @@ export const analyzeAmbientArtwork = (url?:string):Promise<string|null> => new P
             const h=(Math.atan2(B,A)*180/Math.PI+360)%360;
             const bin=bins[Math.floor(h/10)];
             const w=Math.min(C,.16);
-            bin.a+=A*w;bin.b+=B*w;bin.w+=w;
+            bin.a+=A*w;bin.b+=B*w;bin.w+=w;bin.l+=L*w;bin.c+=C*w;
           }
           if(count<64){
             if(!neutralCount){resolve(null);return;}
@@ -41,7 +41,7 @@ export const analyzeAmbientArtwork = (url?:string):Promise<string|null> => new P
           }
           const best=bins.sort((a,b)=>b.w-a.w)[0];
           const h=Math.atan2(best.b,best.a);
-          const L=.24,C=.045,A=C*Math.cos(h),B=C*Math.sin(h);
+          const L=adaptive?Math.max(.24,Math.min(.43,best.l/best.w*.72)):.24,C=adaptive?Math.max(.035,Math.min(.12,best.c/best.w*.65)):.045,A=C*Math.cos(h),B=C*Math.sin(h);
           const l=(L+.3963377774*A+.2158037573*B)**3;
           const m=(L-.1055613458*A-.0638541728*B)**3;
           const n=(L-.0894841775*A-1.291485548*B)**3;
