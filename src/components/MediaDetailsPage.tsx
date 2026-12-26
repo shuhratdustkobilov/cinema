@@ -613,8 +613,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </aside>
           )}
 
-          <div className="flex min-w-0 self-start flex-col gap-6 rounded-xl border border-white/[.06] bg-white/[.05] p-5">
-          <div className="mx-auto w-full max-w-[180px] self-start">
+          <div className="flex min-w-0 self-start flex-col gap-3 rounded-xl border border-white/[.06] bg-white/[.05] p-5">
+          <div className="w-full self-start">
             <div>
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
             <img
@@ -628,9 +628,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
 
           <div className="min-w-0">
-            <h2 className="text-xl font-semibold text-white">{t("Details")}</h2>
-            <div className="border-b border-white/10 py-5"><p className="text-sm font-semibold uppercase text-white/50">Director</p><p className="mt-2 text-sm text-white/90">{directors.map(p=>p.name).join(", ") || "—"}</p></div>
-            <div className="pt-5"><p className="mb-3 text-sm font-semibold uppercase text-white/50">Rating</p>
+            
+            <div className="border-b border-white/10 py-3"><p className="text-[12px] font-medium uppercase text-white/50">Director</p><p className="mt-1 text-[13px] font-normal text-white/90">{directors.map(p=>p.name).join(", ") || "—"}</p></div>
+            <div className="pt-3"><p className="mb-2 text-[12px] font-medium uppercase text-white/50">Rating</p>
             <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-xs font-semibold text-white/95">
               {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <span className="inline-flex items-center gap-1"><span className="rounded-sm bg-[#f5c518] px-1 text-[10px] font-black text-black">IMDb</span>{ratings.rating.toFixed(1)}</span>}
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
@@ -644,12 +644,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
             </div>
             {item.tagline && (
-              <p className="mt-5 text-sm italic text-white/65">“{item.tagline}”</p>
+              <p className="mt-3 text-[13px] italic text-white/65">“{item.tagline}”</p>
             )}
 
 
 
-            <div className="mt-4 divide-y divide-white/10 border-t border-white/10">
+            <div className="mt-3 divide-y divide-white/10 border-t border-white/10">
               {[
                 ["Genres", item.genres.join(", ")],
                 ["Runtime", runtime],
@@ -666,9 +666,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 })()],
                 [t("Production"), item.production_companies?.filter(Boolean).slice(0,2).join(" · ")],
               ].map(([label,value]) => (
-                <div key={label} className="min-w-0 py-5">
-                  <p className="text-sm font-semibold uppercase text-white/50">{label}</p>
-                  <p className="mt-2 break-words text-sm leading-5 text-white/90">{value || "—"}</p>
+                <div key={label} className="min-w-0 py-3">
+                  <p className="text-[12px] font-medium uppercase text-white/50">{label}</p>
+                  <p className="mt-1 break-words text-[13px] font-normal leading-5 text-white/90">{value || "—"}</p>
                 </div>
               ))}
             </div>
