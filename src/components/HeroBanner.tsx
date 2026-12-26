@@ -1,4 +1,3 @@
-import { analyzeAmbientArtwork } from "../services/ambientArtwork.ts";
 import { useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
@@ -50,16 +49,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     ? Math.min(Math.max(0, currentIndex), heroList.length - 1)
     : 0;
   const currentItem = heroList[safeIndex];
-  const [tones, setTones] = useState<Record<string,string>>({});
-  const artworkKey = (item: MediaItem) => item.backdrop_path || item.poster_path || String(item.id);
-  useEffect(() => {
-    if (!isNowShowing) return;
-    let active = true;
-    void Promise.all(heroList.map(async item => [artworkKey(item), await analyzeAmbientArtwork(item.backdrop_path) || await analyzeAmbientArtwork(item.poster_path) || "#141414"] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
-    return () => { active = false; };
-  }, [heroList, isNowShowing]);
-  const tone = currentItem ? tones[artworkKey(currentItem)] : undefined;
-  const tonesReady = !isNowShowing || heroList.every(item => Boolean(tones[artworkKey(item)]));
   const imdbId = currentItem?.id;
   const imdbType = currentItem?.type === "tv" || currentItem?.media_type === "tv" ? "tv" : "movie";
   const imdbKey = imdbType + ":" + imdbId;
@@ -101,10 +90,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
 
   useEffect(() => {
-    if (isPaused || !tonesReady || heroList.length <= 1) return;
+    if (isPaused || heroList.length <= 1) return;
     const interval = window.setInterval(handleNext, 7000);
     return () => window.clearInterval(interval);
-  }, [isPaused, handleNext, heroList.length, tonesReady]);
+  }, [isPaused, handleNext, heroList.length]);
 
   if (!currentItem) return null;
 
@@ -123,25 +112,23 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className={"group relative mx-auto mb-9 overflow-hidden " + (isNowShowing ? "now-showing-ambient" : "bg-[#00060d]")}
+      className="group relative mx-auto mb-9 overflow-hidden bg-[#00060d]"
       style={{
         width: "min(var(--catalog-width, 78vw), 1600px)",
         height: "max(430px, calc(100svh - 64px))",
         marginLeft: "auto",
         marginRight: "auto",
         maxWidth: "100%",
-        borderRadius: isNowShowing ? 0 : "4px",
-        ...(isNowShowing ? { isolation: "isolate", background: "var(--page-bg)" } : {}),
+        borderRadius: "4px",
       }}
     >
-      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } body:has(.now-showing-ambient), #root:has(.now-showing-ambient) { --page-bg: ${tone || "#141414"}; background: var(--page-bg); transition: --page-bg .6s ease; } #root:has(.now-showing-ambient) > div, #root:has(.now-showing-ambient) header { background: var(--page-bg) !important; } .now-showing-ambient { box-shadow: none; border: none; } .now-showing-ambient .ambient-artwork { mix-blend-mode: lighten; mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent), linear-gradient(to bottom, transparent, black 7%, black 83%, transparent); mask-composite: intersect; } `}</style>}
       {heroList.map((item, index) => {
         const active = index === safeIndex;
         return (
           <div
             key={item.type + "-" + item.id}
             className={
-              "absolute inset-0 " + (isNowShowing ? "ambient-artwork " : "") + "transition-opacity duration-300 ease-in-out " +
+              "absolute inset-0 " + "transition-opacity duration-300 ease-in-out " +
               (active ? "z-[1] opacity-100" : "pointer-events-none z-0 opacity-0")
             }
             aria-hidden={!active}
@@ -152,7 +139,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               fetchPriority={index === safeIndex ? "high" : "low"}
               loading={isNowShowing || index === safeIndex ? "eager" : "lazy"}
               decoding="async"
-              className={"relative h-full w-full " + "object-cover object-center"} style={isNowShowing ? {mixBlendMode:"lighten"} : undefined}
+              className={"relative h-full w-full " + "object-cover object-center"}
             />
           </div>
         );
@@ -164,20 +151,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              isNowShowing ? "linear-gradient(90deg, color-mix(in srgb, var(--page-bg) 65%, transparent), color-mix(in srgb, var(--page-bg) 35%, transparent) 24%, transparent 76%)" : "linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)",
+              "linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)",
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              isNowShowing ? "linear-gradient(0deg, var(--page-bg), color-mix(in srgb, var(--page-bg) 45%, transparent) 15%, transparent 55%)" : "linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)",
+              "linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)",
           }}
         />
         <div
           className="absolute inset-x-0 top-0 h-32"
           style={{
-            background: isNowShowing ? "linear-gradient(180deg, var(--page-bg), transparent)" : "linear-gradient(180deg, rgba(0,6,13,0.15), transparent)",
+            background: "linear-gradient(180deg, rgba(0,6,13,0.15), transparent)",
           }}
         />
       </div>
