@@ -5,7 +5,6 @@ import { loadFranchise, readFranchise, type Franchise } from "../services/franch
 import { createPortal } from "react-dom";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { getMediaDetails } from "../services/tmdbApi.ts";
-import { TitleLogo } from "./TitleLogo.tsx";
 import { fetchTmdbBackdrops, fetchCatalogArtwork } from "../services/tmdbImages.ts";
 import { useLocation, useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
@@ -14,9 +13,6 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  Bookmark,
-  Check,
-  LockKeyhole,
 } from "lucide-react";
 import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts";
 import type { MediaItem } from "../types/media.ts";
