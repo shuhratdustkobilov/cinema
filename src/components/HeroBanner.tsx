@@ -134,7 +134,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         ...(isNowShowing ? {backgroundColor:"var(--page-bg)", isolation:"isolate"} : {}),
       }}
     >
-      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone .tone-art { mix-blend-mode: normal; mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent), linear-gradient(to bottom, black 90%, transparent); mask-composite: intersect; } `}</style>}
+      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone .tone-art { mix-blend-mode: normal; mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent), linear-gradient(to bottom, black 90%, transparent); mask-composite: intersect; } .now-showing-tone .hero-copy { position: relative; isolation: isolate; text-shadow: 0 1px 4px #000, 0 2px 9px #000; } .now-showing-tone .hero-copy::before { content: ""; position: absolute; z-index: -1; inset: -24px -40px -12px -24px; background: radial-gradient(ellipse at 35% 55%, rgba(0,0,0,.72) 0%, rgba(0,0,0,.45) 48%, transparent 78%); pointer-events: none; } .now-showing-tone .hero-copy h1 img { filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); } #root:has(.now-showing-tone) header { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } .now-showing-tone .hero-credits { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } `}</style>}
       {heroList.map((item, index) => {
         const active = index === safeIndex;
         return (
@@ -191,7 +191,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           paddingBottom: "54px",
         }}
       >
-        <div className={"w-full max-w-[24rem] space-y-2 " + (hasTicker ? "md:max-w-[42%]" : "")}>
+        <div className={"w-full max-w-[24rem] space-y-2 " + (isNowShowing ? "hero-copy " : "") + (hasTicker ? "md:max-w-[42%]" : "")}>
           <h1
             className="font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"
             style={{ textShadow: "0 3px 26px rgba(0,0,0,0.8)" }}
@@ -256,7 +256,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
           </div>
         </div>
-        {(starring.length > 0 || director.length > 0) && <div className="pointer-events-auto max-w-full text-[12px] leading-[1.4] text-white/85 md:pb-1">
+        {(starring.length > 0 || director.length > 0) && <div className={"pointer-events-auto max-w-full text-[12px] leading-[1.4] text-white/85 md:pb-1 " + (isNowShowing ? "hero-credits" : "")}>
           {starring.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 md:flex-nowrap"><span>Starring</span>{starring.map((p,i)=><button type="button" key={p.id} onClick={()=>openPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<starring.length-1?",":""}</button>)}</p>}
           {director.length > 0 && <p className="flex flex-wrap items-baseline gap-x-1 md:flex-nowrap"><span>Director</span>{director.map((p,i)=><button type="button" key={p.id} onClick={()=>openPerson(p)} className="whitespace-nowrap hover:underline focus-visible:underline">{p.name}{i<director.length-1?",":""}</button>)}</p>}
         </div>}
