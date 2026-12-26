@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../services/vylaApi.ts";
 import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
 import { fetchCatalogArtwork } from "../services/tmdbImages.ts";
 import { analyzeAmbientArtwork } from "../services/ambientArtwork.ts";
@@ -96,7 +97,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     return () => { active = false; };
   }, [imdbId, imdbType, imdbKey]);
   const [artLogo,setArtLogo]=useState<{key:string;logo?:string}|null>(null);
-  useEffect(()=>{if(!isNowShowing||!currentItem)return;let active=true;fetchCatalogArtwork(currentItem).then(a=>{if(active)setArtLogo({key:imdbKey,logo:a.logo||currentItem.logo_path});}).catch(()=>{});return()=>{active=false;};},[isNowShowing,imdbKey,currentItem]);
+  useEffect(()=>{
+    if(!isNowShowing||!currentItem)return;
+    let active=true;
+    const curated=API_BASE_URL+"/api/curated-artwork?"+new URLSearchParams({id:String(currentItem.id),type:imdbType,kind:"logo"});
+    const preload=async(url?:string)=>{if(!url)return undefined;const image=new Image();image.src=url;try{await image.decode();return url;}catch{return undefined;}};
+    void preload(curated).then(async logo=>logo || await fetchCatalogArtwork(currentItem).then(a=>preload(a.logo)).catch(()=>undefined) || currentItem.logo_path).then(logo=>{if(active)setArtLogo({key:imdbKey,logo});});
+    return()=>{active=false;};
+  },[isNowShowing,imdbKey,imdbType,currentItem]);
   const metadata = details?.key === imdbKey ? details.item : currentItem;
   const starring = (metadata?.cast || []).filter(p=>p.name && p.id).slice(0,3);
   const director = (metadata?.crew || []).filter(p=>p.job==="Director" && p.name && p.id).slice(0,3);
