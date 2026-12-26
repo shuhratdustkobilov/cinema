@@ -1,4 +1,4 @@
-import { analyzeAmbientArtwork } from "../services/ambientArtwork.ts";
+import { analyzeAmbientCorners, neutralCorners, type AmbientCorners } from "../services/ambientArtwork.ts";
 import { useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
@@ -50,15 +50,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     ? Math.min(Math.max(0, currentIndex), heroList.length - 1)
     : 0;
   const currentItem = heroList[safeIndex];
-  const [tones, setTones] = useState<Record<string,string>>({});
+  const [tones, setTones] = useState<Record<string,AmbientCorners>>({});
   const toneKey = (item: MediaItem) => JSON.stringify([item.backdrop_path,item.poster_path]);
   useEffect(() => {
     if (!isNowShowing) return;
     let active = true;
-    void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientArtwork(item.backdrop_path, true) || await analyzeAmbientArtwork(item.poster_path, true) || "#141414"] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
+    void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientCorners(item.backdrop_path) || await analyzeAmbientCorners(item.poster_path) || neutralCorners] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
     return () => { active = false; };
   }, [heroList, isNowShowing]);
-  const tone = currentItem ? tones[toneKey(currentItem)] : undefined;
+  const tone = (currentItem ? tones[toneKey(currentItem)] : undefined) || neutralCorners;
   const tonesReady = !isNowShowing || heroList.every(item => Boolean(tones[toneKey(item)]));
   const imdbId = currentItem?.id;
   const imdbType = currentItem?.type === "tv" || currentItem?.media_type === "tv" ? "tv" : "movie";
@@ -131,10 +131,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         marginRight: isNowShowing ? "calc(50% - 50vw)" : "auto",
         maxWidth: isNowShowing ? "none" : "100%",
         borderRadius: isNowShowing ? 0 : "4px",
-        ...(isNowShowing ? {backgroundColor:"var(--page-bg)", isolation:"isolate"} : {}),
+        ...(isNowShowing ? {background:"var(--hero-mesh)", isolation:"isolate"} : {}),
       }}
     >
-      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone { --hero-shell: min(84vw, 1600px, calc(100vw - 32px)); } @media (max-width: 767px) { .now-showing-tone { --hero-shell: calc(100vw - 32px); } } .now-showing-tone .tone-art { left: auto; right: 0; width: var(--hero-shell); mask-image: linear-gradient(to right, transparent, black 5%, black 100%); } @media (min-width: 1024px) { .now-showing-tone .tone-art { width: calc(var(--hero-shell) * .76); } } .now-showing-tone .hero-copy { position: relative; isolation: isolate; text-shadow: 0 1px 4px #000, 0 2px 9px #000; } .now-showing-tone .hero-copy h1 img { filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); } #root:has(.now-showing-tone) header { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } .now-showing-tone .hero-credits { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } `}</style>}
+      {isNowShowing && <style>{`@property --tl { syntax: "<color>"; inherits: true; initial-value: #141414; } @property --tr { syntax: "<color>"; inherits: true; initial-value: #141414; } @property --bl { syntax: "<color>"; inherits: true; initial-value: #141414; } @property --br { syntax: "<color>"; inherits: true; initial-value: #141414; } @property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --tl: ${tone.tl}; --tr: ${tone.tr}; --bl: ${tone.bl}; --br: ${tone.br}; --page-bg: color-mix(in srgb, var(--bl), var(--br)); --hero-mesh: radial-gradient(ellipse at 0% 0%, var(--tl), transparent 65%), radial-gradient(ellipse at 100% 0%, var(--tr), transparent 65%), linear-gradient(to right, var(--bl), var(--br)); transition: --tl .6s ease, --tr .6s ease, --bl .6s ease, --br .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: linear-gradient(to right, var(--bl), var(--br)) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone { --hero-shell: min(84vw, 1600px, calc(100vw - 32px)); } @media (max-width: 767px) { .now-showing-tone { --hero-shell: calc(100vw - 32px); } } .now-showing-tone .tone-art { left: auto; right: 0; width: var(--hero-shell); mask-image: linear-gradient(to right, transparent, black 5%, black 100%), linear-gradient(to bottom, black 0%, black 76%, rgba(0,0,0,.96) 80%, rgba(0,0,0,.84) 84%, rgba(0,0,0,.65) 88%, rgba(0,0,0,.35) 92%, rgba(0,0,0,.10) 96%, transparent 100%); mask-composite: intersect; } @media (min-width: 1024px) { .now-showing-tone .tone-art { width: calc(var(--hero-shell) * .76); } } .now-showing-tone .hero-copy { position: relative; isolation: isolate; text-shadow: 0 1px 4px #000, 0 2px 9px #000; } .now-showing-tone .hero-copy h1 img { filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); } #root:has(.now-showing-tone) header { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } .now-showing-tone .hero-credits { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } `}</style>}
       {heroList.map((item, index) => {
         const active = index === safeIndex;
         return (
@@ -164,15 +164,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         <div
           className={isNowShowing ? "absolute inset-y-0 left-0 w-full lg:w-[70%]" : "absolute inset-0"}
           style={{
+            maskImage: isNowShowing ? "linear-gradient(to bottom, black 0%, black 65%, transparent 100%)" : undefined,
             background:
-              isNowShowing ? "linear-gradient(to right, var(--page-bg) 0%, var(--page-bg) 42%, color-mix(in srgb, var(--page-bg) 80%, transparent) 58%, color-mix(in srgb, var(--page-bg) 40%, transparent) 78%, transparent 100%)" : "linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)",
+              isNowShowing ? "linear-gradient(to right, var(--tl) 0%, color-mix(in srgb, var(--tl) 80%, transparent) 42%, color-mix(in srgb, var(--tl) 40%, transparent) 78%, transparent 100%)" : "linear-gradient(90deg, rgba(0,6,13,0.65) 0%, rgba(0,6,13,0.35) 24%, rgba(0,6,13,0.08) 47%, transparent 76%)",
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              isNowShowing ? "linear-gradient(to top, var(--page-bg) 0%, var(--page-bg) 3.6%, color-mix(in srgb, var(--page-bg) 80%, transparent) 13.5%, color-mix(in srgb, var(--page-bg) 40%, transparent) 29.25%, transparent 45%)" : "linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)",
+              isNowShowing ? "none" : "linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)",
           }}
         />
         <div
