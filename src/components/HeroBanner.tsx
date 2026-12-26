@@ -1,4 +1,4 @@
-import { analyzeArtworkTone } from "../utils/artworkTone.ts";
+import { analyzeArtworkTone, type EdgeColors } from "../utils/artworkTone.ts";
 import { useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
@@ -15,17 +15,14 @@ import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts
 import { getMediaDetails } from "../services/tmdbApi.ts";
 import type { MediaItem } from "../types/media.ts";
 
-// Prefer the upper part of the still when a wide display crops it vertically.
-const framing: Record<number, string> = {
-  15: "50% 0%", 426: "50% 24%", 120: "22% 4%", 603: "51% 10%", 155: "48% 32%",
-  238: "50% 0%", 78: "54% 22%", 496243: "78% 10%", 389: "82% 12%",
-};
-
-const tones = new Map<string, Promise<string | null>>();
+type SlideColors = { tone: string | null; edges?: EdgeColors };
+const tones = new Map<string, Promise<SlideColors>>();
 export function preloadBackdropTone(url: string) {
   let pending = tones.get(url);
   if (!pending) {
-    pending = analyzeArtworkTone(url);
+    let edges: EdgeColors | undefined;
+    pending = analyzeArtworkTone(url, sampled => { edges = sampled; })
+      .then(tone => ({tone, edges}));
     tones.set(url, pending);
   }
   return pending;
@@ -69,20 +66,21 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     : 0;
   const currentItem = heroList[safeIndex];
   const section = useRef<HTMLElement>(null);
-  const [palette, setPalette] = useState<Record<string,string>>({});
+  const [palette, setPalette] = useState<Record<string,SlideColors>>({});
   useEffect(() => {
     if (!cinematic) return;
     let active = true;
     items.forEach(item => {
       const url = item.backdrop_path || item.poster_path;
-      void preloadBackdropTone(url).then(color => color || analyzeArtworkTone(item.poster_path)).then(color => {
-        if (active) setPalette(previous => ({...previous, [url]: color || "#141414"}));
+      void preloadBackdropTone(url).then(async ({tone, edges}) => {
+        const color = tone || await analyzeArtworkTone(item.poster_path) || "#141414";
+        if (active) setPalette(previous => ({...previous, [url]: {tone: color, edges}}));
       });
     });
     return () => { active = false; };
   }, [cinematic, items]);
   const ready = !cinematic || items.every(item => palette[item.backdrop_path || item.poster_path]);
-  const tone = currentItem && palette[currentItem.backdrop_path || currentItem.poster_path];
+  const tone = currentItem && palette[currentItem.backdrop_path || currentItem.poster_path]?.tone;
   useLayoutEffect(() => {
     if (!cinematic || !tone) return;
     document.body.style.setProperty("--page-bg", tone);
@@ -174,6 +172,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     >
       {heroList.map((item, index) => {
         const active = index === safeIndex;
+        const edges = cinematic && palette[item.backdrop_path || item.poster_path]?.edges;
         return (
           <div
             key={item.type + "-" + item.id}
@@ -182,6 +181,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               (cinematic ? "cinema-frame duration-600 " : "duration-300 ") +
               (active ? "z-[1] opacity-100" : "pointer-events-none z-0 opacity-0")
             }
+            style={edges ? {backgroundImage: edges.left + ", " + edges.right} : undefined}
             aria-hidden={!active}
           >
             <img
@@ -190,8 +190,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               fetchPriority={index === safeIndex ? "high" : "low"}
               loading={cinematic || isNowShowing || index === safeIndex ? "eager" : "lazy"}
               decoding="async"
-              style={cinematic ? {objectPosition: framing[item.id] || "50% 20%"} : undefined}
-              className={"relative h-full w-full " + "object-cover object-center"}
+              className={cinematic ? "cinema-still" : "relative h-full w-full object-cover object-center"}
             />
           </div>
         );

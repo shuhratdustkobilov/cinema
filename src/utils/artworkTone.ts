@@ -1,11 +1,37 @@
 // Shared by the detail page and the editorial carousels. Sample a small TMDB rendition.
-export const analyzeArtworkTone = (url?:string):Promise<string|null> => new Promise(resolve => {
+export type EdgeColors = { left: string; right: string };
+
+// Each strip is sampled at the top, quarter points, middle and bottom.
+// Average a small patch to suppress compression noise along the border.
+function sampleEdges(image: HTMLImageElement): EdgeColors {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2;
+  canvas.height = 5;
+  const ctx = canvas.getContext("2d")!;
+  const {naturalWidth: width, naturalHeight: height} = image;
+  const w = Math.max(1, Math.round(width * .01));
+  const h = Math.max(1, Math.round(height * .04));
+  const stops = [0, 25, 50, 75, 100];
+  function gradient(column: number) {
+    const colors = stops.map((stop, row) => {
+      const y = Math.max(0, Math.min(height - h, height * stop / 100 - h / 2));
+      ctx.drawImage(image, column * (width - w), y, w, h, column, row, 1, 1);
+      const [r, g, b] = ctx.getImageData(column, row, 1, 1).data;
+      return `rgb(${r} ${g} ${b}) ${stop}%`;
+    });
+    return `linear-gradient(to bottom, ${colors.join(", ")})`;
+  }
+  return {left: gradient(0), right: gradient(1)};
+}
+
+export const analyzeArtworkTone = (url?:string, onEdges?: (edges: EdgeColors) => void):Promise<string|null> => new Promise(resolve => {
   if (!url) { resolve(null); return; }
   const image = new Image();
   image.crossOrigin = "anonymous";
   image.onerror = () => resolve(null);
   image.onload = () => {
     try {
+      if (onEdges) onEdges(sampleEdges(image));
       const canvas = document.createElement("canvas");
       canvas.width=64; canvas.height=40;
       const ctx=canvas.getContext("2d");

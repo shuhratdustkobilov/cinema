@@ -195,37 +195,43 @@ body:has(.cinema-page) {
 
 .cinema-hero {
   width: 100%;
-  height: max(480px, 100svh);
+  height: max(480px, min(56.25vw, 843.75px));
   background-color: var(--page-bg);
-  isolation: isolate;
 }
 
-/* Blend each image against the same color before crossfading the layers. */
-.cinema-frame {
-  isolation: isolate;
-  background-color: var(--page-bg);
-  mask-image: linear-gradient(to bottom, black 65%, rgb(0 0 0 / 80%) 74%, rgb(0 0 0 / 25%) 90%, transparent 100%);
+/* Keep both sides and the still together during each crossfade. */
+.cinema-hero .cinema-frame {
+  bottom: auto;
+  height: min(56.25vw, 843.75px);
+  background-position: left top, right top;
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  mask-image: linear-gradient(to bottom, black 60%, rgb(0 0 0 / 49%) 70%,
+    rgb(0 0 0 / 19%) 83%, rgb(0 0 0 / 3%) 95%, transparent);
 }
 
-.cinema-frame > img {
-  mix-blend-mode: lighten;
+.cinema-still {
+  display: block;
+  margin-inline: auto;
+  width: min(100%, 1500px);
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+@media (width > 1500px) {
+  .cinema-still {
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 14%) 18px, black 72px,
+      black calc(100% - 72px), rgb(0 0 0 / 14%) calc(100% - 18px), transparent);
+  }
 }
 
 .cinema-hero .hero-copy {
-  position: relative;
-  isolation: isolate;
   min-width: 0;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
 }
 
-.cinema-hero .hero-copy::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -45% -60% -55% -85%;
-  background: radial-gradient(ellipse closest-side at 55% 50%,
-    color-mix(in srgb, var(--page-bg) 90%, transparent) 0%,
-    color-mix(in srgb, var(--page-bg) 76%, transparent) 52%,
-    transparent 100%);
+.cinema-page header :is(.nav-search, [aria-label="Open search"]) {
+  backdrop-filter: none;
 }
 
 .cinema-hero .hero-ratings {
@@ -241,6 +247,7 @@ body:has(.cinema-page) {
 .cinema-hero .hero-credits { position: relative; text-shadow: 0 1px 4px var(--page-bg); }
 
 @media (max-width: 1000px) {
+  .cinema-hero { height: max(56.25vw, 490px); }
   .cinema-hero > .hero-content {
     flex-direction: column;
     justify-content: flex-end;
