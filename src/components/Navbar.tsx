@@ -193,7 +193,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       <style>{`#root:has(.movie-detail-page) .film-overlay-header { position: fixed; inset: 0 0 auto; background: linear-gradient(to bottom, rgba(15, 15, 15, 0.85) 0%, transparent 100%); transition: background-color 200ms ease, backdrop-filter 200ms ease; } #root:has(.movie-detail-page) .film-overlay-header[data-scrolled="true"] { background: color-mix(in srgb, var(--film-header-tone, #14181B) 82%, transparent); backdrop-filter: blur(16px); } #root:not(:has(.movie-detail-page)) .film-overlay-header { background: #14181B; }`}</style>
       <header data-scrolled={scrolled ? "true" : "false"} className={`sticky top-0 z-50 h-14 sm:h-[52px] ${isDetail && !searchQuery.trim() ? "film-overlay-header" : "bg-[#14181B]"}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
         <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: isDetail ? "100%" : "var(--catalog-width)", maxWidth: isDetail ? "1320px" : "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: isDetail ? "24px" : "0px" }}>
-          <a
+          <div className="flex shrink-0 items-center gap-2">
+            <a
             href="/"
             onClick={(event) => {
               if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
@@ -208,23 +209,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               fontWeight: 400,
               letterSpacing: "-0.015em",
             }}
-            aria-label="ART TV Home"
+            aria-label="ART Home"
             title="ART TV"
           >
             <img src="/art-tv-mark.svg" alt="" aria-hidden="true" className="h-[29px] w-[36px] shrink-0 object-contain" />
-            <span className="text-[14px] font-normal text-white/70">Cinema</span>
-          </a>
-
-          {!isDetail && <nav className="absolute left-1/2 flex -translate-x-1/2 items-center" aria-label="Main Navigation">
+            </a>
             <a href="/movies" onClick={(event) => {
               if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
                 event.preventDefault();
                 selectCategory("movie");
               }
-            }} className="whitespace-nowrap text-[13px] font-semibold leading-tight text-white no-underline transition-opacity hover:opacity-80 sm:text-[17px]" aria-current={currentCategory === "movie" ? "page" : undefined}>
-              Now Showing
+            }} className="flex h-10 items-center whitespace-nowrap text-[14px] font-normal text-white/70 no-underline transition-colors hover:text-white" aria-current={currentCategory === "movie" ? "page" : undefined}>
+              Cinema
             </a>
-          </nav>}
+          </div>
 
           <div className="ml-auto flex shrink-0 items-center">
             {searchOpen && account ? (
