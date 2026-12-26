@@ -172,7 +172,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              isNowShowing ? "linear-gradient(to top, var(--page-bg) 0%, var(--page-bg) 3.6%, color-mix(in srgb, var(--page-bg) 80%, transparent) 13.5%, color-mix(in srgb, var(--page-bg) 40%, transparent) 29.25%, transparent 45%)" : "linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)",
+              isNowShowing ? "linear-gradient(to top, var(--page-bg) 0%, var(--page-bg) 2%, color-mix(in srgb, var(--page-bg) 80%, transparent) 5%, transparent 12%)" : "linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)",
           }}
         />
         <div
