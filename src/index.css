@@ -208,8 +208,11 @@ body:has(.cinema-page) {
   background-position: left top, right top;
   background-size: 50% 100%;
   background-repeat: no-repeat;
-  --bottom-fade: linear-gradient(to bottom, black 60%, rgb(0 0 0 / 88%) 66%,
-    rgb(0 0 0 / 55%) 76%, rgb(0 0 0 / 21%) 88%, rgb(0 0 0 / 4%) 96%, transparent);
+  --bottom-fade: linear-gradient(to bottom, black 60%,
+    rgb(0 0 0 / 96%) 64%, rgb(0 0 0 / 85%) 68%,
+    rgb(0 0 0 / 68%) 72%, rgb(0 0 0 / 50%) 76%,
+    rgb(0 0 0 / 32%) 80%, rgb(0 0 0 / 18%) 84%,
+    rgb(0 0 0 / 8%) 88%, rgb(0 0 0 / 2%) 94%, transparent);
   mask-image: var(--bottom-fade);
 }
 
@@ -222,30 +225,45 @@ body:has(.cinema-page) {
 }
 
 @media (width > 1500px) {
-  /* Fade the sampled side strips into the film tone. Anchor the stops to
-     the frame, so wider screens leave the faces and center untouched. */
+  /* The color ramp crosses the image boundary without a stop at the join.
+     Mirror the same easing on both sides, leaving the center at full opacity. */
   .cinema-hero .cinema-frame {
-    --side-fade: linear-gradient(to right,
-      transparent, rgb(0 0 0 / 8%) calc(50% - 750px),
-      rgb(0 0 0 / 16%) calc(50% - 640px),
-      rgb(0 0 0 / 63%) calc(50% - 475px),
-      black calc(50% - 270px), black calc(50% + 300px),
-      rgb(0 0 0 / 75%) calc(50% + 490px),
-      rgb(0 0 0 / 23%) calc(50% + 655px),
-      rgb(0 0 0 / 8%) calc(50% + 750px), transparent);
-    mask-image: var(--bottom-fade), var(--side-fade);
+    --wing: transparent calc(50% - 1110px),
+      rgb(0 0 0 / 2%) calc(50% - 1000px),
+      rgb(0 0 0 / 7%) calc(50% - 900px),
+      rgb(0 0 0 / 16%) calc(50% - 800px),
+      rgb(0 0 0 / 30%) calc(50% - 700px),
+      rgb(0 0 0 / 49%) calc(50% - 600px),
+      rgb(0 0 0 / 70%) calc(50% - 500px),
+      rgb(0 0 0 / 87%) calc(50% - 400px),
+      rgb(0 0 0 / 97%) calc(50% - 300px), black calc(50% - 210px);
+    mask-image: var(--bottom-fade), linear-gradient(to right, var(--wing)),
+      linear-gradient(to left, var(--wing));
     mask-composite: intersect;
   }
 
   .cinema-still {
-    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 14%) 18px, black 72px,
-      black calc(100% - 72px), rgb(0 0 0 / 14%) calc(100% - 18px), transparent);
+    --edge: transparent, rgb(0 0 0 / 5%) 12px, rgb(0 0 0 / 24%) 26px,
+      rgb(0 0 0 / 50%) 40px, rgb(0 0 0 / 76%) 54px, rgb(0 0 0 / 95%) 68px, black 80px;
+    --soft-edge: transparent, rgb(0 0 0 / 3%) 40px, rgb(0 0 0 / 17%) 80px,
+      rgb(0 0 0 / 50%) 120px, rgb(0 0 0 / 83%) 160px, rgb(0 0 0 / 97%) 200px, black 240px;
+    mask-image: linear-gradient(to right, var(--left-edge, var(--edge))),
+      linear-gradient(to left, var(--right-edge, var(--edge)));
+    mask-composite: intersect;
   }
+
+  [data-contrast-left] .cinema-still { --left-edge: var(--soft-edge); }
+  [data-contrast-right] .cinema-still { --right-edge: var(--soft-edge); }
 }
 
 .cinema-hero .hero-copy {
   min-width: 0;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 85%), 0 1px 5px rgb(0 0 0 / 55%);
+}
+
+/* Keep lettering legible on pale artwork without a panel behind the copy. */
+.cinema-hero .hero-copy h1 img {
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 75%));
 }
 
 .cinema-page header :is(.nav-search, [aria-label="Open search"]) {
@@ -262,7 +280,7 @@ body:has(.cinema-page) {
   pointer-events: auto;
 }
 .cinema-hero .hero-ratings > * { flex-shrink: 0; }
-.cinema-hero .hero-credits { position: relative; text-shadow: 0 1px 4px var(--page-bg); }
+.cinema-hero .hero-credits { position: relative; text-shadow: 0 1px 2px rgb(0 0 0 / 85%), 0 1px 5px var(--page-bg); }
 
 @media (max-width: 1000px) {
   .cinema-hero { height: max(490px, var(--still-height) + 45px); }

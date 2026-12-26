@@ -74,7 +74,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       const url = item.backdrop_path || item.poster_path;
       void preloadBackdropTone(url).then(async ({tone, edges}) => {
         const color = tone || await analyzeAmbientArtwork(item.poster_path) || "#141414";
-        if (active) setPalette(previous => ({...previous, [url]: {tone: color, edges}}));
+        const background = edges ? `color-mix(in srgb, ${color} 35%, ${edges.base})` : color;
+        if (active) setPalette(previous => ({...previous, [url]: {tone: background, edges}}));
       });
     });
     return () => { active = false; };
@@ -172,7 +173,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     >
       {heroList.map((item, index) => {
         const active = index === safeIndex;
-        const edges = cinematic && palette[item.backdrop_path || item.poster_path]?.edges;
+        const edges = cinematic ? palette[item.backdrop_path || item.poster_path]?.edges : undefined;
         return (
           <div
             key={item.type + "-" + item.id}
@@ -181,7 +182,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               (cinematic ? "cinema-frame duration-600 " : "duration-300 ") +
               (active ? "z-[1] opacity-100" : "pointer-events-none z-0 opacity-0")
             }
-            style={edges ? {backgroundImage: edges.left + ", " + edges.right} : undefined}
+            style={edges ? {backgroundImage: edges.left.gradient + ", " + edges.right.gradient} : undefined}
+            data-contrast-left={edges?.left.highContrast || undefined}
+            data-contrast-right={edges?.right.highContrast || undefined}
             aria-hidden={!active}
           >
             <img

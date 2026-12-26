@@ -1,27 +1,50 @@
-// Shared by the detail page and the editorial carousels. Sample a small TMDB rendition.
-export type EdgeColors = { left: string; right: string };
+// Share the five samples per side with the page color. Average narrow patches
+// in the existing 64 x 40 thumbnail, avoiding a second canvas or image fetch.
+type Edge = { gradient: string; highContrast: boolean };
+export type EdgeColors = { left: Edge; right: Edge; base: string };
 
-// Each strip is sampled at the top, quarter points, middle and bottom.
-// Average a small patch to suppress compression noise along the border.
-function sampleEdges(image: HTMLImageElement): EdgeColors {
-  const canvas = document.createElement("canvas");
-  canvas.width = 2;
-  canvas.height = 5;
-  const ctx = canvas.getContext("2d")!;
-  const {naturalWidth: width, naturalHeight: height} = image;
-  const w = Math.max(1, Math.round(width * .01));
-  const h = Math.max(1, Math.round(height * .04));
+function brightness(rgb: number[]) {
+  return .213 * rgb[0] + .715 * rgb[1] + .072 * rgb[2];
+}
+
+function sampleEdges(pixels: ImageData): EdgeColors {
+  const {data, width, height} = pixels;
+  const mean = [0, 0, 0];
   const stops = [0, 25, 50, 75, 100];
-  function gradient(column: number) {
-    const colors = stops.map((stop, row) => {
-      const y = Math.max(0, Math.min(height - h, height * stop / 100 - h / 2));
-      ctx.drawImage(image, column * (width - w), y, w, h, column, row, 1, 1);
-      const [r, g, b] = ctx.getImageData(column, row, 1, 1).data;
-      return `rgb(${r} ${g} ${b}) ${stop}%`;
+
+  function sample(x: number): Edge {
+    const levels: number[] = [];
+    const colors = stops.map(stop => {
+      const center = Math.round((height - 1) * stop / 100);
+      const start = Math.max(0, center - 3);
+      const end = Math.min(height - 1, center + 3);
+      const rgb = [0, 1, 2].map(channel => {
+        let sum = 0;
+        for (let y = start; y <= end; y++) {
+          sum += data[(y * width + x) * 4 + channel];
+        }
+        const value = sum / (end - start + 1);
+        mean[channel] += value / (2 * stops.length);
+        return Math.round(value);
+      });
+      levels.push(brightness(rgb));
+      return `rgb(${rgb.join(" ")}) ${stop}%`;
     });
-    return `linear-gradient(to bottom, ${colors.join(", ")})`;
+    return {
+      gradient: `linear-gradient(to bottom, ${colors.join(", ")})`,
+      // When light and dark patches meet, five colors alone cannot match
+      // the detail at the join. Let the texture fade more gradually.
+      highContrast: Math.max(...levels) - Math.min(...levels) > 75,
+    };
   }
-  return {left: gradient(0), right: gradient(1)};
+
+  const left = sample(0);
+  const right = sample(width - 1);
+  // Keep black borders dark and preserve the hue of brighter edges, while
+  // limiting their brightness behind the white catalog labels.
+  const scale = 44 / Math.max(44, brightness(mean));
+  const base = `rgb(${mean.map(value => Math.round(value * scale)).join(" ")})`;
+  return {left, right, base};
 }
 
 export const analyzeAmbientArtwork = (url?:string, onEdges?: (edges: EdgeColors) => void):Promise<string|null> => new Promise(resolve => {
@@ -31,13 +54,14 @@ export const analyzeAmbientArtwork = (url?:string, onEdges?: (edges: EdgeColors)
       image.onerror = () => resolve(null);
       image.onload = () => {
         try {
-          if (onEdges) onEdges(sampleEdges(image));
           const canvas = document.createElement("canvas");
           canvas.width=64; canvas.height=40;
           const ctx=canvas.getContext("2d");
           if (!ctx) { resolve(null); return; }
           ctx.drawImage(image,0,0,64,40);
-          const pixels=ctx.getImageData(0,0,64,40).data;
+          const thumbnail = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          if (onEdges) onEdges(sampleEdges(thumbnail));
+          const pixels = thumbnail.data;
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
           let count=0, neutralSum=0, neutralCount=0;
