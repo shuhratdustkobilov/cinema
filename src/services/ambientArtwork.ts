@@ -1,3 +1,23 @@
+// Limit the rendered ambient color, not the original artwork.
+export function clampAmbientColor(hex:string):string {
+  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+  const light=(max+min)/2;
+  const sat=d===0?0:d/(1-Math.abs(2*light-1));
+  const hue=d===0?0:((max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360;
+  const neutral=sat<.05;
+  const red=hue<25||hue>=345;
+  const warm=hue>=25&&hue<=70;
+  const green=hue>70&&hue<165;
+  const maxL=neutral?.16:red?.20:warm||green?.13:.16;
+  const maxS=neutral?.05:red?.65:warm?.35:green?.45:.55;
+  const L=Math.min(maxL,Math.max(.08,light)),S=Math.min(maxS,sat);
+  if(L===light&&S===sat)return hex;
+  const C=(1-Math.abs(2*L-1))*S,X=C*(1-Math.abs((hue/60)%2-1)),m=L-C/2;
+  const rgb=hue<60?[C,X,0]:hue<120?[X,C,0]:hue<180?[0,C,X]:hue<240?[0,X,C]:hue<300?[X,0,C]:[C,0,X];
+  return "#"+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("");
+}
+
 export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<string|null> => new Promise(resolve => {
       if (!url) { resolve(null); return; }
       const image = new Image();
@@ -37,7 +57,7 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
             const L=Math.max(.15,Math.min(.29,neutralSum/neutralCount*.48));
             const v=L**3;
             const hex=Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)).toString(16).padStart(2,"0");
-            resolve("#"+hex.repeat(3));return;
+            resolve(clampAmbientColor("#"+hex.repeat(3)));return;
           }
           const best=bins.sort((a,b)=>b.w-a.w)[0];
           const h=Math.atan2(best.b,best.a);
@@ -46,7 +66,7 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
           const m=(L-.1055613458*A-.0638541728*B)**3;
           const n=(L-.0894841775*A-1.291485548*B)**3;
           const rgb=[4.0767416621*l-3.3077115913*m+.2309699292*n,-1.2684380046*l+2.6097574011*m-.3413193965*n,-.0041960863*l-.7034186147*m+1.707614701*n];
-          resolve("#"+rgb.map(v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))).toString(16).padStart(2,"0")).join(""));
+          resolve(clampAmbientColor("#"+rgb.map(v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))).toString(16).padStart(2,"0")).join("")));
         } catch { resolve(null); }
       };
       image.src=url.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+url : url.replace(/\/t\/p\/(original|w1280|w780)\//,"/t/p/w342/");
