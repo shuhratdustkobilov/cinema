@@ -29,12 +29,8 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
             count++;
             const h=(Math.atan2(B,A)*180/Math.PI+360)%360;
             const bin=bins[Math.floor(h/10)];
-            const x=(i/4)%64;
-            const y=Math.floor(i/4/64);
-            const edgeWeight=adaptive ? 1+2*(1-x/63)**2+1.5*(y/39)**3 : 1;
-            const w=Math.min(C,.22)*edgeWeight;
-            const weight=adaptive?w:Math.min(C,.16);
-            bin.a+=A*weight;bin.b+=B*weight;bin.w+=weight;bin.l+=L*weight;bin.c+=C*weight;
+            const w=Math.min(C,.16);
+            bin.a+=A*w;bin.b+=B*w;bin.w+=w;bin.l+=L*w;bin.c+=C*w;
           }
           if(count<64){
             if(!neutralCount){resolve(null);return;}
@@ -45,17 +41,11 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
           }
           const best=bins.sort((a,b)=>b.w-a.w)[0];
           const h=Math.atan2(best.b,best.a);
-          const L=adaptive?Math.max(.18,Math.min(.38,best.l/best.w*.55)):.24;
-          let C=adaptive?Math.min(.19,best.c/best.w*.85):.045;
-          const toRgb=(chroma:number)=>{
-          const A=chroma*Math.cos(h),B=chroma*Math.sin(h);
+          const L=adaptive?Math.max(.24,Math.min(.43,best.l/best.w*.72)):.24,C=adaptive?Math.max(.035,Math.min(.12,best.c/best.w*.65)):.045,A=C*Math.cos(h),B=C*Math.sin(h);
           const l=(L+.3963377774*A+.2158037573*B)**3;
           const m=(L-.1055613458*A-.0638541728*B)**3;
           const n=(L-.0894841775*A-1.291485548*B)**3;
-          return [4.0767416621*l-3.3077115913*m+.2309699292*n,-1.2684380046*l+2.6097574011*m-.3413193965*n,-.0041960863*l-.7034186147*m+1.707614701*n];
-          };
-          let rgb=toRgb(C);
-          if(adaptive){ for(let j=0;j<32&&rgb.some(v=>v<0||v>1);j++){C*=.94;rgb=toRgb(C);} }
+          const rgb=[4.0767416621*l-3.3077115913*m+.2309699292*n,-1.2684380046*l+2.6097574011*m-.3413193965*n,-.0041960863*l-.7034186147*m+1.707614701*n];
           resolve("#"+rgb.map(v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055))).toString(16).padStart(2,"0")).join(""));
         } catch { resolve(null); }
       };
