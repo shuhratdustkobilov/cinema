@@ -698,7 +698,7 @@ export function App() {
     return () => animation?.cancel();
   }, [location.pathname, currentCategory, Boolean(detailModalItem)]);
 
-  const lightGuestHome = guestHomeAccount === false && currentCategory === "all" && location.pathname === "/" && !searchQuery.trim() && !detailModalItem;
+  const lightGuestHome = categoryHeroItems.length === 0 && guestHomeAccount === false && currentCategory === "all" && location.pathname === "/" && !searchQuery.trim() && !detailModalItem;
 
   const lightGuestMovies = guestHomeAccount === false && currentCategory === "movie" && location.pathname === "/movies" && !searchQuery.trim() && !detailModalItem;
 
@@ -853,7 +853,7 @@ export function App() {
             {categoryHeroItems.length > 0 && (
               <HeroBanner
                 items={categoryHeroItems}
-                tickerItems={currentCategory === "movie" ? (customShelves.find(shelf => shelf.key === "topMovies")?.items ?? topMoviesList) : undefined}
+                tickerItems={currentCategory === "all" || currentCategory === "movie" ? (customShelves.find(shelf => shelf.key === "topMovies")?.items ?? topMoviesList) : undefined}
                 onPlay={handlePlayMedia}
                 onOpenDetails={handleOpenDetails}
                 watchlistIds={watchlistIds}
