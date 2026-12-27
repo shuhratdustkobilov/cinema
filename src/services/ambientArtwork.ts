@@ -37,29 +37,41 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
           ctx.drawImage(image,0,0,64,40);
           const pixels=ctx.getImageData(0,0,64,40).data;
           if(adaptive){
-            // Sample the visible cover crop at the left/bottom transition intersection.
-            const vw=window.innerWidth;
-            const shell=vw<768?vw-32:Math.min(vw*.84,1600,vw-32);
-            const width=vw>=1024?shell*.76:shell;
-            const height=Math.max(420,Math.min(vw*.30,540))+56;
-            const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
-            const sw=width/scale,sh=height/scale;
-            ctx.drawImage(image,(image.naturalWidth-sw)*.5,(image.naturalHeight-sh)*.2,sw,sh,0,0,64,40);
-            const crop=ctx.getImageData(0,0,64,40).data;
-            const samples:number[][]=[];
-            for(let y=22;y<36;y++)for(let x=14;x<25;x++){
-              const i=(y*64+x)*4;
-              if(crop[i+3]>=240)samples.push([crop[i],crop[i+1],crop[i+2]]);
+            // Independently sample the three corners that meet the page background.
+            // Ignore the top-right corner: it meets the header, not the page fade.
+            const regions=[{x0:0,x1:19,y0:0,y1:14},{x0:0,x1:19,y0:25,y1:40},{x0:44,x1:64,y0:25,y1:40}];
+            const corners:number[][]=[];
+            for(const region of regions){
+              const values:number[][]=[];
+              for(let y=region.y0;y<region.y1;y++)for(let x=region.x0;x<region.x1;x++){
+                const i=(y*64+x)*4;
+                if(pixels[i+3]<240)continue;
+                const rgb=[pixels[i],pixels[i+1],pixels[i+2]];
+                const peak=Math.max(...rgb);
+                if(peak<12||Math.min(...rgb)>245)continue;
+                values.push(rgb);
+              }
+              if(values.length<12)continue;
+              // Use an actual representative pixel, not a synthetic hue family.
+              const median=[0,1,2].map(c=>values.map(v=>v[c]).sort((a,b)=>a-b)[Math.floor(values.length/2)]);
+              values.sort((a,b)=>a.reduce((s,v,c)=>s+(v-median[c])**2,0)-b.reduce((s,v,c)=>s+(v-median[c])**2,0));
+              corners.push(values[0]);
             }
-            if(!samples.length){resolve(null);return;}
-            const median=[0,1,2].map(c=>samples.map(v=>v[c]).sort((a,b)=>a-b)[Math.floor(samples.length/2)]);
-            const distance=(v:number[])=>v.reduce((sum,n,c)=>sum+(n-median[c])**2,0);
-            samples.sort((a,b)=>distance(a)-distance(b));
-            // Preserve the sampled RGB ratios; only reduce brightness when needed.
-            // A maximum channel of 80 keeps white and muted text readable.
-            const selected=samples[0];
-            const factor=Math.min(1,80/Math.max(1,...selected));
-            resolve("#"+selected.map(v=>Math.round(v*factor).toString(16).padStart(2,"0")).join(""));return;
+            if(corners.length>=2){
+              // Scale brightness proportionally, preserving channel ratios.
+              const candidates=corners.map(rgb=>{
+                const peak=Math.max(...rgb);
+                const scale=Math.min(1,48/peak);
+                return rgb.map(v=>v*scale);
+              });
+              const cost=(rgb:number[])=>candidates.reduce((sum,t)=>sum+Math.hypot((rgb[0]-t[0])*.8,rgb[1]-t[1],(rgb[2]-t[2])*.8),0);
+              candidates.sort((a,b)=>cost(a)-cost(b));
+              const best=candidates[0];
+              if(cost(best)/candidates.length<=24){
+                resolve("#"+best.map(v=>Math.round(v).toString(16).padStart(2,"0")).join(""));return;
+              }
+            }
+            // No reliable common corner color: retain the established artwork analysis.
           }
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0,l:0,c:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
