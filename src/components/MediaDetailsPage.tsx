@@ -1,3 +1,4 @@
+import { HERO_HEIGHT, HERO_BOTTOM, HERO_ART_CSS } from "./heroArtworkLayout";
 import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
 import { analyzeAmbientArtwork } from "../services/ambientArtwork.ts";
 import { getRelatedMedia } from "../services/tmdbApi.ts";
@@ -478,11 +479,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   );
   return (
     <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "var(--ambient-bg)", transition:"background-color 350ms ease"}}>
-      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } .detail-hero-shell { --hero-shell: min(84vw, 1600px, calc(100vw - 32px)); } @media (max-width: 767px) { .detail-hero-shell { --hero-shell: calc(100vw - 32px); } } .detail-hero-shell .detail-tone-art { width: var(--hero-shell); } @media (min-width: 1024px) { .detail-hero-shell .detail-tone-art { width: calc(var(--hero-shell) * .76); } } .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
+      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } ${HERO_ART_CSS} .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
-      <section className="detail-hero-shell relative flex items-stretch" style={{minHeight:"calc(clamp(420px, 30vw, 540px) + 56px)"}}>
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-0 detail-tone-art overflow-hidden" style={{maskImage:"linear-gradient(to right, transparent 0%, rgba(0,0,0,.08) 5%, rgba(0,0,0,.25) 12%, rgba(0,0,0,.5) 20%, rgba(0,0,0,.75) 28%, rgba(0,0,0,.94) 36%, black 44%)"}}>
+      <section className="detail-hero-shell cinematic-hero relative flex items-stretch" style={{minHeight:HERO_HEIGHT}}>
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-0 cinematic-art">
           {heroBackdrop && (
             <img
               src={heroBackdrop}
@@ -496,7 +497,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
 
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:"linear-gradient(to top, var(--page-bg) 0%, var(--page-bg) 3.6%, color-mix(in srgb, var(--page-bg) 80%, transparent) 13.5%, color-mix(in srgb, var(--page-bg) 40%, transparent) 29.25%, transparent 45%)"}} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:HERO_BOTTOM}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]">
 <HeroDetailCopy {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
