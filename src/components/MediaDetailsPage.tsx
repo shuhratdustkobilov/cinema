@@ -6,7 +6,7 @@ import { loadFranchise, readFranchise, type Franchise } from "../services/franch
 import { createPortal } from "react-dom";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { getMediaDetails } from "../services/tmdbApi.ts";
-import { fetchTmdbBackdrops, fetchCatalogArtwork } from "../services/tmdbImages.ts";
+import { fetchTmdbBackdrops, fetchCatalogArtwork, selectCinematicBackdrop } from "../services/tmdbImages.ts";
 import { useLocation, useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { useEffect, useState, useRef, type FC } from "react";
@@ -183,7 +183,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     });
     return () => { active = false; };
   }, [heroKey]);
-  const heroBackdrop = item.backdrop_path || customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined);
+  const originalHeroBackdrop = item.backdrop_path || customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined);
+  const [selectedHero,setSelectedHero]=useState<{key:string;url:string}|null>(null);
+  const selectionKey=heroKey+":"+originalHeroBackdrop;
+  useEffect(()=>{let active=true;if(!customBackdrop) void selectCinematicBackdrop(item,originalHeroBackdrop).then(url=>{if(active && url && url!==originalHeroBackdrop)setSelectedHero({key:selectionKey,url});});return()=>{active=false;};},[selectionKey,customBackdrop]);
+  const heroBackdrop=selectedHero?.key===selectionKey?selectedHero.url:originalHeroBackdrop;
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
   const [darkLogo,setDarkLogo]=useState<string|null>(null);
   useEffect(()=>{
