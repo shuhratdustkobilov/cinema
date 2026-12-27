@@ -9,10 +9,12 @@ export function clampAmbientColor(hex:string):string {
   const red=hue<25||hue>=345;
   const warm=hue>=25&&hue<=70;
   const green=hue>70&&hue<165;
-  const maxL=neutral?.13:red?.16:warm?.11:green?.11:.12;
-  const maxS=neutral?.05:red?.74:warm?.67:green?.60:.64;
-  // Keep genuinely neutral artwork neutral; deepen chromatic tones without neon.
-  const minS=red?.51:warm?.51:green?.45:.48;
+  // Bone Lake reference: retain its red range; use similarly deep chroma for other hues.
+  const teal=hue>=165&&hue<195;
+  const blue=hue>=195&&hue<255;
+  const maxL=neutral?.13:red?.16:warm?.12:green?.11:teal?.105:blue?.13:.13;
+  const maxS=neutral?.05:red?.74:warm?.70:green?.65:teal?.70:blue?.65:.62;
+  const minS=red?.51:warm?.60:green?.48:teal?.65:blue?.55:.48;
   const L=Math.min(maxL,Math.max(.08,light));
   const S=Math.min(maxS,sat>=.10?Math.max(minS,sat):sat);
   if(L===light&&S===sat)return hex;
