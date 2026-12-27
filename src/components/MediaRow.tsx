@@ -4,6 +4,8 @@ import { ChevronRight, X } from "lucide-react";
 import type { MediaItem } from "../types/media.ts";
 import { MediaCard } from "./MediaCard.tsx";
 
+const homePoster = (item: MediaItem) => Number(item.id) === 389 && item.type !== "tv" && item.media_type !== "tv" ? "https://image.tmdb.org/t/p/original/w4bTBXcqXc2TUyS5Fc4h67uWbPn.jpg" : undefined;
+
 interface MediaRowProps {
   title: string;
   subtitle?: string;
@@ -174,7 +176,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
         {items.slice(0,12).map(item => (
           <div key={`${item.type}-${item.id}`} className="relative min-w-0 hover:z-30 focus-within:z-30">
             <div className="popular-art">
-              <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem} isWatchlisted={watchlistIds.includes(item.id)} onToggleWatchlist={onToggleWatchlist} variant="poster" mubiPoster />
+              <MediaCard item={item} posterOverride={homePoster(item)} onPlay={onPlay} onClick={onSelectItem} isWatchlisted={watchlistIds.includes(item.id)} onToggleWatchlist={onToggleWatchlist} variant="poster" mubiPoster />
             </div>
           </div>
         ))}
@@ -282,6 +284,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             <div style={isTopMovies ? undefined : {display:"contents"}} className={heroRail ? "w-full overflow-hidden rounded-xl" : isTopMovies ? "w-[50%] shrink-0 overflow-hidden rounded-lg" : undefined}>
             <MediaCard
               item={item}
+              posterOverride={homePoster(item)}
               onPlay={onPlay}
               onClick={onSelectItem}
               isWatchlisted={watchlistIds.includes(item.id)}
