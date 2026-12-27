@@ -37,21 +37,21 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
           ctx.drawImage(image,0,0,64,40);
           const pixels=ctx.getImageData(0,0,64,40).data;
           if(adaptive){
-            // Sample the visible cover crop at the left/bottom transition intersection.
-            const vw=window.innerWidth;
-            const shell=vw<768?vw-32:Math.min(vw*.84,1600,vw-32);
-            const width=vw>=1024?shell*.76:shell;
-            const height=Math.max(420,Math.min(vw*.30,540))+56;
-            const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
-            const sw=width/scale,sh=height/scale;
-            ctx.drawImage(image,(image.naturalWidth-sw)*.5,(image.naturalHeight-sh)*.2,sw,sh,0,0,64,40);
-            const crop=ctx.getImageData(0,0,64,40).data;
-            const samples:number[][]=[];
-            for(let y=22;y<36;y++)for(let x=14;x<25;x++){
-              const i=(y*64+x)*4;
-              if(crop[i+3]>=240)samples.push([crop[i],crop[i+1],crop[i+2]]);
+            // Count color families across the entire image, with equal pixel weight.
+            const groups=new Map<string,number[][]>();
+            for(let i=0;i<pixels.length;i+=4){
+              if(pixels[i+3]<128)continue;
+              const rgb=[pixels[i],pixels[i+1],pixels[i+2]];
+              const [r,g,b]=rgb.map(v=>v/255);
+              const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+              const sat=max?d/max:0;
+              const hue=d?((max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360:0;
+              const key=max<.08?"black":sat<.12?"neutral":String(Math.round(hue/30)%12);
+              const group=groups.get(key)||[];
+              group.push(rgb);groups.set(key,group);
             }
-            if(!samples.length){resolve(null);return;}
+            const samples=[...groups.values()].sort((a,b)=>b.length-a.length)[0];
+            if(!samples?.length){resolve(null);return;}
             const median=[0,1,2].map(c=>samples.map(v=>v[c]).sort((a,b)=>a-b)[Math.floor(samples.length/2)]);
             const distance=(v:number[])=>v.reduce((sum,n,c)=>sum+(n-median[c])**2,0);
             samples.sort((a,b)=>distance(a)-distance(b));
