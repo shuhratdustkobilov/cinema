@@ -278,8 +278,8 @@ export function App() {
     if (currentCategory === "tv")
       return tvList.filter((item) => item.backdrop_path).slice(0, 8);
     if (currentCategory === "movie")
-      return nowShowingHero;
-    return heroItems;
+      return nowShowingHero.filter(item => !(item.type === "movie" && Number(item.id) === 426));
+    return heroItems.filter(item => !(item.type === "movie" && Number(item.id) === 389));
   }, [currentCategory, animeList, tvList, nowShowingHero, heroItems]);
 
   const currentGenres = useMemo(() => {
