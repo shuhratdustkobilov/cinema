@@ -67,7 +67,15 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
             const ceiling=80-30*muted*excess;
             const factor=Math.min(1,ceiling/Math.max(1,peak));
             const depth=1+.18*muted*excess*Math.min(1,saturation/.15);
-            resolve("#"+selected.map(v=>Math.round(Math.max(0,(peak-(peak-v)*depth)*factor)).toString(16).padStart(2,"0")).join(""));return;
+            const base=selected.map(v=>Math.max(0,(peak-(peak-v)*depth)*factor));
+            // Preserve already deep artwork tones; progressively compress the
+            // lifted neutral component of brighter, washed-out colors.
+            const low=Math.min(...base);
+            const strength=Math.max(0,Math.min(1,(low-24)/28));
+            const neutralLift=low*(1-.58*strength);
+            const chromaScale=1+.18*strength;
+            const refined=base.map(v=>neutralLift+(v-low)*chromaScale);
+            resolve("#"+refined.map(v=>Math.round(Math.min(80,v)).toString(16).padStart(2,"0")).join(""));return;
           }
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0,l:0,c:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
