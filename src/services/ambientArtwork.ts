@@ -23,7 +23,7 @@ export function clampAmbientColor(hex:string):string {
   return "#"+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("");
 }
 
-export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<string|null> => new Promise(resolve => {
+export const analyzeAmbientArtwork = (url?:string, adaptive = false, focusY = .2):Promise<string|null> => new Promise(resolve => {
       if (!url) { resolve(null); return; }
       const image = new Image();
       image.crossOrigin = "anonymous";
@@ -44,30 +44,35 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
             const height=Math.max(420,Math.min(vw*.30,540))+56;
             const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
             const sw=width/scale,sh=height/scale;
-            ctx.drawImage(image,(image.naturalWidth-sw)*.5,(image.naturalHeight-sh)*.2,sw,sh,0,0,64,40);
+            ctx.drawImage(image,(image.naturalWidth-sw)*.5,(image.naturalHeight-sh)*focusY,sw,sh,0,0,64,40);
             const crop=ctx.getImageData(0,0,64,40).data;
-            const samples:number[][]=[];
-            for(let y=22;y<36;y++)for(let x=14;x<25;x++){
+            // Group actual edge pixels by perceptually similar hue and brightness.
+            // Use the most frequent group, not an average of unrelated colors.
+            const groups=new Map<string,{weight:number; samples:number[][]}>();
+            for(let y=0;y<40;y++)for(let x=0;x<64;x++){
+              const left=x>=5&&x<=23;
+              const bottom=y>=28&&y<=38;
+              if(!left&&!bottom)continue;
               const i=(y*64+x)*4;
-              if(crop[i+3]>=240)samples.push([crop[i],crop[i+1],crop[i+2]]);
+              if(crop[i+3]<240)continue;
+              const rgb=[crop[i],crop[i+1],crop[i+2]];
+              const [r,g,b]=rgb.map(v=>v/255);
+              const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+              const sat=max?d/max:0;
+              const hue=d?((max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360:0;
+              const key=(sat<.10?"neutral":String(Math.round(hue/24)%15))+":"+Math.floor(max*5)+":"+Math.floor(sat*3);
+              const weight=(left?1:0)+(bottom?1:0);
+              const group=groups.get(key)||{weight:0,samples:[]};
+              group.weight+=weight;group.samples.push(rgb);groups.set(key,group);
             }
-            if(!samples.length){resolve(null);return;}
-            const median=[0,1,2].map(c=>samples.map(v=>v[c]).sort((a,b)=>a-b)[Math.floor(samples.length/2)]);
+            const best=[...groups.values()].sort((a,b)=>b.weight-a.weight)[0];
+            if(!best){resolve(null);return;}
+            const median=[0,1,2].map(c=>best.samples.map(v=>v[c]).sort((a,b)=>a-b)[Math.floor(best.samples.length/2)]);
             const distance=(v:number[])=>v.reduce((sum,n,c)=>sum+(n-median[c])**2,0);
-            samples.sort((a,b)=>distance(a)-distance(b));
-            // Preserve the sampled hue while adapting brightness and color depth.
-            // A maximum channel of 80 keeps white and muted text readable.
-            const selected=samples[0];
-            const peak=Math.max(...selected), floor=Math.min(...selected);
-            const saturation=peak>0?(peak-floor)/peak:0;
-            // Leave already deep colors untouched. Compress brighter, muted
-            // samples more strongly, without inventing chroma in neutral art.
-            const muted=1-Math.min(1,saturation/.65);
-            const excess=Math.max(0,Math.min(1,(peak-80)/100));
-            const ceiling=80-30*muted*excess;
-            const factor=Math.min(1,ceiling/Math.max(1,peak));
-            const depth=1+.18*muted*excess*Math.min(1,saturation/.15);
-            resolve("#"+selected.map(v=>Math.round(Math.max(0,(peak-(peak-v)*depth)*factor)).toString(16).padStart(2,"0")).join(""));return;
+            best.samples.sort((a,b)=>distance(a)-distance(b));
+            const selected=best.samples[0];
+            const factor=Math.min(1,80/Math.max(1,...selected));
+            resolve("#"+selected.map(v=>Math.round(v*factor).toString(16).padStart(2,"0")).join(""));return;
           }
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0,l:0,c:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
