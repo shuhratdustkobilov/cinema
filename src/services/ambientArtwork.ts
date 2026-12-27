@@ -55,7 +55,11 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
             const median=[0,1,2].map(c=>samples.map(v=>v[c]).sort((a,b)=>a-b)[Math.floor(samples.length/2)]);
             const distance=(v:number[])=>v.reduce((sum,n,c)=>sum+(n-median[c])**2,0);
             samples.sort((a,b)=>distance(a)-distance(b));
-            resolve("#"+samples[0].map(v=>v.toString(16).padStart(2,"0")).join(""));return;
+            // Preserve the sampled RGB ratios; only reduce brightness when needed.
+            // A maximum channel of 80 keeps white and muted text readable.
+            const selected=samples[0];
+            const factor=Math.min(1,80/Math.max(1,...selected));
+            resolve("#"+selected.map(v=>Math.round(v*factor).toString(16).padStart(2,"0")).join(""));return;
           }
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0,l:0,c:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
