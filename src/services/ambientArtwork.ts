@@ -34,8 +34,54 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
           canvas.width=64; canvas.height=40;
           const ctx=canvas.getContext("2d");
           if (!ctx) { resolve(null); return; }
-          ctx.drawImage(image,0,0,64,40);
+          if(adaptive){
+            const vw=window.innerWidth;
+            const shell=vw<768?vw-32:Math.min(vw*.84,1600,vw-32);
+            const width=vw>=1024?shell*.76:shell;
+            const height=Math.max(420,Math.min(vw*.30,540))+56;
+            const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
+            const sw=width/scale,sh=height/scale;
+            ctx.drawImage(image,(image.naturalWidth-sw)*.5,(image.naturalHeight-sh)*.2,sw,sh,0,0,64,40);
+          }else ctx.drawImage(image,0,0,64,40);
           const pixels=ctx.getImageData(0,0,64,40).data;
+          if(adaptive){
+            // Sample the actual transition bands, including neutral pixels.
+            type Sample={rgb:number[];weight:number};
+            const samples:Sample[]=[];
+            for(let y=0;y<40;y++)for(let x=0;x<64;x++){
+              const i=(y*64+x)*4;
+              if(pixels[i+3]<240)continue;
+              const nx=x/63,ny=y/39;
+              const left=Math.max(0,1-Math.abs(nx-.22)/.22)*(1-.65*ny);
+              const bottom=Math.max(0,1-Math.abs(ny-.80)/.20)*Math.min(1,nx/.44);
+              const weight=left+bottom;
+              if(weight>.12)samples.push({rgb:[pixels[i],pixels[i+1],pixels[i+2]],weight});
+            }
+            if(samples.length<40){resolve(null);return;}
+            // Candidates are sampled colors, darkened proportionally only for text legibility.
+            const normalize=(rgb:number[])=>{
+              const peak=Math.max(...rgb);
+              const factor=peak>58?58/peak:1;
+              return rgb.map(v=>Math.round(v*factor));
+            };
+            const candidates=new Map<string,number[]>();
+            for(const s of samples){
+              const rgb=normalize(s.rgb);
+              candidates.set(rgb.map(v=>Math.round(v/3)).join(","),rgb);
+            }
+            const targets=samples.map(s=>({rgb:normalize(s.rgb),weight:s.weight}));
+            let best:number[]|undefined,bestScore=Infinity;
+            for(const rgb of candidates.values()){
+              let score=0;
+              for(const t of targets){
+                const dr=rgb[0]-t.rgb[0],dg=rgb[1]-t.rgb[1],db=rgb[2]-t.rgb[2];
+                score+=t.weight*Math.sqrt(.25*dr*dr+.5*dg*dg+.25*db*db);
+              }
+              if(score<bestScore){bestScore=score;best=rgb;}
+            }
+            if(!best){resolve(null);return;}
+            resolve("#"+best.map(v=>v.toString(16).padStart(2,"0")).join(""));return;
+          }
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0,l:0,c:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
           let count=0, neutralSum=0, neutralCount=0, sampledChroma=0, sampledWeight=0;
