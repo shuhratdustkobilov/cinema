@@ -36,6 +36,43 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
           if (!ctx) { resolve(null); return; }
           ctx.drawImage(image,0,0,64,40);
           const pixels=ctx.getImageData(0,0,64,40).data;
+          if(adaptive){
+            // Independently sample the three corners that meet the page background.
+            // Ignore the top-right corner: it meets the header, not the page fade.
+            const regions=[{x0:0,x1:19,y0:0,y1:14},{x0:0,x1:19,y0:25,y1:40},{x0:44,x1:64,y0:25,y1:40}];
+            const corners:number[][]=[];
+            for(const region of regions){
+              const values:number[][]=[];
+              for(let y=region.y0;y<region.y1;y++)for(let x=region.x0;x<region.x1;x++){
+                const i=(y*64+x)*4;
+                if(pixels[i+3]<240)continue;
+                const rgb=[pixels[i],pixels[i+1],pixels[i+2]];
+                const peak=Math.max(...rgb);
+                if(peak<12||Math.min(...rgb)>245)continue;
+                values.push(rgb);
+              }
+              if(values.length<12)continue;
+              // Use an actual representative pixel, not a synthetic hue family.
+              const median=[0,1,2].map(c=>values.map(v=>v[c]).sort((a,b)=>a-b)[Math.floor(values.length/2)]);
+              values.sort((a,b)=>a.reduce((s,v,c)=>s+(v-median[c])**2,0)-b.reduce((s,v,c)=>s+(v-median[c])**2,0));
+              corners.push(values[0]);
+            }
+            if(corners.length>=2){
+              // Scale brightness proportionally, preserving channel ratios.
+              const candidates=corners.map(rgb=>{
+                const peak=Math.max(...rgb);
+                const scale=Math.min(1,48/peak);
+                return rgb.map(v=>v*scale);
+              });
+              const cost=(rgb:number[])=>candidates.reduce((sum,t)=>sum+Math.hypot((rgb[0]-t[0])*.8,rgb[1]-t[1],(rgb[2]-t[2])*.8),0);
+              candidates.sort((a,b)=>cost(a)-cost(b));
+              const best=candidates[0];
+              if(cost(best)/candidates.length<=24){
+                resolve("#"+best.map(v=>Math.round(v).toString(16).padStart(2,"0")).join(""));return;
+              }
+            }
+            // No reliable common corner color: retain the established artwork analysis.
+          }
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0,l:0,c:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
           let count=0, neutralSum=0, neutralCount=0, sampledChroma=0, sampledWeight=0;
