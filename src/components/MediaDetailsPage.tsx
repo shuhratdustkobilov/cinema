@@ -193,8 +193,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     image.onload=()=>{try{const canvas=document.createElement("canvas");canvas.width=64;canvas.height=32;const ctx=canvas.getContext("2d");if(!ctx)return;ctx.drawImage(image,0,0,64,32);const d=ctx.getImageData(0,0,64,32).data;let sum=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;sum+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];n++;}if(active&&n&&sum/n<100)setDarkLogo(heroLogo);}catch{/* keep original */}};
     image.src=heroLogo;return()=>{active=false;};
   },[heroLogo]);
-  const ambientPoster = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
-  const toneKey = "art-tone-v17:"+heroBackdrop+":"+ambientPoster;
+  const focusY = BACKDROP_FOCUS[`${franchiseType}:${item.id}`] ? .65 : .2;
+  const toneKey = "art-tone-v18:"+heroBackdrop+":"+focusY;
   const [artTone, setArtTone] = useState<{key:string;color:string} | null>(null);
   const readTone = (key:string) => {
     try { const color = localStorage.getItem(key); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
@@ -204,11 +204,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     if (readTone(toneKey)) return;
     let active = true;
     void (async()=>{
-      const color=await analyzeAmbientArtwork(heroBackdrop, true)||await analyzeAmbientArtwork(ambientPoster, true)||"#141414";
-      if(active){setArtTone({key:toneKey,color});try{localStorage.setItem(toneKey,color);}catch{/* storage unavailable */}}
+      const color=await analyzeAmbientArtwork(heroBackdrop, true, focusY);
+      if(active && color){setArtTone({key:toneKey,color});try{localStorage.setItem(toneKey,color);}catch{/* storage unavailable */}}
     })();
     return ()=>{active=false;};
-  }, [heroBackdrop, ambientPoster, toneKey]);
+  }, [heroBackdrop, focusY, toneKey]);
 
   const posterAccentUrl = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
   const [posterTone, setPosterTone] = useState<{url:string;color:string} | null>(null);
