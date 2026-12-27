@@ -498,7 +498,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:HERO_BOTTOM}} />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
+        <div className="relative z-10 mx-auto flex flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]">
 <HeroDetailCopy {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
 
@@ -511,7 +511,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </div>
 
       {(
-        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-visible pb-2 pt-0" style={{width:"100%",maxWidth:"1320px",paddingInline:"24px",background:"transparent",color:"#e5e9ed"}}>
+        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-visible pb-2 pt-0" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",background:"transparent",color:"#e5e9ed"}}>
           <h2 className="mb-3 flex items-center">
             <button type="button" aria-label="View all cast and crew" aria-haspopup="dialog" onClick={() => setCastOpen(true)} className="inline-flex items-center gap-1 text-xl font-semibold text-left">
               {t("Cast")} <ChevronRight size={17} className="text-white/50 transition hover:text-white/90" aria-hidden="true"/>
@@ -548,7 +548,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div></section>
       )}
 
-      <div className="movie-detail-information mx-auto w-full max-w-[1320px] space-y-12 pb-20 pt-8" style={{paddingInline:"24px"}}>
+      <div className="movie-detail-information mx-auto space-y-12 pb-20 pt-8" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
 
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
@@ -671,7 +671,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </section>
 
         {!isSeries && relatedItems.length > 0 && (
-          <section aria-label="Related" className="mx-auto w-full max-w-[1320px]">
+          <section aria-label="Related" className="mx-auto w-full">
             <h2 className="mb-4 text-xl font-semibold text-white">{t("Related")}</h2>
             <div className="group/projects relative">
               <div ref={projectsRail} className="flex gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1">
