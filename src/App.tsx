@@ -700,12 +700,13 @@ export function App() {
 
   const lightGuestHome = categoryHeroItems.length === 0 && guestHomeAccount === false && currentCategory === "all" && location.pathname === "/" && !searchQuery.trim() && !detailModalItem;
 
+  const lightPersonPage = Boolean(detailModalItem && /^\d{1,12}$/.test(new URLSearchParams(location.search).get("person") || ""));
   const lightGuestMovies = guestHomeAccount === false && currentCategory === "movie" && location.pathname === "/movies" && !searchQuery.trim() && !detailModalItem;
 
   return (
     <div
       className="min-h-screen text-[#e5e9ed] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
-      style={{ background: (lightGuestHome || lightGuestMovies) ? "#FFFFFF" : "var(--page-background)" }}
+      style={{ background: (lightGuestHome || lightGuestMovies || lightPersonPage) ? "#FFFFFF" : "var(--page-background)" }}
     >
       
       {/* Main Glass Navbar */}
@@ -987,10 +988,10 @@ export function App() {
       )}
 
       </div>
-      <footer className="mt-auto bg-transparent text-[#a1a7b5]" style={{background:"transparent",color:"rgba(255,255,255,.65)"}}>
+      <footer className="mt-auto bg-transparent text-[#a1a7b5]" style={{background:"transparent",color:lightPersonPage || lightGuestHome || lightGuestMovies ? "#55555a" : "rgba(255,255,255,.65)"}}>
         <div className="mx-auto flex min-h-[56px] flex-wrap items-center justify-between gap-3 py-3 text-[13px]" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",boxSizing:"border-box"}}>
           <span>Copyright © 2026, ART.</span>
-          <button type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition-colors">
+          <button type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors ${lightPersonPage || lightGuestHome || lightGuestMovies ? "bg-black/10 hover:bg-black/20 text-[#1d1d1f]" : "bg-white/10 hover:bg-white/20 text-white"}`}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 15 7-7 7 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
         </div>
