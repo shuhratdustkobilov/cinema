@@ -1,5 +1,5 @@
 import { HERO_HEIGHT, HERO_BOTTOM, HERO_ART_CSS } from "./heroArtworkLayout";
-import { HeroDetailCopy, HeroDetailActions } from "./HeroDetailCopy.tsx";
+import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
 import { analyzeAmbientArtwork } from "../services/ambientArtwork.ts";
 import { getRelatedMedia } from "../services/tmdbApi.ts";
 import { loadFranchise, readFranchise, type Franchise } from "../services/franchise.ts";
@@ -499,14 +499,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:HERO_BOTTOM}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
-          {franchiseType === "movie" && item.id === 238 && item.poster_path && (
-            <div className="hidden shrink-0 self-end lg:block lg:w-[26.5%]">
-              <img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w780" + item.poster_path : item.poster_path} alt={item.title + " poster"} loading="eager" decoding="async" className="block w-full rounded-t-md object-cover" style={{aspectRatio:"2 / 3"}} />
-              <HeroDetailActions {...{item,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} className="flex min-h-[60px] w-full flex-wrap items-center justify-center gap-2 rounded-b-md bg-white/10 px-2 py-2" />
-            </div>
-          )}
-          <div className={franchiseType === "movie" && item.id === 238 && item.poster_path ? "flex w-full max-w-[450px] flex-col justify-end lg:mr-auto lg:w-[35%] lg:min-w-0" : "flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]"}>
-<HeroDetailCopy actionsClassName={franchiseType === "movie" && item.id === 238 && item.poster_path ? "mt-3 flex w-full flex-wrap items-center gap-3 lg:hidden" : undefined} {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
+          <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]">
+<HeroDetailCopy {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
 
 
 
