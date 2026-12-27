@@ -9,10 +9,10 @@ export function clampAmbientColor(hex:string):string {
   const red=hue<25||hue>=345;
   const warm=hue>=25&&hue<=70;
   const green=hue>70&&hue<165;
-  const maxL=neutral?.13:red?.17:warm?.12:green?.12:.13;
-  const maxS=neutral?.05:red?.72:warm?.65:green?.58:.62;
+  const maxL=neutral?.13:red?.16:warm?.11:green?.11:.12;
+  const maxS=neutral?.05:red?.74:warm?.67:green?.60:.64;
   // Keep genuinely neutral artwork neutral; deepen chromatic tones without neon.
-  const minS=red?.48:warm?.48:green?.42:.45;
+  const minS=red?.51:warm?.51:green?.45:.48;
   const L=Math.min(maxL,Math.max(.08,light));
   const S=Math.min(maxS,sat>=.10?Math.max(minS,sat):sat);
   if(L===light&&S===sat)return hex;
