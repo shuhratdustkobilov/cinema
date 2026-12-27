@@ -948,7 +948,7 @@ export default {
 
       try {
         const heroOnly = url.searchParams.get("hero") === "1";
-        const artworkCacheKey = "metadata/hero-candidates-v3/"+mediaType+"/"+id+".json";
+        const artworkCacheKey = "metadata/hero-candidates-v2/"+mediaType+"/"+id+".json";
         if (heroOnly) {
           const cached = await env.ARTWORK_BUCKET?.get(artworkCacheKey).then(o=>o?.json<{expires:number;payload:Record<string,unknown>}>()).catch(()=>undefined);
           if (cached && cached.expires > Date.now()) return addCorsHeaders(Response.json(cached.payload), {"Cache-Control":"public, max-age=86400"});

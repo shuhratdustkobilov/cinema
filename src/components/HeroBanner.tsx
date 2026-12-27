@@ -1,7 +1,7 @@
 import { HERO_HEIGHT, HERO_BOTTOM, HERO_ART_CSS } from "./heroArtworkLayout";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
-import { fetchCatalogArtwork, selectCinematicBackdrop } from "../services/tmdbImages.ts";
+import { fetchCatalogArtwork } from "../services/tmdbImages.ts";
 import { analyzeAmbientArtwork } from "../services/ambientArtwork.ts";
 import { useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
@@ -59,16 +59,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   const [watched,setWatched]=useState(false);
   useEffect(()=>{setOverviewOpen(false);setWatched(Boolean(watchedKey && localStorage.getItem(watchedKey)==="1"));},[watchedKey,currentItem?.id]);
   const toggleWatched=()=>{if(!watchedKey){window.dispatchEvent(new CustomEvent("shuhart:open-sign-in"));return;} if(watched) localStorage.removeItem(watchedKey);else localStorage.setItem(watchedKey,"1");setWatched(!watched);};
-  const [selectedBackdrops,setSelectedBackdrops]=useState<Record<string,string>>({});
-  const artworkKey=(item:MediaItem)=>JSON.stringify([item.type,item.media_type,item.id,item.backdrop_path]);
-  const backdropFor=(item:MediaItem)=>selectedBackdrops[artworkKey(item)] || item.backdrop_path;
   const [tones, setTones] = useState<Record<string,string>>({});
   const toneKey = (item: MediaItem) => JSON.stringify([item.backdrop_path,item.poster_path]);
   useEffect(() => {
     if (!isNowShowing) return;
     let active = true;
     void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientArtwork(item.backdrop_path, true) || await analyzeAmbientArtwork(item.poster_path, true) || "#141414"] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
-    void (async()=>{for(const item of heroList){if(!active) break; const url=await selectCinematicBackdrop(item,item.backdrop_path); if(!active || !url || url===item.backdrop_path) continue; const color=await analyzeAmbientArtwork(url,true); if(active && color){setSelectedBackdrops(prev=>({...prev,[artworkKey(item)]:url}));setTones(prev=>({...prev,[toneKey(item)]:color}));}}})();
     return () => { active = false; };
   }, [heroList, isNowShowing]);
   const tone = currentItem ? tones[toneKey(currentItem)] : undefined;
@@ -169,7 +165,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             aria-hidden={!active}
           >
             <img
-              src={backdropFor(item) || item.poster_path}
+              src={item.backdrop_path || item.poster_path}
               alt={item.title + (item.release_date ? " (" + item.release_date.slice(0, 4) + ")" : "")}
               fetchPriority={index === safeIndex ? "high" : "low"}
               loading={isNowShowing || index === safeIndex ? "eager" : "lazy"}
