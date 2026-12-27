@@ -48,7 +48,6 @@ interface MediaCardProps {
   topMoviesStyle?: boolean;
   mubiCatalog?: boolean;
   mubiPoster?: boolean;
-  posterOverride?: string;
 }
 
 export const MediaCard: React.FC<MediaCardProps> = ({
@@ -62,7 +61,6 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   topMoviesStyle = false,
   mubiCatalog = false,
   mubiPoster = false,
-  posterOverride,
 }) => {
   const [signedIn, setSignedIn] = useState<boolean | null>(() => isAccountResolved() ? accountStorageKey("watch") !== null : null);
   useEffect(() => {
@@ -79,7 +77,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const [selectedArtwork, setSelectedArtwork] = useState<{poster?: string; artwork?: string}>(() => readCachedArtwork(item) || {});
   const [readyImage, setReadyImage] = useState("");
   const primaryImageRef = useRef<HTMLImageElement>(null);
-  const posterSrc = posterOverride || selectedArtwork.poster || item.poster_path;
+  const posterSrc = selectedArtwork.poster || item.poster_path;
   const customBackdrop = variant === "landscape" && (item.type === "tv" || item.media_type === "tv") ? ({1398: "https://image.tmdb.org/t/p/original/3ltpFyIfAtGjRMRJdECFoQQCfzx.jpg", 46648: "https://image.tmdb.org/t/p/original/bPLRjO2pcBx0WL73WUPzuNzQ3YN.jpg", 87108: "https://image.tmdb.org/t/p/original/900tHlUYUkp7Ol04XFSoAaEIXcT.jpg", 1920: "https://image.tmdb.org/t/p/original/j5w04XEuFv85N3RIovXBJIHxjSb.jpg", 1396: "https://image.tmdb.org/t/p/original/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg", 60059: "https://image.tmdb.org/t/p/original/fIRHZDTnKe0qSZIQ2AwBluCGfxH.jpg", 19885: "https://image.tmdb.org/t/p/original/fr3ygArSBZnUkpJjypL2oYkgxze.jpg", 1399: "https://image.tmdb.org/t/p/original/zZqpAXxVSBtxV9qPBcscfXBcL2w.jpg", 1438: "https://image.tmdb.org/t/p/original/aQTtua5pG490fMfeKgtYg5B853e.jpg", 1405: "https://image.tmdb.org/t/p/original/wHfvEWFmOKdAA9T11VaFxW8DH9t.jpg"} as Record<number, string>)[Number(item.id)] : undefined;
   const backdropSrc = customBackdrop || (mubiCatalog ? item.backdrop_path || selectedArtwork.artwork : selectedArtwork.artwork || item.backdrop_path);
   useEffect(() => {
