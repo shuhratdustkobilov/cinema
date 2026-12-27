@@ -9,9 +9,9 @@ export function clampAmbientColor(hex:string):string {
   const red=hue<25||hue>=345;
   const warm=hue>=25&&hue<=70;
   const green=hue>70&&hue<165;
-  const maxL=neutral?.16:red?.20:warm||green?.13:.16;
-  const maxS=neutral?.05:red?.65:warm?.35:green?.45:.55;
-  const L=Math.min(maxL,Math.max(.08,light)),S=Math.min(maxS,sat);
+  const maxL=neutral?.16:red?.20:warm?.11:green?.13:.16;
+  const maxS=neutral?.05:red?.65:warm?.50:green?.45:.55;
+  const L=Math.min(maxL,Math.max(.08,light)),S=Math.min(maxS,warm&&sat>=.18?Math.max(.42,sat):sat);
   if(L===light&&S===sat)return hex;
   const C=(1-Math.abs(2*L-1))*S,X=C*(1-Math.abs((hue/60)%2-1)),m=L-C/2;
   const rgb=hue<60?[C,X,0]:hue<120?[X,C,0]:hue<180?[0,C,X]:hue<240?[0,X,C]:hue<300?[X,0,C]:[C,0,X];
