@@ -54,13 +54,13 @@ type CatalogArtwork = {poster?: string; artwork?: string; logo?: string};
 const artworkCache = new Map<string, Promise<CatalogArtwork>>();
 const validArtwork = (v: unknown): string | undefined => typeof v === "string" && v.startsWith("https://image.tmdb.org/") ? v : undefined;
 function readArtwork(key: string): CatalogArtwork | undefined {
-  try { const entry = JSON.parse(localStorage.getItem("shuhart-artwork-v1:" + key) || "null");
+  try { const entry = JSON.parse(localStorage.getItem("shuhart-artwork-v2:" + key) || "null");
     if (entry && entry.expires > Date.now()) return {poster: validArtwork(entry.poster), artwork: validArtwork(entry.artwork), logo: validArtwork(entry.logo)};
   } catch { /* storage unavailable */ }
 }
 function saveArtwork(key: string, data: CatalogArtwork) {
   if (!data.poster && !data.artwork && !data.logo) return;
-  try { localStorage.setItem("shuhart-artwork-v1:" + key, JSON.stringify({...data, expires: Date.now() + 86400000})); } catch { /* storage unavailable */ }
+  try { localStorage.setItem("shuhart-artwork-v2:" + key, JSON.stringify({...data, expires: Date.now() + 86400000})); } catch { /* storage unavailable */ }
 }
 export function readCachedArtwork(item: ArtworkItem): CatalogArtwork | undefined {
   return readArtwork((item.media_type || (item.type === "tv" ? "tv" : "movie")) + ":" + item.id);
@@ -124,7 +124,7 @@ async function cinematicScore(url: string): Promise<number | null> {
 }
 export function selectCinematicBackdrop(item: ArtworkItem, current?: string): Promise<string | undefined> {
   if(!current || !current.startsWith("https://image.tmdb.org/t/p/")) return Promise.resolve(current);
-  const key="art-cinematic-v1:"+item.type+":"+item.media_type+":"+item.id+":"+current;
+  const key="art-cinematic-v5:"+item.type+":"+item.media_type+":"+item.id+":"+current;
   const cached=selectionCache.get(key); if(cached) return cached;
   try { const stored=JSON.parse(localStorage.getItem(key)||"null"); if(stored?.expires>Date.now() && validArtwork(stored.url)) return Promise.resolve(stored.url); } catch {}
   const request=(async()=>{
