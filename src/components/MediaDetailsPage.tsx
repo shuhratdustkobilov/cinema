@@ -150,7 +150,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   type HeroArt = {key:string; backdrop?:string; logo?:string; expires?:number};
   const readHeroArt = (): HeroArt | null => {
     try {
-      const v = JSON.parse(localStorage.getItem("art-hero-v3:"+heroKey) || "null") as HeroArt | null;
+      const v = JSON.parse(localStorage.getItem("art-hero-v4:"+heroKey) || "null") as HeroArt | null;
       return v?.key === heroKey ? v : null;
     } catch { return null; }
   };
@@ -179,7 +179,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       if (!active || (!backdrop && !logo)) return;
       const next = {key:heroKey, backdrop:backdrop || item.backdrop_path, logo:logo || cached?.logo, expires:Date.now()+3600000};
       setPreferredArt(next);
-      try { localStorage.setItem("art-hero-v3:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
+      try { localStorage.setItem("art-hero-v4:"+heroKey,JSON.stringify(next)); } catch { /* storage unavailable */ }
     });
     return () => { active = false; };
   }, [heroKey]);
@@ -198,7 +198,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     image.src=heroLogo;return()=>{active=false;};
   },[heroLogo]);
   const ambientPoster = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
-  const toneKey = "art-tone-v17:"+heroBackdrop+":"+ambientPoster;
+  const toneKey = "art-tone-v20:"+heroBackdrop+":"+ambientPoster;
   const [artTone, setArtTone] = useState<{key:string;color:string} | null>(null);
   const readTone = (key:string) => {
     try { const color = localStorage.getItem(key); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
@@ -217,7 +217,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const posterAccentUrl = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
   const [posterTone, setPosterTone] = useState<{url:string;color:string} | null>(null);
   const readPosterTone = (url?: string) => {
-    try { const color = localStorage.getItem("art-poster-accent-v1:"+url); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
+    try { const color = localStorage.getItem("art-poster-accent-v2:"+url); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
   };
   const accentColor = (item.type !== "tv" && item.media_type !== "tv" && item.id === 238) ? "#d4a65e" : (posterTone?.url === posterAccentUrl ? posterTone.color : readPosterTone(posterAccentUrl)) || "#b5b5b5";
   useEffect(() => {
@@ -257,7 +257,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         const x=chroma*(1-Math.abs((hue/60)%2-1));
         const channels=hue<60?[chroma,x,0]:hue<120?[x,chroma,0]:hue<180?[0,chroma,x]:hue<240?[0,x,chroma]:hue<300?[x,0,chroma]:[chroma,0,x];
         const color="#"+channels.map(v=>Math.round((v+lightness-chroma/2)*255).toString(16).padStart(2,"0")).join("");
-        if (active) { setPosterTone({url,color}); try { localStorage.setItem("art-poster-accent-v1:"+url,color); } catch { /* storage unavailable */ } }
+        if (active) { setPosterTone({url,color}); try { localStorage.setItem("art-poster-accent-v2:"+url,color); } catch { /* storage unavailable */ } }
       } catch { /* Cross-origin or unavailable artwork: keep neutral fallback. */ }
     };
     image.src=url;
