@@ -194,7 +194,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     image.src=heroLogo;return()=>{active=false;};
   },[heroLogo]);
   const ambientPoster = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
-  const toneKey = "art-tone-v8:"+heroBackdrop+":"+ambientPoster;
+  const toneKey = "art-tone-v9:"+heroBackdrop+":"+ambientPoster;
   const [artTone, setArtTone] = useState<{key:string;color:string} | null>(null);
   const readTone = (key:string) => {
     try { const color = localStorage.getItem(key); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
