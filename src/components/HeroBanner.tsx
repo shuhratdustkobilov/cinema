@@ -60,11 +60,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   useEffect(()=>{setOverviewOpen(false);setWatched(Boolean(watchedKey && localStorage.getItem(watchedKey)==="1"));},[watchedKey,currentItem?.id]);
   const toggleWatched=()=>{if(!watchedKey){window.dispatchEvent(new CustomEvent("shuhart:open-sign-in"));return;} if(watched) localStorage.removeItem(watchedKey);else localStorage.setItem(watchedKey,"1");setWatched(!watched);};
   const [tones, setTones] = useState<Record<string,string>>({});
-  const toneKey = (item: MediaItem) => JSON.stringify([item.backdrop_path,item.poster_path]);
+  const heroImage = (item: MediaItem) => Number(item.id) === 389 && item.type !== "tv" && item.media_type !== "tv" ? "https://image.tmdb.org/t/p/original/w4bTBXcqXc2TUyS5Fc4h67uWbPn.jpg" : item.backdrop_path || item.poster_path;
+  const toneKey = (item: MediaItem) => JSON.stringify([heroImage(item),item.poster_path]);
   useEffect(() => {
     if (!isNowShowing) return;
     let active = true;
-    void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientArtwork(item.backdrop_path, true) || await analyzeAmbientArtwork(item.poster_path, true) || "#141414"] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
+    void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientArtwork(heroImage(item), true) || await analyzeAmbientArtwork(item.poster_path, true) || "#141414"] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
     return () => { active = false; };
   }, [heroList, isNowShowing]);
   const tone = currentItem ? tones[toneKey(currentItem)] : undefined;
@@ -165,7 +166,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             aria-hidden={!active}
           >
             <img
-              src={item.backdrop_path || item.poster_path}
+              src={heroImage(item)}
               alt={item.title + (item.release_date ? " (" + item.release_date.slice(0, 4) + ")" : "")}
               fetchPriority={index === safeIndex ? "high" : "low"}
               loading={isNowShowing || index === safeIndex ? "eager" : "lazy"}
@@ -292,7 +293,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           <div className="grid min-w-0 flex-1 grid-cols-4 gap-3 md:gap-6">
             {heroList.map((item, index) => (
               <button key={item.id} type="button" onClick={() => { if (tonesReady) setCurrentIndex(index); }} aria-label={item.title} aria-current={index === safeIndex ? "true" : undefined} className={"relative aspect-video min-w-0 overflow-hidden rounded-lg border-2 shadow-lg transition-colors " + (index === safeIndex ? "border-white" : "border-transparent hover:border-white/60")}>
-                <img src={item.backdrop_path || item.poster_path} alt={item.title} loading="eager" decoding="async" className="h-full w-full object-cover" />
+                <img src={heroImage(item)} alt={item.title} loading="eager" decoding="async" className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
