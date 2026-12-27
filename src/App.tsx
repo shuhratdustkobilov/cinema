@@ -987,7 +987,7 @@ export function App() {
       )}
 
       </div>
-      <footer className="mt-auto bg-[#090c11] text-[#a1a7b5]" style={detailModalItem ? {background:"var(--film-header-tone, #211d18)",color:"rgba(255,255,255,.65)"}:undefined}>
+      <footer className="mt-auto bg-transparent text-[#a1a7b5]" style={{background:"transparent",color:"rgba(255,255,255,.65)"}}>
         <div className="mx-auto flex min-h-[56px] flex-wrap items-center justify-between gap-3 py-3 text-[13px]" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",boxSizing:"border-box"}}>
           <span>Copyright © 2026, ART.</span>
           <button type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition-colors">
