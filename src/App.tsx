@@ -105,7 +105,7 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
   }, [inView, trailer]);
   if (!item) return null;
   return (
-    <section className="mx-auto my-8 grid items-center gap-8 md:grid-cols-[1.15fr_1fr] md:gap-12" style={{width: "min(var(--catalog-width, 78vw), 1600px)", color: light ? "#1d1d1f" : "#fff"}}>
+    <section className="mx-auto my-8 grid items-center gap-8 md:grid-cols-[1.15fr_1fr] md:gap-12" style={{width: "var(--catalog-width)", maxWidth: "calc(100vw - 32px)", color: light ? "#1d1d1f" : "#fff"}}>
       <div ref={artworkRef} className="relative aspect-video overflow-hidden rounded-md bg-black">
         <img src="https://image.tmdb.org/t/p/original/2YYOTdAI7vN4Iid3ckvtfr4NhTE.jpg" alt={item.title} className="h-full w-full object-cover" loading="lazy" />
         {playing && inView && <video src={trailer} autoPlay muted playsInline preload="auto" disablePictureInPicture disableRemotePlayback
@@ -733,6 +733,7 @@ export function App() {
         />
       ) : (
       <main
+        style={currentCategory === "all" || currentCategory === "movie" ? {width:"var(--catalog-width)"} : undefined}
         className={`shuhart-content-shell flex-1 ${
           currentCategory === "watchlist" || currentCategory === "continue" || currentCategory === "browse" || searchQuery.trim()
             ? "pt-6"
