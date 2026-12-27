@@ -64,11 +64,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   useEffect(() => {
     if (!isNowShowing) return;
     let active = true;
-    void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientArtwork(item.backdrop_path || item.poster_path, true) || ""] as const)).then(entries => { if (active) setTones(previous => ({...previous,...Object.fromEntries(entries.filter(([,color])=>Boolean(color)))})); });
+    void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientArtwork(item.backdrop_path, true) || await analyzeAmbientArtwork(item.poster_path, true) || "#141414"] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
     return () => { active = false; };
   }, [heroList, isNowShowing]);
   const tone = currentItem ? tones[toneKey(currentItem)] : undefined;
-  const tonesReady = true;
+  const tonesReady = !isNowShowing || heroList.every(item => Boolean(tones[toneKey(item)]));
   const imdbId = currentItem?.id;
   const imdbType = currentItem?.type === "tv" || currentItem?.media_type === "tv" ? "tv" : "movie";
   const imdbKey = imdbType + ":" + imdbId;
