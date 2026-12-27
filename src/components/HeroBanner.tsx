@@ -144,7 +144,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       className={"group relative mx-auto mb-9 overflow-hidden " + (isNowShowing ? "now-showing-tone cinematic-hero" : "bg-[#00060d]")}
       style={{
         width: isNowShowing ? "100vw" : "min(var(--catalog-width, 78vw), 1600px)",
-        height: isNowShowing ? HERO_HEIGHT : "max(430px, calc(100svh - 64px))",
+        height: isNowShowing ? undefined : "max(430px, calc(100svh - 64px))",
+        minHeight: isNowShowing ? HERO_HEIGHT : undefined,
         marginLeft: isNowShowing ? "calc(50% - 50vw)" : "auto",
         marginRight: isNowShowing ? "calc(50% - 50vw)" : "auto",
         maxWidth: isNowShowing ? "none" : "100%",
@@ -202,18 +203,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       </div>
 
       <div
-        className={"relative" + " z-20 pointer-events-none flex h-full flex-col justify-end gap-3 md:flex-row md:items-end md:justify-between"}
+        className={"relative" + " z-20 pointer-events-none flex flex-col justify-end gap-3 md:flex-row md:items-end md:justify-between"}
         style={{
+          minHeight: isNowShowing ? HERO_HEIGHT : undefined,
+          height: isNowShowing ? undefined : "100%",
           width: isNowShowing ? "var(--catalog-width)" : undefined,
           maxWidth: isNowShowing ? "calc(100vw - 32px)" : undefined,
           marginInline: "auto",
           paddingLeft: isNowShowing ? "0px" : "clamp(1.5rem, 3.35vw, 4rem)",
           paddingRight: isNowShowing ? "0px" : "clamp(1.5rem, 3.35vw, 4rem)",
-          paddingTop: "0",
+          paddingTop: isNowShowing ? "80px" : "0",
           paddingBottom: "54px",
         }}
       >
-        <div className={"w-full " + (isNowShowing ? "max-w-[390px] pointer-events-auto " : "max-w-[24rem] space-y-2 ") + (hasTicker ? "md:max-w-[42%]" : "")}>
+        <div className={"w-full " + (isNowShowing ? "max-w-[720px] lg:w-[50%] pointer-events-auto " : "max-w-[24rem] space-y-2 ") + (hasTicker ? "md:max-w-[42%]" : "")}>
           {isNowShowing ? <HeroDetailCopy item={metadata || currentItem} heroLogo={artLogo?.key===imdbKey?artLogo.logo:metadata?.logo_path} year={metadata?.release_date?.slice(0,4)||metadata?.year} runtime={duration} ratings={imdbRating?.key===imdbKey?imdbRating:null} isSeries={imdbType==="tv"} overviewOpen={overviewOpen} setOverviewOpen={setOverviewOpen} directors={director} setPerson={openPerson} t={s=>s} play={()=>onPlay(currentItem)} signedIn={signedIn} isWatchlisted={isWatchlisted} onToggleWatchlist={onToggleWatchlist} watched={watched} toggleWatched={toggleWatched} /> : <>
           <h1
             className={isNowShowing ? "mb-3 w-full text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl" : "font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"}
