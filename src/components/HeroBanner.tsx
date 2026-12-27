@@ -1,3 +1,4 @@
+import { HERO_HEIGHT, HERO_BOTTOM, HERO_ART_CSS } from "./heroArtworkLayout";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
 import { fetchCatalogArtwork } from "../services/tmdbImages.ts";
@@ -140,10 +141,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className={"group relative mx-auto mb-9 overflow-hidden " + (isNowShowing ? "now-showing-tone" : "bg-[#00060d]")}
+      className={"group relative mx-auto mb-9 overflow-hidden " + (isNowShowing ? "now-showing-tone cinematic-hero" : "bg-[#00060d]")}
       style={{
         width: isNowShowing ? "100vw" : "min(var(--catalog-width, 78vw), 1600px)",
-        height: isNowShowing ? "calc(clamp(420px, 30vw, 540px) + 56px)" : "max(430px, calc(100svh - 64px))",
+        height: isNowShowing ? HERO_HEIGHT : "max(430px, calc(100svh - 64px))",
         marginLeft: isNowShowing ? "calc(50% - 50vw)" : "auto",
         marginRight: isNowShowing ? "calc(50% - 50vw)" : "auto",
         maxWidth: isNowShowing ? "none" : "100%",
@@ -151,14 +152,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         ...(isNowShowing ? {backgroundColor:"var(--page-bg)", isolation:"isolate"} : {}),
       }}
     >
-      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } .now-showing-tone { --hero-shell: min(84vw, 1600px, calc(100vw - 32px)); } @media (max-width: 767px) { .now-showing-tone { --hero-shell: calc(100vw - 32px); } } .now-showing-tone .tone-art { left: auto; right: 0; width: var(--hero-shell); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.08) 5%, rgba(0,0,0,.25) 12%, rgba(0,0,0,.5) 20%, rgba(0,0,0,.75) 28%, rgba(0,0,0,.94) 36%, black 44%); } @media (min-width: 1024px) { .now-showing-tone .tone-art { width: calc(var(--hero-shell) * .76); } } .now-showing-tone .hero-copy { position: relative; isolation: isolate; text-shadow: 0 1px 4px #000, 0 2px 9px #000; } .now-showing-tone .hero-copy h1 img { filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); } #root:has(.now-showing-tone) header { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } .now-showing-tone .hero-credits { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } `}</style>}
+      {isNowShowing && <style>{`@property --page-bg { syntax: "<color>"; inherits: true; initial-value: #141414; } #root:has(.now-showing-tone) { --page-bg: ${tone || "#141414"}; transition: --page-bg .6s ease; background-color: var(--page-bg); } #root:has(.now-showing-tone) > div { background: var(--page-bg) !important; } #root:has(.now-showing-tone) header { position: sticky; top: 0; background: transparent !important; margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.now-showing-tone) header { margin-bottom: -52px; } } #root:has(.now-showing-tone) header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg) 85%, transparent) !important; backdrop-filter: blur(12px); } ${HERO_ART_CSS} .now-showing-tone .hero-copy { position: relative; isolation: isolate; text-shadow: 0 1px 4px #000, 0 2px 9px #000; } .now-showing-tone .hero-copy h1 img { filter: drop-shadow(0 2px 5px rgba(0,0,0,.85)); } #root:has(.now-showing-tone) header { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } .now-showing-tone .hero-credits { text-shadow: 0 1px 4px #000, 0 2px 8px #000; } `}</style>}
       {heroList.map((item, index) => {
         const active = index === safeIndex;
         return (
           <div
             key={item.type + "-" + item.id}
             className={
-              "absolute inset-0 " + (isNowShowing ? "tone-art " : "") + "transition-opacity duration-300 ease-in-out " +
+              "absolute inset-0 " + (isNowShowing ? "cinematic-art " : "") + "transition-opacity duration-300 ease-in-out " +
               (active ? "z-[1] opacity-100" : "pointer-events-none z-0 opacity-0")
             }
             aria-hidden={!active}
@@ -189,7 +190,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              isNowShowing ? "linear-gradient(to top, var(--page-bg) 0%, var(--page-bg) 3.6%, color-mix(in srgb, var(--page-bg) 80%, transparent) 13.5%, color-mix(in srgb, var(--page-bg) 40%, transparent) 29.25%, transparent 45%)" : "linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)",
+              isNowShowing ? HERO_BOTTOM : "linear-gradient(0deg, rgba(0,6,13,0.88) 0%, rgba(0,6,13,0.45) 15%, transparent 55%)",
           }}
         />
         <div
