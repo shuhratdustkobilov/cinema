@@ -204,10 +204,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       <div
         className={"relative" + " z-20 pointer-events-none flex h-full flex-col justify-end gap-3 md:flex-row md:items-end md:justify-between"}
         style={{
-          maxWidth: isNowShowing ? "min(1320px, var(--hero-shell))" : undefined,
+          width: isNowShowing ? "var(--catalog-width)" : undefined,
+          maxWidth: isNowShowing ? "calc(100vw - 32px)" : undefined,
           marginInline: "auto",
-          paddingLeft: isNowShowing ? "24px" : "clamp(1.5rem, 3.35vw, 4rem)",
-          paddingRight: isNowShowing ? "24px" : "clamp(1.5rem, 3.35vw, 4rem)",
+          paddingLeft: isNowShowing ? "0px" : "clamp(1.5rem, 3.35vw, 4rem)",
+          paddingRight: isNowShowing ? "0px" : "clamp(1.5rem, 3.35vw, 4rem)",
           paddingTop: "0",
           paddingBottom: "54px",
         }}
