@@ -499,7 +499,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:HERO_BOTTOM}} />
         <div className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{paddingLeft:"24px",paddingRight:"24px",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
-          <div className="flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]">
+          {franchiseType === "movie" && item.id === 238 && item.poster_path && (
+            <img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w780" + item.poster_path : item.poster_path} alt={item.title + " poster"} loading="eager" decoding="async" className="hidden shrink-0 self-end rounded-md object-contain lg:block lg:w-[26.5%]" style={{maxHeight:"calc(clamp(420px, 30vw, 540px) - 52px)", aspectRatio:"2 / 3"}} />
+          )}
+          <div className={franchiseType === "movie" && item.id === 238 && item.poster_path ? "flex w-full max-w-[450px] flex-col justify-end lg:mr-auto lg:w-[35%] lg:min-w-0" : "flex w-full max-w-[390px] flex-col justify-end lg:w-[38%]"}>
 <HeroDetailCopy {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
 
 
