@@ -54,7 +54,12 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
             count++;
             const h=(Math.atan2(B,A)*180/Math.PI+360)%360;
             const bin=bins[Math.floor(h/10)];
-            const w=Math.min(C,.16);
+            // Weight the visible transition zones, while retaining the full artwork palette.
+            const x=(i/4)%64/63, y=Math.floor(i/4/64)/39;
+            const left=Math.max(0,1-Math.abs(x-.30)/.30);
+            const bottom=Math.max(0,1-Math.abs(y-.82)/.18);
+            const edgeWeight=adaptive?1+2.2*left+1.5*bottom:1;
+            const w=Math.min(C,.16)*edgeWeight;
             bin.a+=A*w;bin.b+=B*w;bin.w+=w;bin.l+=L*w;bin.c+=C*w;
           }
           if(count<64){
