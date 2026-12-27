@@ -158,7 +158,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
   if (items.length === 0) return null;
  
   if (title === "Popular Movies") return (
-    <section className="popular-movies-grid mx-auto mb-8 pb-5" style={{width:"min(var(--catalog-width, 78vw), 1600px)"}}>
+    <section className="popular-movies-grid mx-auto mb-8 pb-5" style={{width:"min(var(--catalog-width), calc(100vw - 32px))"}}>
       <style>{`
         .popular-movies-grid .popular-layout { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:32px 18px; }
         .popular-movies-grid .popular-intro { grid-column:span 2; }
@@ -186,7 +186,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
 
 
   return (
-    <section className="mb-5 border-b border-white/[0.06] pb-5 animate-slideUp" style={{ width: "min(var(--catalog-width, 78vw), 1600px)", marginInline: "calc((100% - min(var(--catalog-width, 78vw), 1600px)) / 2)" }}>
+    <section className="mb-5 border-b border-white/[0.06] pb-5 animate-slideUp" style={{ width: "min(var(--catalog-width), calc(100vw - 32px))", marginInline: "calc((100% - min(var(--catalog-width), calc(100vw - 32px))) / 2)" }}>
       <style>{`
         [data-catalog-rail] .poster-expand-slot { width: var(--poster-width); transition: width 160ms cubic-bezier(.2,.75,.25,1); }
         [data-catalog-rail] .poster-expand-slot:has([data-expanded-poster="true"]) { width: calc(var(--poster-width) * var(--poster-expand-ratio)); }
