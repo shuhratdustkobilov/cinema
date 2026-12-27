@@ -4,8 +4,8 @@ import type { MediaItem } from "../types/media.ts";
 import { useNavigate } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
 type Person = NonNullable<MediaItem["crew"]>[number];
-interface Props { item:MediaItem; heroLogo?:string|null; darkLogo?:string|null; year?:string|number|null; runtime?:string|null; ratings?:{rating?:number|null}|null; isSeries:boolean; overviewOpen:boolean; setOverviewOpen:Dispatch<SetStateAction<boolean>>; directors:Person[]; setPerson:(p:Person)=>void; t:(s:string)=>string; play:()=>void; signedIn:boolean|null; isWatchlisted:boolean; onToggleWatchlist:(id:number,item:MediaItem)=>void; watched:boolean; toggleWatched:()=>void; }
-export function HeroDetailCopy({item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}:Props){
+interface Props { actionsClassName?:string; item:MediaItem; heroLogo?:string|null; darkLogo?:string|null; year?:string|number|null; runtime?:string|null; ratings?:{rating?:number|null}|null; isSeries:boolean; overviewOpen:boolean; setOverviewOpen:Dispatch<SetStateAction<boolean>>; directors:Person[]; setPerson:(p:Person)=>void; t:(s:string)=>string; play:()=>void; signedIn:boolean|null; isWatchlisted:boolean; onToggleWatchlist:(id:number,item:MediaItem)=>void; watched:boolean; toggleWatched:()=>void; }
+export function HeroDetailCopy({item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched,actionsClassName}:Props){
 const navigate=useNavigate();
 return <>
             <div className="w-fit max-w-full">
@@ -46,7 +46,13 @@ return <>
             </div>
           )}
             </div>
-            <div className="mt-3 flex w-full flex-wrap items-center gap-3">
+            <HeroDetailActions {...{item,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} className={actionsClassName} />
+</>;
+}
+type ActionProps = Pick<Props, "item"|"t"|"play"|"signedIn"|"isWatchlisted"|"onToggleWatchlist"|"watched"|"toggleWatched"> & {className?:string};
+export function HeroDetailActions({item,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched,className}:ActionProps){
+return (
+            <div className={className || "mt-3 flex w-full flex-wrap items-center gap-3"}>
               <button
                 type="button"
                 onClick={play}
@@ -67,5 +73,5 @@ return <>
                 <span className={"flex h-9 w-9 items-center justify-center rounded-full border border-white/10 backdrop-blur-md hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/[0.12]")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watched")}</span>
               </button>
             </div>
-</>;
+);
 }
