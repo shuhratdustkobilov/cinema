@@ -1,4 +1,3 @@
-import { analyzeAmbientArtwork } from "./ambientArtwork.ts";
 import type { MediaItem } from "../types/media.ts";
 import { API_BASE_URL } from "./vylaApi.ts";
 
@@ -90,7 +89,7 @@ export function fetchCatalogArtwork(item: ArtworkItem): Promise<{poster?: string
 // Evaluate artwork, not hue. Keep curated/non-TMDB and already suitable images.
 const selectionCache = new Map<string, Promise<string | undefined>>();
 const artworkIdentity = (url: string) => url.replace(/^https:\/\/image\.tmdb\.org\/t\/p\/[^/]+\//, "");
-async function imageScore(url: string): Promise<number | null> {
+async function cinematicScore(url: string): Promise<number | null> {
   return new Promise(resolve => {
     const image = new Image();
     image.crossOrigin = "anonymous";
@@ -109,7 +108,7 @@ async function imageScore(url: string): Promise<number | null> {
           const l=(.2126*r+.7152*g+.0722*b)/255, hi=Math.max(r,g,b)/255, lo=Math.min(r,g,b)/255;
           light.push(l);
           if(x>=20 && y<28) continue;
-          depth+=Math.max(0,1-Math.abs(l-.15)/.40);
+          depth+=1-Math.min(1,l/.55);
           clarity+=1-Math.min(1,lo/.45)*(1-(hi-lo));
           if(x>0) smooth+=1-Math.min(1,(Math.abs(r-data[i-4])+Math.abs(g-data[i-3])+Math.abs(b-data[i-2]))/240);
           else smooth+=1;
@@ -123,45 +122,23 @@ async function imageScore(url: string): Promise<number | null> {
     image.src=url.replace(/(image\.tmdb\.org\/t\/p\/)[^/]+\//,"$1w300/");
   });
 }
-// Score the actual ambient algorithm output, without changing its color.
-async function cinematicScore(url: string): Promise<{score:number; suitable:boolean}|null> {
-  const [visual,tone]=await Promise.all([imageScore(url),Promise.race([analyzeAmbientArtwork(url,true),new Promise<null>(resolve=>setTimeout(()=>resolve(null),4000))])]);
-  if(visual===null || !tone || !/^#[0-9a-f]{6}$/i.test(tone)) return null;
-  const [r,g,b]=[1,3,5].map(i=>parseInt(tone.slice(i,i+2),16));
-  const peak=Math.max(r,g,b),low=Math.min(r,g,b),chroma=peak-low;
-  const luminance=.2126*r+.7152*g+.0722*b;
-  const clamp=(n:number)=>Math.max(0,Math.min(1,n));
-  const black=clamp((14-peak)/14);
-  const washed=clamp((low-15)/28)*clamp((.65-chroma/Math.max(1,peak))/.45);
-  const neutral=clamp((5-chroma)/5)*clamp((peak-18)/30);
-  const bright=clamp((luminance-48)/32);
-  const neon=clamp((peak-95)/80)*clamp((chroma-65)/80);
-  const penalty=Math.max(black,washed,neutral,bright,neon);
-  const suitable=peak>=14 && luminance<=48 && (low<=22 || chroma/Math.max(1,peak)>=.65) && !(peak>30 && chroma<5) && neon===0;
-  return {score:.35*visual+.65*(1-penalty),suitable};
-}
 export function selectCinematicBackdrop(item: ArtworkItem, current?: string): Promise<string | undefined> {
   if(!current || !current.startsWith("https://image.tmdb.org/t/p/")) return Promise.resolve(current);
-  const key="art-cinematic-v3:"+item.type+":"+item.media_type+":"+item.id+":"+current;
+  const key="art-cinematic-v1:"+item.type+":"+item.media_type+":"+item.id+":"+current;
   const cached=selectionCache.get(key); if(cached) return cached;
   try { const stored=JSON.parse(localStorage.getItem(key)||"null"); if(stored?.expires>Date.now() && validArtwork(stored.url)) return Promise.resolve(stored.url); } catch {}
   const request=(async()=>{
     const baseline=await cinematicScore(current);
-    if(baseline===null || (baseline.suitable && baseline.score>=.88)) return current;
+    if(baseline===null || baseline>=.76) return current;
     const candidates=await fetchTmdbBackdrops(item);
     // An existing image outside the automatic candidate list may be manually curated.
     if(!candidates.some(url=>artworkIdentity(url)===artworkIdentity(current))) return current;
-    const alternatives=[...new Map(candidates.filter(url=>artworkIdentity(url)!==artworkIdentity(current)).map(url=>[artworkIdentity(url),url])).values()];
-    const scores: {url:string;score:Awaited<ReturnType<typeof cinematicScore>>}[]=[];
-    for(let i=0;i<alternatives.length;i+=4){
-      scores.push(...await Promise.all(alternatives.slice(i,i+4).map(async url=>({url,score:await cinematicScore(url)}))));
-      if(scores.some(x=>x.score?.suitable && x.score.score>=.94)) break;
-    }
-    const best=scores.filter(x=>x.score?.suitable).sort((a,b)=>b.score!.score-a.score!.score)[0];
-    if(!best || (baseline.suitable && best.score!.score<baseline.score+.08)) return current;
+    const scores=await Promise.all(candidates.filter(url=>artworkIdentity(url)!==artworkIdentity(current)).slice(0,6).map(async url=>({url,score:await cinematicScore(url)})));
+    const best=scores.filter(x=>x.score!==null).sort((a,b)=>b.score!-a.score!)[0];
+    if(!best || best.score!<baseline+.12) return current;
     const url=best.url.replace(/(image\.tmdb\.org\/t\/p\/)[^/]+\//,"$1original/");
     const ready=await new Promise<boolean>(resolve=>{const image=new Image();const timer=setTimeout(()=>resolve(false),6000);image.onload=()=>{clearTimeout(timer);resolve(true);};image.onerror=()=>{clearTimeout(timer);resolve(false);};image.src=url;});
     return ready?url:current;
-  })().catch(()=>current).then(url=>{try{if(url!==current) localStorage.setItem(key,JSON.stringify({url,expires:Date.now()+86400000}));}catch{}return url;});
-  selectionCache.set(key,request);void request.then(url=>{if(url===current) selectionCache.delete(key);});return request;
+  })().catch(()=>current).then(url=>{try{localStorage.setItem(key,JSON.stringify({url,expires:Date.now()+86400000}));}catch{}return url;});
+  selectionCache.set(key,request);return request;
 }
