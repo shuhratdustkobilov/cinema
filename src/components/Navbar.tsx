@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { Search, X, Bookmark, UserRound, LogOut, Check, Clock, Plus } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
@@ -38,9 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   searchQuery,
   onSearchChange,
 }) => {
-  const { pathname } = useLocation();
   const {t}=useUiLanguage();
-  const isDetail = /^\/(movie|tv|anime)\/\d+(?:\/|$)/.test(pathname);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const update = () => setScrolled(window.scrollY > 8); update(); window.addEventListener("scroll", update, {passive:true}); return () => window.removeEventListener("scroll", update); }, []);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -190,9 +187,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <style>{`#root .site-gradient-header { background: linear-gradient(to bottom, rgba(15, 15, 15, 0.85) 0%, transparent 100%); transition: background-color 200ms ease, backdrop-filter 200ms ease; } #root .site-gradient-header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg, #14181B) 82%, transparent); backdrop-filter: blur(16px); } #root:has(.movie-detail-page) .film-overlay-header { position: fixed; inset: 0 0 auto; } #root:has(.movie-detail-page) .film-overlay-header[data-scrolled="true"] { background: color-mix(in srgb, var(--film-header-tone, #14181B) 82%, transparent); backdrop-filter: blur(16px); } `}</style>
-      <header data-scrolled={scrolled ? "true" : "false"} className={`site-gradient-header sticky top-0 z-50 h-14 sm:h-[52px] ${isDetail && !searchQuery.trim() ? "film-overlay-header" : ""}`} style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
-        <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: isDetail ? "100%" : "var(--catalog-width)", maxWidth: isDetail ? "1320px" : "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: isDetail ? "24px" : "0px" }}>
+      <style>{`#root .site-gradient-header { background: linear-gradient(to bottom, rgba(15, 15, 15, 0.85) 0%, transparent 100%); transition: background-color 200ms ease, backdrop-filter 200ms ease; } #root .site-gradient-header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg, #14181B) 82%, transparent); backdrop-filter: blur(16px); } #root:has(.movie-detail-page) .site-gradient-header, #root:has(.now-showing-tone) .site-gradient-header { margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.movie-detail-page) .site-gradient-header, #root:has(.now-showing-tone) .site-gradient-header { margin-bottom: -52px; } } `}</style>
+      <header data-scrolled={scrolled ? "true" : "false"} className="site-gradient-header sticky top-0 z-50 h-14 sm:h-[52px]" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif', letterSpacing: "-0.015em" }}>
+        <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: "var(--catalog-width)", maxWidth: "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: "0px" }}>
           <div className="flex shrink-0 items-center gap-2">
             <a
             href="/"
@@ -226,8 +223,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="ml-auto flex shrink-0 items-center">
             {searchOpen && account ? (
-              <div className={`flex h-8 w-[172px] max-w-[30vw] sm:max-w-[36vw] items-center gap-2 rounded-full border px-3 focus-within:ring-1 focus-within:ring-white/50 ${isDetail ? "border-white/15 bg-black/45 backdrop-blur-md text-white/80" : "border-white/10 bg-white/5 backdrop-blur-sm"}`}>
-                <Search className={`h-4 w-4 shrink-0 ${isDetail ? "text-white/80" : "text-white/70"}`} aria-hidden="true" />
+              <div className={`flex h-8 w-[172px] max-w-[30vw] sm:max-w-[36vw] items-center gap-2 rounded-full border px-3 focus-within:ring-1 focus-within:ring-white/50 border-white/10 bg-white/5 backdrop-blur-sm`}>
+                <Search className={`h-4 w-4 shrink-0 text-white/70`} aria-hidden="true" />
                 <input
                   autoFocus
                   type="search"
@@ -240,7 +237,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setSearchOpen(false);
                     }
                   }}
-                  className={`min-w-0 flex-1 bg-transparent text-[15px] font-normal outline-none ${isDetail ? "text-white/80 placeholder:text-white/80" : "text-white placeholder:text-white/55"}`}
+                  className={`min-w-0 flex-1 bg-transparent text-[15px] font-normal outline-none text-white placeholder:text-white/55`}
                   aria-label="Search movies, shows and anime"
                 />
                 <button
