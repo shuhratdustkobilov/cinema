@@ -153,14 +153,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       const hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo,l=(hi+lo)/2;
       const h=delta===0?0:60*(hi===r?((g-b)/delta+6)%6:hi===g?(b-r)/delta+2:(r-g)/delta+4);
       const sat=delta===0?0:delta/(1-Math.abs(2*l-1));
-      if(active)setPersonTone(`hsl(${h} ${Math.min(25,sat*100)}% ${Math.max(9,Math.min(12,l*100))}%)`);
+      if(active)setPersonTone(`hsl(${h} ${Math.min(30,sat*100)}% ${Math.max(16,Math.min(20,l*100))}% / 0.4)`);
     }catch{/* neutral background */}};
     image.src=personPortrait;return()=>{active=false;image.onload=null;};
   },[personPortrait]);
   const personAge=(()=>{if(!profile?.birthday)return null;const b=new Date(profile.birthday+"T00:00:00"),d=profile.deathday?new Date(profile.deathday+"T00:00:00"):new Date();const age=d.getFullYear()-b.getFullYear()-Number(d.getMonth()<b.getMonth()||(d.getMonth()===b.getMonth()&&d.getDate()<b.getDate()));return Number.isFinite(age)&&age>=0?age:null;})();
   const sourceGroups=profile?.groups || ["Movies","Shows"].map(title=>({title,items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===(title==="Movies"?"movie":"tv"))}));
   const uniqueCredits=(items:PersonCredit[])=>[...new Map(items.map(x=>[(x.media_type||x.type)+":"+x.id,x])).values()];
-  const personGroups=["Movies","Shows","Producer","Other"].map(title=>({title,items:uniqueCredits(sourceGroups.filter(g=>title==="Other"?!["Movies","Shows","Producer","Kids & Family"].includes(g.title):g.title===title).flatMap(g=>g.items)).filter(x=>title!=="Shows"||(!x.personGenres?.some(id=>id===10767||id===10763)&&!/^(self|himself|herself)(\\b|$)/i.test(x.personRole||"")))})).filter(g=>g.items.length);
+  const personGroups=["Movies","TV Shows"].map(title=>({title,items:uniqueCredits(sourceGroups.filter(g=>g.title===(title==="Movies"?"Movies":"Shows")).flatMap(g=>g.items)).filter(x=>! /\b(self|himself|herself)\b/i.test(x.personRole||"") && (title!=="TV Shows"||!x.personGenres?.some(id=>id===10767||id===10763)))})).filter(g=>g.items.length);
   const activePersonGroup=personGroups.find(g=>g.title===personTab)||personGroups[0];
   const personItems=[...(activePersonGroup?.items||[])].sort((a,b)=>personSort==="Newest"?String(b.release_date||b.year||"").localeCompare(String(a.release_date||a.year||"")):personSort==="Rating"?(b.personRating||0)-(a.personRating||0):(b.personPopularity||0)-(a.personPopularity||0));
   const castRail = useRef<HTMLDivElement>(null);
@@ -440,11 +440,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   };
 
   if (person) return (
-    <div className="min-h-screen text-[#f4f4f5]" style={{background:`radial-gradient(ellipse 100% 420px at 35% 0%, ${personTone} 0%, #0d0f12 100%) #0d0f12`}}>
-      <div className="mx-auto max-w-[1280px] px-6 pb-16 pt-5">
+    <div className="min-h-screen text-[#f4f4f5]" style={{background:`radial-gradient(ellipse 65% 450px at 25% 0%, ${personTone} 0%, transparent 100%) #0d0f12`}}>
+      <div className="mx-auto pb-16 pt-5" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
         <button type="button" onClick={()=>setPerson(null)} className="mb-7 flex items-center gap-2 text-sm text-white/70 hover:text-white"><ArrowLeft size={18}/> Back</button>
         <section className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
-          <div className="flex h-[200px] w-[160px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-white/[.08] bg-white/5 text-4xl">{personPortrait ? <img src={personPortrait} alt={person.name} className="h-full w-full object-cover object-top"/> : person.name[0]}</div>
+          <div className="flex h-[160px] w-[160px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/[.08] bg-white/5 text-4xl">{personPortrait ? <img src={personPortrait} alt={person.name} className="h-full w-full object-cover object-top"/> : person.name[0]}</div>
           <div className="min-w-0 max-w-[850px]">
             <h1 className="text-3xl font-semibold tracking-tight">{profile?.name || person.name}</h1>
             <p className="mt-2 text-sm text-white/[.62]">{[profile?.known_for_department==="Acting"?"Actor":profile?.known_for_department,profile?.birthday ? displayDate(profile.birthday)+(personAge===null?"":" ("+personAge+")") : null,profile?.place_of_birth,profile?.deathday ? "Died "+displayDate(profile.deathday):null].filter(Boolean).join(" · ")}</p>
@@ -462,7 +462,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <div className="flex flex-wrap gap-2" aria-label="Filmography">{personGroups.map(g=><button key={g.title} type="button" aria-pressed={activePersonGroup?.title===g.title} onClick={()=>setPersonTab(g.title)} className={`rounded-full border border-white/[.08] px-4 py-2 text-sm ${activePersonGroup?.title===g.title?"bg-[#f4f4f5] text-[#0d0f12]":"bg-white/[.04] text-white/70 hover:bg-white/10"}`}>{g.title} ({g.items.length})</button>)}</div>
             <select aria-label="Sort filmography" value={personSort} onChange={e=>setPersonSort(e.target.value)} className="rounded-full border border-white/[.08] bg-[#191b1e] px-4 py-2 text-sm text-[#f4f4f5]"><option>Popular</option><option>Newest</option><option>Rating</option></select>
           </div>
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">{personItems.map(x=><button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={()=>openCredit(x)} className="group min-w-0 text-left"><div className="overflow-hidden rounded-[10px] border border-white/[.08]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"/></div><div className="mt-2 truncate text-[14px] text-[#f4f4f5]" title={x.title}>{x.title}</div><div className="truncate text-[12px] text-white/[.62]">{[x.release_date?.slice(0,4)||x.year,x.personRole].filter(Boolean).join(" · ")}</div></button>)}</div>
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">{personItems.map(x=><button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={()=>openCredit(x)} className="group min-w-0 text-left"><div className="overflow-hidden rounded-[10px] border border-white/[.08]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"/></div><div className="mt-2 truncate text-[14px] text-[#f4f4f5]" title={x.title}>{x.title}</div><div className="truncate text-[12px] text-white/[.62]">{[x.release_date?.slice(0,4)||x.year,x.personRole].filter(Boolean).join(" · ")}</div></button>)}</div>
         </section>
       </div>
     </div>
