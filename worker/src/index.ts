@@ -2546,15 +2546,12 @@ export default {
         const creditsData = creditsResult.status === "fulfilled" ? creditsResult.value : {};
         const cast: any[] = Array.isArray(creditsData.cast) ? creditsData.cast : [];
         const crew: any[] = Array.isArray(creditsData.crew) ? creditsData.crew : [];
-        const group = (items: any[]) => {
-          const unique = [...new Map(items.filter(x=>x.media_type==="movie"||x.media_type==="tv").map(x=>[x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0));
-          return unique.flatMap(x=>mapTmdbResults([x],"all").map(mapped=>({...mapped,personRole:x.character||x.job||"",personPopularity:x.popularity||0,personRating:x.vote_average||0,personGenres:x.genre_ids||[]})));
-        };
+        const group = (items: any[]) => mapTmdbResults([...new Map(items.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0)), "all");
         const family = (x: any) => (x.genre_ids || []).some((id: number) => id === 10751 || id === 10762 || id === 16);
         const voice = (x: any) => /\bvoice\b|dubbing/i.test(x.character || "");
         const groups = [
           {title:"Movies",items:group(cast.filter(x=>x.media_type==="movie"))},
-          {title:"Shows",items:group(cast.filter(x=>x.media_type==="tv" && !(x.genre_ids||[]).some((id:number)=>id===10767||id===10763) && !/^(self|himself|herself)(\b|$)/i.test(x.character||"")))},
+          {title:"Shows",items:group(cast.filter(x=>x.media_type==="tv"))},
           {title:"Director",items:group(crew.filter(x=>x.job==="Director" || x.job==="Co-Director"))},
           {title:"Writer",items:group(crew.filter(x=>x.department==="Writing"||x.job==="Creator"))},
           {title:"Producer",items:group(crew.filter(x=>/producer/i.test(x.job||"")))},
