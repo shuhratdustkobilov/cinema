@@ -711,6 +711,7 @@ export function App() {
       
       {/* Main Glass Navbar */}
       <Navbar
+        lightPersonPage={lightPersonPage && !searchQuery.trim()}
         onAddMovie={privateLibrary ? () => setAddingMovie(true) : undefined}
         currentCategory={currentCategory}
         onSelectCategory={handleSelectCategory}
