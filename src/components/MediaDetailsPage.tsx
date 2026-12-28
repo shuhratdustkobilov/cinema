@@ -94,7 +94,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const franchiseParts = franchise?.key === ((item.type === "tv" || item.media_type === "tv" ? "tv" : "movie") + ":" + item.id) ? [...franchise.results].sort((a,b) => (a.release_date || "9999").localeCompare(b.release_date || "9999") || a.id-b.id) : [];
 
   const openCredit = (x: MediaItem) => {
-    setPortfolioGroup(null);
     setPersonState(null);
     navigate(buildMediaPath(x.type, x.id, x.title));
   };
