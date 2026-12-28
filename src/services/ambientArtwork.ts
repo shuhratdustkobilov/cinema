@@ -67,7 +67,44 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
             const ceiling=80-30*muted*excess;
             const factor=Math.min(1,ceiling/Math.max(1,peak));
             const depth=1+.18*muted*excess*Math.min(1,saturation/.15);
-            resolve("#"+selected.map(v=>Math.round(Math.max(0,(peak-(peak-v)*depth)*factor)).toString(16).padStart(2,"0")).join(""));return;
+            const baseline=selected.map(v=>Math.round(Math.max(0,(peak-(peak-v)*depth)*factor)));
+            const hex=(rgb:number[])=>"#"+rgb.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+            const high=Math.max(...baseline), low=Math.min(...baseline);
+            const light=(high+low)/510;
+            const sat=high===low?0:(high-low)/(255-Math.abs(high+low-255));
+            // Only intervene for lifted, muted tones or effectively black backgrounds.
+            const black=high<=5;
+            const washed=light>.18 || (light>.115 && sat<.38);
+            if(!black&&!washed){resolve(hex(baseline));return;}
+            const groups=Array.from({length:24},()=>({weight:0,values:[] as number[][]}));
+            let total=0;
+            for(let y=0;y<40;y++)for(let x=0;x<64;x++){
+              const left=x<20, bottom=y>=32;
+              if(!left&&!bottom)continue;
+              const i=(y*64+x)*4;
+              if(crop[i+3]<240)continue;
+              const rgb=[crop[i],crop[i+1],crop[i+2]];
+              const hi=Math.max(...rgb),lo=Math.min(...rgb),d=hi-lo;
+              const w=(left?.7/800:0)+(bottom?.3/512:0);
+              total+=w;
+              if(hi<18||hi>220||d<12||d/hi<.25)continue;
+              const [r,g,b]=rgb;
+              const h=((hi===r?(g-b)/d:hi===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360;
+              const group=groups[Math.floor(h/15)];
+              group.weight+=w;group.values.push(rgb);
+            }
+            const best=groups.sort((a,b)=>b.weight-a.weight)[0];
+            if(best.weight>=total*.15&&best.values.length>=12){
+              const center=[0,1,2].map(c=>best.values.map(v=>v[c]).sort((a,b)=>a-b)[Math.floor(best.values.length/2)]);
+              const dist=(v:number[])=>v.reduce((s,n,c)=>s+(n-center[c])**2,0);
+              const natural=best.values.sort((a,b)=>dist(a)-dist(b))[0];
+              const max=Math.max(...natural),min=Math.min(...natural);
+              const cap=(max-min)/max>.65?76:48;
+              const scale=Math.min(1,cap/max);
+              resolve(hex(natural.map(v=>v*scale)));return;
+            }
+            // No credible chromatic edge: retain black or deepen the existing hue.
+            resolve(hex(black?baseline:baseline.map(v=>v*Math.min(1,32/Math.max(1,high)))));return;
           }
           const bins=Array.from({length:36},()=>({a:0,b:0,w:0,l:0,c:0}));
           const linear=(v:number)=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;};
