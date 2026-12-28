@@ -499,7 +499,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:HERO_BOTTOM}} />
         <div className="relative z-10 mx-auto flex flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
-          <div className="flex w-full max-w-[720px] flex-col justify-end lg:w-[50%]">
+          <div className="flex w-full max-w-[720px] flex-col justify-between gap-4 lg:w-[50%]">
 <HeroDetailCopy {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
 
 
