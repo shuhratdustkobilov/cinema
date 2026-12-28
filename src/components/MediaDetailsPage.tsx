@@ -323,6 +323,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     if (watched) localStorage.removeItem(watchedKey); else localStorage.setItem(watchedKey, "1");
     setWatched(!watched);
   };
+  const isPartWatched = (type:string,id:number) => {
+    if (!signedIn) return false;
+    if (id===item.id && type===((item.media_type || item.type)==="tv"?"tv":"movie")) return watched;
+    try { const key=accountStorageKey("watched:"+type+":"+id); return !!key && localStorage.getItem(key)==="1"; } catch { return false; }
+  };
   const isSeries = item.media_type === "tv" || item.type === "tv";
   const [seasonNumber, setSeasonNumber] = useState(1);
   const episodeRail = useRef<HTMLDivElement>(null);
@@ -596,8 +601,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         )}
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
-        <section className={`grid items-start gap-5 ${franchiseParts.length > 1 ? "xl:grid-cols-[minmax(0,1fr)_minmax(380px,36%)]" : ""}`}>
-          <div className="grid min-w-0 self-start gap-7 rounded-xl border border-white/[.06] bg-white/[.05] p-5 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
+        <section className="grid min-w-0 items-start gap-6">
+          <div className="grid min-w-0 self-start gap-7 rounded-xl border border-white/[.08] bg-white/[.05] p-5 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
           <div className="mx-auto w-full max-w-[180px] self-start lg:mx-0">
             <div>
           <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
@@ -613,7 +618,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
           <div className="min-w-0">
             <h2 className="text-xl font-semibold text-white">{t("Details")}</h2>
-            <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-xs font-semibold text-white/95">
+            <div aria-label="Details and ratings" className="mt-1.5 flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-[13px] font-semibold text-white/95">
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
               {kpRating != null ? <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk ${kpRating.rating.toFixed(1)}/10${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="text-[12px] leading-4 font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/70">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span> : <span className="inline-flex items-center gap-1 whitespace-nowrap" title="Kinopoisk rating unavailable"><span className="text-[12px] font-bold text-[#ff6600]">КП</span><span className="text-white/45">—</span></span>}
               {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-4 w-7"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
@@ -624,7 +629,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
             {item.tagline && (
-              <p className="mt-5 text-sm italic text-[#66666b]">“{item.tagline}”</p>
+              <p className="mt-5 text-sm italic text-white/70">“{item.tagline}”</p>
             )}
 
 
@@ -644,7 +649,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 [t("Production"), item.production_companies?.filter(Boolean).slice(0,2).join(" · ")],
               ].map(([label,value]) => (
                 <div key={label} className="min-w-0">
-                  <p className="text-xs text-[#77777d]">{label}</p>
+                  <p className="text-[13px] text-white/70">{label}</p>
                   <p className="mt-0.5 break-words text-sm leading-5 text-[#252529]">{value || "—"}</p>
                 </div>
               ))}
@@ -653,17 +658,26 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
           </div>
           {franchiseParts.length > 1 && (
-            <aside id="film-collection" className="min-w-0 self-start rounded-xl border border-white/[.06] bg-white/[.05] p-5">
-              <h3 className="mb-3 text-lg font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
-              <div className="divide-y divide-white/15">
-                {franchiseParts.map((part,index) => (
-                  <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "page" : undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : undefined} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className={`grid w-full grid-cols-[14px_40px_minmax(0,1fr)_32px_44px] items-center gap-2 rounded-md px-1 py-2 text-left text-xs ${(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "bg-white/[.08] font-bold text-white" : "text-white/75 hover:text-white"}`}>
-                    <span className="text-white/60">{(part.id === item.id && (part.type || "movie") === (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) ? "▶" : index+1}</span>
-                    {part.poster_path ? <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w185"+part.poster_path:part.poster_path} alt="" className="h-[60px] w-10 rounded object-cover" loading="lazy"/> : <span/>}<span className="min-w-0 whitespace-normal break-words text-[13px] leading-[18px]" title={part.title}>{part.title}</span>
-                    <span className="text-right text-white/60">{part.release_date.slice(0,4) || "—"}</span>
-                    <span className={"text-right font-semibold "+(part.vote_average<=0?"text-white/60":"text-[var(--film-accent)]")}>{part.vote_average > 0 ? "★ "+part.vote_average.toFixed(1) : "—"}</span>
-                  </button>
-                ))}
+            <aside id="film-collection" className="min-w-0">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xl font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
+                {signedIn && <span className="text-[13px] text-white/70">{franchiseParts.filter(part=>isPartWatched(part.type || "movie",part.id)).length}/{franchiseParts.length} {t("Watched")}</span>}
+              </div>
+              <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2">
+                {franchiseParts.map((part,index) => {
+                  const current=part.id===item.id && (part.type || "movie")===(isSeries?"tv":"movie");
+                  const seen=isPartWatched(part.type || "movie",part.id);
+                  return <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={current?"page":undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : part.title} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className="w-[100px] shrink-0 snap-start rounded-lg p-1 text-left sm:w-[112px]">
+                    <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-white/[.05]">
+                      {part.poster_path && <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w185"+part.poster_path:part.poster_path} alt={part.title} className="h-full w-full object-cover" loading="lazy"/>}
+                      <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white">{index+1}</span>
+                      {seen && <span aria-label={t("Watched")} className="absolute right-1 top-1 rounded-full bg-black/80 px-1.5 text-white">✓</span>}
+                    </div>
+                    <span className="mt-2 block text-[13px] font-semibold leading-4 text-white">{part.title}</span>
+                    <span className="mt-1 block text-[13px] text-white/70">{part.release_date?.slice(0,4) || "—"}{part.type==="tv"?" · TV":""}</span>
+                    {part.vote_average>0 && <span className="block text-[13px] text-white/70">TMDB {part.vote_average.toFixed(1)}</span>}
+                  </button>;
+                })}
               </div>
             </aside>
           )}
