@@ -64,7 +64,7 @@ return <>
           {(item.overview || directors.length > 0) && (
             <div className="w-full max-w-[720px] min-w-0">
               {item.overview && <><p className={`text-[15px] leading-[21px] text-white/85 ${overviewOpen ? "" : "line-clamp-3"}`}>{item.overview}</p>{item.overview.length>150 && <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className="mt-1 text-[13px] font-medium text-white/70 hover:text-white">{overviewOpen?"Less":"More"}</button>}</>}
-              {directors.length > 0 && <p className="mt-2 flex flex-wrap items-baseline gap-x-1 text-left text-[14px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+              {directors.length > 0 && <p className="mt-3 flex flex-wrap items-baseline gap-x-1 text-left text-[14px] font-medium text-white/75"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
             </div>
           )}
 
