@@ -162,7 +162,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const uniqueCredits=(items:PersonCredit[])=>[...new Map(items.map(x=>[(x.media_type||x.type)+":"+x.id,x])).values()];
   const personGroups=["Movies","TV Shows"].map(title=>({title,items:uniqueCredits(sourceGroups.filter(g=>g.title===(title==="Movies"?"Movies":"Shows")).flatMap(g=>g.items)).filter(x=>! /\b(self|himself|herself)\b/i.test(x.personRole||"") && (title!=="TV Shows"||!x.personGenres?.some(id=>id===10767||id===10763)))})).filter(g=>g.items.length);
   const activePersonGroup=personGroups.find(g=>g.title===personTab)||personGroups[0];
-  const personItems=[...(activePersonGroup?.items||[])].sort((a,b)=>personSort==="Newest"?String(b.release_date||b.year||"").localeCompare(String(a.release_date||a.year||"")):personSort==="Rating"?(b.personRating||0)-(a.personRating||0):(b.personPopularity||0)-(a.personPopularity||0));
+  const personItems=[...(activePersonGroup?.items||[])].sort((a,b)=>personSort==="Newest"?String(b.release_date||b.year||"").localeCompare(String(a.release_date||a.year||"")):personSort==="Oldest"?String(a.release_date||a.year||"9999").localeCompare(String(b.release_date||b.year||"9999")):personSort==="Rating"?(b.personRating||0)-(a.personRating||0):(b.personPopularity||0)-(a.personPopularity||0));
+  const knownFor=uniqueCredits(personGroups.flatMap(g=>g.items)).filter(x=>!!x.poster_path).sort((a,b)=>(b.personPopularity||0)-(a.personPopularity||0)||(b.personRating||0)-(a.personRating||0)).slice(0,7);
   const castRail = useRef<HTMLDivElement>(null);
   const [castOpen, setCastOpen] = useState(false);
   const castCloseRef = useRef<HTMLButtonElement>(null);
@@ -444,12 +445,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <div className="mx-auto pb-16 pt-5" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
         <button type="button" onClick={()=>setPerson(null)} className="mb-7 flex items-center gap-2 text-sm text-white/70 hover:text-white"><ArrowLeft size={18}/> Back</button>
         <section className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
-          <div className="flex h-[160px] w-[160px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/[.08] bg-white/5 text-4xl">{personPortrait ? <img src={personPortrait} alt={person.name} className="h-full w-full object-cover object-top"/> : person.name[0]}</div>
+          <div className="flex h-[180px] w-[180px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/[.08] bg-white/5 text-4xl">{personPortrait ? <img src={personPortrait} alt={person.name} className="h-full w-full object-cover object-top"/> : person.name[0]}</div>
           <div className="min-w-0 max-w-[850px]">
-            <h1 className="text-3xl font-semibold tracking-tight">{profile?.name || person.name}</h1>
-            <p className="mt-2 text-sm text-white/[.62]">{[profile?.known_for_department==="Acting"?"Actor":profile?.known_for_department,profile?.birthday ? displayDate(profile.birthday)+(personAge===null?"":" ("+personAge+")") : null,profile?.place_of_birth,profile?.deathday ? "Died "+displayDate(profile.deathday):null].filter(Boolean).join(" · ")}</p>
-            <p className={expanded?"mt-4 whitespace-pre-line text-sm leading-relaxed":"mt-4 line-clamp-3 text-sm leading-relaxed"}>{profile?.biography || (personError?"Biography unavailable.":profile?"No biography available.":"Loading…")}</p>
-            {profile?.biography && <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)} className="mt-1 text-sm text-white/[.62] hover:text-white">{expanded?"Less":"More"}</button>}
+            <h1 className="text-3xl font-medium tracking-tight sm:text-[40px] sm:leading-tight">{profile?.name || person.name}</h1>
+            <p className="mt-2 text-sm text-white/[.75]">{[profile?.known_for_department==="Acting"?"Actor":profile?.known_for_department,profile?.birthday ? displayDate(profile.birthday)+(personAge===null?"":" ("+personAge+")") : null,profile?.place_of_birth,profile?.deathday ? "Died "+displayDate(profile.deathday):null].filter(Boolean).join(" · ")}</p>
+            <p className={expanded?"mt-4 whitespace-pre-line text-base leading-relaxed text-white/90":"mt-4 line-clamp-3 text-base leading-relaxed text-white/90"}>{profile?.biography || (personError?"Biography unavailable.":profile?"No biography available.":"Loading…")}</p>
+            {profile?.biography && <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)} className="mt-1 text-sm text-white/[.75] hover:text-white">{expanded?"Read less":"Read more"}</button>}
             {personError && <button type="button" onClick={()=>setPersonRetry(v=>v+1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
             <div className="mt-5 flex flex-wrap gap-3">
               <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/[.08] bg-white/[.06] px-4 py-2 text-sm hover:bg-white/10" title={awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations":awardsError?"View on TMDB":undefined}>Awards on TMDB ↗</a>
@@ -457,12 +458,17 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
           </div>
         </section>
-        <section className="mt-10">
+        {knownFor.length>0 && <section className="mt-10" aria-label="Known For">
+          <h2 className="mb-4 text-xl font-medium tracking-tight">Known For</h2>
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">{knownFor.map(x=><button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={()=>openCredit(x)} className="group min-w-0 text-left"><div className="overflow-hidden rounded-[10px] border border-white/[.08]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"/></div><div className="mt-2 line-clamp-2 min-h-[2.5em] text-[14px] text-[#f4f4f5]" title={x.title}>{x.title}</div><div className="truncate text-[12px] text-white/[.75]">{[x.release_date?.slice(0,4)||x.year,x.personRole].filter(Boolean).join(" · ")}</div></button>)}</div>
+        </section>}
+        <section className="mt-10" aria-label="Filmography">
+          <h2 className="mb-4 text-xl font-medium tracking-tight">Filmography</h2>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/[.08] pb-4">
             <div className="flex flex-wrap gap-2" aria-label="Filmography">{personGroups.map(g=><button key={g.title} type="button" aria-pressed={activePersonGroup?.title===g.title} onClick={()=>setPersonTab(g.title)} className={`rounded-full border border-white/[.08] px-4 py-2 text-sm ${activePersonGroup?.title===g.title?"bg-[#f4f4f5] text-[#0d0f12]":"bg-white/[.04] text-white/70 hover:bg-white/10"}`}>{g.title} ({g.items.length})</button>)}</div>
-            <select aria-label="Sort filmography" value={personSort} onChange={e=>setPersonSort(e.target.value)} className="rounded-full border border-white/[.08] bg-[#191b1e] px-4 py-2 text-sm text-[#f4f4f5]"><option>Popular</option><option>Newest</option><option>Rating</option></select>
+            <select aria-label="Sort filmography" value={personSort} onChange={e=>setPersonSort(e.target.value)} className="rounded-full border border-white/[.08] bg-[#191b1e] px-4 py-2 text-sm text-[#f4f4f5]"><option>Popular</option><option>Newest</option><option>Oldest</option><option>Rating</option></select>
           </div>
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">{personItems.map(x=><button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={()=>openCredit(x)} className="group min-w-0 text-left"><div className="overflow-hidden rounded-[10px] border border-white/[.08]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"/></div><div className="mt-2 truncate text-[14px] text-[#f4f4f5]" title={x.title}>{x.title}</div><div className="truncate text-[12px] text-white/[.62]">{[x.release_date?.slice(0,4)||x.year,x.personRole].filter(Boolean).join(" · ")}</div></button>)}</div>
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">{personItems.map(x=><button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={()=>openCredit(x)} className="group min-w-0 text-left"><div className="overflow-hidden rounded-[10px] border border-white/[.08]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"/></div><div className="mt-2 line-clamp-2 min-h-[2.5em] text-[14px] text-[#f4f4f5]" title={x.title}>{x.title}</div><div className="truncate text-[12px] text-white/[.75]">{[x.release_date?.slice(0,4)||x.year,x.personRole].filter(Boolean).join(" · ")}</div></button>)}</div>
         </section>
       </div>
     </div>
