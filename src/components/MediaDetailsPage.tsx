@@ -81,8 +81,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   onToggleWatchlist,
 }) => {
   const {t}=useUiLanguage();
-  const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
-  useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
   const location = useLocation();
   const navigate = useNavigate();
   const franchiseType = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
@@ -96,7 +94,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const franchiseParts = franchise?.key === ((item.type === "tv" || item.media_type === "tv" ? "tv" : "movie") + ":" + item.id) ? [...franchise.results].sort((a,b) => (a.release_date || "9999").localeCompare(b.release_date || "9999") || a.id-b.id) : [];
 
   const openCredit = (x: MediaItem) => {
-    setPortfolioGroup(null);
     setPersonState(null);
     navigate(buildMediaPath(x.type, x.id, x.title));
   };
@@ -115,7 +112,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     else { params.delete("person"); params.delete("name"); }
     navigate({pathname:location.pathname,search:params.toString() ? "?" + params.toString() : ""}, {state:selected ? {heroPerson:selected} : null});
   };
-  const [profile, setProfile] = useState<{name?:string;social?:Partial<Record<"facebook"|"twitter"|"instagram"|"tiktok",string|null>>;biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
+  type PersonCredit = MediaItem & {personRole?:string;personPopularity?:number;personRating?:number;personGenres?:number[]};
+  const [profile, setProfile] = useState<{name?:string;social?:Partial<Record<"facebook"|"twitter"|"instagram"|"tiktok",string|null>>;biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:PersonCredit[];groups?:{title:string;items:PersonCredit[]}[]} | null>(null);
   const [awards, setAwards] = useState<{id:number;wins:number;nominations:number} | null>(null);
   const [awardsError, setAwardsError] = useState(false);
   useEffect(() => {
@@ -131,6 +129,40 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [personError, setPersonError] = useState(false);
   const [personRetry, setPersonRetry] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const [personTab,setPersonTab]=useState("Movies");
+  const [personSort,setPersonSort]=useState("Popular");
+  const [shareLabel,setShareLabel]=useState("Share");
+  const [personTone,setPersonTone]=useState("#0d0f12");
+  const personPortrait=profile?.profile_path || person?.profile_path;
+  const locationUrl=()=>window.location.href;
+  useEffect(()=>{setPersonTab("Movies");setPersonSort("Popular");setShareLabel("Share");},[person?.id]);
+  useEffect(()=>{
+    setPersonTone("#0d0f12");
+    if(!personPortrait)return;
+    let active=true;
+    const image=new Image();image.crossOrigin="anonymous";
+    image.onload=()=>{try{
+      const canvas=document.createElement("canvas");canvas.width=40;canvas.height=50;
+      const ctx=canvas.getContext("2d");if(!ctx)return;
+      ctx.drawImage(image,0,0,40,50);
+      const data=ctx.getImageData(0,0,40,50).data;
+      const bins=new Map<number,number>();
+      for(let i=0;i<data.length;i+=4){if(data[i+3]<128)continue;const k=(data[i]>>5)*64+(data[i+1]>>5)*8+(data[i+2]>>5);bins.set(k,(bins.get(k)||0)+1);}
+      const best=[...bins].sort((a,b)=>b[1]-a[1])[0];if(!best)return;
+      const k=best[0],r=((k>>6)*32+16)/255,g=(((k>>3)&7)*32+16)/255,b=((k&7)*32+16)/255;
+      const hi=Math.max(r,g,b),lo=Math.min(r,g,b),delta=hi-lo,l=(hi+lo)/2;
+      const h=delta===0?0:60*(hi===r?((g-b)/delta+6)%6:hi===g?(b-r)/delta+2:(r-g)/delta+4);
+      const sat=delta===0?0:delta/(1-Math.abs(2*l-1));
+      if(active)setPersonTone(`hsl(${h} ${Math.min(25,sat*100)}% ${Math.max(9,Math.min(12,l*100))}%)`);
+    }catch{/* neutral background */}};
+    image.src=personPortrait;return()=>{active=false;image.onload=null;};
+  },[personPortrait]);
+  const personAge=(()=>{if(!profile?.birthday)return null;const b=new Date(profile.birthday+"T00:00:00"),d=profile.deathday?new Date(profile.deathday+"T00:00:00"):new Date();const age=d.getFullYear()-b.getFullYear()-Number(d.getMonth()<b.getMonth()||(d.getMonth()===b.getMonth()&&d.getDate()<b.getDate()));return Number.isFinite(age)&&age>=0?age:null;})();
+  const sourceGroups=profile?.groups || ["Movies","Shows"].map(title=>({title,items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===(title==="Movies"?"movie":"tv"))}));
+  const uniqueCredits=(items:PersonCredit[])=>[...new Map(items.map(x=>[(x.media_type||x.type)+":"+x.id,x])).values()];
+  const personGroups=["Movies","Shows","Producer","Other"].map(title=>({title,items:uniqueCredits(sourceGroups.filter(g=>title==="Other"?!["Movies","Shows","Producer","Kids & Family"].includes(g.title):g.title===title).flatMap(g=>g.items)).filter(x=>title!=="Shows"||(!x.personGenres?.some(id=>id===10767||id===10763)&&!/^(self|himself|herself)(\\b|$)/i.test(x.personRole||"")))})).filter(g=>g.items.length);
+  const activePersonGroup=personGroups.find(g=>g.title===personTab)||personGroups[0];
+  const personItems=[...(activePersonGroup?.items||[])].sort((a,b)=>personSort==="Newest"?String(b.release_date||b.year||"").localeCompare(String(a.release_date||a.year||"")):personSort==="Rating"?(b.personRating||0)-(a.personRating||0):(b.personPopularity||0)-(a.personPopularity||0));
   const castRail = useRef<HTMLDivElement>(null);
   const [castOpen, setCastOpen] = useState(false);
   const castCloseRef = useRef<HTMLButtonElement>(null);
@@ -408,78 +440,31 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   };
 
   if (person) return (
-    <div className="min-h-screen bg-white text-[#1d1d1f]">
-      <section className="relative isolate overflow-hidden bg-[#ded5d0] px-6 pb-6 pt-16 sm:pt-14">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[calc(100%+120px)] scale-125 bg-cover bg-center opacity-25 blur-[80px]" style={{backgroundImage: (profile?.profile_path || person.profile_path) ? `url("${profile?.profile_path || person.profile_path}")` : undefined}}/>
-        <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
-        <div className="mx-auto grid w-full max-w-[1552px] grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[160px_minmax(0,650px)] sm:justify-items-stretch sm:gap-8">
-          <div className="flex w-40 shrink-0 flex-col items-center">
-          <div className="flex h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-300 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_20%]"/> : person.name[0]}</div>
-          <div className="mt-4 flex min-h-[21px] items-center justify-center gap-4">
-            {([
-              ["facebook","Facebook","https://www.facebook.com/","M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-1 .4-1 1-1Z"],
-              ["twitter","Twitter","https://twitter.com/","M23 4.5a9 9 0 0 1-2.6.7A4.5 4.5 0 0 0 22.4 3a9 9 0 0 1-2.9 1.1A4.5 4.5 0 0 0 12 8.2 12.8 12.8 0 0 1 2.7 3.5a4.5 4.5 0 0 0 1.4 6 4.5 4.5 0 0 1-2-.6 4.5 4.5 0 0 0 3.6 4.5 4.5 4.5 0 0 1-2 .1 4.5 4.5 0 0 0 4.2 3.1A9 9 0 0 1 1 18.5 12.7 12.7 0 0 0 20.6 7.8V7A9 9 0 0 0 23 4.5Z"],
-              ["instagram","Instagram","https://www.instagram.com/","M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"],
-              ["tiktok","TikTok","https://www.tiktok.com/@","M14 2h4c0 3 2 5 5 5v4c-2 0-4-.6-5-1.6V17a7 7 0 1 1-7-7v4a3 3 0 1 0 3 3Z"]
-            ] as const).map(([key,label,base,path])=>{
-              const handle=profile?.social?.[key]?.trim().replace(/^@/,"");
-              if(!handle || !/^[a-zA-Z0-9_.-]+$/.test(handle)) return null;
-              return <a key={key} href={base+encodeURIComponent(handle)} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="text-[#1d1d1f] transition-opacity hover:opacity-60"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={path}/></svg></a>;
-            })}
-          </div>
-          </div>
-          <div className="min-w-0 w-full text-center sm:text-left"><h1 className="text-3xl font-bold leading-tight">{profile?.name || person.name}</h1>
-            <p className={expanded ? "mt-2 text-sm leading-relaxed whitespace-pre-line" : "mt-2 line-clamp-4 text-sm leading-relaxed"}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
-            {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
-            {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold text-blue-600">{expanded ? "LESS" : "MORE"}</button>}
-          </div>
-        </div>
-      </section>
-      <div className="mx-auto max-w-[1600px] space-y-10 px-6 py-10">
-        {profile && <section className="grid items-center gap-8 lg:grid-cols-[minmax(280px,380px)_minmax(0,1fr)]"><div>
-          <h2 className="mb-4 text-lg font-semibold">Personal Information</h2>
-          <dl className="grid grid-cols-[minmax(110px,160px)_1fr] gap-x-5 gap-y-2 text-sm">
-            {[
-              ["Career", profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department],
-              ["Date of Birth", displayDate(profile.birthday)],
-              ["Place of Birth", profile.place_of_birth],
-              ["Date of Death", displayDate(profile.deathday)],
-              ["Age", (() => { if (!profile.birthday) return null; const b = new Date(profile.birthday+"T00:00:00"); const d = profile.deathday ? new Date(profile.deathday+"T00:00:00") : new Date(); const age = d.getFullYear()-b.getFullYear()-(d.getMonth()<b.getMonth() || (d.getMonth()===b.getMonth() && d.getDate()<b.getDate()) ? 1 : 0); return Number.isFinite(age) && age>=0 ? String(age) : null; })()],
-            ].filter(([,value]) => Boolean(value)).map(([label,value]) => <div key={label} className="contents"><dt className="font-semibold">{label}</dt><dd className="text-zinc-600">{value}</dd></div>)}
-          </dl>
-          </div>
-          <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex min-h-[72px] max-w-[920px] flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#092a3b] to-[#07556b] px-6 py-4 pr-16 text-white transition hover:brightness-110">
-            <span className="font-serif text-3xl tracking-tight">✦AWARDS</span>
-            <span className="text-sm font-medium">{awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations" : awardsError ? "View on TMDB" : "Loading awards…"}</span>
-            <span aria-hidden="true" className="text-2xl">⟶</span>
-            <span aria-hidden="true" className="absolute right-6 top-1 text-4xl text-white/80">✦</span>
-          </a>
-        </section>}
-        {(profile?.groups || (["movie","tv"] as const).map(type => ({title:type==="movie"?"Movies":"Shows",items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===type)}))).filter(g=>g.items.length).map(group => (
-          <section key={group.title}>
-            <h2 className="mb-4 text-lg font-semibold"><button type="button" onClick={() => setPortfolioGroup(group)} className="inline-flex items-center gap-1">{group.title}<ChevronRight size={18} className="text-zinc-400"/></button></h2>
-            <p className="-mt-3 mb-4 text-xs text-zinc-500">{(() => {
-              const movies = group.items.filter(x => (x.media_type || x.type) === "movie").length;
-              const shows = group.items.length - movies;
-              return [movies ? movies + (movies === 1 ? " movie" : " movies") : "", shows ? shows + (shows === 1 ? " show" : " shows") : ""].filter(Boolean).join(" · ");
-            })()}</p>
-            <div className="relative group/rail">
-            <div className="flex gap-4 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden" style={{scrollbarWidth:"none"}}>
-              {group.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="w-[calc((100%-32px)/3)] shrink-0 overflow-hidden rounded-xl text-left sm:w-[calc((100%-64px)/5)] lg:w-[calc((100%-112px)/8)]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+    <div className="min-h-screen text-[#f4f4f5]" style={{background:`radial-gradient(ellipse 100% 420px at 35% 0%, ${personTone} 0%, #0d0f12 100%) #0d0f12`}}>
+      <div className="mx-auto max-w-[1280px] px-6 pb-16 pt-5">
+        <button type="button" onClick={()=>setPerson(null)} className="mb-7 flex items-center gap-2 text-sm text-white/70 hover:text-white"><ArrowLeft size={18}/> Back</button>
+        <section className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
+          <div className="flex h-[200px] w-[160px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-white/[.08] bg-white/5 text-4xl">{personPortrait ? <img src={personPortrait} alt={person.name} className="h-full w-full object-cover object-top"/> : person.name[0]}</div>
+          <div className="min-w-0 max-w-[850px]">
+            <h1 className="text-3xl font-semibold tracking-tight">{profile?.name || person.name}</h1>
+            <p className="mt-2 text-sm text-white/[.62]">{[profile?.known_for_department==="Acting"?"Actor":profile?.known_for_department,profile?.birthday ? displayDate(profile.birthday)+(personAge===null?"":" ("+personAge+")") : null,profile?.place_of_birth,profile?.deathday ? "Died "+displayDate(profile.deathday):null].filter(Boolean).join(" · ")}</p>
+            <p className={expanded?"mt-4 whitespace-pre-line text-sm leading-relaxed":"mt-4 line-clamp-3 text-sm leading-relaxed"}>{profile?.biography || (personError?"Biography unavailable.":profile?"No biography available.":"Loading…")}</p>
+            {profile?.biography && <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)} className="mt-1 text-sm text-white/[.62] hover:text-white">{expanded?"Less":"More"}</button>}
+            {personError && <button type="button" onClick={()=>setPersonRetry(v=>v+1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/[.08] bg-white/[.06] px-4 py-2 text-sm hover:bg-white/10" title={awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations":awardsError?"View on TMDB":undefined}>Awards on TMDB ↗</a>
+              <button type="button" onClick={async()=>{try{if(navigator.share){await navigator.share({title:person.name,url:locationUrl()});}else{await navigator.clipboard.writeText(locationUrl());setShareLabel("Copied");}}catch{setShareLabel("Share");}}} className="rounded-full border border-white/[.08] bg-white/[.06] px-4 py-2 text-sm hover:bg-white/10">{shareLabel}</button>
             </div>
-            </div>
-          </section>
-        ))}
+          </div>
+        </section>
+        <section className="mt-10">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/[.08] pb-4">
+            <div className="flex flex-wrap gap-2" aria-label="Filmography">{personGroups.map(g=><button key={g.title} type="button" aria-pressed={activePersonGroup?.title===g.title} onClick={()=>setPersonTab(g.title)} className={`rounded-full border border-white/[.08] px-4 py-2 text-sm ${activePersonGroup?.title===g.title?"bg-[#f4f4f5] text-[#0d0f12]":"bg-white/[.04] text-white/70 hover:bg-white/10"}`}>{g.title} ({g.items.length})</button>)}</div>
+            <select aria-label="Sort filmography" value={personSort} onChange={e=>setPersonSort(e.target.value)} className="rounded-full border border-white/[.08] bg-[#191b1e] px-4 py-2 text-sm text-[#f4f4f5]"><option>Popular</option><option>Newest</option><option>Rating</option></select>
+          </div>
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">{personItems.map(x=><button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={()=>openCredit(x)} className="group min-w-0 text-left"><div className="overflow-hidden rounded-[10px] border border-white/[.08]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"/></div><div className="mt-2 truncate text-[14px] text-[#f4f4f5]" title={x.title}>{x.title}</div><div className="truncate text-[12px] text-white/[.62]">{[x.release_date?.slice(0,4)||x.year,x.personRole].filter(Boolean).join(" · ")}</div></button>)}</div>
+        </section>
       </div>
-      {portfolioGroup && <div role="dialog" aria-modal="true" aria-label={portfolioGroup.title} onClick={(event) => { if (event.target === event.currentTarget) setPortfolioGroup(null); }} className="fixed inset-0 z-[9999] overflow-y-auto bg-[#141619]/95 text-white backdrop-blur-2xl [&::-webkit-scrollbar]:hidden" style={{scrollbarWidth:"none"}}>
-        <div className="mx-auto w-[calc(100%-48px)] max-w-[1152px] py-8">
-          <button type="button" aria-label="Close portfolio" onClick={() => setPortfolioGroup(null)} className="mb-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl">×</button>
-          <h2 className="mb-6 text-2xl font-semibold">{portfolioGroup.title}</h2>
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {portfolioGroup.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="overflow-hidden rounded-xl text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
-          </div>
-        </div>
-      </div>}
     </div>
   );
   return (
