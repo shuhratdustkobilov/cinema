@@ -634,7 +634,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
 
-            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-[minmax(160px,220px)_1fr] sm:gap-x-10">
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 xl:grid-cols-4 xl:gap-x-6">
               {[
                 [t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],
                 [t("Budget"), budget],
@@ -663,17 +663,17 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <h3 className="text-xl font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
                 {signedIn && <span className="text-[13px] text-white/70">{franchiseParts.filter(part=>isPartWatched(part.type || "movie",part.id)).length}/{franchiseParts.length} {t("Watched")}</span>}
               </div>
-              <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2">
+              <div className="flex items-start gap-3 overflow-x-auto snap-x snap-mandatory pb-2">
                 {franchiseParts.map((part,index) => {
                   const current=part.id===item.id && (part.type || "movie")===(isSeries?"tv":"movie");
                   const seen=isPartWatched(part.type || "movie",part.id);
-                  return <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={current?"page":undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : part.title} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className="w-[100px] shrink-0 snap-start rounded-lg p-1 text-left sm:w-[112px]">
-                    <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-white/[.05]">
-                      {part.poster_path && <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w185"+part.poster_path:part.poster_path} alt={part.title} className="h-full w-full object-cover" loading="lazy"/>}
+                  return <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={current?"page":undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : part.title} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className="flex w-[150px] shrink-0 snap-start flex-col items-stretch self-start rounded-lg p-1 text-left sm:w-[180px] lg:w-[200px]">
+                    <div className="relative aspect-[2/3] w-full shrink-0 overflow-hidden rounded-md bg-white/[.05]">
+                      {part.poster_path && <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w342"+part.poster_path:part.poster_path} alt={part.title} className="h-full w-full object-cover" loading="lazy"/>}
                       <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white">{index+1}</span>
                       {seen && <span aria-label={t("Watched")} className="absolute right-1 top-1 rounded-full bg-black/80 px-1.5 text-white">✓</span>}
                     </div>
-                    <span className="mt-2 block text-[13px] font-semibold leading-4 text-white">{part.title}</span>
+                    <span className={`mt-2 block text-[13px] font-semibold leading-4 ${current?"text-[#D4AF37]":"text-white"}`}>{part.title}</span>
                     <span className="mt-1 block text-[13px] text-white/70">{part.release_date?.slice(0,4) || "—"}{part.type==="tv"?" · TV":""}</span>
                     {part.vote_average>0 && <span className="block text-[13px] text-white/70">TMDB {part.vote_average.toFixed(1)}</span>}
                   </button>;
