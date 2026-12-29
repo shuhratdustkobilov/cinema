@@ -190,7 +190,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <style>{`#root .site-gradient-header { background: linear-gradient(to bottom, rgba(15, 15, 15, 0.85) 0%, transparent 100%); transition: background-color 200ms ease, backdrop-filter 200ms ease; } #root .site-gradient-header[data-scrolled="true"] { background: color-mix(in srgb, var(--page-bg, #14181B) 82%, transparent); backdrop-filter: blur(16px); } #root:has(.movie-detail-page) .site-gradient-header, #root:has(.now-showing-tone) .site-gradient-header { margin-bottom: -56px; } @media (min-width: 640px) { #root:has(.movie-detail-page) .site-gradient-header, #root:has(.now-showing-tone) .site-gradient-header { margin-bottom: -52px; } } #root .site-gradient-header[data-person-light="true"] { background: #fff; margin-bottom: 0; } #root .site-gradient-header[data-person-light="true"][data-scrolled="true"] { background: rgba(255,255,255,.92); backdrop-filter: blur(16px); } #root .site-gradient-header[data-person-light="true"] a { color: #292929; } #root .site-gradient-header[data-person-light="true"] a img { filter: brightness(0); } #root .site-gradient-header[data-person-light="true"] button[aria-label="Open search"], #root .site-gradient-header[data-person-light="true"] div:has(> input[type="search"]) { background: rgba(0,0,0,.06); color: #292929; border-color: rgba(0,0,0,.08); } #root .site-gradient-header[data-person-light="true"] div:has(> input[type="search"]) > :is(svg,input,button) { color: #292929; } #root .site-gradient-header[data-person-light="true"] input::placeholder { color: #555; } `}</style>
-      <header data-person-light={lightPersonPage ? "true" : "false"} data-scrolled={scrolled ? "true" : "false"} className="site-gradient-header sticky top-0 z-50 h-14 sm:h-[52px]" style={{ fontFamily: "var(--art-font-family)", letterSpacing: "normal" }}>
+      <header data-person-light={lightPersonPage ? "true" : "false"} data-scrolled={scrolled ? "true" : "false"} className="site-gradient-header sticky top-0 z-50 h-14 sm:h-[52px]" style={{ fontFamily: "var(--art-font-family)", letterSpacing: "0.015em" }}>
         <div className="relative mx-auto flex h-full items-center gap-3 sm:gap-6" style={{ width: "var(--catalog-width)", maxWidth: "calc(100vw - 32px)", boxSizing: "border-box", paddingInline: "0px" }}>
           <div className="flex shrink-0 items-center gap-2">
             <a
@@ -205,8 +205,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             style={{
               fontFamily: "var(--art-font-family)",
               fontSize: "14px",
-              fontWeight: 300,
-              letterSpacing: "normal",
+              fontWeight: 400,
+              letterSpacing: "0.015em",
             }}
             aria-label="ART Home"
             title="ART TV"

@@ -3,7 +3,7 @@
 :root {
   color-scheme: light;
   --art-font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --art-font-light: 300;
+  --art-font-light: 400;
   --art-font-medium: 500;
   /* Letterboxd-inspired dark blue-gray canvas; light modal surfaces retained. */
   --color-bg: #14181B;
@@ -29,10 +29,10 @@ body {
   background: var(--page-background);
   color: var(--color-text);
   font-family: var(--art-font-family);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.5;
   font-feature-settings: "kern" 1;
-  letter-spacing: normal;
+  letter-spacing: 0.015em;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -41,7 +41,7 @@ body {
 .font-display {
   font-family: var(--art-font-family);
   font-weight: 500;
-  letter-spacing: normal;
+  letter-spacing: 0.015em;
 }
 
 /* Shared Apple TV-style content rail: hero, catalog shelves and header controls align to one width. */
@@ -158,5 +158,5 @@ body {
 .art-portrait-image:hover { outline-color: rgba(255,255,255,.70); }
 
 /* MUBI-inspired two-weight typography, including portal dialogs. */
-@theme { --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --font-weight-thin: 300; --font-weight-extralight: 300; --font-weight-light: 300; --font-weight-normal: 300; --font-weight-medium: 500; --font-weight-semibold: 500; --font-weight-bold: 500; --font-weight-extrabold: 500; --font-weight-black: 500; }
-@layer base { h1,h2,h3,h4,h5,h6,strong,b,button { font-weight: 500; } input,textarea,select { font-family: inherit; font-weight: 300; } }
+@theme { --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --font-weight-thin: 300; --font-weight-extralight: 300; --font-weight-light: 300; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 500; --font-weight-bold: 500; --font-weight-extrabold: 500; --font-weight-black: 500; }
+@layer base { h1,h2,h3,h4,h5,h6,strong,b,button { font-weight: 500; } input,textarea,select { font-family: inherit; font-weight: 400; } }
