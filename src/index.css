@@ -1,10 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;500&display=swap");
 @import "tailwindcss";
 
 :root {
   color-scheme: light;
-  --art-font-family: "Montserrat", Helvetica, Arial, sans-serif;
-  --art-font-light: 400;
+  --art-font-family: "Inter", Helvetica, Arial, sans-serif;
+  --art-font-light: 300;
   --art-font-medium: 500;
   /* Letterboxd-inspired dark blue-gray canvas; light modal surfaces retained. */
   --color-bg: #14181B;
@@ -30,10 +30,9 @@ body {
   background: var(--page-background);
   color: var(--color-text);
   font-family: var(--art-font-family);
-  font-weight: 400;
-  line-height: 1.5;
+  font-weight: 300;
   font-feature-settings: "kern" 1;
-  letter-spacing: normal;
+  letter-spacing: -0.012em;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -42,7 +41,7 @@ body {
 .font-display {
   font-family: var(--art-font-family);
   font-weight: 500;
-  letter-spacing: normal;
+  letter-spacing: -0.025em;
 }
 
 /* Shared Apple TV-style content rail: hero, catalog shelves and header controls align to one width. */
@@ -158,11 +157,6 @@ body {
 .art-portrait-image { border-radius: 6px; outline: 1px solid rgba(255,255,255,.20); outline-offset: -1px; box-shadow: 0 3px 8px rgba(0,0,0,.35); transition: outline-color .2s; }
 .art-portrait-image:hover { outline-color: rgba(255,255,255,.70); }
 
-/* Criterion-inspired interface and editorial typography. */
-@theme { --font-sans: "Montserrat", Helvetica, Arial, sans-serif; --font-weight-thin: 400; --font-weight-extralight: 400; --font-weight-light: 400; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 600; --font-weight-extrabold: 600; --font-weight-black: 600; }
-@layer base { h1,h2,h3,h4,h5,h6,strong,b,button { font-weight: 500; } input,textarea,select { font-family: inherit; font-weight: 400; } }
-
-:root { --art-editorial-font: "Newsreader", Georgia, serif; }
-@theme { --font-serif: "Newsreader", Georgia, serif; }
-.art-editorial-title { font-family: var(--art-editorial-font); font-weight: 500; letter-spacing: normal; }
-.art-editorial-copy { font-family: var(--art-editorial-font); font-weight: 400; font-size: 18px; line-height: 1.5; letter-spacing: normal; }
+/* MUBI-inspired two-weight typography, including portal dialogs. */
+@theme { --font-sans: "Inter", Helvetica, Arial, sans-serif; --font-weight-thin: 300; --font-weight-extralight: 300; --font-weight-light: 300; --font-weight-normal: 300; --font-weight-medium: 500; --font-weight-semibold: 500; --font-weight-bold: 500; --font-weight-extrabold: 500; --font-weight-black: 500; }
+@layer base { h1,h2,h3,h4,h5,h6,strong,b,button { font-weight: 500; } input,textarea,select { font-family: inherit; font-weight: 300; } }
