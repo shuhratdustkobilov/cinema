@@ -64,7 +64,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   topMoviesStyle = false,
   mubiCatalog = false,
   editorialGrid = false,
-  letterboxdPoster = false,
+  letterboxdPoster = variant !== "landscape",
   mubiPoster = false,
   posterOverride,
 }) => {
@@ -277,7 +277,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       {/* Artwork */}
       <div
         className={`relative w-full overflow-hidden ${variant !== "landscape" ? "aspect-[2/3]" : "aspect-video"}`}
-        style={{ background: letterboxdPoster ? "transparent" : mubiPoster ? "#333333" : "#F5F5F7", ...(mubiPoster ? { flex: "1 1 0", minHeight: 0 } : {}) }}
+        style={{ background: letterboxdPoster ? "transparent" : mubiPoster ? "#333333" : "#F5F5F7", ...(mubiPoster && !letterboxdPoster ? { flex: "1 1 0", minHeight: 0 } : {}) }}
       >
         {(() => {
           const imageSrc =
@@ -328,7 +328,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         })()}
 
 
-        {variant === "poster" && rank !== undefined && (
+        {!letterboxdPoster && variant === "poster" && rank !== undefined && (
           <span
             className={`absolute left-3 top-2 z-10 font-display leading-none text-white ${topMoviesStyle ? "text-[40px] font-bold" : "text-[38px] font-extrabold"}`}
             style={{ textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}
@@ -337,10 +337,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           </span>
         )}
 
-        {topMoviesStyle && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[48%] flex-col items-center justify-end gap-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-6 text-center text-white"><TitleLogo item={item} className="max-h-12 max-w-full" />{item.genres?.[0] && <span className="text-[13px] font-medium text-white/75">{item.genres[0]}</span>}</div>}
+        {!letterboxdPoster && topMoviesStyle && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[48%] flex-col items-center justify-end gap-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-6 text-center text-white"><TitleLogo item={item} className="max-h-12 max-w-full" />{item.genres?.[0] && <span className="text-[13px] font-medium text-white/75">{item.genres[0]}</span>}</div>}
         {letterboxdPoster && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 rounded-[6px] border border-white/20 transition-colors group-hover:border-white/70 group-focus-visible:border-white/70" />}
         {editorialGrid && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-black/10 transition-opacity group-hover:opacity-0 group-focus-within:opacity-0"/>}
-        {mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className={editorialGrid ? "text-[16px] font-medium leading-tight line-clamp-2" : "text-base lg:text-xl font-semibold uppercase leading-tight line-clamp-2"}>{item.title}</h3><p className={editorialGrid ? "text-[13px] leading-tight" : "text-[11px] lg:text-xs font-semibold uppercase leading-tight"}>{editorialGrid ? releaseYear : [item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
+        {!letterboxdPoster && mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className={editorialGrid ? "text-[16px] font-medium leading-tight line-clamp-2" : "text-base lg:text-xl font-semibold uppercase leading-tight line-clamp-2"}>{item.title}</h3><p className={editorialGrid ? "text-[13px] leading-tight" : "text-[11px] lg:text-xs font-semibold uppercase leading-tight"}>{editorialGrid ? releaseYear : [item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         
 
 
