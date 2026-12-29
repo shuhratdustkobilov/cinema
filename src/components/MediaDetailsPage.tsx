@@ -194,7 +194,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     image.src=heroLogo;return()=>{active=false;};
   },[heroLogo]);
   const ambientPoster = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
-  const toneKey = "art-tone-v20:"+heroBackdrop+":"+ambientPoster;
+  const toneKey = "art-tone-v21:"+heroBackdrop+":"+ambientPoster;
   const [artTone, setArtTone] = useState<{key:string;color:string} | null>(null);
   const readTone = (key:string) => {
     try { const color = localStorage.getItem(key); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
@@ -435,7 +435,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
         </div>
       </section>
-      <div className="mx-auto max-w-[1600px] space-y-10 px-6 py-10">
+      <div className="mx-auto space-y-10 py-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
         {profile && <section className="grid items-center gap-8 lg:grid-cols-[minmax(280px,380px)_minmax(0,1fr)]"><div>
           <h2 className="mb-4 text-lg font-semibold">Personal Information</h2>
           <dl className="grid grid-cols-[minmax(110px,160px)_1fr] gap-x-5 gap-y-2 text-sm">
@@ -504,7 +504,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:HERO_BOTTOM}} />
         <div className="relative z-10 mx-auto flex flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
-          <div className="flex w-full max-w-[720px] flex-col justify-end lg:w-[50%]">
+          <div className="flex w-full max-w-[520px] flex-col justify-end lg:w-[50%]">
 <HeroDetailCopy {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
 
 
