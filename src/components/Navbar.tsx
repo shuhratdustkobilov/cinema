@@ -281,19 +281,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
               {account && profileOpen && (
-                <div id="profile-menu" className="absolute right-0 top-full z-50 mt-2 w-[238px] overflow-hidden rounded-[16px] border border-black/10 bg-white p-1 text-[#252525] shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl backdrop-saturate-150">
+                <div id="profile-menu" className="absolute right-0 top-full z-50 mt-3 w-[190px] max-w-[calc(100vw-32px)] rounded-none bg-white py-1 text-[#777] shadow-[0_3px_12px_rgba(0,0,0,0.16)] tracking-normal">
+                  <span aria-hidden="true" className="pointer-events-none absolute -top-2 right-[6px] h-0 w-0 border-x-[8px] border-b-[8px] border-x-transparent border-b-white" />
                   {account ? <>
-                    <div className="flex items-center gap-3 border-b border-black/10 px-2.5 py-3 text-sm font-medium"><UserRound size={16}/><span className="truncate">{account.username}</span><Check className="ml-auto text-green-600" size={16}/></div>
-                    <button type="button" onClick={() => selectCategory("watchlist")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Bookmark className="h-4 w-4"/>{t("Watchlist")}</button>
-                    <button type="button" onClick={() => selectCategory("continue")} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><Clock className="h-4 w-4"/>{t("Continue Watching")}</button>
+                    <div className="flex items-center gap-2 border-b border-[#e9e9e9] px-4 py-3 text-[14px] font-normal"><UserRound size={16}/><span className="truncate">{account.username}</span><Check className="ml-auto text-green-600" size={16}/></div>
+                    <button type="button" onClick={() => selectCategory("watchlist")} className="flex w-full items-center gap-2 rounded-none px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5"><Bookmark className="h-4 w-4"/>{t("Watchlist")}</button>
+                    <button type="button" onClick={() => selectCategory("continue")} className="flex w-full items-center gap-2 rounded-none px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5"><Clock className="h-4 w-4"/>{t("Continue Watching")}</button>
                     {onAddMovie && <button type="button" onClick={() => { selectCategory("all"); onAddMovie(); }}
-                      className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-sm font-semibold hover:bg-black/5">
+                      className="flex w-full items-center gap-2 rounded-none px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5">
                       <Plus size={16}/> Add Movie
                     </button>}
-                    <div className="border-t border-black/10">
-                      <button type="button" onClick={() => void handleSignOut()} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm text-[#c52232] hover:bg-black/5"><LogOut className="h-4 w-4"/>{t("Sign Out")}</button>
+                    <div className="border-t border-[#e9e9e9] mt-1 pt-1">
+                      <button type="button" onClick={() => void handleSignOut()} className="flex w-full items-center gap-2 rounded-none px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5"><LogOut className="h-4 w-4"/>{t("Sign Out")}</button>
                     </div>
-                  </> : <button type="button" onClick={openSignIn} className="flex w-full items-center gap-3 rounded-lg px-2.5 py-3 text-left text-sm hover:bg-black/5"><UserRound className="h-4 w-4"/>{t("Sign In")}</button>}
+                  </> : <button type="button" onClick={openSignIn} className="flex w-full items-center gap-2 rounded-none px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5"><UserRound className="h-4 w-4"/>{t("Sign In")}</button>}
                 </div>
               )}
             </div>
