@@ -42,8 +42,8 @@ return <>
             </div>
           {(item.overview || directors.length > 0) && (
             <div className={editorialHero ? "mt-5 w-full max-w-[500px] min-w-0" : "mt-5 w-full max-w-[720px] min-w-0"}>
-              {item.overview && <><p className={`text-[16px] leading-[1.55] font-normal text-[#F0EFEC] ${overviewOpen ? "" : "line-clamp-3"}`}>{item.overview}</p>{item.overview.length>150 && <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className={editorialHero ? "mt-2 rounded-md border border-white/25 bg-white/10 px-3 py-1 text-[13px] font-normal text-white hover:bg-white/20" : "mt-1 text-[13px] font-normal text-white/70 hover:text-white"}>{overviewOpen?"Less":"More"}</button>}</>}
-              {directors.length > 0 && <p className="mt-2 flex flex-wrap items-baseline gap-x-1 text-left text-[14px] font-normal text-[#F0EFEC]/85"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap font-normal hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+              {item.overview && <><p className={`text-[16px] leading-[1.45] font-normal text-[#E5E3E0] ${overviewOpen ? "" : "line-clamp-3"}`}>{item.overview}</p>{item.overview.length>150 && <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className={editorialHero ? "mt-2 rounded-md border border-white/25 bg-white/10 px-3 py-1 text-[13px] font-normal text-white hover:bg-white/20" : "mt-1 text-[13px] font-normal text-white/70 hover:text-white"}>{overviewOpen?"Less":"More"}</button>}</>}
+              {directors.length > 0 && <p className="mt-2 flex flex-wrap items-baseline gap-x-1 text-left text-[14px] font-normal text-[#E5E3E0]/85"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap font-normal hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
             </div>
           )}
 
@@ -51,7 +51,7 @@ return <>
               <button
                 type="button"
                 onClick={play}
-                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: "#ffffff", color: "#292929", fontWeight: 400, letterSpacing: "0.005em", transition: "none" }}
+                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: "#ffffff", color: "#454545", fontWeight: 400, letterSpacing: "normal", transition: "none" }}
               disabled={signedIn === null}
               className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-3 text-[15px] font-bold text-black active:scale-[0.98]"
               >
