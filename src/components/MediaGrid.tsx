@@ -40,7 +40,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
   return (
     <section className={horizontal && (title === "All Movies" || title === "Great Movies Now") ? "mb-12" : "mb-12 animate-slideUp"} style={horizontal && (title === "All Movies" || title === "Great Movies Now") ? { width: "min(var(--catalog-width), calc(100vw - 32px))", marginInline: "calc((100% - min(var(--catalog-width), calc(100vw - 32px))) / 2)" } : undefined}>
       {/* Header */}
-      {!hideHeader && horizontal && title === "Great Movies Now" && <h1 className="mb-6 text-[22px] font-semibold leading-tight tracking-[-0.025em]" style={{fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif', color: "inherit"}}>{title}</h1>}
+      {!hideHeader && horizontal && title === "Great Movies Now" && <h1 className="mb-6 text-[28px] font-semibold leading-tight tracking-[-0.025em]" style={{fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif', color: "inherit"}}>{title}</h1>}
       {!hideHeader && !(horizontal && title === "Great Movies Now") && <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-2.5">
           <div
@@ -113,12 +113,12 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           </p>
         </div>
       ) : horizontal && (title === "All Movies" || title === "Great Movies Now") ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-1 gap-y-9 pb-7">
+        <div className={title === "Great Movies Now" ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 pb-7" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-1 gap-y-9 pb-7"}>
           {items.map((item) => (
             <div key={`${item.type}-${item.id}`} className="relative min-w-0">
               <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem}
                 isWatchlisted={watchlistIds.includes(item.id)} onToggleWatchlist={onToggleWatchlist}
-                variant="landscape" mubiCatalog />
+                variant="landscape" mubiCatalog editorialGrid={title === "Great Movies Now"} />
             </div>
           ))}
         </div>
