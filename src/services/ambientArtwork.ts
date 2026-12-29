@@ -41,7 +41,7 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
             const vw=window.innerWidth;
             const shell=vw<768?vw-32:Math.min(vw*.84,1600,vw-32);
             const width=vw>=1024?shell*.76:shell;
-            const height=vw<768?Math.max(420,Math.min(vw*.30,540))+56:Math.max(580,Math.min(window.innerHeight*.75,760));
+            const height=Math.max(420,Math.min(vw*.30,540))+56;
             const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
             const sw=width/scale,sh=height/scale;
             ctx.drawImage(image,(image.naturalWidth-sw)*.5,(image.naturalHeight-sh)*.2,sw,sh,0,0,64,40);
