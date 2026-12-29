@@ -47,6 +47,7 @@ interface MediaCardProps {
   rank?: number;
   topMoviesStyle?: boolean;
   mubiCatalog?: boolean;
+  editorialGrid?: boolean;
   mubiPoster?: boolean;
   posterOverride?: string;
 }
@@ -61,6 +62,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   rank,
   topMoviesStyle = false,
   mubiCatalog = false,
+  editorialGrid = false,
   mubiPoster = false,
   posterOverride,
 }) => {
@@ -81,7 +83,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   const primaryImageRef = useRef<HTMLImageElement>(null);
   const posterSrc = posterOverride || selectedArtwork.poster || item.poster_path;
   const customBackdrop = variant === "landscape" && (item.type === "tv" || item.media_type === "tv") ? ({1398: "https://image.tmdb.org/t/p/original/3ltpFyIfAtGjRMRJdECFoQQCfzx.jpg", 46648: "https://image.tmdb.org/t/p/original/bPLRjO2pcBx0WL73WUPzuNzQ3YN.jpg", 87108: "https://image.tmdb.org/t/p/original/900tHlUYUkp7Ol04XFSoAaEIXcT.jpg", 1920: "https://image.tmdb.org/t/p/original/j5w04XEuFv85N3RIovXBJIHxjSb.jpg", 1396: "https://image.tmdb.org/t/p/original/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg", 60059: "https://image.tmdb.org/t/p/original/fIRHZDTnKe0qSZIQ2AwBluCGfxH.jpg", 19885: "https://image.tmdb.org/t/p/original/fr3ygArSBZnUkpJjypL2oYkgxze.jpg", 1399: "https://image.tmdb.org/t/p/original/zZqpAXxVSBtxV9qPBcscfXBcL2w.jpg", 1438: "https://image.tmdb.org/t/p/original/aQTtua5pG490fMfeKgtYg5B853e.jpg", 1405: "https://image.tmdb.org/t/p/original/wHfvEWFmOKdAA9T11VaFxW8DH9t.jpg"} as Record<number, string>)[Number(item.id)] : undefined;
-  const backdropSrc = customBackdrop || (mubiCatalog ? item.backdrop_path || selectedArtwork.artwork : selectedArtwork.artwork || item.backdrop_path);
+  const backdropSrc = editorialGrid ? selectedArtwork.artwork || customBackdrop || item.backdrop_path : customBackdrop || (mubiCatalog ? item.backdrop_path || selectedArtwork.artwork : selectedArtwork.artwork || item.backdrop_path);
   useEffect(() => {
     const image = primaryImageRef.current;
     if (image?.complete && image.naturalWidth) setReadyImage(image.currentSrc || image.src);
@@ -97,7 +99,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       setVisible(true);
       const refreshArtwork = () => fetchCatalogArtwork(item).then(async result => {
         if (!active) return;
-        const candidate = variant === "landscape" ? (mubiCatalog && item.backdrop_path ? undefined : result.artwork || result.poster) : result.poster;
+        const candidate = variant === "landscape" ? (mubiCatalog && !editorialGrid && item.backdrop_path ? undefined : result.artwork || (editorialGrid ? undefined : result.poster)) : result.poster;
         const original = variant === "landscape" ? item.backdrop_path || item.poster_path : item.poster_path;
         if (candidate && candidate !== original) {
           const image = new Image();
@@ -121,7 +123,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     }, {rootMargin: "900px 1000px"});
     observer.observe(el);
     return () => { active = false; observer.disconnect(); };
-  }, [item.id, item.type, item.media_type, variant, item.poster_path, item.backdrop_path]);
+  }, [item.id, item.type, item.media_type, variant, item.poster_path, item.backdrop_path, editorialGrid]);
   
   const previewSource = customBackdrop || item.backdrop_path || backdropSrc || posterSrc;
   const previewSrc = previewSource?.replace(/(https:\/\/image\.tmdb\.org\/t\/p\/)[^/]+\//, "$1w780/");
@@ -250,7 +252,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       style={{
         background: mubiPoster ? "#333333" : "var(--color-surface)",
         opacity: variant !== "landscape" && preview ? 0 : 1,
-        borderRadius: mubiCatalog ? 0 : mubiPoster ? 6 : undefined,
+        borderRadius: editorialGrid ? 8 : mubiCatalog ? 0 : mubiPoster ? 6 : undefined,
         border: mubiPoster ? "none" : mubiCatalog ? "none" : variant === "landscape" ? "1px solid rgba(0,0,0,0.08)" : "none",
       }}
 
@@ -333,7 +335,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         )}
 
         {topMoviesStyle && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[48%] flex-col items-center justify-end gap-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-6 text-center text-white"><TitleLogo item={item} className="max-h-12 max-w-full" />{item.genres?.[0] && <span className="text-[13px] font-medium text-white/75">{item.genres[0]}</span>}</div>}
-        {mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className="text-base lg:text-xl font-semibold uppercase leading-tight line-clamp-2">{item.title}</h3><p className="text-[11px] lg:text-xs font-semibold uppercase leading-tight">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
+        {editorialGrid && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-black/10 transition-opacity group-hover:opacity-0 group-focus-within:opacity-0"/>}
+        {mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className={editorialGrid ? "text-[16px] font-medium leading-tight line-clamp-2" : "text-base lg:text-xl font-semibold uppercase leading-tight line-clamp-2"}>{item.title}</h3><p className={editorialGrid ? "text-[13px] leading-tight" : "text-[11px] lg:text-xs font-semibold uppercase leading-tight"}>{editorialGrid ? releaseYear : [item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         
 
 
