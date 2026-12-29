@@ -1,8 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap");
 @import "tailwindcss";
 
 :root {
   color-scheme: light;
-  --art-font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --art-font-family: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --art-font-light: 400;
   --art-font-medium: 500;
   /* Letterboxd-inspired dark blue-gray canvas; light modal surfaces retained. */
@@ -30,9 +31,9 @@ body {
   color: var(--color-text);
   font-family: var(--art-font-family);
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.55;
   font-feature-settings: "kern" 1;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.005em;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -41,7 +42,7 @@ body {
 .font-display {
   font-family: var(--art-font-family);
   font-weight: 500;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.005em;
 }
 
 /* Shared Apple TV-style content rail: hero, catalog shelves and header controls align to one width. */
@@ -158,11 +159,11 @@ body {
 .art-portrait-image:hover { outline-color: rgba(255,255,255,.70); }
 
 /* MUBI-inspired two-weight typography, including portal dialogs. */
-@theme { --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --font-weight-thin: 300; --font-weight-extralight: 300; --font-weight-light: 300; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 500; --font-weight-bold: 500; --font-weight-extrabold: 500; --font-weight-black: 500; }
-@layer base { h1,h2,h3,h4,h5,h6,strong,b { font-weight: 500; } button { font-weight: 400; letter-spacing: 0.015em; } input,textarea,select { font-family: inherit; font-weight: 400; } }
+@theme { --font-sans: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; --font-weight-thin: 300; --font-weight-extralight: 300; --font-weight-light: 300; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 500; --font-weight-bold: 500; --font-weight-extrabold: 500; --font-weight-black: 500; }
+@layer base { h1,h2,h3,h4,h5,h6,strong,b { font-weight: 500; } button { font-weight: 400; letter-spacing: 0.005em; } input,textarea,select { font-family: inherit; font-weight: 400; } }
 
 /* Consistent UI text without filters or artificial stroke. */
-@theme { --tracking-tighter: 0.015em; --tracking-tight: 0.015em; --tracking-normal: 0.015em; }
+@theme { --tracking-tighter: 0.005em; --tracking-tight: 0.005em; --tracking-normal: 0.005em; }
 :where(button,input,textarea,select) { font-family: var(--art-font-family); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 :where(button:not([class*="font-"])) { font-weight: 400; }
 @layer utilities { .text-white { color: #F0EFEC; } }
