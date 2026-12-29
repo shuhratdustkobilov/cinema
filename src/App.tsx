@@ -698,7 +698,6 @@ export function App() {
     return () => animation?.cancel();
   }, [location.pathname, currentCategory, Boolean(detailModalItem)]);
 
-  const homeLayout = currentCategory === "all" && location.pathname === "/" && !searchQuery.trim() && !detailModalItem;
   const lightGuestHome = categoryHeroItems.length === 0 && guestHomeAccount === false && currentCategory === "all" && location.pathname === "/" && !searchQuery.trim() && !detailModalItem;
 
   const lightPersonPage = Boolean(detailModalItem && /^\d{1,12}$/.test(new URLSearchParams(location.search).get("person") || ""));
@@ -706,7 +705,7 @@ export function App() {
 
   return (
     <div
-      className={`min-h-screen text-[#e5e9ed] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f] ${homeLayout ? "art-home-layout" : ""}`}
+      className="min-h-screen text-[#e5e9ed] flex flex-col selection:bg-sky-200 selection:text-[#1d1d1f]"
       style={{ background: (lightGuestHome || lightGuestMovies || lightPersonPage) ? "#FFFFFF" : "var(--page-bg, var(--page-background))" }}
     >
       
@@ -867,7 +866,7 @@ export function App() {
 
             {/* Home shelves */}
             {currentCategory === "all" && (
-              <div className={`space-y-0 ${homeLayout ? "art-home-shelves" : ""} ${lightGuestHome ? "guest-home-shelves" : ""}`}>
+              <div className={`space-y-0 ${lightGuestHome ? "guest-home-shelves" : ""}`}>
                 {lightGuestHome && <style>{`.guest-home-shelves h2 { color: #1d1d1f; } .guest-home-shelves [class*="text-[#99aabb]"], .guest-home-shelves [class*="text-[#aabbcc]"] { color: #55555a; } .guest-home-shelves h3[style*="color"] { color: #1d1d1f !important; }`}</style>}
                 {customShelves.filter(shelf => shelf.key !== "topTv").map((shelf) => (
                   <div key={shelf.key}>
