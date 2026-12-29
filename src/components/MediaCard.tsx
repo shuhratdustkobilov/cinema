@@ -48,6 +48,7 @@ interface MediaCardProps {
   topMoviesStyle?: boolean;
   mubiCatalog?: boolean;
   editorialGrid?: boolean;
+  letterboxdPoster?: boolean;
   mubiPoster?: boolean;
   posterOverride?: string;
 }
@@ -63,6 +64,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
   topMoviesStyle = false,
   mubiCatalog = false,
   editorialGrid = false,
+  letterboxdPoster = false,
   mubiPoster = false,
   posterOverride,
 }) => {
@@ -190,7 +192,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     return () => window.removeEventListener("art:preview-open", dismissOther);
   }, []);
   const enter = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!event.currentTarget.matches(":hover")) return;
+    if (letterboxdPoster || !event.currentTarget.matches(":hover")) return;
     clearTimer(); setClosing(false);
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     {
@@ -237,7 +239,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         // Allow ctrl/cmd click to open in new tab
         if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
           e.preventDefault();
-          if (variant !== "landscape" && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+          if (!letterboxdPoster && variant !== "landscape" && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
             if (preview) return;
             const rect = anchorRef.current?.getBoundingClientRect();
             if (!rect) return;
@@ -252,12 +254,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       style={{
         background: mubiPoster ? "#333333" : "var(--color-surface)",
         opacity: variant !== "landscape" && preview ? 0 : 1,
-        borderRadius: editorialGrid ? 8 : mubiCatalog ? 0 : mubiPoster ? 6 : undefined,
+        borderRadius: letterboxdPoster ? 4 : editorialGrid ? 8 : mubiCatalog ? 0 : mubiPoster ? 6 : undefined,
         border: mubiPoster ? "none" : mubiCatalog ? "none" : variant === "landscape" ? "1px solid rgba(0,0,0,0.08)" : "none",
       }}
 
     >
-      {variant !== "landscape" && (
+      {!letterboxdPoster && variant !== "landscape" && (
         <div aria-hidden={!expanded} inert={!expanded} className={`absolute inset-0 z-30 overflow-hidden bg-black text-white transition-opacity duration-150 motion-reduce:transition-none ${expanded ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
           {(expanded || closing) && <img decoding="async" src={backdropSrc || posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />}
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/25 to-transparent" />
@@ -274,7 +276,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
       {/* Artwork */}
       <div
         className={`relative w-full overflow-hidden ${variant !== "landscape" ? "aspect-[2/3]" : "aspect-video"}`}
-        style={{ background: mubiPoster ? "#333333" : "#F5F5F7", ...(mubiPoster ? { flex: "1 1 0", minHeight: 0 } : {}) }}
+        style={{ background: letterboxdPoster ? "transparent" : mubiPoster ? "#333333" : "#F5F5F7", ...(mubiPoster ? { flex: "1 1 0", minHeight: 0 } : {}) }}
       >
         {(() => {
           const imageSrc =
@@ -335,6 +337,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         )}
 
         {topMoviesStyle && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[48%] flex-col items-center justify-end gap-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-6 text-center text-white"><TitleLogo item={item} className="max-h-12 max-w-full" />{item.genres?.[0] && <span className="text-[13px] font-medium text-white/75">{item.genres[0]}</span>}</div>}
+        {letterboxdPoster && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 rounded-[4px] border border-white/[0.08] transition-colors group-hover:border-white/70 group-focus-visible:border-white/70" />}
         {editorialGrid && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-black/10 transition-opacity group-hover:opacity-0 group-focus-within:opacity-0"/>}
         {mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className={editorialGrid ? "text-[16px] font-medium leading-tight line-clamp-2" : "text-base lg:text-xl font-semibold uppercase leading-tight line-clamp-2"}>{item.title}</h3><p className={editorialGrid ? "text-[13px] leading-tight" : "text-[11px] lg:text-xs font-semibold uppercase leading-tight"}>{editorialGrid ? releaseYear : [item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         
