@@ -275,7 +275,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <svg viewBox="0 0 64 64" className="h-full w-full" fill="white" aria-hidden="true"><circle cx="32" cy="23.5" r="9.5"/><path d="M16 46.5Q12 46.5 14 42Q18 34 32 34Q46 34 50 42Q52 46.5 48 46.5Z"/></svg>
               </button>
               ) : (
-                <button type="button" onClick={openSignIn} className="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[6px] bg-[#007aff] px-3 text-[13px] font-semibold text-white transition hover:bg-[#1685ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                <button type="button" onClick={openSignIn} className="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[6px] bg-[#007aff] px-3 text-[13px] font-normal text-white transition hover:bg-[#1685ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><circle cx="8" cy="4.5" r="2.7"/><path d="M2.5 13c0-3 2.4-4.7 5.5-4.7s5.5 1.7 5.5 4.7v.7h-11z"/></svg>
                   <span className="whitespace-nowrap">{t("Sign In")}</span>
                 </button>
@@ -344,7 +344,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <h2
                 id="shuhart-sign-in-title"
-                className="text-[25px] font-semibold tracking-[-0.035em] text-[#1d1d1f] sm:text-[29px]"
+                className="text-[25px] font-semibold tracking-normal text-[#1d1d1f] sm:text-[29px]"
               >
                 {authMode === "login" ? "Welcome to Art" : "Create your SHUHART Account"}
               </h2>
@@ -429,7 +429,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="submit"
                   disabled={authBusy}
-                  className="mt-5 h-[48px] w-full max-w-[342px] self-center rounded-[9px] bg-[#007aff] text-[15px] font-semibold text-white transition hover:bg-[#1685ff] active:bg-[#0066cc] disabled:cursor-wait disabled:opacity-60"
+                  className="mt-5 h-[48px] w-full max-w-[342px] self-center rounded-[9px] bg-[#007aff] text-[15px] font-normal text-white transition hover:bg-[#1685ff] active:bg-[#0066cc] disabled:cursor-wait disabled:opacity-60"
                 >
                   {authMode === "login" ? "Sign In" : "Create Account"}
                 </button>

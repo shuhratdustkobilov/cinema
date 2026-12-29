@@ -159,4 +159,10 @@ body {
 
 /* MUBI-inspired two-weight typography, including portal dialogs. */
 @theme { --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --font-weight-thin: 300; --font-weight-extralight: 300; --font-weight-light: 300; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 500; --font-weight-bold: 500; --font-weight-extrabold: 500; --font-weight-black: 500; }
-@layer base { h1,h2,h3,h4,h5,h6,strong,b,button { font-weight: 500; } input,textarea,select { font-family: inherit; font-weight: 400; } }
+@layer base { h1,h2,h3,h4,h5,h6,strong,b { font-weight: 500; } button { font-weight: 400; letter-spacing: 0.015em; } input,textarea,select { font-family: inherit; font-weight: 400; } }
+
+/* Consistent UI text without filters or artificial stroke. */
+@theme { --tracking-tighter: 0.015em; --tracking-tight: 0.015em; --tracking-normal: 0.015em; }
+:where(button,input,textarea,select) { font-family: var(--art-font-family); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+:where(button:not([class*="font-"])) { font-weight: 400; }
+@layer utilities { .text-white { color: #F0EFEC; } }
