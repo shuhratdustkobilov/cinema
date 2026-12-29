@@ -429,7 +429,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
           </div>
           <div className="min-w-0 w-full text-center sm:text-left"><h1 className="text-3xl font-bold leading-tight">{profile?.name || person.name}</h1>
-            <p className={expanded ? "mt-2 art-editorial-copy whitespace-pre-line" : "mt-2 line-clamp-4 art-editorial-copy"}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
+            <p className={expanded ? "mt-2 text-sm leading-relaxed whitespace-pre-line" : "mt-2 line-clamp-4 text-sm leading-relaxed"}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
             {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
             {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold text-blue-600">{expanded ? "LESS" : "MORE"}</button>}
           </div>
