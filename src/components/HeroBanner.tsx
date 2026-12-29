@@ -217,7 +217,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         }}
       >
         <div className={"w-full " + (isNowShowing ? "max-w-[720px] lg:w-[50%] pointer-events-auto " : "max-w-[24rem] space-y-2 ") + (hasTicker ? "md:max-w-[42%]" : "")}>
-          {isNowShowing ? <HeroDetailCopy item={metadata || currentItem} heroLogo={artLogo?.key===imdbKey?artLogo.logo:metadata?.logo_path} year={metadata?.release_date?.slice(0,4)||metadata?.year} runtime={duration} ratings={imdbRating?.key===imdbKey?imdbRating:null} isSeries={imdbType==="tv"} overviewOpen={overviewOpen} setOverviewOpen={setOverviewOpen} directors={director} setPerson={openPerson} t={s=>s} play={()=>onPlay(currentItem)} signedIn={signedIn} isWatchlisted={isWatchlisted} onToggleWatchlist={onToggleWatchlist} watched={watched} toggleWatched={toggleWatched} /> : <>
+          {isNowShowing ? <HeroDetailCopy editorialHero item={metadata || currentItem} heroLogo={artLogo?.key===imdbKey?artLogo.logo:metadata?.logo_path} year={metadata?.release_date?.slice(0,4)||metadata?.year} runtime={duration} ratings={imdbRating?.key===imdbKey?imdbRating:null} isSeries={imdbType==="tv"} overviewOpen={overviewOpen} setOverviewOpen={setOverviewOpen} directors={director} setPerson={openPerson} t={s=>s} play={()=>onPlay(currentItem)} signedIn={signedIn} isWatchlisted={isWatchlisted} onToggleWatchlist={onToggleWatchlist} watched={watched} toggleWatched={toggleWatched} /> : <>
           <h1
             className={isNowShowing ? "mb-3 w-full text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl" : "font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"}
             style={{ textShadow: "0 3px 26px rgba(0,0,0,0.8)" }}
@@ -312,7 +312,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                 key={item.type + "-" + item.id + "-dot"}
                 type="button"
                 onClick={() => { if (tonesReady) setCurrentIndex(index); }}
-                className="flex h-8 w-5 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-1 focus-visible:outline-white"
+                className="flex h-8 w-6 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-1 focus-visible:outline-white"
                 aria-label={"Go to featured title " + (index + 1)}
                 aria-current={index === safeIndex ? "true" : undefined}
               >
