@@ -223,7 +223,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center">
+          <div className="ml-auto flex shrink-0 items-center gap-3">
             {searchOpen && account ? (
               <div className={`flex h-8 w-[172px] max-w-[30vw] sm:max-w-[36vw] items-center gap-2 rounded-full border px-3 focus-within:ring-1 focus-within:ring-white/50 border-white/10 bg-white/5 backdrop-blur-sm`}>
                 <Search className={`h-4 w-4 shrink-0 text-white/70`} aria-hidden="true" />
@@ -259,15 +259,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => { if (!account) { openSignIn(); return; } selectCategory("browse"); setSearchOpen(true); }}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-white/[.08] backdrop-blur-md px-3.5 py-1.5 text-sm text-white/85 transition hover:bg-white/15 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-white/[.08] backdrop-blur-md text-sm text-white/85 transition hover:bg-white/15 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
                 aria-label="Open search"
                 title="Search"
               >
-                <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" /><span className="hidden sm:inline">{t("Search...")}</span>
+                <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" />
               </button>
             )}
 
-            <div ref={profileRef} className="relative ml-3 shrink-0">
+            <div ref={profileRef} className="relative order-first shrink-0">
               {account ? (
               <button type="button" aria-label="Profile" aria-expanded={profileOpen} aria-controls="profile-menu" title="Profile"
                 onClick={() => setProfileOpen(open => !open)}
