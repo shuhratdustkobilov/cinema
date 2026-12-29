@@ -159,5 +159,5 @@ body {
 .shuhart-content-shell button[class*="text-[#707070]"]:hover, .shuhart-content-shell button[class*="text-[#86868b]"]:hover { color: #DDE5ED; }
 
 /* Catalog gutters follow the MUBI reference; mobile retains 16px margins. */
-:root { --catalog-width: 78vw; }
+:root { --catalog-width: min(1280px, calc(100vw - 96px)); }
 @media (max-width: 767px) { :root { --catalog-width: calc(100vw - 32px); } }
