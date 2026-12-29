@@ -51,7 +51,7 @@ return <>
               <button
                 type="button"
                 onClick={play}
-                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: "#ffffff", color: "#292929", fontWeight: 400, letterSpacing: "0.015em", transition: "none" }}
+                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: "#ffffff", color: "#292929", fontWeight: 400, letterSpacing: "0.005em", transition: "none" }}
               disabled={signedIn === null}
               className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-3 text-[15px] font-bold text-black active:scale-[0.98]"
               >
