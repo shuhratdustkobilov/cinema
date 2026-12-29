@@ -161,3 +161,10 @@ body {
 /* Catalog gutters follow the MUBI reference; mobile retains 16px margins. */
 :root { --catalog-width: 78vw; }
 @media (max-width: 767px) { :root { --catalog-width: calc(100vw - 32px); } }
+
+/* Shared Cinema-style portrait frames for standalone poster artwork. */
+.art-portrait-frame { position: relative; border-radius: 6px; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+.art-portrait-frame::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(255,255,255,.20); border-radius: inherit; pointer-events: none; transition: border-color .2s; }
+.art-portrait-frame:hover::after, .art-portrait-frame:focus-visible::after { border-color: rgba(255,255,255,.70); }
+.art-portrait-image { border-radius: 6px; outline: 1px solid rgba(255,255,255,.20); outline-offset: -1px; box-shadow: 0 3px 8px rgba(0,0,0,.35); transition: outline-color .2s; }
+.art-portrait-image:hover { outline-color: rgba(255,255,255,.70); }
