@@ -465,7 +465,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             })()}</p>
             <div className="relative group/rail">
             <div className="flex gap-4 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden" style={{scrollbarWidth:"none"}}>
-              {group.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="w-[calc((100%-32px)/3)] shrink-0 overflow-hidden rounded-xl text-left sm:w-[calc((100%-64px)/5)] lg:w-[calc((100%-112px)/8)]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+              {group.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="w-[calc((100%-32px)/3)] shrink-0 art-portrait-frame overflow-hidden text-left sm:w-[calc((100%-64px)/5)] lg:w-[calc((100%-112px)/8)]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
             </div>
             </div>
           </section>
@@ -476,7 +476,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <button type="button" aria-label="Close portfolio" onClick={() => setPortfolioGroup(null)} className="mb-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl">×</button>
           <h2 className="mb-6 text-2xl font-semibold">{portfolioGroup.title}</h2>
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {portfolioGroup.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="overflow-hidden rounded-xl text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+            {portfolioGroup.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="art-portrait-frame overflow-hidden text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
           </div>
         </div>
       </div>}
@@ -562,7 +562,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <div ref={seasonRail} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scrollbar-none py-1">
                 {seasons.map(season => (
                   <button key={season.season_number} type="button" aria-pressed={selectedSeason?.season_number === season.season_number} onClick={()=>setSeasonNumber(season.season_number)} className="w-[44%] shrink-0 snap-start text-left sm:w-[calc((100%_-_48px)/4)] lg:w-[calc((100%_-_80px)/6)]">
-                    <div className={`relative aspect-[2/3] overflow-hidden rounded-lg bg-white/10 ring-inset transition ${selectedSeason?.season_number === season.season_number ? "ring-2 ring-white" : "hover:ring-2 hover:ring-white/50"}`}>
+                    <div className={`relative aspect-[2/3] art-portrait-frame overflow-hidden bg-white/10 ring-inset transition ${selectedSeason?.season_number === season.season_number ? "ring-2 ring-white" : "hover:ring-2 hover:ring-white/50"}`}>
                       {season.poster_path ? <img src={season.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+season.poster_path : season.poster_path} alt={`Season ${season.season_number} poster`} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover"/> : <div className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-white/70">Season {season.season_number}</div>}
                       {selectedSeason?.season_number === season.season_number && <span className="pointer-events-none absolute inset-0 rounded-lg border-2 border-white"/>}
                     </div>
@@ -605,7 +605,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div className="grid min-w-0 self-start gap-7 rounded-xl border border-white/[.08] bg-white/[.05] p-5 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
           <div className="mx-auto w-full max-w-[180px] self-start lg:mx-0">
             <div>
-          <div className="overflow-hidden rounded-[5px] border border-white/15 bg-black/10">
+          <div className="art-portrait-frame overflow-hidden bg-black/10">
             <img
               src={item.poster_path}
               alt={`${item.title} poster`}
@@ -668,7 +668,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                   const current=part.id===item.id && (part.type || "movie")===(isSeries?"tv":"movie");
                   const seen=isPartWatched(part.type || "movie",part.id);
                   return <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={current?"page":undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : part.title} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className="flex w-[150px] shrink-0 snap-start flex-col items-stretch self-start rounded-lg p-1 text-left sm:w-[180px] lg:w-[200px]">
-                    <div className="relative aspect-[2/3] w-full shrink-0 overflow-hidden rounded-md bg-white/[.05]">
+                    <div className="relative aspect-[2/3] w-full shrink-0 art-portrait-frame overflow-hidden bg-white/[.05]">
                       {part.poster_path && <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w342"+part.poster_path:part.poster_path} alt={part.title} className="h-full w-full object-cover" loading="lazy"/>}
                       <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white">{index+1}</span>
                       {seen && <span aria-label={t("Watched")} className="absolute right-1 top-1 rounded-full bg-black/80 px-1.5 text-white">✓</span>}
@@ -691,7 +691,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <div ref={projectsRail} className="flex gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1">
                 {relatedItems.map(part=>(
                   <button key={part.id} type="button" aria-label={part.title} onClick={()=>navigate(buildMediaPath("movie",part.id,part.title))} className="group/card relative text-left w-[calc((100%_-_16px)/2)] shrink-0 snap-start rounded-xl transition hover:brightness-110 sm:w-[calc((100%_-_48px)/4)] lg:w-[calc((100%_-_80px)/6)]">
-                    <img src={part.poster_path!.startsWith("/")?"https://image.tmdb.org/t/p/w500"+part.poster_path:part.poster_path!} alt={part.title} loading="eager" decoding="async" className="aspect-[2/3] w-full rounded-xl border border-white/[.08] object-cover transition-transform group-hover/card:scale-[1.03]"/>
+                    <img src={part.poster_path!.startsWith("/")?"https://image.tmdb.org/t/p/w500"+part.poster_path:part.poster_path!} alt={part.title} loading="eager" decoding="async" className="aspect-[2/3] w-full art-portrait-image object-cover"/>
                   <span className="mt-2 block text-left text-white"><span className="block truncate text-sm font-semibold">{part.title}</span><span className="block text-xs text-white/80">{part.release_date?.slice(0,4)}{part.vote_average>0 ? " · TMDB "+part.vote_average.toFixed(1):""}</span></span></button>
                 ))}
               </div>
