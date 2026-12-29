@@ -113,7 +113,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           </p>
         </div>
       ) : horizontal && (title === "All Movies" || title === "Great Movies Now") ? (
-        <div className={title === "Great Movies Now" ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pb-7" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-1 gap-y-9 pb-7"}>
+        <div className={title === "Great Movies Now" ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 pb-7" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-1 gap-y-9 pb-7"}>
           {items.map((item) => (
             <div key={`${item.type}-${item.id}`} className="relative min-w-0">
               <MediaCard item={item} onPlay={onPlay} onClick={onSelectItem}
