@@ -161,3 +161,25 @@ body {
 /* Catalog gutters follow the MUBI reference; mobile retains 16px margins. */
 :root { --catalog-width: 84vw; }
 @media (max-width: 767px) { :root { --catalog-width: calc(100vw - 32px); } }
+
+/* Home only: 1360px border-box corridor, shared inner edges. */
+.art-home-layout {
+  --home-gutter: clamp(24px, 4vw, 64px);
+  --catalog-width: calc(min(100vw, 1360px) - 2 * var(--home-gutter));
+  --home-section-gap: clamp(48px, 5vw, 72px);
+}
+.art-home-layout .now-showing-tone.cinematic-hero {
+  --cinematic-hero-height: clamp(580px, 75vh, 760px);
+  height: var(--cinematic-hero-height);
+  margin-bottom: var(--home-section-gap);
+}
+.art-home-layout .art-home-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-section-gap);
+}
+.art-home-layout .art-home-shelves > section,
+.art-home-layout .art-home-shelves > div > section {
+  margin-block: 0;
+  padding-bottom: 0;
+}
