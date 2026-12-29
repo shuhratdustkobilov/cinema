@@ -216,7 +216,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           paddingBottom: "54px",
         }}
       >
-        <div className={"w-full " + (isNowShowing ? "max-w-[720px] lg:w-[50%] pointer-events-auto " : "max-w-[24rem] space-y-2 ") + (hasTicker ? "md:max-w-[42%]" : "")}>
+        <div className={"w-full " + (isNowShowing ? "max-w-[520px] lg:w-[50%] pointer-events-auto " : "max-w-[24rem] space-y-2 ") + (hasTicker ? "md:max-w-[42%]" : "")}>
           {isNowShowing ? <HeroDetailCopy editorialHero item={metadata || currentItem} heroLogo={artLogo?.key===imdbKey?artLogo.logo:metadata?.logo_path} year={metadata?.release_date?.slice(0,4)||metadata?.year} runtime={duration} ratings={imdbRating?.key===imdbKey?imdbRating:null} isSeries={imdbType==="tv"} overviewOpen={overviewOpen} setOverviewOpen={setOverviewOpen} directors={director} setPerson={openPerson} t={s=>s} play={()=>onPlay(currentItem)} signedIn={signedIn} isWatchlisted={isWatchlisted} onToggleWatchlist={onToggleWatchlist} watched={watched} toggleWatched={toggleWatched} /> : <>
           <h1
             className={isNowShowing ? "mb-3 w-full text-3xl font-black leading-[0.98] tracking-[-0.045em] text-white drop-shadow-2xl" : "font-display max-w-[24rem] text-[25px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-2xl sm:text-[27px] md:text-[28px]"}
