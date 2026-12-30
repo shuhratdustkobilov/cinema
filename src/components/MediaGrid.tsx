@@ -40,7 +40,7 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
   return (
     <section className={horizontal && (title === "All Movies" || title === "Great Movies Now") ? "mb-12" : "mb-12 animate-slideUp"} style={horizontal && (title === "All Movies" || title === "Great Movies Now") ? { width: "min(var(--catalog-width), calc(100vw - 32px))", marginInline: "calc((100% - min(var(--catalog-width), calc(100vw - 32px))) / 2)" } : undefined}>
       {/* Header */}
-      {!hideHeader && horizontal && title === "Great Movies Now" && <h1 className="mb-6 text-[28px] font-semibold leading-tight tracking-[-0.025em]" style={{fontFamily: "var(--art-font-family)", color: "inherit"}}>{title}</h1>}
+      {!hideHeader && horizontal && title === "Great Movies Now" && <h1 className="art-editorial-heading mb-6 text-[28px] font-semibold leading-tight tracking-[-0.025em]" style={{color: "inherit"}}>{title}</h1>}
       {!hideHeader && !(horizontal && title === "Great Movies Now") && <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-2.5">
           <div
@@ -49,11 +49,11 @@ export const MediaGrid: React.FC<MediaGridProps> = ({
           />
           {icon && <div className="text-[#6e6e73]">{icon}</div>}
           {isPageHeading ? (
-            <h1 className="text-xl sm:text-2xl font-bold text-[#1d1d1f] tracking-tight">
+            <h1 className="art-editorial-heading text-xl sm:text-2xl font-bold text-[#1d1d1f] tracking-tight">
               {title}
             </h1>
           ) : (
-            <h2 className="text-xl sm:text-2xl font-bold text-[#1d1d1f] tracking-tight">
+            <h2 className="art-editorial-heading text-xl sm:text-2xl font-bold text-[#1d1d1f] tracking-tight">
               {title}
             </h2>
           )}
