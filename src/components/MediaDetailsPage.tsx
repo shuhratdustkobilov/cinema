@@ -132,6 +132,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [personRetry, setPersonRetry] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const castRail = useRef<HTMLDivElement>(null);
+  const [castEdges,setCastEdges]=useState({left:false,right:false});
+  const syncCastEdges=(el:HTMLDivElement)=>setCastEdges({left:el.scrollLeft>2,right:el.scrollLeft+el.clientWidth<el.scrollWidth-2});
   const [castOpen, setCastOpen] = useState(false);
   const castCloseRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { setCastOpen(false); }, [item.id, item.type]);
@@ -194,7 +196,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     image.src=heroLogo;return()=>{active=false;};
   },[heroLogo]);
   const ambientPoster = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
-  const toneKey = "art-tone-v20:"+heroBackdrop+":"+ambientPoster;
+  const toneKey = "art-tone-v22:"+heroBackdrop+":"+ambientPoster;
   const [artTone, setArtTone] = useState<{key:string;color:string} | null>(null);
   const readTone = (key:string) => {
     try { const color = localStorage.getItem(key); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
@@ -204,7 +206,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     if (readTone(toneKey)) return;
     let active = true;
     void (async()=>{
-      const color=await analyzeAmbientArtwork(heroBackdrop, true)||await analyzeAmbientArtwork(ambientPoster, true)||"#141414";
+      const color=await analyzeAmbientArtwork(heroBackdrop, true, {heightOffset:-70, yOffset:35, focus: Number.parseFloat(BACKDROP_FOCUS[`${franchiseType}:${item.id}`]?.split(" ")[1] || "20")/100})||await analyzeAmbientArtwork(ambientPoster, true)||"#141414";
       if(active){setArtTone({key:toneKey,color});try{localStorage.setItem(toneKey,color);}catch{/* storage unavailable */}}
     })();
     return ()=>{active=false;};
@@ -274,6 +276,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     if (!item.cast?.length || !item.crew?.some(p=>p.job?.trim().toLowerCase()==="director")) void loadCredits().catch(() => {});
   }, [creditsKey, item.cast?.length, item.crew?.length]);
   const castMembers = item.cast?.length ? item.cast : extraCredits?.key === creditsKey ? extraCredits.item.cast : undefined;
+  useEffect(()=>{const el=castRail.current;if(!el)return;const sync=()=>syncCastEdges(el);sync();const observer=new ResizeObserver(sync);observer.observe(el);return()=>observer.disconnect();},[castMembers,person,item.id]);
   const crewMembers = item.crew?.length ? item.crew : extraCredits?.key === creditsKey ? extraCredits.item.crew : undefined;
 
   useEffect(() => {
@@ -487,14 +490,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } ${HERO_ART_CSS} .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
-      <section className="detail-hero-shell cinematic-hero relative flex items-stretch" style={{minHeight:HERO_HEIGHT}}>
+      <section className="detail-hero-shell cinematic-hero relative flex items-stretch" style={{minHeight:`calc(${HERO_HEIGHT} - 70px)`}}>
         <div className="pointer-events-none absolute inset-y-0 right-0 z-0 cinematic-art">
           {heroBackdrop && (
             <img
               src={heroBackdrop}
               alt=""
               className="block h-full w-full object-cover"
-              style={{objectPosition: BACKDROP_FOCUS[`${franchiseType}:${item.id}`] || "50% 20%"}}
+              style={{objectPosition: `50% calc(${BACKDROP_FOCUS[`${franchiseType}:${item.id}`]?.split(" ")[1] || "20%"} + 35px)`}}
               loading="eager"
               decoding="async"
             />
@@ -505,7 +508,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:HERO_BOTTOM}} />
         <div className="relative z-10 mx-auto flex flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[720px] flex-col justify-end lg:w-[50%]">
-<HeroDetailCopy {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
+<HeroDetailCopy compactDetail {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
 
 
 
@@ -534,22 +537,22 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                   {group.members.filter((p,i,a)=>a.findIndex(q=>q.id===p.id && q.role===p.role)===i).map(p => (
                     <button key={`${p.id}:${p.role}`} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="mx-auto w-full max-w-[136px] min-w-0 text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04]">
                       <div className="relative mx-auto aspect-[2/3] w-full max-w-[136px] overflow-hidden rounded-[6px] bg-transparent">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-contain object-center grayscale transition-[filter] duration-300 hover:grayscale-0"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
-                      <span className="mt-2 block text-[15px] font-semibold leading-5">{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
+                      <span className="mt-2 block truncate text-[15px] font-semibold leading-5" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
                     </button>
                   ))}
                 </div>
                 </section>))}
               </div>
             </div>, document.body)}
-          <div className="group/cast relative [container-type:inline-size]"><div ref={castRail} onScroll={e=>{const el=e.currentTarget;el.style.webkitMaskImage=el.style.maskImage=el.scrollLeft+el.clientWidth<el.scrollWidth-2?"linear-gradient(to right, black 92%, transparent 99%)":"none";}} className="flex gap-5 overflow-x-auto py-2 scrollbar-none snap-x snap-mandatory" style={{WebkitMaskImage:(castMembers?.length||0)>3?"linear-gradient(to right, black 92%, transparent 99%)":"none",maskImage:(castMembers?.length||0)>3?"linear-gradient(to right, black 92%, transparent 99%)":"none"}}>
+          <div className="group/cast relative [container-type:inline-size]"><div ref={castRail} onScroll={e=>syncCastEdges(e.currentTarget)} className="flex gap-5 overflow-x-auto py-2 scrollbar-none snap-x snap-mandatory" style={{WebkitMaskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none",maskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none"}}>
             {(castMembers || []).map(p => ({...p,role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
                 <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center grayscale transition-[filter] duration-300 hover:grayscale-0"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
-                <span className="mt-2 block text-[15px] font-semibold leading-5 text-white/95">{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
+                <span className="mt-2 block truncate text-[15px] font-semibold leading-5 text-white/95" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
               </button>
             ))}
           </div>
-        {(castMembers?.length||0)>3 && <><button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute -left-8 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/15 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronLeft size={24}/></button><button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute -right-8 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/15 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronRight size={24}/></button></>}
+        {<>{castEdges.left && <button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute -left-8 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/15 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronLeft size={24}/></button>}{castEdges.right && <button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute -right-8 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/15 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronRight size={24}/></button>}</>}
         </div></section>
       )}
 
