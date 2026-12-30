@@ -1,9 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&family=Source+Serif+4&display=swap");
 @import "tailwindcss";
 
 :root {
   color-scheme: light;
-  --art-font-family: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: "Hanken Grotesk", sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --art-font-family: var(--font-sans);
   --art-font-light: 400;
   --art-font-medium: 500;
   /* Letterboxd-inspired dark blue-gray canvas; light modal surfaces retained. */
@@ -152,14 +154,14 @@ body {
 @media (max-width: 767px) { :root { --catalog-width: calc(100vw - 32px); } }
 
 /* Shared Cinema-style portrait frames for standalone poster artwork. */
-.art-portrait-frame { position: relative; border-radius: 6px; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+.art-portrait-frame { position: relative; border-radius: 0; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
 .art-portrait-frame::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(255,255,255,.20); border-radius: inherit; pointer-events: none; transition: border-color .2s; }
 .art-portrait-frame:hover::after, .art-portrait-frame:focus-visible::after { border-color: rgba(255,255,255,.70); }
-.art-portrait-image { border-radius: 6px; outline: 1px solid rgba(255,255,255,.20); outline-offset: -1px; box-shadow: 0 3px 8px rgba(0,0,0,.35); transition: outline-color .2s; }
+.art-portrait-image { border-radius: 0; outline: 1px solid rgba(255,255,255,.20); outline-offset: -1px; box-shadow: 0 3px 8px rgba(0,0,0,.35); transition: outline-color .2s; }
 .art-portrait-image:hover { outline-color: rgba(255,255,255,.70); }
 
 /* MUBI-inspired two-weight typography, including portal dialogs. */
-@theme { --font-sans: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; --font-weight-thin: 300; --font-weight-extralight: 300; --font-weight-light: 300; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 500; --font-weight-bold: 500; --font-weight-extrabold: 500; --font-weight-black: 500; }
+@theme { --font-sans: "Hanken Grotesk", sans-serif; --font-serif: "Source Serif 4", Georgia, serif; --font-weight-thin: 300; --font-weight-extralight: 300; --font-weight-light: 300; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 500; --font-weight-bold: 500; --font-weight-extrabold: 500; --font-weight-black: 500; }
 @layer base { h1,h2,h3,h4,h5,h6,strong,b { font-weight: 500; } button { font-weight: 400; letter-spacing: normal; } input,textarea,select { font-family: inherit; font-weight: 400; } }
 
 /* Consistent UI text without filters or artificial stroke. */
@@ -167,3 +169,8 @@ body {
 :where(button,input,textarea,select) { font-family: var(--art-font-family); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 :where(button:not([class*="font-"])) { font-weight: 400; }
 @layer utilities { .text-white { color: #E5E3E0; } }
+
+/* Editorial typography and square UI surfaces; preserve existing colors and geometry. */
+button, [role="button"], input, select, textarea, .site-gradient-header div:has(> input[type="search"]), .art-portrait-frame, .art-portrait-image, [class*="rounded"]:not([class*="animate-spin"]) { border-radius: 0 !important; }
+[class~="uppercase"]:not(button):not([role="button"]) { text-transform: none; }
+.art-editorial-heading, .art-editorial-heading > button { font-family: var(--font-serif); font-size: 22px; font-weight: 400; letter-spacing: normal; text-transform: none; }
