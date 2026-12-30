@@ -2,7 +2,7 @@ import { HERO_HEIGHT, HERO_BOTTOM, HERO_ART_CSS } from "./heroArtworkLayout";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
 import { fetchCatalogArtwork } from "../services/tmdbImages.ts";
-import { analyzeAmbientArtwork, softenAmbientSurface } from "../services/ambientArtwork.ts";
+import { analyzeAmbientArtwork, softenAmbientSurface, ambientHeroFilter } from "../services/ambientArtwork.ts";
 import { useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
@@ -172,6 +172,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               fetchPriority={index === safeIndex ? "high" : "low"}
               loading={isNowShowing || index === safeIndex ? "eager" : "lazy"}
               decoding="async"
+              style={{filter: isNowShowing && tones[toneKey(item)] ? ambientHeroFilter(tones[toneKey(item)]!) : undefined}}
               className={"relative h-full w-full " + (isNowShowing ? "object-cover object-[50%_20%]" : "object-cover object-center")}
             />
           </div>
