@@ -524,8 +524,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <img
               src={heroBackdrop}
               alt=""
-              className="block h-full w-full object-cover"
-              style={{objectPosition: `50% calc(${BACKDROP_FOCUS[`${franchiseType}:${item.id}`]?.split(" ")[1] || "20%"} + 35px)`}}
+              className="block h-full w-full object-contain object-right"
               loading="eager"
               decoding="async"
             />
