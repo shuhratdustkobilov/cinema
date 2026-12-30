@@ -115,7 +115,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     else { params.delete("person"); params.delete("name"); }
     navigate({pathname:location.pathname,search:params.toString() ? "?" + params.toString() : ""}, {state:selected ? {heroPerson:selected} : null});
   };
-  const [profile, setProfile] = useState<{name?:string;social?:Partial<Record<"facebook"|"twitter"|"instagram"|"tiktok",string|null>>;biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
+  const [profile, setProfile] = useState<{name?:string;social?:Partial<Record<"facebook"|"twitter"|"instagram"|"tiktok",string|null>>;biography?:string;profile_path?:string;birthday?:string;deathday?:string;place_of_birth?:string;known_for_department?:string;roles?:string[];results:MediaItem[];groups?:{title:string;items:MediaItem[]}[]} | null>(null);
   const [awards, setAwards] = useState<{id:number;wins:number;nominations:number} | null>(null);
   const [awardsError, setAwardsError] = useState(false);
   useEffect(() => {
@@ -440,16 +440,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
   if (person) return (
     <div className="min-h-screen bg-white art-person-page">
-      <section className="relative bg-white px-6 pb-5 pt-16 sm:pt-14">
+      <section className="relative bg-white pb-5 pt-16 sm:pt-10">
         <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
-        <div className="mx-auto grid w-full max-w-[1552px] grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[250px_minmax(0,520px)] sm:justify-items-stretch sm:gap-12">
-          <div className="flex w-full max-w-[250px] shrink-0 flex-col items-center">
-          <div className="flex h-[300px] w-full shrink-0 items-center justify-center overflow-hidden bg-zinc-100 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-contain object-center grayscale"/> : person.name[0]}</div>
+        <div className="mx-auto grid grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[240px_minmax(0,450px)] sm:justify-items-stretch sm:gap-[50px]" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}} data-layout="person-biography">
+          <div className="flex w-full max-w-[240px] shrink-0 flex-col items-center">
+          <div className="flex h-[285px] w-full shrink-0 items-center justify-center overflow-hidden bg-transparent text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_20%] grayscale"/> : person.name[0]}</div>
 
           </div>
-          <div className="flex min-h-[300px] min-w-0 w-full flex-col text-center sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-medium uppercase leading-tight text-[#626262]">{profile?.name || person.name}</h1>
-            {profile?.known_for_department && <div className="mt-2 text-sm font-medium uppercase text-[#626262]">{profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department}</div>}
-            <p className={`mt-7 max-w-[520px] art-person-description ${expanded ? "whitespace-pre-line" : "line-clamp-4"}`}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
+          <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-tight text-[#626262]">{profile?.name || person.name}</h1>
+            {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><span key={role} className={i ? "border-l border-[#ccc] px-3" : "pr-3"}>{role}</span>)}</div> : null}
+            <p className={`mt-7 max-w-[450px] art-person-description ${expanded ? "whitespace-pre-line" : "line-clamp-4"}`}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
             {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
             {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="self-center sm:self-start text-xs font-semibold art-person-more">{expanded ? "LESS" : "MORE"}</button>}
           <div className="mt-auto flex min-h-[21px] items-center justify-center gap-4 pt-6 sm:justify-start">
