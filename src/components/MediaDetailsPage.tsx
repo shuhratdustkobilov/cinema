@@ -440,13 +440,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
   if (person) return (
     <div className="min-h-screen bg-white art-person-page">
-      <section className="relative isolate overflow-hidden bg-[#ded5d0] px-6 pb-6 pt-16 sm:pt-14">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[calc(100%+120px)] scale-125 bg-cover bg-center opacity-25 blur-[80px]" style={{backgroundImage: (profile?.profile_path || person.profile_path) ? `url("${profile?.profile_path || person.profile_path}")` : undefined}}/>
+      <section className="relative bg-white px-6 pb-5 pt-16 sm:pt-14">
         <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
-        <div className="mx-auto grid w-full max-w-[1552px] grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[160px_minmax(0,650px)] sm:justify-items-stretch sm:gap-8">
-          <div className="flex w-40 shrink-0 flex-col items-center">
-          <div className="flex aspect-[2/3] w-40 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-zinc-300 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-contain object-center"/> : person.name[0]}</div>
-          <div className="mt-4 flex min-h-[21px] items-center justify-center gap-4">
+        <div className="mx-auto grid w-full max-w-[1552px] grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[250px_minmax(0,520px)] sm:justify-items-stretch sm:gap-12">
+          <div className="flex w-full max-w-[250px] shrink-0 flex-col items-center">
+          <div className="flex h-[300px] w-full shrink-0 items-center justify-center overflow-hidden bg-zinc-100 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-contain object-center grayscale"/> : person.name[0]}</div>
+
+          </div>
+          <div className="flex min-h-[300px] min-w-0 w-full flex-col text-center sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-medium uppercase leading-tight text-[#626262]">{profile?.name || person.name}</h1>
+            {profile?.known_for_department && <div className="mt-2 text-sm font-medium uppercase text-[#626262]">{profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department}</div>}
+            <p className={`mt-7 max-w-[520px] art-person-description ${expanded ? "whitespace-pre-line" : "line-clamp-4"}`}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
+            {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
+            {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="self-center sm:self-start text-xs font-semibold art-person-more">{expanded ? "LESS" : "MORE"}</button>}
+          <div className="mt-auto flex min-h-[21px] items-center justify-center gap-4 pt-6 sm:justify-start">
             {([
               ["facebook","Facebook","https://www.facebook.com/","M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-1 .4-1 1-1Z"],
               ["twitter","Twitter","https://twitter.com/","M23 4.5a9 9 0 0 1-2.6.7A4.5 4.5 0 0 0 22.4 3a9 9 0 0 1-2.9 1.1A4.5 4.5 0 0 0 12 8.2 12.8 12.8 0 0 1 2.7 3.5a4.5 4.5 0 0 0 1.4 6 4.5 4.5 0 0 1-2-.6 4.5 4.5 0 0 0 3.6 4.5 4.5 4.5 0 0 1-2 .1 4.5 4.5 0 0 0 4.2 3.1A9 9 0 0 1 1 18.5 12.7 12.7 0 0 0 20.6 7.8V7A9 9 0 0 0 23 4.5Z"],
@@ -455,14 +461,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             ] as const).map(([key,label,base,path])=>{
               const handle=profile?.social?.[key]?.trim().replace(/^@/,"");
               if(!handle || !/^[a-zA-Z0-9_.-]+$/.test(handle)) return null;
-              return <a key={key} href={base+encodeURIComponent(handle)} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="text-[#1d1d1f] transition-opacity hover:opacity-60"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={path}/></svg></a>;
+              return <a key={key} href={base+encodeURIComponent(handle)} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="text-[#777777] transition-opacity hover:opacity-60"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={path}/></svg></a>;
             })}
           </div>
-          </div>
-          <div className="min-w-0 w-full text-center sm:text-left"><h1 className="text-3xl font-bold leading-tight">{profile?.name || person.name}</h1>
-            <p className={`mt-2 art-person-description ${expanded ? "whitespace-pre-line" : "line-clamp-4"}`}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
-            {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
-            {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold art-person-more">{expanded ? "LESS" : "MORE"}</button>}
           </div>
         </div>
       </section>
