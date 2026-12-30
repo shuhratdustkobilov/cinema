@@ -1,6 +1,6 @@
 import { HERO_HEIGHT, HERO_BOTTOM, HERO_ART_CSS } from "./heroArtworkLayout";
 import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
-import { analyzeAmbientArtwork, softenAmbientSurface } from "../services/ambientArtwork.ts";
+import { analyzeAmbientArtwork, softenAmbientSurface, ambientHeroFilter } from "../services/ambientArtwork.ts";
 import { getRelatedMedia } from "../services/tmdbApi.ts";
 import { loadFranchise, readFranchise, type Franchise } from "../services/franchise.ts";
 import { createPortal } from "react-dom";
@@ -497,7 +497,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               src={heroBackdrop}
               alt=""
               className="block h-full w-full object-cover"
-              style={{objectPosition: `50% calc(${BACKDROP_FOCUS[`${franchiseType}:${item.id}`]?.split(" ")[1] || "20%"} + 35px)`}}
+              style={{filter: ambientHeroFilter((artTone?.key === toneKey ? artTone.color : readTone(toneKey)) || "#141414"), objectPosition: `50% calc(${BACKDROP_FOCUS[`${franchiseType}:${item.id}`]?.split(" ")[1] || "20%"} + 35px)`}}
               loading="eager"
               decoding="async"
             />
