@@ -445,7 +445,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
         <div className="mx-auto grid w-full max-w-[1552px] grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[160px_minmax(0,650px)] sm:justify-items-stretch sm:gap-8">
           <div className="flex w-40 shrink-0 flex-col items-center">
-          <div className="flex h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-300 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_20%]"/> : person.name[0]}</div>
+          <div className="flex aspect-[2/3] w-40 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-zinc-300 text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-contain object-center"/> : person.name[0]}</div>
           <div className="mt-4 flex min-h-[21px] items-center justify-center gap-4">
             {([
               ["facebook","Facebook","https://www.facebook.com/","M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-1 .4-1 1-1Z"],
