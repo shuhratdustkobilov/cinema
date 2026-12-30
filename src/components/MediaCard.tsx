@@ -255,7 +255,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         background: letterboxdPoster ? "transparent" : mubiPoster ? "#333333" : "var(--color-surface)",
         opacity: variant !== "landscape" && preview ? 0 : 1,
         boxShadow: letterboxdPoster ? "0 3px 8px rgba(0,0,0,.35)" : undefined,
-        borderRadius: 0,
+        borderRadius: letterboxdPoster ? 6 : editorialGrid ? 8 : mubiCatalog ? 0 : mubiPoster ? 6 : undefined,
         border: mubiPoster ? "none" : mubiCatalog ? "none" : variant === "landscape" ? "1px solid rgba(0,0,0,0.08)" : "none",
       }}
 
@@ -265,12 +265,12 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           {(expanded || closing) && <img decoding="async" src={backdropSrc || posterSrc} alt={altText} className="absolute inset-0 h-full w-full object-cover" />}
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/25 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 space-y-2 bg-gradient-to-t from-black/80 to-transparent p-4">
-            <h3 className="text-[14px] font-medium line-clamp-2">{expanded || closing ? <TitleLogo item={item} className="max-h-12 max-w-full" /> : item.title}</h3>
+            <h3 className="text-xl font-bold line-clamp-2">{expanded || closing ? <TitleLogo item={item} className="max-h-12 max-w-full" /> : item.title}</h3>
             <div className="flex items-center gap-2">
               <button type="button" onClick={e => { e.preventDefault(); e.stopPropagation(); close(); onPlay(item); }} style={signedIn === false ? { backgroundColor: "#b68a25", color: "#ffffff", opacity: 1, transition: "none" } : undefined} className={signedIn === false ? "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#b68a25] px-2 text-[12px] font-bold text-white hover:bg-[#b68a25] focus-visible:ring-2 focus-visible:ring-white" : "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-[#071b87] px-2 text-[12px] font-medium text-white hover:bg-[#102ca5] focus-visible:ring-2 focus-visible:ring-white"}>{watchIcon} {signedIn === false ? "WATCH NOW" : "WATCH"}</button>
               <button type="button" aria-label="Watchlist" onClick={e => { e.preventDefault(); e.stopPropagation(); onToggleWatchlist(item.id,item); }} className="rounded-full bg-white/25 p-2">{isWatchlisted ? <Check size={18}/> : <Bookmark size={18}/>}</button>
             </div>
-            <p className="text-[13px] font-normal text-white/90">{releaseYear} · {item.genres?.[0]}</p>
+            <p className="text-xs text-white/90">{releaseYear} · {item.genres?.[0]}</p>
           </div>
         </div>
       )}
@@ -340,7 +340,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         {!letterboxdPoster && topMoviesStyle && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex h-[48%] flex-col items-center justify-end gap-1 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pb-6 text-center text-white"><TitleLogo item={item} className="max-h-12 max-w-full" />{item.genres?.[0] && <span className="text-[13px] font-medium text-white/75">{item.genres[0]}</span>}</div>}
         {letterboxdPoster && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 rounded-[6px] border border-white/20 transition-colors group-hover:border-white/70 group-focus-visible:border-white/70" />}
         {editorialGrid && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-black/10 transition-opacity group-hover:opacity-0 group-focus-within:opacity-0"/>}
-        {!letterboxdPoster && mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className={editorialGrid ? "text-[14px] font-medium leading-tight line-clamp-2" : "text-[14px] font-medium leading-tight line-clamp-2"}>{item.title}</h3><p className={editorialGrid ? "text-[13px] leading-tight" : "text-[13px] font-normal leading-tight"}>{editorialGrid ? releaseYear : [item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
+        {!letterboxdPoster && mubiCatalog && <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-12 text-white"><h3 className={editorialGrid ? "text-[16px] font-medium leading-tight line-clamp-2" : "text-base lg:text-xl font-semibold uppercase leading-tight line-clamp-2"}>{item.title}</h3><p className={editorialGrid ? "text-[13px] leading-tight" : "text-[11px] lg:text-xs font-semibold uppercase leading-tight"}>{editorialGrid ? releaseYear : [item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         
 
 
@@ -396,11 +396,11 @@ export const MediaCard: React.FC<MediaCardProps> = ({
         style={{ ...preview, maxHeight: "calc(100dvh - 24px)", overflowY: variant === "landscape" ? "hidden" : "auto" }}>
         <a href={mediaHref} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close(); onClick(item); } }} className="relative block shrink-0 overflow-hidden bg-zinc-900">
           <img src={previewSrc} loading="eager" decoding="async" fetchPriority="high" alt={altText} className="block w-full h-auto object-contain" style={{ width: "100%", height: "auto", aspectRatio: variant === "landscape" ? undefined : "16 / 9", objectFit: variant === "landscape" ? "contain" : "cover", transform: "none" }} />
-          {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-[14px] font-medium leading-tight">{item.title}</h3><p className="text-[13px] font-normal">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
+          {<div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 text-white"><h3 className="text-base font-semibold uppercase leading-tight">{item.title}</h3><p className="text-xs">{[item.crew?.find(person => person.job === "Director")?.name, item.production_countries?.[0], releaseYear].filter(Boolean).join(" ")}</p></div>}
         </a>
         <div className="shrink-0 space-y-2 bg-white px-3 py-3 text-zinc-900">
           <button type="button" disabled={signedIn === null} onClick={() => { close(); onPlay(item); }} className="flex h-9 w-full items-center justify-center gap-2 rounded-full border border-zinc-300 bg-white text-[13px] font-medium text-black antialiased transition-colors hover:border-[#071b87] hover:bg-[#071b87] hover:text-white"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1L13 7L2 13Z" fill="currentColor" /></svg> WATCH</button>
-          {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-[13px] font-normal text-zinc-600 `}>
+          {variant !== "landscape" && <div className={`flex flex-wrap items-center gap-2 text-xs text-zinc-600 `}>
             {releaseYear && <span>{releaseYear}</span>}
             {item.runtime ? <span>{Math.floor(item.runtime / 60)}h {item.runtime % 60}m</span> : null}
             {item.certification && <span>{item.certification}</span>}
