@@ -2549,6 +2549,7 @@ export default {
         const group = (items: any[]) => mapTmdbResults([...new Map(items.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0)), "all");
         const family = (x: any) => (x.genre_ids || []).some((id: number) => id === 10751 || id === 10762 || id === 16);
         const voice = (x: any) => /\bvoice\b|dubbing/i.test(x.character || "");
+        const roles = [...new Set([...(cast.some(x=>!voice(x)) || p.known_for_department==="Acting" ? ["Actor"] : []), ...crew.map(x=>x.job).filter((job): job is string => typeof job==="string" && /^(Director|Co-Director|Executive Producer|Producer|Writer|Screenplay|Original Music Composer|Composer)$/.test(job)), ...(cast.some(voice) ? ["Voice"] : [])])];
         const groups = [
           {title:"Movies",items:group(cast.filter(x=>x.media_type==="movie"))},
           {title:"Shows",items:group(cast.filter(x=>x.media_type==="tv"))},
@@ -2561,7 +2562,7 @@ export default {
         ].filter(g=>g.items.length);
         const credits = [...cast, ...crew];
         const unique = [...new Map(credits.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0));
-        return addCorsHeaders(Response.json({social:{facebook:p.external_ids?.facebook_id || null, twitter:p.external_ids?.twitter_id || null, instagram:p.external_ids?.instagram_id || null, tiktok:p.external_ids?.tiktok_id || null}, name:p.name, biography:p.biography, birthday:p.birthday, deathday:p.deathday, place_of_birth:p.place_of_birth, known_for_department:p.known_for_department, profile_path:p.profile_path ? "https://image.tmdb.org/t/p/w500"+p.profile_path : null, groups, results:mapTmdbResults(unique,"all")}), {"Cache-Control":bio.status === "fulfilled" && creditsResult.status === "fulfilled" ? "public, max-age=300" : "no-store"});
+        return addCorsHeaders(Response.json({social:{facebook:p.external_ids?.facebook_id || null, twitter:p.external_ids?.twitter_id || null, instagram:p.external_ids?.instagram_id || null, tiktok:p.external_ids?.tiktok_id || null}, name:p.name, biography:p.biography, birthday:p.birthday, deathday:p.deathday, place_of_birth:p.place_of_birth, known_for_department:p.known_for_department, roles, profile_path:p.profile_path ? "https://image.tmdb.org/t/p/w500"+p.profile_path : null, groups, results:mapTmdbResults(unique,"all")}), {"Cache-Control":bio.status === "fulfilled" && creditsResult.status === "fulfilled" ? "public, max-age=300" : "no-store"});
       } catch { return addCorsHeaders(Response.json({error:"Person information unavailable"}, {status:502}), {"Cache-Control":"no-store"}); }
     }
 
