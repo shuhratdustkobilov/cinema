@@ -13,7 +13,7 @@ return <>
               <img
                 src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Titanic_%281997_film%29_logo.svg"
                 alt={item.title}
-                className="mb-4 h-auto w-[min(440px,100%)] max-w-full max-h-[140px] object-contain object-left"
+                className={`mb-4 h-auto w-[min(440px,100%)] max-w-full max-h-[140px] object-contain object-left ${compactDetail ? "art-film-logo" : ""}`}
                 loading="eager"
                 onError={e => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling?.classList.remove("hidden"); }}
               />
@@ -22,17 +22,17 @@ return <>
                 src={heroLogo}
                 style={darkLogo===heroLogo?{filter:"brightness(0) invert(1)"}:undefined}
                 alt={item.title}
-                className="mb-4 h-auto w-[min(440px,100%)] max-w-full max-h-[140px] object-contain object-left"
+                className={`mb-4 h-auto w-[min(440px,100%)] max-w-full max-h-[140px] object-contain object-left ${compactDetail ? "art-film-logo" : ""}`}
                 loading="eager"
               />
             ) : (
-              <h1 className="mb-3 w-full text-4xl lg:text-5xl font-black leading-[0.98] tracking-normal text-white drop-shadow-2xl">
+              <h1 className={`mb-3 w-full text-4xl lg:text-5xl font-black leading-[0.98] tracking-normal drop-shadow-2xl ${compactDetail ? "art-film-title" : "text-white"}`}>
                 <TitleLogo item={item} className="max-h-[140px] max-w-[min(440px,100%)]" />
               </h1>
             )}
 
-            {String(item.id) === "597" && item.type === "movie" && <h1 className="hidden mb-5 text-5xl font-serif tracking-widest text-white">TITANIC</h1>}
-            <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-normal text-white/85">
+            {String(item.id) === "597" && item.type === "movie" && <h1 className={`hidden mb-5 text-5xl font-serif tracking-widest ${compactDetail ? "art-film-title" : "text-white"}`}>TITANIC</h1>}
+            <div className={`flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-normal ${compactDetail ? "art-film-meta" : "text-white/85"}`}>
               {item.certification && <><span className="rounded-md border border-white/35 px-1.5 py-0.5">{item.certification}</span>{(year || runtime || item.genres.length > 0 || ratings?.rating != null) && <span aria-hidden="true">·</span>}</>}
               {year && <span>{year}</span>}
               {runtime && <>{year && <span aria-hidden="true">·</span>}<span>{runtime}</span></>}
@@ -42,8 +42,8 @@ return <>
             </div>
           {(item.overview || directors.length > 0) && (
             <div className={editorialHero ? "mt-5 w-full max-w-[500px] min-w-0" : compactDetail ? "mt-5 w-full max-w-[560px] min-w-0" : "mt-5 w-full max-w-[720px] min-w-0"}>
-              {item.overview && <><p className={`text-[16px] leading-[1.45] font-normal text-[#E5E3E0] ${overviewOpen ? "" : "line-clamp-3"}`}>{item.overview}</p>{item.overview.length>150 && <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className={editorialHero ? "mt-2 rounded-md border border-white/25 bg-white/10 px-3 py-1 text-[13px] font-normal text-white hover:bg-white/20" : compactDetail ? "mt-1 text-[13px] font-medium text-white hover:underline" : "mt-1 text-[13px] font-normal text-white/70 hover:text-white"}>{overviewOpen?"Less":"More"}</button>}</>}
-              {directors.length > 0 && <p className="mt-2 flex flex-wrap items-baseline gap-x-1 text-left text-[14px] font-normal text-[#E5E3E0]/85"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap font-normal hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+              {item.overview && <><p className={`font-normal ${compactDetail ? "art-film-description" : "text-[16px] leading-[1.45] text-[#E5E3E0]"} ${overviewOpen ? "" : "line-clamp-3"}`}>{item.overview}</p>{item.overview.length>150 && <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className={editorialHero ? "mt-2 rounded-md border border-white/25 bg-white/10 px-3 py-1 text-[13px] font-normal text-white hover:bg-white/20" : compactDetail ? "mt-1 text-[13px] font-medium art-film-more hover:underline" : "mt-1 text-[13px] font-normal text-white/70 hover:text-white"}>{overviewOpen?"Less":"More"}</button>}</>}
+              {directors.length > 0 && <p className={`mt-2 flex flex-wrap items-baseline gap-x-1 text-left text-[14px] font-normal ${compactDetail ? "art-film-meta" : "text-[#E5E3E0]/85"}`}><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap font-normal hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
             </div>
           )}
 
@@ -51,7 +51,7 @@ return <>
               <button
                 type="button"
                 onClick={play}
-                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: "#ffffff", color: "#454545", fontWeight: 400, letterSpacing: "normal", transition: "none" }}
+                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: compactDetail ? "var(--film-watch-bg)" : "#ffffff", color: "#454545", fontWeight: 400, letterSpacing: "normal", transition: "none" }}
               disabled={signedIn === null}
               className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-3 text-[15px] font-bold text-black active:scale-[0.98]"
               >

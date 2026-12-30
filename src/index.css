@@ -167,3 +167,20 @@ body {
 :where(button,input,textarea,select) { font-family: var(--art-font-family); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 :where(button:not([class*="font-"])) { font-weight: 400; }
 @layer utilities { .text-white { color: #E5E3E0; } }
+
+:root {
+ --film-title: #EDE6E2;
+ --film-description: #C7BFBB;
+ --film-meta: #A8A09C;
+ --film-watch-bg: #EDE6E2;
+ --person-text: #332D2A;
+ --person-link: #1E3FAE;
+}
+.art-film-title { color: var(--film-title); }
+.art-film-logo, .art-film-title img { opacity: .92; }
+.art-film-description { color: var(--film-description); letter-spacing: .01em; }
+.art-film-meta { color: var(--film-meta); }
+.art-film-more { color: var(--film-title); }
+.art-person-page { color: var(--person-text); }
+.art-person-more { color: var(--person-link); }
+.art-film-description, .art-person-description { font-size: 1rem; font-weight: 400; line-height: 1.65; max-width: 56ch; }

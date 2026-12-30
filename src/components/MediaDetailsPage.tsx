@@ -411,7 +411,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   };
 
   if (person) return (
-    <div className="min-h-screen bg-white text-[#1d1d1f]">
+    <div className="min-h-screen bg-white art-person-page">
       <section className="relative isolate overflow-hidden bg-[#ded5d0] px-6 pb-6 pt-16 sm:pt-14">
         <div className="absolute inset-x-0 top-0 -z-10 h-[calc(100%+120px)] scale-125 bg-cover bg-center opacity-25 blur-[80px]" style={{backgroundImage: (profile?.profile_path || person.profile_path) ? `url("${profile?.profile_path || person.profile_path}")` : undefined}}/>
         <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
@@ -432,9 +432,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
           </div>
           <div className="min-w-0 w-full text-center sm:text-left"><h1 className="text-3xl font-bold leading-tight">{profile?.name || person.name}</h1>
-            <p className={expanded ? "mt-2 text-sm leading-relaxed whitespace-pre-line" : "mt-2 line-clamp-4 text-sm leading-relaxed"}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
+            <p className={`mt-2 art-person-description ${expanded ? "whitespace-pre-line" : "line-clamp-4"}`}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
             {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
-            {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold text-blue-600">{expanded ? "LESS" : "MORE"}</button>}
+            {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="text-xs font-semibold art-person-more">{expanded ? "LESS" : "MORE"}</button>}
           </div>
         </div>
       </section>
