@@ -130,7 +130,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   }, [person]);
   const [personError, setPersonError] = useState(false);
   const [personRetry, setPersonRetry] = useState(0);
-  const [expanded, setExpanded] = useState(false);
   const castRail = useRef<HTMLDivElement>(null);
   const [castEdges,setCastEdges]=useState({left:false,right:false});
   const syncCastEdges=(el:HTMLDivElement)=>setCastEdges({left:el.scrollLeft>2,right:el.scrollLeft+el.clientWidth<el.scrollWidth-2});
@@ -317,7 +316,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   useEffect(() => {
     if (!person) return;
     const controller = new AbortController();
-    setProfile(null); setPersonError(false); setExpanded(false);
+    setProfile(null); setPersonError(false);
     window.scrollTo(0,0);
     const load = async () => {
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -449,9 +448,21 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
           <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-tight text-[#626262]">{profile?.name || person.name}</h1>
             {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><span key={role} className={i ? "border-l border-[#ccc] px-3" : "pr-3"}>{role}</span>)}</div> : null}
-            <p className={`mt-7 max-w-[450px] art-person-description ${expanded ? "whitespace-pre-line" : "line-clamp-4"}`}>{profile?.biography || (personError ? "Biography unavailable." : profile ? "No biography available." : "Loading…")}</p>
-            {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
-            {profile?.biography && <button onClick={() => setExpanded(!expanded)} className="self-center sm:self-start text-xs font-semibold art-person-more">{expanded ? "LESS" : "MORE"}</button>}
+            <div className="mt-5 w-full text-left">
+              {profile ? <>
+          <h2 className="mb-2 text-base font-semibold">Personal Information</h2>
+          <dl className="grid grid-cols-[minmax(110px,160px)_1fr] gap-x-5 gap-y-1 text-sm">
+            {[
+              ["Career", profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department],
+              ["Date of Birth", displayDate(profile.birthday)],
+              ["Place of Birth", profile.place_of_birth],
+              ["Date of Death", displayDate(profile.deathday)],
+              ["Age", (() => { if (!profile.birthday) return null; const b = new Date(profile.birthday+"T00:00:00"); const d = profile.deathday ? new Date(profile.deathday+"T00:00:00") : new Date(); const age = d.getFullYear()-b.getFullYear()-(d.getMonth()<b.getMonth() || (d.getMonth()===b.getMonth() && d.getDate()<b.getDate()) ? 1 : 0); return Number.isFinite(age) && age>=0 ? String(age) : null; })()],
+            ].filter(([,value]) => Boolean(value)).map(([label,value]) => <div key={label} className="contents"><dt className="font-semibold">{label}</dt><dd className="text-zinc-600">{value}</dd></div>)}
+          </dl>
+              </> : <p className="text-sm text-zinc-600">{personError ? "Personal information unavailable." : "Loading…"}</p>}
+              {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
+            </div>
           <div className="mt-auto flex min-h-[21px] items-center justify-center gap-4 pt-6 sm:justify-start">
             {([
               ["facebook","Facebook","https://www.facebook.com/","M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-1 .4-1 1-1Z"],
@@ -468,18 +479,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
       </section>
       <div className="mx-auto max-w-[1600px] space-y-10 px-6 py-10">
-        {profile && <section className="grid items-center gap-8 lg:grid-cols-[minmax(280px,380px)_minmax(0,1fr)]"><div>
-          <h2 className="mb-4 text-lg font-semibold">Personal Information</h2>
-          <dl className="grid grid-cols-[minmax(110px,160px)_1fr] gap-x-5 gap-y-2 text-sm">
-            {[
-              ["Career", profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department],
-              ["Date of Birth", displayDate(profile.birthday)],
-              ["Place of Birth", profile.place_of_birth],
-              ["Date of Death", displayDate(profile.deathday)],
-              ["Age", (() => { if (!profile.birthday) return null; const b = new Date(profile.birthday+"T00:00:00"); const d = profile.deathday ? new Date(profile.deathday+"T00:00:00") : new Date(); const age = d.getFullYear()-b.getFullYear()-(d.getMonth()<b.getMonth() || (d.getMonth()===b.getMonth() && d.getDate()<b.getDate()) ? 1 : 0); return Number.isFinite(age) && age>=0 ? String(age) : null; })()],
-            ].filter(([,value]) => Boolean(value)).map(([label,value]) => <div key={label} className="contents"><dt className="font-semibold">{label}</dt><dd className="text-zinc-600">{value}</dd></div>)}
-          </dl>
-          </div>
+        {profile && <section>
           <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex min-h-[72px] max-w-[920px] flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#092a3b] to-[#07556b] px-6 py-4 pr-16 text-white transition hover:brightness-110">
             <span className="font-serif text-3xl tracking-tight">✦AWARDS</span>
             <span className="text-sm font-medium">{awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations" : awardsError ? "View on TMDB" : "Loading awards…"}</span>
