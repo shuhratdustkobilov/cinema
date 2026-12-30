@@ -116,7 +116,7 @@ function ShawshankFeature({ onPlay, onToggle, saved, light }: { onPlay: (item: M
           onError={() => { setVideoReady(false); setPlaying(false); }} />}
       </div>
       <div className="flex flex-col gap-4 md:self-stretch">
-        <h2 className="text-3xl font-semibold leading-tight">The Shawshank<br />Redemption</h2>
+        <h2 className="art-editorial-heading leading-tight">The Shawshank<br />Redemption</h2>
         <p className="text-sm opacity-80">★ {item.vote_average.toFixed(1)} · {item.release_date?.slice(0,4)}{item.runtime ? ` · ${Math.floor(item.runtime / 60)}h ${item.runtime % 60}m` : ""}{item.certification ? ` · ${item.certification}` : ""}{rtCritics !== null && <span className="ml-2 inline-flex items-center gap-1 whitespace-nowrap" title="Rotten Tomatoes Tomatometer">{rtCritics >= 60 ? "🍅" : "✳️"} {rtCritics}%</span>}</p>
         <p className="text-sm leading-relaxed opacity-80 md:mt-8 md:max-w-[90%]">{item.overview}</p>
         <div className="flex flex-wrap items-center gap-3 md:mt-auto">
@@ -783,7 +783,7 @@ export function App() {
                 />
               ) : (
                 <section>
-                  <h2 className="mb-4 text-2xl font-bold text-[#e5e9ed]">Watchlist</h2>
+                  <h2 className="art-editorial-heading mb-4 text-[#e5e9ed]">Watchlist</h2>
                   <div className="rounded-2xl border border-[#e5e5ea] bg-[#fafafa] p-10 text-center text-[#6e6e73]">
                     Your Watchlist is empty. Save titles to watch later.
                   </div>

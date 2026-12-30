@@ -520,7 +520,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
       {(
         <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-visible pb-2 pt-4" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",background:"transparent",color:"#e5e9ed"}}>
-          <h2 className="mb-3 flex items-center">
+          <h2 className="art-editorial-heading mb-3 flex items-center">
             <button type="button" aria-label="View all cast and crew" aria-haspopup="dialog" onClick={() => setCastOpen(true)} className="inline-flex items-center gap-1 text-xl font-semibold text-left">
               {t("Cast")} <ChevronRight size={17} className="text-white/50 transition hover:text-white/90" aria-hidden="true"/>
             </button>
@@ -529,7 +529,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           {castOpen && createPortal(
             <div role="dialog" aria-modal="true" aria-label="Cast and crew" className="fixed inset-0 z-[9999] overflow-y-auto text-white backdrop-blur-2xl" style={{background:`linear-gradient(180deg, ${pageTone}e8, #171719f2)`}} onClick={e => { if (e.target === e.currentTarget) setCastOpen(false); }}>
               <div className="mx-auto w-full max-w-[1400px] px-5 pb-12 pt-6">
-                <div className="mb-8 flex items-center justify-between gap-4"><h2 className="text-2xl font-semibold">{t("Cast & Crew")}</h2><button ref={castCloseRef} type="button" aria-label="Close cast and crew" onClick={() => setCastOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl hover:bg-white/25">×</button></div>
+                <div className="mb-8 flex items-center justify-between gap-4"><h2 className="art-editorial-heading">{t("Cast & Crew")}</h2><button ref={castCloseRef} type="button" aria-label="Close cast and crew" onClick={() => setCastOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl hover:bg-white/25">×</button></div>
                 {[{title:t("Cast"),members:(castMembers || []).map(p => ({...p,role:p.character}))},{title:t("Crew"),members:(crewMembers || []).map(p => ({...p,profile_path:undefined,role:p.job}))}].filter(group => group.members.length > 0).map(group => (
                 <section key={group.title} className="mb-9" aria-label={group.title}>
                 <h3 className="mb-4 text-lg font-semibold">{group.title}</h3>
@@ -537,7 +537,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                   {group.members.filter((p,i,a)=>a.findIndex(q=>q.id===p.id && q.role===p.role)===i).map(p => (
                     <button key={`${p.id}:${p.role}`} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="mx-auto w-full max-w-[136px] min-w-0 text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04]">
                       <div className="relative mx-auto aspect-[2/3] w-full max-w-[136px] overflow-hidden rounded-[6px] bg-transparent">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-contain object-center grayscale transition-[filter] duration-300 hover:grayscale-0"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
-                      <span className="mt-2 block truncate text-[15px] font-semibold leading-5" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
+                      <span className="mt-2 block truncate text-[14px] font-medium leading-5" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
                     </button>
                   ))}
                 </div>
@@ -548,7 +548,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             {(castMembers || []).map(p => ({...p,role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
                 <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center grayscale transition-[filter] duration-300 hover:grayscale-0"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
-                <span className="mt-2 block truncate text-[15px] font-semibold leading-5 text-white/95" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
+                <span className="mt-2 block truncate text-[14px] font-medium leading-5 text-white/95" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
               </button>
             ))}
           </div>
@@ -663,7 +663,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           {franchiseParts.length > 1 && (
             <aside id="film-collection" className="min-w-0">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xl font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
+                <h3 className="art-editorial-heading text-white">{franchise?.name || t("Film Collection")}</h3>
                 {signedIn && <span className="text-[13px] text-white/70">{franchiseParts.filter(part=>isPartWatched(part.type || "movie",part.id)).length}/{franchiseParts.length} {t("Watched")}</span>}
               </div>
               <div className="flex items-start gap-3 overflow-x-auto snap-x snap-mandatory pb-2">
