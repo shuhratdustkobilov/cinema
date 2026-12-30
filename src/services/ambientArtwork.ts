@@ -161,3 +161,30 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false, geometry?:{
       };
       image.src=url.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+url : url.replace(/\/t\/p\/(original|w1280|w780)\//,"/t/p/w342/");
     });
+
+// Soften only the rendered surface; artwork selection and cached samples stay intact.
+export function softenAmbientSurface(hex: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  const linear = (v: number) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const [r,g,b] = [1,3,5].map(i => linear(parseInt(hex.slice(i,i+2),16)/255));
+  const l = Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b);
+  const m = Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b);
+  const n = Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  const L = .2104542553*l+.793617785*m-.0040720468*n;
+  const A = 1.9779984951*l-2.428592205*m+.4505937099*n;
+  const B = .0259040371*l+.7827717662*m-.808675766*n;
+  const C = Math.hypot(A,B);
+  if (C < .008 && L < .13) return "#101010";
+  const strength = 1-.22*Math.min(1,Math.max(0,(C-.055)/.065));
+  const x = A*strength, y = B*strength;
+  const u = (L+.3963377774*x+.2158037573*y)**3;
+  const v = (L-.1055613458*x-.0638541728*y)**3;
+  const w = (L-.0894841775*x-1.291485548*y)**3;
+  const rgb = [4.0767416621*u-3.3077115913*v+.2309699292*w,-1.2684380046*u+2.6097574011*v-.3413193965*w,-.0041960863*u-.7034186147*v+1.707614701*w].map(z=>Math.max(0,Math.min(1,z)));
+  // Keep the existing muted synopsis readable (7:1 against a flat surface).
+  const textY = [.2126,.7152,.0722].reduce((sum,k,i)=>sum+k*linear([199,191,187][i]/255),0);
+  const surfaceY = .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+  const factor = Math.min(1,((textY+.05)/7-.05)/Math.max(surfaceY,1e-9));
+  if (strength === 1 && factor === 1) return hex;
+  return "#"+rgb.map(z=>{z*=factor;return Math.round(255*(z<=.0031308?12.92*z:1.055*z**(1/2.4)-.055)).toString(16).padStart(2,"0");}).join("");
+}

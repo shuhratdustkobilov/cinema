@@ -1,6 +1,6 @@
 import { HERO_HEIGHT, HERO_BOTTOM, HERO_ART_CSS } from "./heroArtworkLayout";
 import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
-import { analyzeAmbientArtwork } from "../services/ambientArtwork.ts";
+import { analyzeAmbientArtwork, softenAmbientSurface } from "../services/ambientArtwork.ts";
 import { getRelatedMedia } from "../services/tmdbApi.ts";
 import { loadFranchise, readFranchise, type Franchise } from "../services/franchise.ts";
 import { createPortal } from "react-dom";
@@ -201,7 +201,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const readTone = (key:string) => {
     try { const color = localStorage.getItem(key); return color && /^#[0-9a-f]{6}$/i.test(color) ? color : null; } catch { return null; }
   };
-  const pageTone = (artTone?.key === toneKey ? artTone.color : readTone(toneKey)) || "#141414";
+  const pageTone = softenAmbientSurface((artTone?.key === toneKey ? artTone.color : readTone(toneKey)) || "#141414");
   useEffect(() => {
     if (readTone(toneKey)) return;
     let active = true;
