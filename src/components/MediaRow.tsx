@@ -170,7 +170,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
       <div className="popular-layout">
         <div className="popular-intro flex flex-col items-center justify-center text-center">
           
-          <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">Popular Movies<br/>to Watch Now</h2>
+          <h2 className="art-editorial-heading text-2xl font-semibold leading-tight sm:text-3xl">Popular Movies<br/>to Watch Now</h2>
           {onSeeAll && <button type="button" onClick={onSeeAll} className="mt-6 flex items-center gap-1 border-t border-current/20 pt-2 text-left text-xs opacity-75">VIEW ALL <ChevronRight size={14}/></button>}
         </div>
         {items.slice(0,12).map(item => (
@@ -204,7 +204,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
                   <img src={item.poster_path || item.backdrop_path} alt={item.title} className="absolute inset-0 h-full w-full object-cover" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/20"/>
                   <span className="absolute left-1 top-0 text-5xl font-bold leading-none text-white drop-shadow-lg sm:text-6xl">{index+1}</span>
-                  <span className="absolute inset-x-3 bottom-3 text-white"><span className="block text-sm font-bold uppercase leading-tight">{item.title}</span><span className="block text-xs opacity-80">{item.genres?.[0]}</span></span>
+                  <span className="absolute inset-x-3 bottom-3 text-white"><span className="block text-[14px] font-medium leading-tight">{item.title}</span><span className="block text-[13px] font-normal opacity-80">{item.genres?.[0]}</span></span>
                 </button>
               ))}
             </div>
@@ -222,7 +222,7 @@ export const MediaRow: React.FC<MediaRowProps> = ({
               />
             )}
             {icon && <div className="text-[#99aabb] shrink-0">{icon}</div>}
-            <h2 className={`text-[21px] sm:text-[22px] font-bold tracking-[-0.035em] text-[#e5e9ed]`}>
+            <h2 className={`art-editorial-heading text-[21px] sm:text-[22px] font-bold tracking-[-0.035em] text-[#e5e9ed]`}>
               {title}
             </h2>
             {ranked && (onSeeAll || isTopTv) && (
@@ -296,8 +296,8 @@ export const MediaRow: React.FC<MediaRowProps> = ({
             />
             </div>
             {isTopMovies && !heroRail && <div className="min-w-0 flex-1 pr-2">
-              <p className="mb-1 text-xs uppercase text-[#99aabb]">{item.genres?.[0]}</p>
-              <h3 className="mb-1 text-base font-semibold leading-tight" style={{color:"#e5e9ed"}}>{item.title}</h3>
+              <p className="mb-1 text-[13px] font-normal text-[#99aabb]">{item.genres?.[0]}</p>
+              <h3 className="mb-1 text-[14px] font-medium leading-tight" style={{color:"#e5e9ed"}}>{item.title}</h3>
               <p className="line-clamp-3 text-xs leading-relaxed text-[#aabbcc]">{item.overview}</p>
             </div>}
             </div>
