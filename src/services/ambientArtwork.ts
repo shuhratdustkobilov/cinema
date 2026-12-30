@@ -175,11 +175,12 @@ export function softenAmbientSurface(hex: string): string {
   const B = .0259040371*l+.7827717662*m-.808675766*n;
   const C = Math.hypot(A,B);
   if (C < .008 && L < .13) return "#101010";
-  const strength = 1-.22*Math.min(1,Math.max(0,(C-.055)/.065));
+  const strength = 1-.40*Math.min(1,Math.max(0,(C-.035)/.065));
+  const balancedL = L * (1 - .045 * (1-strength)/.40);
   const x = A*strength, y = B*strength;
-  const u = (L+.3963377774*x+.2158037573*y)**3;
-  const v = (L-.1055613458*x-.0638541728*y)**3;
-  const w = (L-.0894841775*x-1.291485548*y)**3;
+  const u = (balancedL+.3963377774*x+.2158037573*y)**3;
+  const v = (balancedL-.1055613458*x-.0638541728*y)**3;
+  const w = (balancedL-.0894841775*x-1.291485548*y)**3;
   const rgb = [4.0767416621*u-3.3077115913*v+.2309699292*w,-1.2684380046*u+2.6097574011*v-.3413193965*w,-.0041960863*u-.7034186147*v+1.707614701*w].map(z=>Math.max(0,Math.min(1,z)));
   // Keep the existing muted synopsis readable (7:1 against a flat surface).
   const textY = [.2126,.7152,.0722].reduce((sum,k,i)=>sum+k*linear([199,191,187][i]/255),0);
