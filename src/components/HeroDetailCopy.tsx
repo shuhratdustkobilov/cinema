@@ -26,13 +26,13 @@ return <>
                 loading="eager"
               />
             ) : (
-              <h1 className="mb-3 w-full font-serif text-[clamp(32px,5vw,56px)] font-normal leading-[1.1] break-words tracking-normal text-white drop-shadow-2xl">
+              <h1 className="mb-3 w-full text-4xl lg:text-5xl font-black leading-[0.98] tracking-normal text-white drop-shadow-2xl">
                 <TitleLogo item={item} className="max-h-[140px] max-w-[min(440px,100%)]" />
               </h1>
             )}
 
             {String(item.id) === "597" && item.type === "movie" && <h1 className="hidden mb-5 text-5xl font-serif tracking-widest text-white">TITANIC</h1>}
-            <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-light text-white/85">
+            <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-normal text-white/85">
               {item.certification && <><span className="rounded-md border border-white/35 px-1.5 py-0.5">{item.certification}</span>{(year || runtime || item.genres.length > 0 || ratings?.rating != null) && <span aria-hidden="true">·</span>}</>}
               {year && <span>{year}</span>}
               {runtime && <>{year && <span aria-hidden="true">·</span>}<span>{runtime}</span></>}
@@ -41,9 +41,9 @@ return <>
             </div>
             </div>
           {(item.overview || directors.length > 0) && (
-            <div className={editorialHero ? "mt-5 w-full max-w-[560px] min-w-0" : compactDetail ? "mt-5 w-full max-w-[560px] min-w-0" : "mt-5 w-full max-w-[560px] min-w-0"}>
-              {item.overview && <><p className={`font-serif text-[17px] leading-[1.6] font-normal text-[#E5E3E0] ${overviewOpen ? "" : "line-clamp-3"}`}>{item.overview}</p>{item.overview.length>150 && <button type="button" style={{color:"#fff"}} aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className={editorialHero ? "mt-2 rounded-md border border-white/25 bg-white/10 px-3 py-1 text-[14px] font-medium text-white hover:bg-white/20" : compactDetail ? "mt-1 text-[14px] font-medium text-white hover:underline" : "mt-1 text-[14px] font-medium text-white hover:text-white"}>{overviewOpen?"Less":"More"}</button>}</>}
-              {directors.length > 0 && <p className="mt-2 flex flex-wrap items-baseline gap-x-1 text-left text-[14px] font-light text-[#E5E3E0]/85"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap font-medium hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+            <div className={editorialHero ? "mt-5 w-full max-w-[500px] min-w-0" : compactDetail ? "mt-5 w-full max-w-[560px] min-w-0" : "mt-5 w-full max-w-[720px] min-w-0"}>
+              {item.overview && <><p className={`text-[16px] leading-[1.45] font-normal text-[#E5E3E0] ${overviewOpen ? "" : "line-clamp-3"}`}>{item.overview}</p>{item.overview.length>150 && <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className={editorialHero ? "mt-2 rounded-md border border-white/25 bg-white/10 px-3 py-1 text-[13px] font-normal text-white hover:bg-white/20" : compactDetail ? "mt-1 text-[13px] font-medium text-white hover:underline" : "mt-1 text-[13px] font-normal text-white/70 hover:text-white"}>{overviewOpen?"Less":"More"}</button>}</>}
+              {directors.length > 0 && <p className="mt-2 flex flex-wrap items-baseline gap-x-1 text-left text-[14px] font-normal text-[#E5E3E0]/85"><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap font-normal hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
             </div>
           )}
 
@@ -51,9 +51,9 @@ return <>
               <button
                 type="button"
                 onClick={play}
-                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: "#ffffff", color: "#454545", fontWeight: 500, letterSpacing: "0.08em", transition: "none" }}
+                style={{ visibility: signedIn === null ? "hidden" : "visible", backgroundColor: "#ffffff", color: "#454545", fontWeight: 400, letterSpacing: "normal", transition: "none" }}
               disabled={signedIn === null}
-              className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-3 text-[13px] font-medium uppercase text-black active:scale-[0.98]"
+              className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-white px-7 py-3 text-[15px] font-bold text-black active:scale-[0.98]"
               >
                 {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
                 {signedIn ? t("Watch") : t("Watch Now")}
