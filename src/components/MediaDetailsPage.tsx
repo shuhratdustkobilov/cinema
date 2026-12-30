@@ -278,6 +278,34 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const castMembers = item.cast?.length ? item.cast : extraCredits?.key === creditsKey ? extraCredits.item.cast : undefined;
   useEffect(()=>{const el=castRail.current;if(!el)return;const sync=()=>syncCastEdges(el);sync();const observer=new ResizeObserver(sync);observer.observe(el);return()=>observer.disconnect();},[castMembers,person,item.id]);
   const crewMembers = item.crew?.length ? item.crew : extraCredits?.key === creditsKey ? extraCredits.item.crew : undefined;
+  const [creditPortraits, setCreditPortraits] = useState<Record<number,string>>({});
+  const missingPortraitIds = [...new Set([...(castMembers || []), ...(castOpen ? crewMembers || [] : [])].filter(p => p.id > 0 && !p.profile_path).map(p => p.id))].join(",");
+  useEffect(() => {
+    if (!missingPortraitIds) return;
+    const controller = new AbortController();
+    const ids = missingPortraitIds.split(",").map(Number);
+    const resolvePortrait = async (id: number) => {
+      const key = "art-credit-portrait-v1:" + id;
+      let url = "";
+      try { url = localStorage.getItem(key) || ""; } catch {}
+      if (!url) {
+        try {
+          const response = await fetch(API_BASE_URL + "/api/person?id=" + id + "&v=5", {signal:controller.signal});
+          if (!response.ok) return;
+          const data = await response.json();
+          if (typeof data.profile_path !== "string" || !data.profile_path) return;
+          url = data.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500" + data.profile_path : data.profile_path;
+          try { localStorage.setItem(key,url); } catch {}
+        } catch { return; }
+      }
+      if (!controller.signal.aborted) setCreditPortraits(prev => prev[id] === url ? prev : {...prev,[id]:url});
+    };
+    let next = 0;
+    const run = async () => { while (!controller.signal.aborted && next < ids.length) await resolvePortrait(ids[next++]); };
+    void Promise.all(Array.from({length:Math.min(3,ids.length)},run));
+    return () => controller.abort();
+  }, [missingPortraitIds]);
+
 
   useEffect(() => {
     if (!person) return;
@@ -530,7 +558,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <div role="dialog" aria-modal="true" aria-label="Cast and crew" className="fixed inset-0 z-[9999] overflow-y-auto text-white backdrop-blur-2xl" style={{background:`linear-gradient(180deg, ${pageTone}e8, #171719f2)`}} onClick={e => { if (e.target === e.currentTarget) setCastOpen(false); }}>
               <div className="mx-auto w-full max-w-[1400px] px-5 pb-12 pt-6">
                 <div className="mb-8 flex items-center justify-between gap-4"><h2 className="text-2xl font-semibold">{t("Cast & Crew")}</h2><button ref={castCloseRef} type="button" aria-label="Close cast and crew" onClick={() => setCastOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl hover:bg-white/25">×</button></div>
-                {[{title:t("Cast"),members:(castMembers || []).map(p => ({...p,role:p.character}))},{title:t("Crew"),members:(crewMembers || []).map(p => ({...p,profile_path:undefined,role:p.job}))}].filter(group => group.members.length > 0).map(group => (
+                {[{title:t("Cast"),members:(castMembers || []).map(p => ({...p,profile_path:p.profile_path || creditPortraits[p.id],role:p.character}))},{title:t("Crew"),members:(crewMembers || []).map(p => ({...p,profile_path:p.profile_path || creditPortraits[p.id],role:p.job}))}].filter(group => group.members.length > 0).map(group => (
                 <section key={group.title} className="mb-9" aria-label={group.title}>
                 <h3 className="mb-4 text-lg font-semibold">{group.title}</h3>
                 <div className="grid grid-cols-3 gap-x-5 gap-y-5 sm:grid-cols-4 lg:grid-cols-8">
@@ -545,7 +573,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </div>
             </div>, document.body)}
           <div className="group/cast relative [container-type:inline-size]"><div ref={castRail} onScroll={e=>syncCastEdges(e.currentTarget)} className="flex gap-5 overflow-x-auto py-2 scrollbar-none snap-x snap-mandatory" style={{WebkitMaskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none",maskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none"}}>
-            {(castMembers || []).map(p => ({...p,role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
+            {(castMembers || []).map(p => ({...p,profile_path:p.profile_path || creditPortraits[p.id],role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
                 <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center grayscale transition-[filter] duration-300 hover:grayscale-0"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
                 <span className="mt-2 block truncate text-[15px] font-semibold leading-5 text-white/95" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}

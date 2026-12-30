@@ -2672,6 +2672,7 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
               id: Number(creator.id),
               name: String(creator.name || ""),
               job: "Creator",
+              profile_path: creator.profile_path ? "https://image.tmdb.org/t/p/w342" + creator.profile_path : undefined,
             });
           }
         }
