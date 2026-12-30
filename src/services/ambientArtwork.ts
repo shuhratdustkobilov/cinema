@@ -23,7 +23,7 @@ export function clampAmbientColor(hex:string):string {
   return "#"+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,"0")).join("");
 }
 
-export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<string|null> => new Promise(resolve => {
+export const analyzeAmbientArtwork = (url?:string, adaptive = false, geometry?:{heightOffset:number;yOffset:number;focus:number}):Promise<string|null> => new Promise(resolve => {
       if (!url) { resolve(null); return; }
       const image = new Image();
       image.crossOrigin = "anonymous";
@@ -41,10 +41,10 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false):Promise<str
             const vw=window.innerWidth;
             const shell=vw<768?vw-32:Math.min(vw*.84,1600,vw-32);
             const width=vw>=1024?shell*.76:shell;
-            const height=Math.max(420,Math.min(vw*.30,540))+56;
+            const height=Math.max(420,Math.min(vw*.30,540))+56+(geometry?.heightOffset||0);
             const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
             const sw=width/scale,sh=height/scale;
-            ctx.drawImage(image,(image.naturalWidth-sw)*.5,(image.naturalHeight-sh)*.2,sw,sh,0,0,64,40);
+            ctx.drawImage(image,(image.naturalWidth-sw)*.5,Math.max(0,Math.min(image.naturalHeight-sh,(image.naturalHeight-sh)*(geometry?.focus??.2)-(geometry?.yOffset||0)/scale)),sw,sh,0,0,64,40);
             const crop=ctx.getImageData(0,0,64,40).data;
             const samples:number[][]=[];
             for(let y=22;y<36;y++)for(let x=14;x<25;x++){
