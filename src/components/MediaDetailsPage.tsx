@@ -11,7 +11,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { useEffect, useState, useRef, type FC } from "react";
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -438,9 +437,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   };
 
   if (person) return (
-    <div className="min-h-screen bg-white art-person-page">
-      <section className="relative bg-white pb-5 pt-16 sm:pt-10">
-        <button type="button" onClick={() => setPerson(null)} className="absolute left-5 top-4 flex items-center gap-2 text-sm"><ArrowLeft size={18}/> Back</button>
+    <div className="min-h-screen bg-[#E9E9E9] art-person-page">
+      <section className="relative bg-white pb-5 pt-8 sm:pt-10">
         <div className="mx-auto grid grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[240px_minmax(0,450px)] sm:justify-items-stretch sm:gap-[50px]" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}} data-layout="person-biography">
           <div className="flex w-full max-w-[240px] shrink-0 flex-col items-center">
           <div className="flex h-[285px] w-full shrink-0 items-center justify-center overflow-hidden bg-transparent text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_20%] grayscale"/> : person.name[0]}</div>
@@ -450,8 +448,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><span key={role} className={i ? "border-l border-[#ccc] px-3" : "pr-3"}>{role}</span>)}</div> : null}
             <div className="mt-5 w-full text-left">
               {profile ? <>
-          <h2 className="mb-2 text-base font-semibold">Personal Information</h2>
-          <dl className="grid grid-cols-[minmax(110px,160px)_1fr] gap-x-5 gap-y-1 text-sm">
+          <dl aria-label="Personal information" className="grid grid-cols-[minmax(110px,160px)_1fr] gap-x-5 gap-y-1 text-sm">
             {[
               ["Career", profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department],
               ["Date of Birth", displayDate(profile.birthday)],
@@ -478,7 +475,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
         </div>
       </section>
-      <div className="mx-auto max-w-[1600px] space-y-10 px-6 py-10">
+      <div className="mx-auto space-y-10 py-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
         {profile && <section>
           <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex min-h-[72px] max-w-[920px] flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#092a3b] to-[#07556b] px-6 py-4 pr-16 text-white transition hover:brightness-110">
             <span className="font-serif text-3xl tracking-tight">✦AWARDS</span>
