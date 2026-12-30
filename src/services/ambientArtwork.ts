@@ -175,8 +175,8 @@ export function softenAmbientSurface(hex: string): string {
   const B = .0259040371*l+.7827717662*m-.808675766*n;
   const C = Math.hypot(A,B);
   if (C < .008 && L < .13) return "#181818";
-  const strength = 1-.40*Math.min(1,Math.max(0,(C-.035)/.065));
-  const balancedL = Math.max(.205, L * (1 - .045 * (1-strength)/.40));
+  const strength = C <= .035 ? 1 : Math.min(1, (.035 + (C-.035)*.30)/C);
+  const balancedL = Math.max(.205, L);
   const x = A*strength, y = B*strength;
   const u = (balancedL+.3963377774*x+.2158037573*y)**3;
   const v = (balancedL-.1055613458*x-.0638541728*y)**3;
@@ -190,15 +190,3 @@ export function softenAmbientSurface(hex: string): string {
   return "#"+rgb.map(z=>{z*=factor;return Math.round(255*(z<=.0031308?12.92*z:1.055*z**(1/2.4)-.055)).toString(16).padStart(2,"0");}).join("");
 }
 
-// A dark or highly saturated surface signals a stronger visual transition.
-// Apply only to hero artwork, never logos, posters or portraits.
-export function ambientHeroFilter(hex: string): string {
-  if (!/^#[0-9a-f]{6}$/i.test(hex)) return "none";
-  const rgb = [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
-  const max = Math.max(...rgb), min = Math.min(...rgb);
-  const dark = Math.max(0,Math.min(1,(42-max)/32));
-  const vivid = Math.max(0,Math.min(1,(max-min-28)/65));
-  const amount = Math.max(dark,vivid);
-  if (amount < .05) return "none";
-  return `saturate(${1-.22*amount}) contrast(${1-.12*amount}) brightness(${1-.06*amount})`;
-}
