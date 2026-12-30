@@ -174,9 +174,10 @@ export function softenAmbientSurface(hex: string): string {
   const A = 1.9779984951*l-2.428592205*m+.4505937099*n;
   const B = .0259040371*l+.7827717662*m-.808675766*n;
   const C = Math.hypot(A,B);
-  if (C < .008 && L < .13) return "#181818";
-  const strength = C <= .035 ? 1 : Math.min(1, (.035 + (C-.035)*.30)/C);
-  const balancedL = Math.max(.205, L);
+  // Gently lift deep shadows, tapering to zero on already balanced surfaces.
+  const shadowLift = .045 * Math.max(0, Math.min(1, (.34-L)/.12));
+  const strength = C <= .025 ? 1 : Math.min(1, (.025 + (C-.025)*.30)/C);
+  const balancedL = Math.max(.205, L + shadowLift);
   const x = A*strength, y = B*strength;
   const u = (balancedL+.3963377774*x+.2158037573*y)**3;
   const v = (balancedL-.1055613458*x-.0638541728*y)**3;
