@@ -2,7 +2,7 @@ import { HERO_HEIGHT, HERO_BOTTOM, HERO_ART_CSS } from "./heroArtworkLayout";
 import { API_BASE_URL } from "../services/vylaApi.ts";
 import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
 import { fetchCatalogArtwork } from "../services/tmdbImages.ts";
-import { analyzeAmbientArtwork } from "../services/ambientArtwork.ts";
+import { analyzeAmbientArtwork, softenAmbientSurface } from "../services/ambientArtwork.ts";
 import { useNavigate } from "react-router-dom";
 import { buildMediaPath } from "../utils/slug.ts";
 import { TitleLogo } from "./TitleLogo.tsx";
@@ -67,7 +67,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     void Promise.all(heroList.map(async item => [toneKey(item), await analyzeAmbientArtwork(item.backdrop_path, true) || await analyzeAmbientArtwork(item.poster_path, true) || "#141414"] as const)).then(entries => { if (active) setTones(Object.fromEntries(entries)); });
     return () => { active = false; };
   }, [heroList, isNowShowing]);
-  const tone = currentItem ? tones[toneKey(currentItem)] : undefined;
+  const rawTone = currentItem ? tones[toneKey(currentItem)] : undefined;
+  const tone = rawTone ? softenAmbientSurface(rawTone) : undefined;
   const tonesReady = !isNowShowing || heroList.every(item => Boolean(tones[toneKey(item)]));
   const imdbId = currentItem?.id;
   const imdbType = currentItem?.type === "tv" || currentItem?.media_type === "tv" ? "tv" : "movie";
