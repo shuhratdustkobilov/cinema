@@ -81,6 +81,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 }) => {
   const {t}=useUiLanguage();
   const [portfolioRole, setPortfolioRole] = useState("Actor");
+  const [portfolioSort, setPortfolioSort] = useState("popular");
+  const [portfolioPeriod, setPortfolioPeriod] = useState("all");
   const location = useLocation();
   const navigate = useNavigate();
   const franchiseType = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
@@ -313,7 +315,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   useEffect(() => {
     if (!person) return;
     const controller = new AbortController();
-    setProfile(null); setPersonError(false); setPortfolioRole("Actor");
+    setProfile(null); setPersonError(false); setPortfolioRole("Actor"); setPortfolioSort("popular"); setPortfolioPeriod("all");
     window.scrollTo(0,0);
     const load = async () => {
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -437,7 +439,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const portfolioRoles = profile?.roles || [];
   const activeRole = portfolioRoles.includes(portfolioRole) ? portfolioRole : portfolioRoles[0] || "Actor";
   const roleGroups = profile?.groups || [];
-  const portfolioItems = roleGroups.find(g=>g.title===activeRole)?.items || (activeRole==="Actor" ? roleGroups.filter(g=>g.title==="Movies" || g.title==="Shows").flatMap(g=>g.items) : activeRole==="Voice" ? roleGroups.find(g=>g.title==="Voice Acting")?.items || [] : []);
+  const rawPortfolioItems = roleGroups.find(g=>g.title===activeRole)?.items || (activeRole==="Actor" ? roleGroups.filter(g=>g.title==="Movies" || g.title==="Shows").flatMap(g=>g.items) : activeRole==="Voice" ? roleGroups.find(g=>g.title==="Voice Acting")?.items || [] : []);
+  const portfolioItems = rawPortfolioItems.filter(x => {
+    if (activeRole === "Actor" && x.genres?.some(g => /^(talk|reality|news|talk show|reality tv)$/i.test(g))) return false;
+    const year = Number(x.release_date?.slice(0,4));
+    return portfolioPeriod === "all" || (year > 0 && (portfolioPeriod === "earlier" ? year < 1980 : year >= Number(portfolioPeriod) && year < Number(portfolioPeriod)+10));
+  }).sort((a,b) => portfolioSort === "rating" ? (b.vote_average || 0)-(a.vote_average || 0) : portfolioSort === "new" ? (b.release_date || "").localeCompare(a.release_date || "") : portfolioSort === "old" ? (a.release_date || "9999").localeCompare(b.release_date || "9999") : 0);
   if (person) return (
     <div className="min-h-screen bg-[#E9E9E9] art-person-page">
       <section className="relative bg-white pb-5 pt-8 sm:pt-10">
@@ -488,7 +495,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         <section aria-label={activeRole+" filmography"}>
           <h2 className="mb-2 text-lg font-semibold">{activeRole}</h2>
-          <p className="mb-4 text-xs text-zinc-500">{profile ? portfolioItems.length+" titles" : personError ? "Portfolio unavailable." : "Loading…"}</p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500"><p>{profile ? portfolioItems.length+" titles" : personError ? "Portfolio unavailable." : "Loading…"}</p><div className="flex items-center gap-2"><span>Sort by:</span><select aria-label="Sort by" value={portfolioSort} onChange={e=>setPortfolioSort(e.target.value)} className="bg-transparent text-[#626262]"><option value="popular">Most Popular</option><option value="rating">Highest Rated</option><option value="new">Newest First</option><option value="old">Oldest First</option></select><select aria-label="Release period" value={portfolioPeriod} onChange={e=>setPortfolioPeriod(e.target.value)} className="bg-transparent text-[#626262]"><option value="all">All Time</option>{[2020,2010,2000,1990,1980].map(y=><option key={y} value={String(y)}>{y}s</option>)}<option value="earlier">Earlier</option></select></div></div>
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">
             {portfolioItems.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="art-portrait-frame overflow-hidden text-left" title={x.title}><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
           </div>
