@@ -441,10 +441,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <section className="relative bg-white pb-5 pt-8 sm:pt-10">
         <div className="mx-auto grid grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[240px_minmax(0,450px)] sm:justify-items-stretch sm:gap-[50px]" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}} data-layout="person-biography">
           <div className="flex w-full max-w-[240px] shrink-0 flex-col items-center">
-          <div className="flex aspect-[2/3] w-full shrink-0 items-center justify-center overflow-hidden bg-transparent text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-contain object-center grayscale"/> : person.name[0]}</div>
+          <div className="flex h-[285px] w-full shrink-0 items-center justify-center overflow-hidden bg-transparent text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_20%] grayscale"/> : person.name[0]}</div>
 
           </div>
-          <div className="flex min-h-[360px] min-w-0 w-full flex-col text-center sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-tight text-[#626262]">{profile?.name || person.name}</h1>
+          <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-tight text-[#626262]">{profile?.name || person.name}</h1>
             {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><span key={role} className={i ? "border-l border-[#ccc] px-3" : "pr-3"}>{role}</span>)}</div> : null}
             <div className="mt-5 w-full text-left">
               {profile ? <>
