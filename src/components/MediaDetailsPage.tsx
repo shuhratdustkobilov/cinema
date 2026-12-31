@@ -487,7 +487,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </> : <p className="text-sm text-zinc-600">{personError ? "Personal information unavailable." : "Loading…"}</p>}
               {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
             </div>
-          <div className="mt-auto shrink-0 pt-2 text-sm text-[#222]">{profile && <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Awards on TMDB ↗</a>}</div>
+          <div className="mt-auto shrink-0 pt-2 text-sm text-[#222]">{profile && <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4" title={awards?.id===person.id ? `${awards.wins} Wins · ${awards.nominations} Nominations` : awardsError ? "View on TMDB" : "Loading awards…"}>Awards on TMDB ↗</a>}</div>
           </div>
         </div>
       </section>
