@@ -442,25 +442,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div className="mx-auto grid grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[240px_minmax(0,450px)] sm:justify-items-stretch sm:gap-[50px]" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}} data-layout="person-biography">
           <div className="flex w-full max-w-[240px] shrink-0 flex-col items-center">
           <div className="flex h-[285px] w-full shrink-0 items-center justify-center overflow-hidden bg-transparent text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_20%] grayscale"/> : person.name[0]}</div>
-
-          </div>
-          <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-tight text-[#626262]">{profile?.name || person.name}</h1>
-            {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><span key={role} className={i ? "border-l border-[#ccc] px-3" : "pr-3"}>{role}</span>)}</div> : null}
-            <div className="mt-5 w-full text-left">
-              {profile ? <>
-          <dl aria-label="Personal information" className="grid grid-cols-[minmax(110px,160px)_1fr] gap-x-5 gap-y-1 text-sm">
-            {[
-              ["Career", profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department],
-              ["Date of Birth", displayDate(profile.birthday)],
-              ["Place of Birth", profile.place_of_birth],
-              ["Date of Death", displayDate(profile.deathday)],
-              ["Age", (() => { if (!profile.birthday) return null; const b = new Date(profile.birthday+"T00:00:00"); const d = profile.deathday ? new Date(profile.deathday+"T00:00:00") : new Date(); const age = d.getFullYear()-b.getFullYear()-(d.getMonth()<b.getMonth() || (d.getMonth()===b.getMonth() && d.getDate()<b.getDate()) ? 1 : 0); return Number.isFinite(age) && age>=0 ? String(age) : null; })()],
-            ].filter(([,value]) => Boolean(value)).map(([label,value]) => <div key={label} className="contents"><dt className="font-semibold">{label}</dt><dd className="text-zinc-600">{value}</dd></div>)}
-          </dl>
-              </> : <p className="text-sm text-zinc-600">{personError ? "Personal information unavailable." : "Loading…"}</p>}
-              {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
-            </div>
-          <div className="mt-0 flex min-h-[21px] items-center justify-center gap-4 pt-3 sm:justify-start">
+          <div className="mt-3 flex w-full items-center justify-start gap-4 empty:hidden">
             {([
               ["facebook","Facebook","https://www.facebook.com/","M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-1 .4-1 1-1Z"],
               ["twitter","Twitter","https://twitter.com/","M23 4.5a9 9 0 0 1-2.6.7A4.5 4.5 0 0 0 22.4 3a9 9 0 0 1-2.9 1.1A4.5 4.5 0 0 0 12 8.2 12.8 12.8 0 0 1 2.7 3.5a4.5 4.5 0 0 0 1.4 6 4.5 4.5 0 0 1-2-.6 4.5 4.5 0 0 0 3.6 4.5 4.5 4.5 0 0 1-2 .1 4.5 4.5 0 0 0 4.2 3.1A9 9 0 0 1 1 18.5 12.7 12.7 0 0 0 20.6 7.8V7A9 9 0 0 0 23 4.5Z"],
@@ -472,7 +454,24 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               return <a key={key} href={base+encodeURIComponent(handle)} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="text-[#777777] transition-opacity hover:opacity-60"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={path}/></svg></a>;
             })}
           </div>
-          <div className="mt-auto">        {profile && <section className="mt-4 w-full text-left">
+          </div>
+          <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:h-[285px] sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-tight text-[#626262]">{profile?.name || person.name}</h1>
+            {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start sm:flex-nowrap sm:overflow-x-auto sm:whitespace-nowrap [&::-webkit-scrollbar]:hidden">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><span key={role} className={i ? "border-l border-[#ccc] px-3" : "pr-3"}>{role}</span>)}</div> : null}
+            <div className="mt-6 w-full min-h-0 text-left sm:flex-1 sm:overflow-y-auto">
+              {profile ? <>
+          <dl aria-label="Personal information" className="grid grid-cols-[minmax(100px,140px)_minmax(0,1fr)] gap-x-5 gap-y-1 text-sm">
+            {[
+              ["Career", profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department],
+              ["Date of Birth", displayDate(profile.birthday)],
+              ["Place of Birth", profile.place_of_birth],
+              ["Date of Death", displayDate(profile.deathday)],
+              ["Age", (() => { if (!profile.birthday) return null; const b = new Date(profile.birthday+"T00:00:00"); const d = profile.deathday ? new Date(profile.deathday+"T00:00:00") : new Date(); const age = d.getFullYear()-b.getFullYear()-(d.getMonth()<b.getMonth() || (d.getMonth()===b.getMonth() && d.getDate()<b.getDate()) ? 1 : 0); return Number.isFinite(age) && age>=0 ? String(age) : null; })()],
+            ].filter(([,value]) => Boolean(value)).map(([label,value]) => <div key={label} className="contents"><dt className="font-semibold">{label}</dt><dd className="break-words text-zinc-600">{value}</dd></div>)}
+          </dl>
+              </> : <p className="text-sm text-zinc-600">{personError ? "Personal information unavailable." : "Loading…"}</p>}
+              {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
+            </div>
+          <div className="mt-auto shrink-0">        {profile && <section className="mt-2 w-full text-left">
           <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex min-h-[48px] w-full flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden rounded-lg bg-gradient-to-r from-[#092a3b] to-[#07556b] px-3 py-2 pr-9 text-white transition hover:brightness-110">
             <span className="font-serif text-xl tracking-tight">✦AWARDS</span>
             <span className="text-xs font-medium">{awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations" : awardsError ? "View on TMDB" : "Loading awards…"}</span>
