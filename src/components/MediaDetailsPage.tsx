@@ -455,7 +455,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             })}
           </div>
           </div>
-          <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:h-[285px] sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-tight text-[#626262]">{profile?.name || person.name}</h1>
+          <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:h-[285px] sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-none sm:-mt-[5px] text-[#626262]">{profile?.name || person.name}</h1>
             {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start sm:flex-nowrap sm:overflow-x-auto sm:whitespace-nowrap [&::-webkit-scrollbar]:hidden">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><span key={role} className={i ? "border-l border-[#ccc] px-3" : "pr-3"}>{role}</span>)}</div> : null}
             <div className="mt-6 w-full min-h-0 text-left sm:flex-1 sm:overflow-y-auto">
               {profile ? <>
