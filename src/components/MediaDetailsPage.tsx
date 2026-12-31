@@ -441,7 +441,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const roleGroups = profile?.groups || [];
   const rawPortfolioItems = roleGroups.find(g=>g.title===activeRole)?.items || (activeRole==="Actor" ? roleGroups.filter(g=>g.title==="Movies" || g.title==="Shows").flatMap(g=>g.items) : activeRole==="Voice" ? roleGroups.find(g=>g.title==="Voice Acting")?.items || [] : []);
   const portfolioItems = rawPortfolioItems.filter(x => {
-    if (activeRole === "Actor" && x.genres?.some(g => /^(talk|reality|news|talk show|reality tv)$/i.test(g))) return false;
+    if (activeRole === "Actor" && x.media_type === "tv" && x.genres?.some(g => /^(talk|reality|news|talk show|reality tv)$/i.test(g))) return false;
     if (portfolioPeriod === "all") return true;
     if (!x.release_date || !/^\d{4}-\d{2}-\d{2}$/.test(x.release_date)) return false;
     const released = new Date(x.release_date + "T00:00:00");
@@ -457,7 +457,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <section className="relative bg-white pb-5 pt-8 sm:pt-10">
         <div className="mx-auto grid grid-cols-1 items-start justify-items-center gap-6 sm:grid-cols-[240px_minmax(0,450px)] sm:justify-items-stretch sm:gap-[50px]" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}} data-layout="person-biography">
           <div className="flex w-full max-w-[240px] shrink-0 flex-col items-center">
-          <div className="flex h-[285px] w-full shrink-0 items-center justify-center overflow-hidden bg-transparent text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_20%] grayscale"/> : person.name[0]}</div>
+          <div className="flex h-[285px] w-full shrink-0 items-center justify-center overflow-hidden bg-transparent text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_20%]"/> : person.name[0]}</div>
           <div className="mt-3 flex w-full items-center justify-start gap-4 empty:hidden">
             {([
               ["facebook","Facebook","https://www.facebook.com/","M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-1 .4-1 1-1Z"],
