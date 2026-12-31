@@ -25,6 +25,24 @@ const CUSTOM_BACKDROPS: Record<number, string> = {
   238: "https://image.tmdb.org/t/p/original/ooYC2FG1SeQVVNtWL2pcobZnWIh.jpg",
 };
 
+function CreditPoster({item}: {item: MediaItem}) {
+  const normalize = (url?: string) => url?.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+url : url || "";
+  const [src, setSrc] = useState(normalize(item.poster_path));
+  const [failed, setFailed] = useState(false);
+  const attempted = useRef(false);
+  const recover = () => {
+    if (attempted.current) { setFailed(true); return; }
+    attempted.current = true;
+    setFailed(true);
+    void fetchCatalogArtwork(item).then(art => {
+      const next = normalize(art.poster);
+      if (next && next !== src) { setSrc(next); setFailed(false); }
+    }).catch(() => {});
+  };
+  useEffect(() => { if (!src) recover(); }, []);
+  return !src || failed ? <div className="flex aspect-[2/3] w-full items-center justify-center bg-[#d8d8d8] p-3 text-center text-sm text-[#444]">{item.title}</div> : <img src={src} alt={item.title} loading="lazy" className="aspect-[2/3] w-full object-cover" onError={recover}/>;
+}
+
 interface MediaDetailsPageProps {
   item: MediaItem;
   onClose: () => void;
@@ -97,7 +115,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
   const openCredit = (x: MediaItem) => {
     setPersonState(null);
-    navigate(buildMediaPath(x.type, x.id, x.title));
+    navigate(buildMediaPath(x.media_type || x.type, x.id, x.title));
   };
   type PersonLink = {id:number;name:string;profile_path?:string};
   const personParams = new URLSearchParams(location.search);
@@ -485,7 +503,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <h2 className="mb-2 text-lg font-semibold">{activeRole}</h2>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500"><p>{profile ? portfolioItems.length+" titles" : personError ? "Portfolio unavailable." : "Loading…"}</p><div className="flex items-center gap-2"><span>Sort by:</span><select aria-label="Sort by" value={portfolioSort} onChange={e=>setPortfolioSort(e.target.value)} className="bg-transparent text-[#626262]"><option value="popular">Most Popular</option><option value="rating">Highest Rated</option><option value="new">Newest First</option><option value="old">Oldest First</option></select><select aria-label="Release period" title="Filter by release date" value={portfolioPeriod} onChange={e=>setPortfolioPeriod(e.target.value)} className="bg-transparent text-[#626262]"><option value="all">All Time</option><option value="week">This Week</option><option value="month">This Month</option><option value="year">This Year</option></select></div></div>
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">
-            {portfolioItems.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="art-portrait-frame overflow-hidden text-left" title={x.title}><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+            {portfolioItems.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="art-portrait-frame overflow-hidden text-left" title={x.title}><CreditPoster item={x}/><span className="sr-only">{x.title}</span></button>)}
           </div>
         </section>
       </div>
