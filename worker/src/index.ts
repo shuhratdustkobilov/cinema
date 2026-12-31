@@ -2546,8 +2546,8 @@ export default {
         const creditsData = creditsResult.status === "fulfilled" ? creditsResult.value : {};
         const cast: any[] = Array.isArray(creditsData.cast) ? creditsData.cast : [];
         const crew: any[] = Array.isArray(creditsData.crew) ? creditsData.crew : [];
-        const group = (items: any[]) => mapTmdbResults([...new Map(items.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0)), "all");
-        const actingCast = cast.filter(x => !/\b(?:self|himself|herself|themselves|themself)\b/i.test(x.character || "") && !(x.media_type === "tv" && (x.genre_ids || []).some((id: number) => [10763,10764,10767].includes(id))));
+        const group = (items: any[]) => mapTmdbResults([...new Map(items.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0)), "all", true);
+        const actingCast = cast.filter(x => x.media_type === "movie" || (x.media_type === "tv" && !/\b(?:self|himself|herself|themselves|themself)\b/i.test(x.character || "") && !(x.genre_ids || []).some((id: number) => [10763,10764,10767].includes(id))));
         const voice = (x: any) => /\bvoice\b|dubbing/i.test(x.character || "");
         const supportedJobs = /^(Director|Co-Director|Executive Producer|Producer|Writer|Screenplay|Original Music Composer|Composer)$/;
         const roles = [...new Set([...(cast.length ? ["Actor"] : []), ...crew.map(x=>x.job).filter((job): job is string => typeof job==="string" && supportedJobs.test(job)), ...(cast.some(voice) ? ["Voice"] : [])])];
@@ -2571,9 +2571,9 @@ export default {
 // ─── TMDB → MediaItem mapper ─────────────────────────────────────────────────
 type BrowseType = "all" | "movie" | "tv" | "anime";
 
-function mapTmdbResults(results: any[], hint: BrowseType) {
+function mapTmdbResults(results: any[], hint: BrowseType, includeMissingPosters = false) {
   return results
-    .filter((r: any) => r.poster_path) // skip items with no image
+    .filter((r: any) => includeMissingPosters || r.poster_path)
     .map((r: any) => {
       const isTv =
         r.media_type === "tv" ||
@@ -2681,10 +2681,10 @@ function mapTmdbResults(results: any[], hint: BrowseType) {
         type,
         media_type,
         overview: r.overview || "No synopsis available.",
-        poster_path: `https://image.tmdb.org/t/p/w500${r.poster_path}`,
+        poster_path: r.poster_path ? `https://image.tmdb.org/t/p/w500${r.poster_path}` : "",
         backdrop_path: r.backdrop_path
           ? `https://image.tmdb.org/t/p/original${r.backdrop_path}`
-          : `https://image.tmdb.org/t/p/w500${r.poster_path}`,
+          : r.poster_path ? `https://image.tmdb.org/t/p/w500${r.poster_path}` : "",
         logo_path: logoPath,
         vote_average: Math.round((r.vote_average || 0) * 10) / 10,
         vote_count: r.vote_count || 0,
