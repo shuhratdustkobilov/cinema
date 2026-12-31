@@ -442,8 +442,15 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const rawPortfolioItems = roleGroups.find(g=>g.title===activeRole)?.items || (activeRole==="Actor" ? roleGroups.filter(g=>g.title==="Movies" || g.title==="Shows").flatMap(g=>g.items) : activeRole==="Voice" ? roleGroups.find(g=>g.title==="Voice Acting")?.items || [] : []);
   const portfolioItems = rawPortfolioItems.filter(x => {
     if (activeRole === "Actor" && x.genres?.some(g => /^(talk|reality|news|talk show|reality tv)$/i.test(g))) return false;
-    const year = Number(x.release_date?.slice(0,4));
-    return portfolioPeriod === "all" || (year > 0 && (portfolioPeriod === "earlier" ? year < 1980 : year >= Number(portfolioPeriod) && year < Number(portfolioPeriod)+10));
+    if (portfolioPeriod === "all") return true;
+    if (!x.release_date || !/^\d{4}-\d{2}-\d{2}$/.test(x.release_date)) return false;
+    const released = new Date(x.release_date + "T00:00:00");
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (portfolioPeriod === "week") start.setDate(start.getDate() - (start.getDay()+6)%7);
+    else if (portfolioPeriod === "month") start.setDate(1);
+    else if (portfolioPeriod === "year") start.setMonth(0,1);
+    return released >= start && released <= now;
   }).sort((a,b) => portfolioSort === "rating" ? (b.vote_average || 0)-(a.vote_average || 0) : portfolioSort === "new" ? (b.release_date || "").localeCompare(a.release_date || "") : portfolioSort === "old" ? (a.release_date || "9999").localeCompare(b.release_date || "9999") : 0);
   if (person) return (
     <div className="min-h-screen bg-[#E9E9E9] art-person-page">
@@ -495,7 +502,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         <section aria-label={activeRole+" filmography"}>
           <h2 className="mb-2 text-lg font-semibold">{activeRole}</h2>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500"><p>{profile ? portfolioItems.length+" titles" : personError ? "Portfolio unavailable." : "Loading…"}</p><div className="flex items-center gap-2"><span>Sort by:</span><select aria-label="Sort by" value={portfolioSort} onChange={e=>setPortfolioSort(e.target.value)} className="bg-transparent text-[#626262]"><option value="popular">Most Popular</option><option value="rating">Highest Rated</option><option value="new">Newest First</option><option value="old">Oldest First</option></select><select aria-label="Release period" value={portfolioPeriod} onChange={e=>setPortfolioPeriod(e.target.value)} className="bg-transparent text-[#626262]"><option value="all">All Time</option>{[2020,2010,2000,1990,1980].map(y=><option key={y} value={String(y)}>{y}s</option>)}<option value="earlier">Earlier</option></select></div></div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500"><p>{profile ? portfolioItems.length+" titles" : personError ? "Portfolio unavailable." : "Loading…"}</p><div className="flex items-center gap-2"><span>Sort by:</span><select aria-label="Sort by" value={portfolioSort} onChange={e=>setPortfolioSort(e.target.value)} className="bg-transparent text-[#626262]"><option value="popular">Most Popular</option><option value="rating">Highest Rated</option><option value="new">Newest First</option><option value="old">Oldest First</option></select><select aria-label="Release period" title="Filter by release date" value={portfolioPeriod} onChange={e=>setPortfolioPeriod(e.target.value)} className="bg-transparent text-[#626262]"><option value="all">All Time</option><option value="week">This Week</option><option value="month">This Month</option><option value="year">This Year</option></select></div></div>
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">
             {portfolioItems.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="art-portrait-frame overflow-hidden text-left" title={x.title}><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
           </div>
