@@ -178,7 +178,14 @@ export async function getMediaDetails(
 
   const request = requestTmdb<{ result?: MediaItem | null }>(
     `/api/details?${params.toString()}`, forceRefresh,
-  ).then((data) => data?.result || null);
+  ).then(async (data) => {
+    if (data?.result) return data.result;
+    if (forceRefresh) return null;
+    await new Promise(resolve => setTimeout(resolve, 750));
+    params.set("_refresh", String(Date.now()));
+    const fresh = await requestTmdb<{result?: MediaItem | null}>("/api/details?" + params.toString(), true);
+    return fresh?.result || null;
+  });
 
   detailsCache.set(key, request);
   const result = await request;
