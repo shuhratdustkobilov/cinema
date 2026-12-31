@@ -25,22 +25,20 @@ const CUSTOM_BACKDROPS: Record<number, string> = {
   238: "https://image.tmdb.org/t/p/original/ooYC2FG1SeQVVNtWL2pcobZnWIh.jpg",
 };
 
-function CreditPoster({item}: {item: MediaItem}) {
+function CreditPoster({item,onUnavailable}: {item: MediaItem;onUnavailable:()=>void}) {
   const normalize = (url?: string) => url?.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+url : url || "";
   const [src, setSrc] = useState(normalize(item.poster_path));
-  const [failed, setFailed] = useState(false);
   const attempted = useRef(false);
   const recover = () => {
-    if (attempted.current) { setFailed(true); return; }
+    if (attempted.current) { onUnavailable(); return; }
     attempted.current = true;
-    setFailed(true);
     void fetchCatalogArtwork(item).then(art => {
       const next = normalize(art.poster);
-      if (next && next !== src) { setSrc(next); setFailed(false); }
-    }).catch(() => {});
+      if (next && next !== src) setSrc(next);
+      else onUnavailable();
+    }).catch(onUnavailable);
   };
-  useEffect(() => { if (!src) recover(); }, []);
-  return !src || failed ? <div className="flex aspect-[2/3] w-full items-center justify-center bg-[#d8d8d8] p-3 text-center text-sm text-[#444]">{item.title}</div> : <img src={src} alt={item.title} loading="lazy" className="aspect-[2/3] w-full object-cover" onError={recover}/>;
+  return <img src={src} alt={item.title} loading="lazy" className="aspect-[2/3] w-full object-cover" onError={recover}/>;
 }
 
 interface MediaDetailsPageProps {
@@ -98,6 +96,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   onToggleWatchlist,
 }) => {
   const {t}=useUiLanguage();
+  const [unavailablePosters, setUnavailablePosters] = useState<Set<string>>(()=>new Set());
   const [portfolioRole, setPortfolioRole] = useState("Actor");
   const [portfolioSort, setPortfolioSort] = useState("popular");
   const [portfolioPeriod, setPortfolioPeriod] = useState("all");
@@ -447,6 +446,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const roleGroups = profile?.groups || [];
   const rawPortfolioItems = roleGroups.find(g=>g.title===activeRole)?.items || (activeRole==="Actor" ? roleGroups.filter(g=>g.title==="Movies" || g.title==="Shows").flatMap(g=>g.items) : activeRole==="Voice" ? roleGroups.find(g=>g.title==="Voice Acting")?.items || [] : []);
   const portfolioItems = rawPortfolioItems.filter(x => {
+    if (!x.poster_path?.trim() || unavailablePosters.has((x.media_type||x.type)+":"+x.id+":"+x.poster_path)) return false;
     if (activeRole === "Actor" && x.media_type === "tv" && x.genres?.some(g => /^(talk|reality|news|talk show|reality tv)$/i.test(g))) return false;
     if (portfolioPeriod === "all") return true;
     if (!x.release_date || !/^\d{4}-\d{2}-\d{2}$/.test(x.release_date)) return false;
@@ -503,7 +503,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <h2 className="mb-2 text-lg font-semibold">{activeRole}</h2>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500"><p>{profile ? portfolioItems.length+" titles" : personError ? "Portfolio unavailable." : "Loading…"}</p><div className="flex items-center gap-2"><span>Sort by:</span><select aria-label="Sort by" value={portfolioSort} onChange={e=>setPortfolioSort(e.target.value)} className="bg-transparent text-[#626262]"><option value="popular">Most Popular</option><option value="rating">Highest Rated</option><option value="new">Newest First</option><option value="old">Oldest First</option></select><select aria-label="Release period" title="Filter by release date" value={portfolioPeriod} onChange={e=>setPortfolioPeriod(e.target.value)} className="bg-transparent text-[#626262]"><option value="all">All Time</option><option value="week">This Week</option><option value="month">This Month</option><option value="year">This Year</option></select></div></div>
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">
-            {portfolioItems.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="art-portrait-frame overflow-hidden text-left" title={x.title}><CreditPoster item={x}/><span className="sr-only">{x.title}</span></button>)}
+            {portfolioItems.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="art-portrait-frame overflow-hidden text-left" title={x.title}><CreditPoster item={x} onUnavailable={()=>setUnavailablePosters(prev=>new Set(prev).add((x.media_type||x.type)+":"+x.id+":"+x.poster_path))}/><span className="sr-only">{x.title}</span></button>)}
           </div>
         </section>
       </div>
