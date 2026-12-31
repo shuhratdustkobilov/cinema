@@ -80,8 +80,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   onToggleWatchlist,
 }) => {
   const {t}=useUiLanguage();
-  const [portfolioGroup, setPortfolioGroup] = useState<{title:string;items:MediaItem[]} | null>(null);
-  useEffect(() => { if (!portfolioGroup) return; const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPortfolioGroup(null); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [portfolioGroup]);
+  const [portfolioRole, setPortfolioRole] = useState("Actor");
   const location = useLocation();
   const navigate = useNavigate();
   const franchiseType = item.type === "tv" || item.media_type === "tv" ? "tv" : "movie";
@@ -95,7 +94,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const franchiseParts = franchise?.key === ((item.type === "tv" || item.media_type === "tv" ? "tv" : "movie") + ":" + item.id) ? [...franchise.results].sort((a,b) => (a.release_date || "9999").localeCompare(b.release_date || "9999") || a.id-b.id) : [];
 
   const openCredit = (x: MediaItem) => {
-    setPortfolioGroup(null);
     setPersonState(null);
     navigate(buildMediaPath(x.type, x.id, x.title));
   };
@@ -315,13 +313,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   useEffect(() => {
     if (!person) return;
     const controller = new AbortController();
-    setProfile(null); setPersonError(false);
+    setProfile(null); setPersonError(false); setPortfolioRole("Actor");
     window.scrollTo(0,0);
     const load = async () => {
       for (let attempt = 0; attempt < 2; attempt++) {
         if (controller.signal.aborted) return;
         try {
-          const r = await fetch(API_BASE_URL + "/api/person?id=" + person.id + "&v=5", {signal:controller.signal, cache:"no-cache"});
+          const r = await fetch(API_BASE_URL + "/api/person?id=" + person.id + "&v=6", {signal:controller.signal, cache:"no-cache"});
           if (!r.ok) throw Error("Unavailable");
           const data = await r.json();
           if (!Array.isArray(data.results)) throw Error("Invalid response");
@@ -436,6 +434,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     else onPlay(item);
   };
 
+  const portfolioRoles = profile?.roles || [];
+  const activeRole = portfolioRoles.includes(portfolioRole) ? portfolioRole : portfolioRoles[0] || "Actor";
+  const roleGroups = profile?.groups || [];
+  const portfolioItems = roleGroups.find(g=>g.title===activeRole)?.items || (activeRole==="Actor" ? roleGroups.filter(g=>g.title==="Movies" || g.title==="Shows").flatMap(g=>g.items) : activeRole==="Voice" ? roleGroups.find(g=>g.title==="Voice Acting")?.items || [] : []);
   if (person) return (
     <div className="min-h-screen bg-[#E9E9E9] art-person-page">
       <section className="relative bg-white pb-5 pt-8 sm:pt-10">
@@ -456,7 +458,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           </div>
           </div>
           <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:h-[285px] sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-none sm:-mt-[5px] text-[#626262]">{profile?.name || person.name}</h1>
-            {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start sm:flex-nowrap sm:overflow-x-auto sm:whitespace-nowrap [&::-webkit-scrollbar]:hidden">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><span key={role} className={i ? "border-l border-[#ccc] px-3" : "pr-3"}>{role}</span>)}</div> : null}
+            {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start sm:flex-nowrap sm:overflow-x-auto sm:whitespace-nowrap [&::-webkit-scrollbar]:hidden">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><button type="button" key={role} aria-pressed={activeRole===role} onClick={()=>setPortfolioRole(role || "Actor")} className={(i ? "border-l border-[#ccc] px-3" : "pr-3")+" shrink-0 pb-1 "+(activeRole===role ? "underline underline-offset-4 text-[#222]" : "hover:text-[#222]")}>{role}</button>)}</div> : null}
             <div className="mt-6 w-full min-h-0 text-left sm:flex-1 sm:overflow-y-auto">
               {profile ? <>
           <dl aria-label="Personal information" className="grid grid-cols-[minmax(100px,140px)_minmax(0,1fr)] gap-x-5 gap-y-1 text-sm">
@@ -484,31 +486,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </section>
       <div className="mx-auto space-y-10 py-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
 
-        {(profile?.groups || (["movie","tv"] as const).map(type => ({title:type==="movie"?"Movies":"Shows",items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===type)}))).filter(g=>g.items.length).map(group => (
-          <section key={group.title}>
-            <h2 className="mb-4 text-lg font-semibold"><button type="button" onClick={() => setPortfolioGroup(group)} className="inline-flex items-center gap-1">{group.title}<ChevronRight size={18} className="text-zinc-400"/></button></h2>
-            <p className="-mt-3 mb-4 text-xs text-zinc-500">{(() => {
-              const movies = group.items.filter(x => (x.media_type || x.type) === "movie").length;
-              const shows = group.items.length - movies;
-              return [movies ? movies + (movies === 1 ? " movie" : " movies") : "", shows ? shows + (shows === 1 ? " show" : " shows") : ""].filter(Boolean).join(" · ");
-            })()}</p>
-            <div className="relative group/rail">
-            <div className="flex gap-4 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden" style={{scrollbarWidth:"none"}}>
-              {group.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="w-[calc((100%-32px)/3)] shrink-0 art-portrait-frame overflow-hidden text-left sm:w-[calc((100%-64px)/5)] lg:w-[calc((100%-112px)/8)]"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
-            </div>
-            </div>
-          </section>
-        ))}
-      </div>
-      {portfolioGroup && <div role="dialog" aria-modal="true" aria-label={portfolioGroup.title} onClick={(event) => { if (event.target === event.currentTarget) setPortfolioGroup(null); }} className="fixed inset-0 z-[9999] overflow-y-auto bg-[#141619]/95 text-white backdrop-blur-2xl [&::-webkit-scrollbar]:hidden" style={{scrollbarWidth:"none"}}>
-        <div className="mx-auto w-[calc(100%-48px)] max-w-[1152px] py-8">
-          <button type="button" aria-label="Close portfolio" onClick={() => setPortfolioGroup(null)} className="mb-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl">×</button>
-          <h2 className="mb-6 text-2xl font-semibold">{portfolioGroup.title}</h2>
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {portfolioGroup.items.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="art-portrait-frame overflow-hidden text-left"><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
+        <section aria-label={activeRole+" filmography"}>
+          <h2 className="mb-2 text-lg font-semibold">{activeRole}</h2>
+          <p className="mb-4 text-xs text-zinc-500">{profile ? portfolioItems.length+" titles" : personError ? "Portfolio unavailable." : "Loading…"}</p>
+          <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">
+            {portfolioItems.map(x => <button key={(x.media_type||x.type)+":"+x.id} type="button" onClick={() => openCredit(x)} className="art-portrait-frame overflow-hidden text-left" title={x.title}><img src={x.poster_path} alt={x.title} loading="lazy" className="aspect-[2/3] w-full object-cover"/><span className="sr-only">{x.title}</span></button>)}
           </div>
-        </div>
-      </div>}
+        </section>
+      </div>
     </div>
   );
   return (
