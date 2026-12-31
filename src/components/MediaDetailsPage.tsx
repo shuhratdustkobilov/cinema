@@ -448,8 +448,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div className="flex h-[285px] w-full shrink-0 items-center justify-center overflow-hidden bg-transparent text-4xl">{(profile?.profile_path || person.profile_path) ? <img src={profile?.profile_path || person.profile_path} alt={person.name} className="h-full w-full object-cover object-[center_20%]"/> : person.name[0]}</div>
 
           </div>
-          <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:h-[285px] sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[600] uppercase leading-none sm:-mt-[5px] text-[#626262]">{profile?.name || person.name}</h1>
-            {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-sm font-medium uppercase text-[#626262] sm:justify-start sm:flex-nowrap sm:overflow-x-auto sm:whitespace-nowrap [&::-webkit-scrollbar]:hidden">{(profile.roles?.length ? profile.roles : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><button type="button" key={role} aria-pressed={activeRole===role} onClick={()=>setPortfolioRole(role || "Actor")} className={(i ? "border-l border-[#ccc] px-3" : "pr-3")+" shrink-0 pb-1 "+(activeRole===role ? "underline underline-offset-4 text-[#222]" : "hover:text-[#222]")}>{role}</button>)}</div> : null}
+          <div className="flex min-h-[285px] min-w-0 w-full flex-col text-center sm:h-[285px] sm:text-left"><h1 className="text-[32px] sm:text-[40px] font-[500] uppercase leading-[1.15] text-[#666666]">{profile?.name || person.name}</h1>
+            {(profile?.roles?.length || profile?.known_for_department) ? <div className="mt-2 flex flex-wrap justify-center gap-y-1 text-[14px] font-normal uppercase text-[#666666] sm:justify-start sm:flex-nowrap sm:overflow-x-auto sm:whitespace-nowrap [&::-webkit-scrollbar]:hidden">{(profile.roles?.length ? [...profile.roles].sort((a,b)=>{const rank=(r:string)=>r==="Actor"?0:r==="Voice"?1:2;return rank(a)-rank(b)}) : [profile.known_for_department === "Acting" ? "Actor" : profile.known_for_department === "Directing" ? "Director" : profile.known_for_department]).filter(Boolean).map((role,i)=><button type="button" key={role} aria-pressed={activeRole===role} onClick={()=>setPortfolioRole(role || "Actor")} className={(i ? "border-l border-[#ccc] px-[10px]" : "pr-[10px]")+" shrink-0 leading-[18px] "+(activeRole===role ? "underline underline-offset-4 text-[#555]" : "hover:text-[#222]")}>{role?.toUpperCase()}</button>)}</div> : null}
             <div className="mt-6 w-full min-h-0 text-left sm:flex-1 sm:overflow-y-auto">
               {profile ? <>
           <dl aria-label="Personal information" className="grid grid-cols-[minmax(100px,140px)_minmax(0,1fr)] gap-x-5 gap-y-1 text-sm">
@@ -464,16 +464,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </> : <p className="text-sm text-zinc-600">{personError ? "Personal information unavailable." : "Loading…"}</p>}
               {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
             </div>
-          <div className="mt-auto flex w-full items-center justify-start gap-4 empty:hidden shrink-0">
+          <div className="mt-auto flex w-full items-center justify-start gap-[18px] empty:hidden shrink-0 pb-[3px]">
             {([
-              ["facebook","Facebook","https://www.facebook.com/","M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-1 .4-1 1-1Z"],
-              ["twitter","Twitter","https://twitter.com/","M23 4.5a9 9 0 0 1-2.6.7A4.5 4.5 0 0 0 22.4 3a9 9 0 0 1-2.9 1.1A4.5 4.5 0 0 0 12 8.2 12.8 12.8 0 0 1 2.7 3.5a4.5 4.5 0 0 0 1.4 6 4.5 4.5 0 0 1-2-.6 4.5 4.5 0 0 0 3.6 4.5 4.5 4.5 0 0 1-2 .1 4.5 4.5 0 0 0 4.2 3.1A9 9 0 0 1 1 18.5 12.7 12.7 0 0 0 20.6 7.8V7A9 9 0 0 0 23 4.5Z"],
+              ["facebook","Facebook","https://www.facebook.com/","M2 2h20v20h-7v-8h3l.5-3H15V9c0-1 .5-1.5 1.5-1.5H19V4.8h-3c-3 0-4.5 1.7-4.5 4.5V11H9v3h2.5v8H2Z"],
+              ["twitter","X","https://x.com/","M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-7.4L5.5 22H2.3l8.2-9.4L.8 2h6.5l4.5 6.8L18.9 2ZM17.8 20h1.7L6.2 4H4.4L17.8 20Z"],
               ["instagram","Instagram","https://www.instagram.com/","M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"],
               ["tiktok","TikTok","https://www.tiktok.com/@","M14 2h4c0 3 2 5 5 5v4c-2 0-4-.6-5-1.6V17a7 7 0 1 1-7-7v4a3 3 0 1 0 3 3Z"]
             ] as const).map(([key,label,base,path])=>{
               const handle=profile?.social?.[key]?.trim().replace(/^@/,"");
               if(!handle || !/^[a-zA-Z0-9_.-]+$/.test(handle)) return null;
-              return <a key={key} href={base+encodeURIComponent(handle)} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="text-[#777777] transition-opacity hover:opacity-60"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={path}/></svg></a>;
+              return <a key={key} href={base+encodeURIComponent(handle)} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="text-[#888888] transition-opacity hover:opacity-60"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={path}/></svg></a>;
             })}
           </div>
           </div>
