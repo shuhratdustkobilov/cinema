@@ -2547,12 +2547,13 @@ export default {
         const cast: any[] = Array.isArray(creditsData.cast) ? creditsData.cast : [];
         const crew: any[] = Array.isArray(creditsData.crew) ? creditsData.crew : [];
         const group = (items: any[]) => mapTmdbResults([...new Map(items.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0)), "all");
+        const actingCast = cast.filter(x => !/\b(?:self|himself|herself|themselves|themself)\b/i.test(x.character || "") && !(x.media_type === "tv" && (x.genre_ids || []).some((id: number) => [10763,10764,10767].includes(id))));
         const voice = (x: any) => /\bvoice\b|dubbing/i.test(x.character || "");
         const supportedJobs = /^(Director|Co-Director|Executive Producer|Producer|Writer|Screenplay|Original Music Composer|Composer)$/;
         const roles = [...new Set([...(cast.length ? ["Actor"] : []), ...crew.map(x=>x.job).filter((job): job is string => typeof job==="string" && supportedJobs.test(job)), ...(cast.some(voice) ? ["Voice"] : [])])];
         const groups = roles.map(title => ({
           title,
-          items: group(title === "Actor" ? cast : title === "Voice" ? cast.filter(voice) : crew.filter(x => x.job === title))
+          items: group(title === "Actor" ? actingCast : title === "Voice" ? cast.filter(voice) : crew.filter(x => x.job === title))
         }));
         const credits = [...cast, ...crew];
         const unique = [...new Map(credits.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => [x.media_type+":"+x.id,x])).values()].sort((a,b)=>(b.popularity||0)-(a.popularity||0));
