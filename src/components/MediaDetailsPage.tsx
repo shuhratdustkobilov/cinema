@@ -487,11 +487,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </> : <p className="text-sm text-zinc-600">{personError ? "Personal information unavailable." : "Loading…"}</p>}
               {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
             </div>
-          <div className="mt-auto shrink-0">        {profile && <section className="mt-2 w-full text-left">
-          <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex min-h-[48px] w-full flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden rounded-lg bg-gradient-to-r from-[#092a3b] to-[#07556b] px-3 py-2 pr-9 text-white transition hover:brightness-110">
-            <span className="font-serif text-xl tracking-tight">✦AWARDS</span>
-            <span className="text-xs font-medium">{awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations" : awardsError ? "View on TMDB" : "Loading awards…"}</span>
-            <span aria-hidden="true" className="text-lg">⟶</span>
+          <div className="mt-auto shrink-0">        {profile && <section className="mt-2 mx-auto w-max max-w-full text-left sm:mx-0">
+          <div aria-hidden="true" className="text-[32px] sm:text-[40px] font-[600] uppercase leading-none invisible h-0 overflow-hidden break-words">{profile?.name || person.name}</div>
+          <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex h-[48px] w-0 min-w-full items-center gap-x-2 overflow-hidden rounded-lg bg-gradient-to-r from-[#092a3b] to-[#07556b] px-3 py-2 pr-9 text-white transition hover:brightness-110">
+            <span className="shrink-0 font-serif text-base tracking-tight">✦AWARDS</span>
+            <span className="min-w-0 truncate text-xs font-medium" title={awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations" : awardsError ? "View on TMDB" : "Loading awards…"}>{awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations" : awardsError ? "View on TMDB" : "Loading awards…"}</span>
+            <span aria-hidden="true" className="shrink-0 text-lg">⟶</span>
             <span aria-hidden="true" className="absolute right-3 top-1 text-2xl text-white/80">✦</span>
           </a>
         </section>}</div>
