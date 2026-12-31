@@ -72,38 +72,6 @@ export const analyzeAmbientArtwork = (url?:string, adaptive = false, geometry?:{
             const high=Math.max(...baseline), low=Math.min(...baseline);
             const light=(high+low)/510;
             const sat=high===low?0:(high-low)/(255-Math.abs(high+low-255));
-            // Validate a narrow transition sample against the full visible artwork.
-            // Count area rather than saturation, so small vivid objects cannot win.
-            const hueOf=(rgb:number[])=>{
-              const [r,g,b]=rgb,hi=Math.max(...rgb),lo=Math.min(...rgb),d=hi-lo;
-              return d<1?0:((hi===r?(g-b)/d:hi===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360;
-            };
-            const hueDistance=(a:number,b:number)=>Math.min(Math.abs(a-b),360-Math.abs(a-b));
-            const palette=Array.from({length:24},()=>[] as number[][]);
-            let visible=0;
-            for(let i=0;i<crop.length;i+=4){
-              if(crop[i+3]<240)continue;
-              visible++;
-              const rgb=[crop[i],crop[i+1],crop[i+2]],hi=Math.max(...rgb),lo=Math.min(...rgb);
-              if(hi<20||hi>245||hi-lo<10||(hi-lo)/hi<.14)continue;
-              palette[Math.floor(hueOf(rgb)/15)].push(rgb);
-            }
-            const neighborhoods=palette.map((_,i)=>[...palette[(i+23)%24],...palette[i],...palette[(i+1)%24]]);
-            const dominant=neighborhoods.reduce((a,b)=>b.length>a.length?b:a,[] as number[][]);
-            const localHue=hueOf(selected);
-            const support=palette.flat().filter(rgb=>hueDistance(hueOf(rgb),localHue)<=30).length;
-            // Preserve supported edge hues and dark neutral artwork. Override only
-            // when a different hue covers a substantial, clearly larger area.
-            if(visible&&saturation>=.14&&dominant.length>=visible*.28&&support<visible*.16&&dominant.length>support*2.2){
-              const center=[0,1,2].map(c=>dominant.map(v=>v[c]).sort((a,b)=>a-b)[Math.floor(dominant.length/2)]);
-              const dist=(v:number[])=>v.reduce((sum,n,c)=>sum+(n-center[c])**2,0);
-              const natural=dominant.sort((a,b)=>dist(a)-dist(b))[0];
-              if(hueDistance(hueOf(natural),localHue)>45){
-                const max=Math.max(...natural);
-                const factor=Math.min(1,48/Math.max(1,max));
-                resolve(hex(natural.map(v=>v*factor)));return;
-              }
-            }
             // Only intervene for lifted, muted tones or effectively black backgrounds.
             const black=high<=5;
             const washed=light>.18 || (light>.115 && sat<.38);
