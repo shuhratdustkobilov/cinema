@@ -2092,7 +2092,7 @@ export default {
 
         const items = mapTmdbResults(
           [{ ...tmdbRes.data, media_type: tmdbRes.entity }],
-          type as any,
+          type as any, true,
         );
         return addCorsHeaders(Response.json({ result: items[0] || null }), {
           "Cache-Control": refresh || !items[0]?.cast?.length ? "no-store" :
@@ -2575,7 +2575,7 @@ function mapTmdbResults(results: any[], hint: BrowseType, includeMissingPosters 
   return results
     .filter((r: any) => includeMissingPosters || r.poster_path)
     .map((r: any) => {
-      const isTv =
+      const isTv = r.media_type === "movie" ? false :
         r.media_type === "tv" ||
         r.first_air_date !== undefined ||
         r.number_of_seasons !== undefined ||
