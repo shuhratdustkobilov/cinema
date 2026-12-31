@@ -460,7 +460,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               </> : <p className="text-sm text-zinc-600">{personError ? "Personal information unavailable." : "Loading…"}</p>}
               {personError && <button type="button" onClick={() => setPersonRetry(v => v + 1)} className="mt-2 text-sm underline">{t("Retry")}</button>}
             </div>
-          <div className="mt-auto flex min-h-[21px] items-center justify-center gap-4 pt-6 sm:justify-start">
+          <div className="mt-0 flex min-h-[21px] items-center justify-center gap-4 pt-3 sm:justify-start">
             {([
               ["facebook","Facebook","https://www.facebook.com/","M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-1 .4-1 1-1Z"],
               ["twitter","Twitter","https://twitter.com/","M23 4.5a9 9 0 0 1-2.6.7A4.5 4.5 0 0 0 22.4 3a9 9 0 0 1-2.9 1.1A4.5 4.5 0 0 0 12 8.2 12.8 12.8 0 0 1 2.7 3.5a4.5 4.5 0 0 0 1.4 6 4.5 4.5 0 0 1-2-.6 4.5 4.5 0 0 0 3.6 4.5 4.5 4.5 0 0 1-2 .1 4.5 4.5 0 0 0 4.2 3.1A9 9 0 0 1 1 18.5 12.7 12.7 0 0 0 20.6 7.8V7A9 9 0 0 0 23 4.5Z"],
@@ -472,18 +472,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               return <a key={key} href={base+encodeURIComponent(handle)} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="text-[#777777] transition-opacity hover:opacity-60"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={path}/></svg></a>;
             })}
           </div>
+          <div className="mt-auto">        {profile && <section className="mt-4 w-full text-left">
+          <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex min-h-[48px] w-full flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden rounded-lg bg-gradient-to-r from-[#092a3b] to-[#07556b] px-3 py-2 pr-9 text-white transition hover:brightness-110">
+            <span className="font-serif text-xl tracking-tight">✦AWARDS</span>
+            <span className="text-xs font-medium">{awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations" : awardsError ? "View on TMDB" : "Loading awards…"}</span>
+            <span aria-hidden="true" className="text-lg">⟶</span>
+            <span aria-hidden="true" className="absolute right-3 top-1 text-2xl text-white/80">✦</span>
+          </a>
+        </section>}</div>
           </div>
         </div>
       </section>
       <div className="mx-auto space-y-10 py-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
-        {profile && <section>
-          <a href={`https://www.themoviedb.org/person/${person.id}`} target="_blank" rel="noopener noreferrer" className="relative flex min-h-[72px] max-w-[920px] flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#092a3b] to-[#07556b] px-6 py-4 pr-16 text-white transition hover:brightness-110">
-            <span className="font-serif text-3xl tracking-tight">✦AWARDS</span>
-            <span className="text-sm font-medium">{awards?.id===person.id ? awards.wins+" Wins · "+awards.nominations+" Nominations" : awardsError ? "View on TMDB" : "Loading awards…"}</span>
-            <span aria-hidden="true" className="text-2xl">⟶</span>
-            <span aria-hidden="true" className="absolute right-6 top-1 text-4xl text-white/80">✦</span>
-          </a>
-        </section>}
+
         {(profile?.groups || (["movie","tv"] as const).map(type => ({title:type==="movie"?"Movies":"Shows",items:(profile?.results||[]).filter(x=>(x.media_type||x.type)===type)}))).filter(g=>g.items.length).map(group => (
           <section key={group.title}>
             <h2 className="mb-4 text-lg font-semibold"><button type="button" onClick={() => setPortfolioGroup(group)} className="inline-flex items-center gap-1">{group.title}<ChevronRight size={18} className="text-zinc-400"/></button></h2>
