@@ -242,22 +242,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return ()=>{active=false;};
   }, [heroBackdrop, ambientPoster, toneKey]);
 
-  const lowerToneKey = "art-lower-still-tone-v2:" + detailBackdrop + ":" + item.poster_path;
-  const [lowerArtTone, setLowerArtTone] = useState<{key:string;color:string} | null>(null);
-  const lowerTone = softenAmbientSurface((lowerArtTone?.key === lowerToneKey ? lowerArtTone.color : readTone(lowerToneKey)) || (artTone?.key === toneKey ? artTone.color : readTone(toneKey)) || "#141414");
-  useEffect(() => {
-    if (readTone(lowerToneKey)) return;
-    let active = true;
-    void (async () => {
-      const color = (detailBackdrop ? await analyzeAmbientArtwork(detailBackdrop, true) : null) || await analyzeAmbientArtwork(item.poster_path, true) || "#141414";
-      if (active) {
-        setLowerArtTone({key:lowerToneKey,color});
-        try { localStorage.setItem(lowerToneKey,color); } catch { /* storage unavailable */ }
-      }
-    })();
-    return () => { active = false; };
-  }, [lowerToneKey, detailBackdrop, item.poster_path]);
-
   const posterAccentUrl = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
   const [posterTone, setPosterTone] = useState<{url:string;color:string} | null>(null);
   const readPosterTone = (url?: string) => {
@@ -622,7 +606,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div></section>
       )}
 
-      <div className="w-full" style={{background:lowerTone,transition:"background-color 350ms ease"}}>
       <div className="movie-detail-information mx-auto space-y-12 pb-20 pt-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
 
         {isSeries && seasons.length > 0 && (
@@ -672,7 +655,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid min-w-0 items-start gap-6">
-          <div className={`grid min-w-0 self-start items-stretch ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`}>
+          <div className={`grid isolate min-w-0 self-start items-stretch overflow-hidden rounded-xl bg-white/[.05] ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`}>
           {!detailBackdrop && item.poster_path && <div className="flex min-w-0 items-start p-3 sm:p-5"><img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+item.poster_path : item.poster_path} alt={item.title} loading="lazy" className="h-auto w-full max-w-[180px] rounded-md object-contain" /></div>}
           <div className="flex min-w-0 flex-col self-stretch p-5 sm:p-6">
             <div aria-label="Details and ratings" className="mb-5 flex w-full flex-wrap items-center justify-start gap-x-6 gap-y-3 text-[20px] font-semibold text-white/95">
@@ -715,7 +698,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
           </div>
-          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent),linear-gradient(to_bottom,transparent,#000_10%,#000_80%,transparent)] [mask-composite:intersect] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%,#000_85%,transparent),linear-gradient(to_bottom,transparent,#000_12%,#000_85%,transparent)]">
+          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden mix-blend-lighten [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]">
             <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%]" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
           </div>}
           </div>
@@ -766,7 +749,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
 
-      </div>
       </div>
     </div>
   );
