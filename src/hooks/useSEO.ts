@@ -8,6 +8,7 @@ const DEFAULT_IMAGE = `${BASE_URL}/icons/android-icon-192x192.png`;
 
 export interface SEOOptions {
   title?: string;
+  tabTitle?: string;
   description?: string;
   canonicalPath?: string;
   ogImage?: string;
@@ -17,6 +18,7 @@ export interface SEOOptions {
 
 export function useSEO({
   title,
+  tabTitle,
   description,
   canonicalPath = "/",
   ogImage,
@@ -26,7 +28,7 @@ export function useSEO({
   useEffect(() => {
     // 1. Meta Title
     const fullTitle = title ? (title === "SHUHART" || title === "TV" ? "ArtBox" : `${title} — ArtBox`) : DEFAULT_TITLE;
-    document.title = "Entertainment";
+    document.title = tabTitle || title || "Cinema";
 
     // 2. Meta Description
     const desc = description || DEFAULT_DESC;
@@ -97,5 +99,5 @@ export function useSEO({
     } else if (dynamicSchemaEl) {
       dynamicSchemaEl.remove();
     }
-  }, [title, description, canonicalPath, ogImage, ogType, schema]);
+  }, [title, tabTitle, description, canonicalPath, ogImage, ogType, schema]);
 }
