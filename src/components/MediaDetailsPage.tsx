@@ -242,6 +242,22 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return ()=>{active=false;};
   }, [heroBackdrop, ambientPoster, toneKey]);
 
+  const lowerToneKey = "art-lower-home-tone-v1:" + item.backdrop_path + ":" + item.poster_path;
+  const [lowerArtTone, setLowerArtTone] = useState<{key:string;color:string} | null>(null);
+  const lowerTone = softenAmbientSurface((lowerArtTone?.key === lowerToneKey ? lowerArtTone.color : readTone(lowerToneKey)) || (artTone?.key === toneKey ? artTone.color : readTone(toneKey)) || "#141414");
+  useEffect(() => {
+    if (readTone(lowerToneKey)) return;
+    let active = true;
+    void (async () => {
+      const color = await analyzeAmbientArtwork(item.backdrop_path, true) || await analyzeAmbientArtwork(item.poster_path, true) || "#141414";
+      if (active) {
+        setLowerArtTone({key:lowerToneKey,color});
+        try { localStorage.setItem(lowerToneKey,color); } catch { /* storage unavailable */ }
+      }
+    })();
+    return () => { active = false; };
+  }, [lowerToneKey, item.backdrop_path, item.poster_path]);
+
   const posterAccentUrl = item.poster_path?.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+item.poster_path : item.poster_path;
   const [posterTone, setPosterTone] = useState<{url:string;color:string} | null>(null);
   const readPosterTone = (url?: string) => {
@@ -606,6 +622,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div></section>
       )}
 
+      <div className="w-full" style={{background:lowerTone,transition:"background-color 350ms ease"}}>
       <div className="movie-detail-information mx-auto space-y-12 pb-20 pt-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
 
         {isSeries && seasons.length > 0 && (
@@ -749,6 +766,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
 
+      </div>
       </div>
     </div>
   );
