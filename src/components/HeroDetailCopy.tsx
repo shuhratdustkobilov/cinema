@@ -12,6 +12,7 @@ const overviewRef=useRef<HTMLParagraphElement>(null);
 const [overflow,setOverflow]=useState(false);
 useEffect(()=>{const el=overviewRef.current;if(!el||overviewOpen)return;const measure=()=>setOverflow(el.scrollHeight>el.clientHeight+1);measure();const observer=new ResizeObserver(measure);observer.observe(el);void document.fonts.ready.then(measure);return ()=>observer.disconnect();},[item.overview,overviewOpen]);
 return <>
+<style>{`.art-watch-minimal.art-watch-minimal { background: transparent !important; color: #fff !important; border: 1px solid #fff !important; transition: none !important; } .art-watch-minimal.art-watch-minimal:focus-visible { outline: 2px solid white; outline-offset: 3px; } @media (hover: hover) and (pointer: fine) { .art-watch-minimal.art-watch-minimal:hover { background: #001489 !important; border-color: #001489 !important; color: #fff !important; } }`}</style>
             <div className="w-fit max-w-full">
             {String(item.id) === "597" && item.type === "movie" ? (
               <img
@@ -57,9 +58,9 @@ return <>
                 onClick={play}
                 style={{ visibility: signedIn === null ? "hidden" : "visible" }}
               disabled={signedIn === null}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-white bg-transparent px-4 py-1.5 text-[13px] font-medium uppercase text-white transition-colors duration-150 hover:border-[#001489] hover:bg-[#001489] focus-visible:border-[#001489] focus-visible:bg-[#001489] active:scale-[0.98]"
+              className="art-watch-minimal inline-flex shrink-0 items-center justify-center gap-[7px] rounded-full px-[13px] py-[6px] text-[12px] leading-[18px] font-medium uppercase active:scale-[0.98]"
               >
-                {signedIn ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
+                {signedIn ? <svg viewBox="0 0 16 16" className="h-[10px] w-[10px]" fill="#ffffff" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-[10px] w-[10px]" aria-hidden="true" />}
                 {signedIn ? t("Watch") : t("Watch Now")}
               </button>
 
