@@ -587,24 +587,15 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 </section>))}
               </div>
             </div>, document.body)}
-          <div className="group/cast relative">
-            <div ref={castRail} onScroll={e=>syncCastEdges(e.currentTarget)} className="flex gap-1 overflow-x-auto scrollbar-none snap-x snap-mandatory">
-              {castCrewCards.map(p=>{
-                const portrait=p.profile_path || creditPortraits[p.id];
-                return <button key={p.id} type="button" onClick={()=>setPerson(p)} data-cast-card className="flex w-[calc((100%_-_8px)/3)] shrink-0 snap-start flex-col bg-white text-left sm:w-[calc((100%_-_16px)/5)] lg:w-[calc((100%_-_28px)/8)]">
-                  <div className="flex aspect-[6/7] w-full items-center justify-center overflow-hidden bg-[#dedede]">
-                    {portrait ? <img src={portrait.startsWith("/")?"https://image.tmdb.org/t/p/w500"+portrait:portrait} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover object-[center_20%] grayscale"/> : <svg viewBox="0 0 64 64" className="h-full w-full p-[22%] text-[#999999]" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}
-                  </div>
-                  <div data-cast-caption className="min-h-[84px] w-full bg-white px-3 py-3">
-                    <span className="block break-words text-[16px] font-medium uppercase leading-5 text-[#666666]" title={p.name}>{p.name}</span>
-                    <span className="mt-1 block text-[12px] font-normal uppercase leading-4 text-[#777777]">{p.roles.join(", ")}</span>
-                  </div>
-                </button>;
-              })}
-            </div>
-            {castEdges.left && <button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute left-2 top-[35%] hidden rounded bg-black/60 p-1 text-white opacity-0 group-hover/cast:opacity-100 focus-visible:opacity-100 lg:block"><ChevronLeft size={24}/></button>}
-            {castEdges.right && <button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute right-2 top-[35%] hidden rounded bg-black/60 p-1 text-white opacity-0 group-hover/cast:opacity-100 focus-visible:opacity-100 lg:block"><ChevronRight size={24}/></button>}
+          <div className="group/cast relative [container-type:inline-size]"><div ref={castRail} onScroll={e=>syncCastEdges(e.currentTarget)} className="flex gap-5 overflow-x-auto py-2 scrollbar-none snap-x snap-mandatory" style={{WebkitMaskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none",maskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none"}}>
+            {(castMembers || []).map(p => ({...p,profile_path:p.profile_path || creditPortraits[p.id],role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
+              <button type="button" key={p.id} onClick={() => setPerson(p)} data-cast-card className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
+                <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-black/5 p-[22%] text-[#999999]" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
+                <span data-cast-caption className="mt-2 line-clamp-2 break-words text-[16px] font-medium uppercase leading-5 text-[#666666]" title={p.name}>{p.name}</span>
+              </button>
+            ))}
           </div>
+        {<>{castEdges.left && <button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute left-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronLeft size={24}/></button>}{castEdges.right && <button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute right-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronRight size={24}/></button>}</>}
         </div></section>
       )}
 
