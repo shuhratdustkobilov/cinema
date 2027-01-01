@@ -636,7 +636,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid min-w-0 items-start gap-6">
-          <div className="grid min-w-0 self-start gap-7 rounded-xl border border-white/[.08] bg-[#E8E8E8] p-5 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
+          <div className="grid min-w-0 self-start gap-7 rounded-xl border border-white/[.08] bg-white/[.05] p-5 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-8">
           <div className="mx-auto w-full max-w-[180px] self-start lg:mx-0">
             <div>
           <div className="art-portrait-frame overflow-hidden bg-black/10">
