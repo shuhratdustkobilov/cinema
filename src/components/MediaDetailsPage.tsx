@@ -655,7 +655,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid min-w-0 items-start gap-6">
-          <div className={`grid isolate min-w-0 self-start items-stretch overflow-hidden rounded-xl bg-white/[.05] ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`}>
+          <div className={`grid isolate min-w-0 self-start items-stretch overflow-hidden rounded-xl [background-color:var(--detail-card-bg)] ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`} style={{"--detail-card-bg":"color-mix(in srgb, var(--ambient-bg) 95%, white 5%)"} as React.CSSProperties}>
           {!detailBackdrop && item.poster_path && <div className="flex min-w-0 items-start p-3 sm:p-5"><img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+item.poster_path : item.poster_path} alt={item.title} loading="lazy" className="h-auto w-full max-w-[180px] rounded-md object-contain" /></div>}
           <div className="flex min-w-0 flex-col self-stretch p-5 sm:p-6">
             <div aria-label="Details and ratings" className="mb-5 flex w-full flex-wrap items-center justify-start gap-x-6 gap-y-3 text-[20px] font-semibold text-white/95">
@@ -698,8 +698,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
           </div>
-          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden mix-blend-lighten [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]">
-            <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%]" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
+          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden isolate [background-color:var(--detail-card-bg)] [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]">
+            <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%] mix-blend-lighten" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
           </div>}
           </div>
           {franchiseParts.length > 1 && (
