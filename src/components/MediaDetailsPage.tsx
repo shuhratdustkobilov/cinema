@@ -708,13 +708,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <h3 className="text-xl font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
                 {signedIn && <span className="text-[13px] text-white/70">{franchiseParts.filter(part=>isPartWatched(part.type || "movie",part.id)).length}/{franchiseParts.length} {t("Watched")}</span>}
               </div>
-              <div className="flex items-start gap-3 overflow-x-auto snap-x snap-mandatory pb-2">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
                 {franchiseParts.map((part,index) => {
                   const current=part.id===item.id && (part.type || "movie")===(isSeries?"tv":"movie");
                   const seen=isPartWatched(part.type || "movie",part.id);
-                  return <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={current?"page":undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : part.title} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className="flex w-[150px] shrink-0 snap-start flex-col items-stretch self-start rounded-lg p-1 text-left sm:w-[180px] lg:w-[200px]">
+                  return <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={current?"page":undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : part.title} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className="group/card relative flex min-w-0 flex-col items-stretch self-start rounded-xl text-left transition">
                     <div className="relative aspect-[2/3] w-full shrink-0 art-portrait-frame overflow-hidden bg-white/[.05]">
-                      {part.poster_path && <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w342"+part.poster_path:part.poster_path} alt={part.title} className="h-full w-full object-cover" loading="lazy"/>}
+                      {part.poster_path && <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w500"+part.poster_path:part.poster_path} alt={part.title} className="h-full w-full object-cover brightness-[.85] transition-[filter] group-hover/card:brightness-100" loading="lazy"/>}
                       <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white">{index+1}</span>
                       {seen && <span aria-label={t("Watched")} className="absolute right-1 top-1 rounded-full bg-black/80 px-1.5 text-white">✓</span>}
                     </div>
@@ -729,21 +729,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         </section>
 
-        {!isSeries && relatedItems.length > 0 && (
-          <section aria-label="Related" className="mx-auto w-full" style={franchiseParts.length > 1 ? undefined : {marginTop:80}}>
-            <h2 className="mb-4 text-xl font-semibold text-white">{t("Related")}</h2>
-            <div className="group/projects relative">
-              <div ref={projectsRail} className="flex gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1">
-                {relatedItems.map(part=>(
-                  <button key={part.id} type="button" aria-label={part.title} onClick={()=>navigate(buildMediaPath("movie",part.id,part.title))} className="group/card relative text-left w-[calc((100%_-_16px)/2)] shrink-0 snap-start rounded-xl transition sm:w-[calc((100%_-_48px)/4)] lg:w-[calc((100%_-_80px)/6)]">
-                    <img src={part.poster_path!.startsWith("/")?"https://image.tmdb.org/t/p/w500"+part.poster_path:part.poster_path!} alt={part.title} loading="eager" decoding="async" className="aspect-[2/3] w-full art-portrait-image object-cover brightness-[.85] transition-[filter] group-hover/card:brightness-100"/>
-                  <span className="mt-2 block text-left text-white"><span className="block truncate text-sm font-semibold">{part.title}</span><span className="block text-xs text-white/80">{part.release_date?.slice(0,4)}{part.vote_average>0 ? " · TMDB "+part.vote_average.toFixed(1):""}</span></span></button>
-                ))}
-              </div>
-              {relatedItems.length>6 && <><button type="button" aria-label="Previous related movies" onClick={()=>projectsRail.current?.scrollBy({left:-(projectsRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute -left-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronLeft size={24}/></button><button type="button" aria-label="Next related movies" onClick={()=>projectsRail.current?.scrollBy({left:projectsRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute -right-8 top-1/2 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/10 text-white/65 opacity-0 transition-opacity hover:bg-white/20 hover:text-white focus-visible:opacity-100 group-hover/projects:opacity-100 lg:flex"><ChevronRight size={24}/></button></>}
-            </div>
-          </section>
-        )}
+        
 
 
 
