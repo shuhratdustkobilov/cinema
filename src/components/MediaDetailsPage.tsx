@@ -1,7 +1,6 @@
 import { HERO_HEIGHT, HERO_BOTTOM, HERO_ART_CSS } from "./heroArtworkLayout";
 import { HeroDetailCopy } from "./HeroDetailCopy.tsx";
 import { analyzeAmbientArtwork, softenAmbientSurface } from "../services/ambientArtwork.ts";
-import { getRelatedMedia } from "../services/tmdbApi.ts";
 import { loadFranchise, readFranchise, type Franchise } from "../services/franchise.ts";
 import { createPortal } from "react-dom";
 import { API_BASE_URL } from "../services/vylaApi.ts";
@@ -393,19 +392,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [seasonNumber, setSeasonNumber] = useState(1);
   const episodeRail = useRef<HTMLDivElement>(null);
   const seasonRail = useRef<HTMLDivElement>(null);
-  const projectsRail = useRef<HTMLDivElement>(null);
-  const [related, setRelated] = useState<{id:number;items:MediaItem[]}>({id:0,items:[]});
-  useEffect(() => {
-    if (isSeries) return;
-    let active = true;
-    void getRelatedMedia(item.id,"movie").then(items => {
-      if (active) setRelated({id:item.id,items});
-    }).catch(()=>{});
-    return ()=>{active=false;};
-  }, [item.id,isSeries]);
-  useEffect(()=>{projectsRail.current?.scrollTo({left:0});},[item.id]);
-  const collectionIds = new Set(franchiseParts.filter(p=>(p.type || "movie")==="movie").map(p=>p.id));
-  const relatedItems = related.id===item.id ? related.items.filter((p,i,all)=>p.id!==item.id && !collectionIds.has(p.id) && !!p.poster_path && all.findIndex(x=>x.id===p.id)===i) : [];
   const seasons = (item.seasons || []).filter(s => s.season_number > 0).sort((a,b)=>a.season_number-b.season_number);
   const selectedSeason = seasons.find(s => s.season_number === seasonNumber) || seasons[0];
   type EpisodeList = NonNullable<NonNullable<MediaItem["seasons"]>[number]["episodes"]>;
