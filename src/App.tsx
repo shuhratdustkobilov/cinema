@@ -607,7 +607,12 @@ export function App() {
     }
   }, [activePlayer, detailModalItem, searchQuery, currentCategory]);
 
-  useSEO(seoConfig);
+  useSEO({
+    ...seoConfig,
+    tabTitle: activePlayer?.item.title || detailModalItem?.title ||
+      (searchQuery.trim() ? `Search: ${searchQuery.trim()}` :
+        ({ all: "Home", movie: "Cinema", tv: "TV Shows", anime: "Anime", browse: "Browse", watchlist: "Watchlist", continue: "Continue Watching" } as Record<string, string>)[currentCategory] || "Cinema"),
+  });
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleToggleWatchlist = (id: number, item?: MediaItem) => {
