@@ -136,7 +136,15 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [personRetry, setPersonRetry] = useState(0);
   const castRail = useRef<HTMLDivElement>(null);
   const [castEdges,setCastEdges]=useState({left:false,right:false});
-  const syncCastEdges=(el:HTMLDivElement)=>setCastEdges({left:el.scrollLeft>2,right:el.scrollLeft+el.clientWidth<el.scrollWidth-2});
+  const syncCastEdges=(el:HTMLDivElement)=>{
+    const bounds=el.getBoundingClientRect();
+    el.querySelectorAll<HTMLElement>("[data-cast-card]").forEach(card=>{
+      const rect=card.getBoundingClientRect();
+      const visible=rect.left>=bounds.left-2 && rect.right<=bounds.right+2;
+      card.querySelectorAll<HTMLElement>("[data-cast-caption]").forEach(caption=>{caption.style.visibility=visible?"visible":"hidden";});
+    });
+    setCastEdges({left:el.scrollLeft>2,right:el.scrollLeft+el.clientWidth<el.scrollWidth-2});
+  };
   const [castOpen, setCastOpen] = useState(false);
   const castCloseRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { setCastOpen(false); }, [item.id, item.type]);
@@ -560,8 +568,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <div className="grid grid-cols-3 gap-x-5 gap-y-5 sm:grid-cols-4 lg:grid-cols-8">
                   {group.members.filter((p,i,a)=>a.findIndex(q=>q.id===p.id && q.role===p.role)===i).map(p => (
                     <button key={`${p.id}:${p.role}`} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="mx-auto w-full max-w-[136px] min-w-0 text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04]">
-                      <div className="relative mx-auto aspect-[2/3] w-full max-w-[136px] overflow-hidden rounded-[6px] bg-transparent">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-contain object-center grayscale transition-[filter] duration-300 hover:grayscale-0"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
-                      <span className="mt-2 block truncate text-[15px] font-semibold leading-5" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
+                      <div className="relative mx-auto aspect-[2/3] w-full max-w-[136px] overflow-hidden rounded-[6px] bg-transparent">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
+                      <span className="mt-2 line-clamp-2 break-words text-[15px] font-semibold leading-5" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
                     </button>
                   ))}
                 </div>
@@ -570,17 +578,17 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>, document.body)}
           <div className="group/cast relative [container-type:inline-size]"><div ref={castRail} onScroll={e=>syncCastEdges(e.currentTarget)} className="flex gap-5 overflow-x-auto py-2 scrollbar-none snap-x snap-mandatory" style={{WebkitMaskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none",maskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none"}}>
             {(castMembers || []).map(p => ({...p,profile_path:p.profile_path || creditPortraits[p.id],role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
-              <button type="button" key={p.id} onClick={() => setPerson(p)} className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
-                <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center grayscale transition-[filter] duration-300 hover:grayscale-0"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
-                <span className="mt-2 block truncate text-[15px] font-semibold leading-5 text-white/95" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
+              <button type="button" key={p.id} onClick={() => setPerson(p)} data-cast-card className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
+                <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
+                <span data-cast-caption className="mt-2 line-clamp-2 break-words text-[15px] font-semibold leading-5 text-white/95" title={p.name}>{p.name}</span>{p.role?.trim() && p.role.trim().toLowerCase()!==p.name.trim().toLowerCase() && <span data-cast-caption className="block text-[13px] font-normal leading-[17px] text-white/70">{p.role}</span>}
               </button>
             ))}
           </div>
-        {<>{castEdges.left && <button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute -left-8 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/15 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronLeft size={24}/></button>}{castEdges.right && <button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute -right-8 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-white/15 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronRight size={24}/></button>}</>}
+        {<>{castEdges.left && <button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute left-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronLeft size={24}/></button>}{castEdges.right && <button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute right-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronRight size={24}/></button>}</>}
         </div></section>
       )}
 
-      <div className="movie-detail-information mx-auto space-y-12 pb-20 pt-8" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
+      <div className="movie-detail-information mx-auto space-y-12 pb-20 pt-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
 
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
@@ -685,7 +693,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
           </div>
           {franchiseParts.length > 1 && (
-            <aside id="film-collection" className="min-w-0">
+            <aside id="film-collection" className="min-w-0 mt-14">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xl font-semibold text-white">{franchise?.name || t("Film Collection")}</h3>
                 {signedIn && <span className="text-[13px] text-white/70">{franchiseParts.filter(part=>isPartWatched(part.type || "movie",part.id)).length}/{franchiseParts.length} {t("Watched")}</span>}
@@ -712,7 +720,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </section>
 
         {!isSeries && relatedItems.length > 0 && (
-          <section aria-label="Related" className="mx-auto w-full">
+          <section aria-label="Related" className="mx-auto w-full" style={franchiseParts.length > 1 ? undefined : {marginTop:80}}>
             <h2 className="mb-4 text-xl font-semibold text-white">{t("Related")}</h2>
             <div className="group/projects relative">
               <div ref={projectsRail} className="flex gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1">
