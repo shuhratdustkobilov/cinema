@@ -289,8 +289,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const castMembers = item.cast?.length ? item.cast : extraCredits?.key === creditsKey ? extraCredits.item.cast : undefined;
   useEffect(()=>{const el=castRail.current;if(!el)return;const sync=()=>syncCastEdges(el);sync();const observer=new ResizeObserver(sync);observer.observe(el);return()=>observer.disconnect();},[castMembers,person,item.id]);
   const crewMembers = item.crew?.length ? item.crew : extraCredits?.key === creditsKey ? extraCredits.item.crew : undefined;
+  const castCrewCards = Array.from(new Map<number, {id:number; name:string; profile_path?:string; roles:string[]}>([
+    ...(crewMembers || []).filter(p=>p.job==="Director").map(p=>({...p,roles:[p.job]})),
+    ...(castMembers || []).map(p=>({...p,roles:["Cast"]})),
+    ...(crewMembers || []).map(p=>({...p,roles:[p.job || "Crew"]}))
+  ].reduce<[number, {id:number; name:string; profile_path?:string; roles:string[]}][]>((acc,p)=>{
+    const existing=acc.find(([id])=>id===p.id);
+    if(existing){existing[1].roles=Array.from(new Set([...existing[1].roles,...p.roles]));if(!existing[1].profile_path && p.profile_path)existing[1].profile_path=p.profile_path;}
+    else acc.push([p.id,{id:p.id,name:p.name,profile_path:p.profile_path || undefined,roles:p.roles}]);
+    return acc;
+  },[])).values());
+
   const [creditPortraits, setCreditPortraits] = useState<Record<number,string>>({});
-  const missingPortraitIds = [...new Set([...(castMembers || []), ...(castOpen ? crewMembers || [] : [])].filter(p => p.id > 0 && !p.profile_path).map(p => p.id))].join(",");
+  const missingPortraitIds = [...new Set([...(castMembers || []), ...(crewMembers || [])].filter(p => p.id > 0 && !p.profile_path).map(p => p.id))].join(",");
   useEffect(() => {
     if (!missingPortraitIds) return;
     const controller = new AbortController();
@@ -519,7 +530,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   );
   return (
     <div className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "var(--ambient-bg)", transition:"background-color 350ms ease"}}>
-      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } ${HERO_ART_CSS} .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
+      <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } ${HERO_ART_CSS} .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color:#333; } .movie-detail-information :is([class*="text-white"],[class*="text-[#252529]"],[class*="text-zinc-500"]) { color:#555; } .movie-detail-information [aria-label="Seasons and episodes"] button.relative.isolate, .movie-detail-information [aria-label="Seasons and episodes"] button.relative.isolate * { color:white; } .movie-detail-information [class*="bg-white/[.05]"] { background-color:#f5f5f5; } .movie-detail-information [class*="border-white"] { border-color:#ddd; } .movie-detail-information [class*="bg-black/75"], .movie-detail-information [class*="bg-black/80"] { color:white; } .movie-detail-information #film-collection button[aria-current="page"] { color:#555; } body:has(.movie-detail-page) footer { background:#fff !important; color:#555 !important; } body:has(.movie-detail-page) footer button { background:#eee; color:#333; } .cast-light-band button:hover:not(:disabled) { color:#333; }`}</style>
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="detail-hero-shell cinematic-hero relative flex items-stretch" style={{minHeight:`calc(${HERO_HEIGHT} - 70px)`}}>
@@ -551,13 +562,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </div>
 
       {(
-        <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-visible pb-2 pt-4" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",background:"transparent",color:"#e5e9ed"}}>
-          <h2 className="mb-3 flex items-center">
-            <button type="button" aria-label="View all cast and crew" aria-haspopup="dialog" onClick={() => setCastOpen(true)} className="inline-flex items-center gap-1 text-xl font-semibold text-left">
-              {t("Cast")} <ChevronRight size={17} className="text-white/50 transition hover:text-white/90" aria-hidden="true"/>
-            </button>
-          </h2>
-          {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#aabbcc]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>{t("Retry")}</button></>}</div>}
+        <section aria-label="Cast and crew" className="cast-light-band relative z-10 w-full bg-[#e8e8e8] py-10 text-[#666666]">
+          <div className="mx-auto" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <h2 className="text-[18px] font-medium uppercase leading-6">Cast &amp; Crew</h2>
+            <button type="button" aria-haspopup="dialog" onClick={()=>setCastOpen(true)} className="text-xs font-normal text-[#666666] hover:underline">Show all ({castCrewCards.length})</button>
+          </div>
+          {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#666666]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>{t("Retry")}</button></>}</div>}
           {castOpen && createPortal(
             <div role="dialog" aria-modal="true" aria-label="Cast and crew" className="fixed inset-0 z-[9999] overflow-y-auto text-white backdrop-blur-2xl" style={{background:`linear-gradient(180deg, ${pageTone}e8, #171719f2)`}} onClick={e => { if (e.target === e.currentTarget) setCastOpen(false); }}>
               <div className="mx-auto w-full max-w-[1400px] px-5 pb-12 pt-6">
@@ -576,19 +587,28 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 </section>))}
               </div>
             </div>, document.body)}
-          <div className="group/cast relative [container-type:inline-size]"><div ref={castRail} onScroll={e=>syncCastEdges(e.currentTarget)} className="flex gap-5 overflow-x-auto py-2 scrollbar-none snap-x snap-mandatory" style={{WebkitMaskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none",maskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none"}}>
-            {(castMembers || []).map(p => ({...p,profile_path:p.profile_path || creditPortraits[p.id],role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
-              <button type="button" key={p.id} onClick={() => setPerson(p)} data-cast-card className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
-                <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
-                <span data-cast-caption className="mt-2 line-clamp-2 break-words text-[15px] font-semibold leading-5 text-white/95" title={p.name}>{p.name}</span>
-              </button>
-            ))}
+          <div className="group/cast relative">
+            <div ref={castRail} onScroll={e=>syncCastEdges(e.currentTarget)} className="flex gap-1 overflow-x-auto scrollbar-none snap-x snap-mandatory">
+              {castCrewCards.map(p=>{
+                const portrait=p.profile_path || creditPortraits[p.id];
+                return <button key={p.id} type="button" onClick={()=>setPerson(p)} data-cast-card className="flex w-[calc((100%_-_8px)/3)] shrink-0 snap-start flex-col bg-white text-left sm:w-[calc((100%_-_16px)/5)] lg:w-[calc((100%_-_28px)/8)]">
+                  <div className="flex aspect-[6/7] w-full items-center justify-center overflow-hidden bg-[#dedede]">
+                    {portrait ? <img src={portrait.startsWith("/")?"https://image.tmdb.org/t/p/w500"+portrait:portrait} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover object-[center_20%] grayscale"/> : <svg viewBox="0 0 64 64" className="h-full w-full p-[22%] text-[#999999]" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}
+                  </div>
+                  <div data-cast-caption className="min-h-[84px] w-full bg-white px-3 py-3">
+                    <span className="block break-words text-[16px] font-medium uppercase leading-5 text-[#666666]" title={p.name}>{p.name}</span>
+                    <span className="mt-1 block text-[12px] font-normal uppercase leading-4 text-[#777777]">{p.roles.join(", ")}</span>
+                  </div>
+                </button>;
+              })}
+            </div>
+            {castEdges.left && <button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute left-2 top-[35%] hidden rounded bg-black/60 p-1 text-white opacity-0 group-hover/cast:opacity-100 focus-visible:opacity-100 lg:block"><ChevronLeft size={24}/></button>}
+            {castEdges.right && <button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute right-2 top-[35%] hidden rounded bg-black/60 p-1 text-white opacity-0 group-hover/cast:opacity-100 focus-visible:opacity-100 lg:block"><ChevronRight size={24}/></button>}
           </div>
-        {<>{castEdges.left && <button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute left-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronLeft size={24}/></button>}{castEdges.right && <button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute right-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronRight size={24}/></button>}</>}
         </div></section>
       )}
 
-      <div className="movie-detail-information mx-auto space-y-12 pb-20 pt-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
+      <div className="w-full bg-white"><div className="movie-detail-information mx-auto space-y-12 pb-20 pt-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
 
         {isSeries && seasons.length > 0 && (
           <section aria-label="Seasons and episodes">
@@ -740,7 +760,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
 
-      </div>
+      </div></div>
     </div>
   );
 };
