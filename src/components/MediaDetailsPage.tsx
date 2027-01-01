@@ -596,7 +596,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             ))}
           </div>
         {<>{castEdges.left && <button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute left-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronLeft size={24}/></button>}{castEdges.right && <button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute right-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronRight size={24}/></button>}</>}
-        </div></section>
+        </div></div></section>
       )}
 
       <div className="w-full bg-white"><div className="movie-detail-information mx-auto space-y-12 pb-20 pt-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
