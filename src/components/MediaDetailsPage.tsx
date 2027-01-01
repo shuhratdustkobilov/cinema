@@ -301,7 +301,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   },[])).values());
 
   const [creditPortraits, setCreditPortraits] = useState<Record<number,string>>({});
-  const missingPortraitIds = [...new Set([...(castMembers || []), ...(castOpen ? crewMembers || [] : [])].filter(p => p.id > 0 && !p.profile_path).map(p => p.id))].join(",");
+  const missingPortraitIds = [...new Set([...(castMembers || []), ...(crewMembers || [])].filter(p => p.id > 0 && !p.profile_path).map(p => p.id))].join(",");
   useEffect(() => {
     if (!missingPortraitIds) return;
     const controller = new AbortController();
@@ -568,7 +568,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             <h2 className="text-[18px] font-medium uppercase leading-6">Cast &amp; Crew</h2>
             <button type="button" aria-haspopup="dialog" onClick={()=>setCastOpen(true)} className="text-xs font-normal text-[#666666] hover:underline">Show all ({castCrewCards.length})</button>
           </div>
-          {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#aabbcc]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>{t("Retry")}</button></>}</div>}
+          {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#666666]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>{t("Retry")}</button></>}</div>}
           {castOpen && createPortal(
             <div role="dialog" aria-modal="true" aria-label="Cast and crew" className="fixed inset-0 z-[9999] overflow-y-auto text-white backdrop-blur-2xl" style={{background:`linear-gradient(180deg, ${pageTone}e8, #171719f2)`}} onClick={e => { if (e.target === e.currentTarget) setCastOpen(false); }}>
               <div className="mx-auto w-full max-w-[1400px] px-5 pb-12 pt-6">
