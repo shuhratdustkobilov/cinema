@@ -579,7 +579,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             {(castMembers || []).map(p => ({...p,profile_path:p.profile_path || creditPortraits[p.id],role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} data-cast-card className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
                 <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
-                <span data-cast-caption className="mt-2 line-clamp-2 break-words text-[16px] font-medium uppercase leading-5 text-white/95" title={p.name}>{p.name}</span>
+                <span data-cast-caption className="mt-2 line-clamp-2 break-words text-[16px] font-medium normal-case leading-5 text-white/95" title={p.name}>{p.name}</span>
               </button>
             ))}
           </div>
