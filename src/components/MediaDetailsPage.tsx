@@ -197,6 +197,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return () => { active = false; };
   }, [heroKey]);
   const heroBackdrop = item.backdrop_path || customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined);
+  const [detailArtwork, setDetailArtwork] = useState<{key:string; urls:string[]; index:number} | null>(null);
+  const detailArtworkKey = heroKey + ":" + (heroBackdrop || "");
+  useEffect(() => {
+    let active = true;
+    const imageId = (url?: string) => (url || "").split("?")[0].split("/").pop();
+    const excluded = new Set([imageId(heroBackdrop), imageId(item.backdrop_path), imageId(customBackdrop)]);
+    void fetchTmdbBackdrops(item).then(candidates => {
+      if (active) setDetailArtwork({key:detailArtworkKey, urls:candidates.filter(url => !excluded.has(imageId(url))), index:0});
+    });
+    return () => { active = false; };
+  }, [detailArtworkKey, item.id, item.type, item.media_type, item.backdrop_path, customBackdrop, heroBackdrop]);
+  const detailBackdrop = detailArtwork?.key === detailArtworkKey ? detailArtwork.urls[detailArtwork.index] : undefined;
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
   const [darkLogo,setDarkLogo]=useState<string|null>(null);
   useEffect(()=>{
@@ -636,7 +648,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid min-w-0 items-start gap-6">
-          <div className="grid min-w-0 self-start items-stretch overflow-hidden rounded-xl lg:grid-cols-2">
+          <div className={`grid min-w-0 self-start items-stretch overflow-hidden rounded-xl ${detailBackdrop ? "lg:grid-cols-2" : ""}`}>
           <div className="flex min-w-0 flex-col self-stretch bg-white/[.05] p-5 sm:p-6">
             <div aria-label="Details and ratings" className="mb-5 flex w-full flex-wrap items-center justify-start gap-x-6 gap-y-3 text-[20px] font-semibold text-white/95">
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
@@ -678,9 +690,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
           </div>
-          <div className="relative min-w-0 aspect-video overflow-hidden bg-black/10 lg:aspect-auto lg:min-h-[300px]">
-            {heroBackdrop ? <img src={heroBackdrop.startsWith("/") ? "https://image.tmdb.org/t/p/original" + heroBackdrop : heroBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <img src={item.poster_path} alt={item.title} loading="lazy" className="absolute inset-0 h-full w-full object-contain" />}
-          </div>
+          {detailBackdrop && <div className="flex min-w-0 items-center justify-center overflow-hidden">
+            <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="block h-auto w-full object-contain" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
+          </div>}
           </div>
           {franchiseParts.length > 1 && (
             <aside id="film-collection" className="min-w-0 mt-14">
