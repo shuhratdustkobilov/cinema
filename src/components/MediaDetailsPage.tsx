@@ -525,24 +525,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   return (
     <div data-film={!isSeries && item.id === 62 ? "2001" : undefined} className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "var(--ambient-bg)", transition:"background-color 350ms ease"}}>
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } ${HERO_ART_CSS} .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
-      {!isSeries && item.id === 62 && <style>{`@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Michroma&display=swap');
-body:has([data-film="2001"]), #root:has([data-film="2001"]) { --page-bg:#140D0C !important; --film-header-tone:#140D0C !important; --film-accent:#D6321F !important; background:#140D0C !important; }
-[data-film="2001"] { color:#F2E6DA; font-family:Jost,sans-serif; }
-[data-film="2001"] .detail-hero-shell { min-height:88vh !important; min-height:88svh !important; }
-[data-film="2001"] .cinematic-art { width:100% !important; left:0 !important; mask-image:none !important; -webkit-mask-image:none !important; }
-[data-film="2001"] .cinematic-art img { object-position:center center !important; animation:odyssey-drift 45s ease-out both; }
-[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to bottom,transparent 35%,rgba(20,13,12,.65) 75%,#140D0C 100%) !important; }
-[data-film="2001"] :is(h2,h3) { font-family:Jost,sans-serif; text-transform:uppercase; letter-spacing:.18em; font-weight:500; color:#F2E6DA; }
-[data-film="2001"] :is(.movie-detail-information,[aria-label="Cast and crew"]) { color:#F2E6DA !important; }
-[data-film="2001"] :is(.art-portrait-frame,.rounded-xl,.rounded-lg,.rounded-md) { border-radius:2px !important; }
-[data-film="2001"] .movie-detail-information > section > div:first-child { --detail-card-bg:#140D0C !important; border-block:1px solid #59423a; }
-[data-film="2001"] [aria-label="Details and ratings"] { font-family:Michroma,sans-serif; font-size:15px; filter:grayscale(1); }
-[data-film="2001"] #film-collection button[aria-current="page"] > span { color:#D6321F !important; }
-[data-film="2001"] #film-collection button[aria-current="page"] { background:transparent !important; }
-[data-film="2001"] :is(button,img) { transition-duration:800ms; }
-@keyframes odyssey-drift { from { transform:scale(1); } to { transform:scale(1.045); } }
-@media(prefers-reduced-motion:reduce) { [data-film="2001"] *, [data-film="2001"] *::before { animation:none !important; transition:none !important; } }
-@media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:75svh !important; } }`}</style>}
+      {!isSeries && item.id === 62 && <style>{`@import url('https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap');
+[data-film="2001"] :is(h2,h3) { font-family:Jost,sans-serif; text-transform:uppercase; letter-spacing:.18em; font-weight:500; }`}</style>}
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="detail-hero-shell cinematic-hero relative flex items-stretch" style={{minHeight:`calc(${HERO_HEIGHT} - 70px)`}}>
