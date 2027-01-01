@@ -209,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="ART Home"
             title="ART TV"
           >
-            <svg viewBox="0 0 76 76" aria-hidden="true" className="h-[29px] w-[36px] shrink-0" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#ff8000"/><circle cx="38" cy="12" r="11" fill="#00e054"/><circle cx="64" cy="12" r="11" fill="#40bcf4"/><g fill="#fff"><circle cx="38" cy="38" r="11"/><circle cx="64" cy="38" r="11"/><circle cx="38" cy="64" r="11"/><circle cx="64" cy="64" r="11"/></g></svg>
+            <svg viewBox="0 0 76 76" aria-hidden="true" className="h-[29px] w-[36px] shrink-0" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill="#ff8000"/><circle cx="38" cy="12" r="11" fill="#00e054"/><circle cx="64" cy="12" r="11" fill="#40bcf4"/><g fill={lightPersonPage ? "#000" : "#fff"}><circle cx="38" cy="38" r="11"/><circle cx="64" cy="38" r="11"/><circle cx="38" cy="64" r="11"/><circle cx="64" cy="64" r="11"/></g></svg>
             </a>
             <a href="/movies" onClick={(event) => {
               if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
