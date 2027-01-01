@@ -209,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="ART Home"
             title="ART TV"
           >
-            <svg viewBox="0 0 76 76" aria-hidden="true" className="h-[29px] w-[36px] shrink-0" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="11" fill={lightPersonPage ? "#000" : "#fff"}/><circle cx="38" cy="12" r="11" fill={lightPersonPage ? "#000" : "#fff"}/><circle cx="64" cy="12" r="11" fill={lightPersonPage ? "#000" : "#fff"}/><g fill={lightPersonPage ? "#000" : "#fff"}><circle cx="38" cy="38" r="11"/><circle cx="64" cy="38" r="11"/><circle cx="38" cy="64" r="11"/><circle cx="64" cy="64" r="11"/></g></svg>
+            <svg viewBox="2.1 2.1 71.8 71.8" preserveAspectRatio="xMinYMid meet" aria-hidden="true" className="h-[27.4px] w-[27.4px] shrink-0" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9.9" fill={lightPersonPage ? "#000" : "#fff"}/><circle cx="38" cy="12" r="9.9" fill={lightPersonPage ? "#000" : "#fff"}/><circle cx="64" cy="12" r="9.9" fill={lightPersonPage ? "#000" : "#fff"}/><g fill={lightPersonPage ? "#000" : "#fff"}><circle cx="38" cy="38" r="9.9"/><circle cx="64" cy="38" r="9.9"/><circle cx="38" cy="64" r="9.9"/><circle cx="64" cy="64" r="9.9"/></g></svg>
             </a>
             <a href="/movies" onClick={(event) => {
               if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
