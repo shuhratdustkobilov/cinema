@@ -698,7 +698,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
           </div>
-          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-first md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,#000_80%,transparent)]">
+          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]">
             <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%]" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
           </div>}
           </div>
