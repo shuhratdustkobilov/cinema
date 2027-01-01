@@ -25,6 +25,11 @@ const CUSTOM_BACKDROPS: Record<number, string> = {
   238: "https://image.tmdb.org/t/p/original/ooYC2FG1SeQVVNtWL2pcobZnWIh.jpg",
 };
 
+// Optional editorial overrides, keyed by TMDB media type and ID.
+ // Use a textless landscape image URL (or TMDB file path); omit to select automatically.
+const DETAIL_STILL_OVERRIDES: Record<string, string> = {
+};
+
 function CreditPoster({item,onUnavailable}: {item: MediaItem;onUnavailable:()=>void}) {
   const normalize = (url?: string) => url?.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+url : url || "";
   const [src, setSrc] = useState(normalize(item.poster_path));
@@ -203,11 +208,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     let active = true;
     const imageId = (url?: string) => (url || "").split("?")[0].split("/").pop();
     const excluded = new Set([imageId(heroBackdrop), imageId(item.backdrop_path), imageId(customBackdrop)]);
+    const manual = DETAIL_STILL_OVERRIDES[franchiseType + ":" + item.id];
+    const override = manual?.startsWith("/") ? "https://image.tmdb.org/t/p/original" + manual : manual;
     void fetchTmdbBackdrops(item).then(candidates => {
-      if (active) setDetailArtwork({key:detailArtworkKey, urls:candidates.filter(url => !excluded.has(imageId(url))), index:0});
+      if (active) setDetailArtwork({key:detailArtworkKey, urls:[...new Set([...(override ? [override] : []), ...candidates])].filter(url => !excluded.has(imageId(url))), index:0});
     });
     return () => { active = false; };
-  }, [detailArtworkKey, item.id, item.type, item.media_type, item.backdrop_path, customBackdrop, heroBackdrop]);
+  }, [detailArtworkKey, franchiseType, item.id, item.type, item.media_type, item.backdrop_path, customBackdrop, heroBackdrop]);
   const detailBackdrop = detailArtwork?.key === detailArtworkKey ? detailArtwork.urls[detailArtwork.index] : undefined;
   const heroLogo = (preferredArt?.key === heroKey ? preferredArt.logo : undefined) || item.logo_path;
   const [darkLogo,setDarkLogo]=useState<string|null>(null);
@@ -565,7 +572,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {(
         <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-visible pb-2 pt-4" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",background:"transparent",color:"#e5e9ed"}}>
           <div className="mb-5 flex items-center justify-between gap-3">
-            <h2 className="text-[18px] font-medium uppercase leading-6">Cast &amp; Crew</h2>
+            <h2 className="text-xl font-semibold text-white">{t("Cast & Crew")}</h2>
             <button type="button" aria-haspopup="dialog" onClick={()=>setCastOpen(true)} className="text-xs font-normal text-white/70 hover:underline">Show all ({new Set([...(castMembers || []), ...(crewMembers || [])].map(p=>p.id)).size})</button>
           </div>
           {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#aabbcc]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>{t("Retry")}</button></>}</div>}
@@ -648,8 +655,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid min-w-0 items-start gap-6">
-          <div className={`grid min-w-0 self-start items-stretch overflow-hidden rounded-xl ${detailBackdrop ? "lg:grid-cols-2" : ""}`}>
-          <div className="flex min-w-0 flex-col self-stretch bg-white/[.05] p-5 sm:p-6">
+          <div className={`grid min-w-0 self-start items-stretch overflow-hidden rounded-xl bg-white/[.05] ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`}>
+          {!detailBackdrop && item.poster_path && <div className="flex min-w-0 items-start p-3 sm:p-5"><img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+item.poster_path : item.poster_path} alt={item.title} loading="lazy" className="h-auto w-full max-w-[180px] rounded-md object-contain" /></div>}
+          <div className="flex min-w-0 flex-col self-stretch p-5 sm:p-6">
             <div aria-label="Details and ratings" className="mb-5 flex w-full flex-wrap items-center justify-start gap-x-6 gap-y-3 text-[20px] font-semibold text-white/95">
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
               {kpRating != null ? <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk ${kpRating.rating.toFixed(1)}/10${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="text-[12px] leading-4 font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/70">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span> : <span className="inline-flex items-center gap-1 whitespace-nowrap" title="Kinopoisk rating unavailable"><span className="text-[12px] font-bold text-[#ff6600]">КП</span><span className="text-white/45">—</span></span>}
@@ -662,7 +670,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
             {item.tagline && (
-              <p className="text-sm italic text-white/70">“{item.tagline}”</p>
+              <p className="break-words text-sm italic text-white/70">“{item.tagline}”</p>
             )}
 
 
@@ -690,8 +698,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
           </div>
-          {detailBackdrop && <div className="flex min-w-0 items-center justify-center overflow-hidden">
-            <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="block h-auto w-full object-contain" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
+          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]">
+            <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%]" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
           </div>}
           </div>
           {franchiseParts.length > 1 && (
