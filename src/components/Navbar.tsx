@@ -216,8 +216,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 event.preventDefault();
                 selectCategory("movie");
               }
-            }} className="flex h-10 items-center whitespace-nowrap text-[14px] font-normal text-white/70 no-underline transition-colors hover:text-white" aria-current={currentCategory === "movie" ? "page" : undefined}>
-              Cinema
+            }} className="flex h-10 items-center whitespace-nowrap text-[14px] font-medium text-white/70 no-underline transition-colors hover:text-white" aria-current={currentCategory === "movie" ? "page" : undefined}>
+              CINEMA
             </a>
           </div>
 
