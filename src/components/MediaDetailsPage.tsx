@@ -636,21 +636,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid min-w-0 items-start gap-6">
-          <div className="grid min-w-0 self-start items-start gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
-          <div className="mx-auto w-full max-w-[180px] self-start sm:mx-0">
-            <div>
-          <div className="art-portrait-frame overflow-hidden bg-black/10">
-            <img
-              src={item.poster_path}
-              alt={`${item.title} poster`}
-              loading="lazy"
-              className="block aspect-[2/3] w-full object-cover"
-            />
-          </div>
-            </div>
-          </div>
-
-          <div className="flex min-w-0 flex-col self-stretch rounded-xl bg-white/[.05] p-5">
+          <div className="grid min-w-0 self-start items-stretch overflow-hidden rounded-xl lg:grid-cols-2">
+          <div className="flex min-w-0 flex-col self-stretch bg-white/[.05] p-5 sm:p-6">
             <div aria-label="Details and ratings" className="mb-5 flex w-full flex-wrap items-center justify-start gap-x-6 gap-y-3 text-[20px] font-semibold text-white/95">
               {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
               {kpRating != null ? <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk ${kpRating.rating.toFixed(1)}/10${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="text-[12px] leading-4 font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/70">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span> : <span className="inline-flex items-center gap-1 whitespace-nowrap" title="Kinopoisk rating unavailable"><span className="text-[12px] font-bold text-[#ff6600]">КП</span><span className="text-white/45">—</span></span>}
@@ -668,7 +655,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
 
-            <div className={`${item.tagline ? "mt-4" : ""} grid max-w-[800px] grid-cols-2 gap-x-4 gap-y-4 xl:grid-cols-4 xl:gap-x-6`}>
+            <div className={`${item.tagline ? "mt-4" : ""} grid grid-cols-2 gap-x-4 gap-y-4`}>
               {[
                 [t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],
                 [t("Budget"), budget],
@@ -691,7 +678,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
           </div>
-
+          <div className="relative min-w-0 aspect-video overflow-hidden bg-black/10 lg:aspect-auto lg:min-h-[300px]">
+            {heroBackdrop ? <img src={heroBackdrop.startsWith("/") ? "https://image.tmdb.org/t/p/original" + heroBackdrop : heroBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : <img src={item.poster_path} alt={item.title} loading="lazy" className="absolute inset-0 h-full w-full object-contain" />}
+          </div>
           </div>
           {franchiseParts.length > 1 && (
             <aside id="film-collection" className="min-w-0 mt-14">
