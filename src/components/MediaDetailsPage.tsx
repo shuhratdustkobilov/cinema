@@ -739,7 +739,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
           </div>
           {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden isolate [background-color:var(--detail-card-bg)] [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]" style={(expandedStyle) ? {minHeight:0} : undefined}>
-            <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain object-center mix-blend-lighten" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
+            <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%] mix-blend-lighten" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
           </div>}
           </div>
           {franchiseParts.length > 1 && (
