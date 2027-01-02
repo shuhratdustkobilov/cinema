@@ -42,6 +42,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const {t}=useUiLanguage();
   const [profileOpen, setProfileOpen] = useState(false);
   const [homeMenuOpen, setHomeMenuOpen] = useState(false);
+  const [detailStyle, setDetailStyle] = useState(() => { try { return localStorage.getItem("art-detail-style") || "2"; } catch { return "2"; } });
+  const chooseDetailStyle = (style: string) => { try { localStorage.setItem("art-detail-style",style); } catch {} setDetailStyle(style); window.dispatchEvent(new Event("art-detail-style")); setHomeMenuOpen(false); setProfileOpen(false); };
   useEffect(() => { if (!profileOpen) setHomeMenuOpen(false); }, [profileOpen]);
   const profileRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -288,8 +290,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <div className="relative" onMouseEnter={() => setHomeMenuOpen(true)} onMouseLeave={() => setHomeMenuOpen(false)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHomeMenuOpen(false); }}>
                       <button type="button" aria-expanded={homeMenuOpen} aria-controls="profile-home-styles" onClick={() => setHomeMenuOpen(true)} className="flex w-full items-center gap-2 rounded-none px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5"><Home className="h-4 w-4"/>Home<ChevronRight className="ml-auto h-4 w-4"/></button>
                       {homeMenuOpen && <div id="profile-home-styles" className="w-full bg-white py-1 shadow-[0_3px_12px_rgba(0,0,0,0.16)] sm:absolute sm:left-full sm:top-0 sm:w-[120px]">
-                        <button type="button" onClick={() => { setHomeMenuOpen(false); selectCategory("all"); }} className="block w-full px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5">Style 1</button>
-                        <button type="button" disabled title="New home style not yet available" className="block w-full px-4 py-2 text-left text-[14px] font-normal opacity-60">Style 2</button>
+                        {["1","2"].map(style => <button key={style} type="button" aria-pressed={detailStyle===style} onClick={() => chooseDetailStyle(style)} className="flex w-full items-center justify-between px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5">Style {style}{detailStyle===style && <Check size={14} className="text-green-600"/>}</button>)}
                       </div>}
                     </div>
                     <button type="button" onClick={() => selectCategory("watchlist")} className="flex w-full items-center gap-2 rounded-none px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5"><Bookmark className="h-4 w-4"/>{t("Watchlist")}</button>
