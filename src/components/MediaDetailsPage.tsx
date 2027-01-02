@@ -530,7 +530,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] .detail-hero-shell { min-height:88vh !important; min-height:88svh !important; }
 [data-film="2001"] .cinematic-art { width:100% !important; left:0 !important; mask-image:none !important; -webkit-mask-image:none !important; }
 [data-film="2001"] .cinematic-art img { object-position:center center !important; }
-[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to bottom,transparent 35%,color-mix(in srgb,var(--ambient-bg) 65%,transparent) 75%,var(--ambient-bg) 100%) !important; }
+[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:radial-gradient(ellipse at left bottom,color-mix(in srgb,var(--ambient-bg) 85%,transparent),transparent 65%),linear-gradient(to bottom,transparent 30%,color-mix(in srgb,var(--ambient-bg) 70%,transparent) 78%,var(--ambient-bg) 100%) !important; }
+[data-film="2001"] .detail-hero-shell .art-film-meta, [data-film="2001"] .detail-hero-shell .art-film-description { color:#fff !important; }
+[data-film="2001"] .detail-hero-shell .art-watch-minimal.art-watch-minimal { background:#D6321F !important; border-color:#D6321F !important; min-height:44px; padding:0 24px; font-weight:600; }
+[data-film="2001"] .detail-hero-shell .art-watch-minimal.art-watch-minimal:hover { background:#B82B1B !important; border-color:#B82B1B !important; }
+[data-film="2001"] .detail-hero-shell .art-film-meta button { color:inherit; }
+[data-film="2001"] .odyssey-ratings { display:flex; flex-wrap:wrap; gap:24px; max-width:100%; padding-bottom:4px; }
+[data-film="2001"] .odyssey-rating-group + .odyssey-rating-group { border-left:1px solid #ffffff40; padding-left:24px; }
+[data-film="2001"] .odyssey-rating-label { font-family:Jost,sans-serif; font-size:12px; font-weight:600; letter-spacing:.22em; margin-bottom:8px; }
+[data-film="2001"] .odyssey-rating-scores { display:flex; flex-wrap:wrap; gap:24px; }
+[data-film="2001"] .odyssey-rating-number { font-size:30px; font-weight:600; line-height:1.15; white-space:nowrap; }
+[data-film="2001"] .odyssey-rating-number small { font-size:14px; }
+[data-film="2001"] .odyssey-rating-name { font-size:12px; margin-top:5px; color:#fff; }
+@media(max-width:1023px) { [data-film="2001"] .odyssey-ratings { align-self:flex-start; gap:16px; } [data-film="2001"] .odyssey-rating-group + .odyssey-rating-group { border:0; padding-left:0; } [data-film="2001"] .odyssey-rating-scores { gap:16px; } }
 @media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:75svh !important; } }`}</style>}
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
@@ -552,12 +564,18 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:HERO_BOTTOM}} />
         <div className="relative z-10 mx-auto flex flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[720px] flex-col justify-end lg:w-[50%]">
-<HeroDetailCopy compactDetail {...{item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
+<HeroDetailCopy compactDetail {...{item,heroLogo,darkLogo,year,runtime,ratings: !isSeries && item.id === 62 ? null : ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
 
 
 
 
           </div>
+          {!isSeries && item.id === 62 && <div className="odyssey-ratings self-end text-white" aria-label="Film ratings">
+            {[
+              {label:"CRITICS", scores:[{name:"Rotten Tomatoes",value:ratings?.critics,suffix:"%"},{name:"Metacritic",value:ratings?.metacritic,suffix:"/100"}]},
+              {label:"AUDIENCE", scores:[{name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},{name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"},{name:"Kinopoisk",value:kpRating?.rating.toFixed(1),suffix:"/10"}]}
+            ].map(group=><div className="odyssey-rating-group" key={group.label}><div className="odyssey-rating-label">{group.label}</div><div className="odyssey-rating-scores">{group.scores.map(score=><div key={score.name}><div className="odyssey-rating-number">{score.value ?? "—"}{score.value != null && <small>{score.suffix}</small>}</div><div className="odyssey-rating-name">{score.name}</div></div>)}</div></div>)}
+          </div>}
         </div>
       </section>
       </div>
