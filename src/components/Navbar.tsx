@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Search, X, Bookmark, UserRound, LogOut, Check, Clock, Plus, Home, ChevronLeft } from "lucide-react";
+import { Search, X, Bookmark, UserRound, LogOut, Check, Clock, Plus, Home, ChevronRight } from "lucide-react";
 import type { MediaType } from "../types/media.ts";
 import {
   getCurrentAccount,
@@ -286,8 +286,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {account ? <>
                     <div className="flex items-center gap-2 border-b border-[#e9e9e9] px-4 py-3 text-[14px] font-normal"><UserRound size={16}/><span className="truncate">{account.username}</span><Check className="ml-auto text-green-600" size={16}/></div>
                     <div className="relative" onMouseEnter={() => setHomeMenuOpen(true)} onMouseLeave={() => setHomeMenuOpen(false)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHomeMenuOpen(false); }}>
-                      <button type="button" aria-expanded={homeMenuOpen} aria-controls="profile-home-styles" onClick={() => setHomeMenuOpen(true)} className="flex w-full items-center gap-2 rounded-none px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5"><Home className="h-4 w-4"/>Home<ChevronLeft className="ml-auto h-4 w-4"/></button>
-                      {homeMenuOpen && <div id="profile-home-styles" className="w-full bg-white py-1 shadow-[0_3px_12px_rgba(0,0,0,0.16)] sm:absolute sm:right-full sm:top-0 sm:w-[120px]">
+                      <button type="button" aria-expanded={homeMenuOpen} aria-controls="profile-home-styles" onClick={() => setHomeMenuOpen(true)} className="flex w-full items-center gap-2 rounded-none px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5"><Home className="h-4 w-4"/>Home<ChevronRight className="ml-auto h-4 w-4"/></button>
+                      {homeMenuOpen && <div id="profile-home-styles" className="w-full bg-white py-1 shadow-[0_3px_12px_rgba(0,0,0,0.16)] sm:absolute sm:left-full sm:top-0 sm:w-[120px]">
                         <button type="button" onClick={() => { setHomeMenuOpen(false); selectCategory("all"); }} className="block w-full px-4 py-2 text-left text-[14px] font-normal hover:bg-black/5">Style 1</button>
                         <button type="button" disabled title="New home style not yet available" className="block w-full px-4 py-2 text-left text-[14px] font-normal opacity-60">Style 2</button>
                       </div>}
