@@ -201,7 +201,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     });
     return () => { active = false; };
   }, [heroKey]);
-  const heroBackdrop = item.backdrop_path || customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined);
+  const isSeries = item.media_type === "tv" || item.type === "tv";
+  const [detailStyle,setDetailStyle] = useState(() => { try { return localStorage.getItem("art-detail-style") || "2"; } catch { return "2"; } });
+  useEffect(() => { const sync = () => { try { setDetailStyle(localStorage.getItem("art-detail-style") || "2"); } catch {} }; window.addEventListener("art-detail-style",sync); window.addEventListener("storage",sync); return () => { window.removeEventListener("art-detail-style",sync); window.removeEventListener("storage",sync); }; }, []);
+  const expandedStyle = !isSeries && detailStyle === "2";
+  const heroBackdrop = (expandedStyle && franchiseType === "movie" && item.id === 238 ? customBackdrop : undefined) || item.backdrop_path || customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined);
   const [detailArtwork, setDetailArtwork] = useState<{key:string; urls:string[]; index:number} | null>(null);
   const detailArtworkKey = heroKey + ":" + (heroBackdrop || "");
   useEffect(() => {
@@ -389,10 +393,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     if (id===item.id && type===((item.media_type || item.type)==="tv"?"tv":"movie")) return watched;
     try { const key=accountStorageKey("watched:"+type+":"+id); return !!key && localStorage.getItem(key)==="1"; } catch { return false; }
   };
-  const isSeries = item.media_type === "tv" || item.type === "tv";
-  const [detailStyle,setDetailStyle] = useState(() => { try { return localStorage.getItem("art-detail-style") || "2"; } catch { return "2"; } });
-  useEffect(() => { const sync = () => { try { setDetailStyle(localStorage.getItem("art-detail-style") || "2"); } catch {} }; window.addEventListener("art-detail-style",sync); window.addEventListener("storage",sync); return () => { window.removeEventListener("art-detail-style",sync); window.removeEventListener("storage",sync); }; }, []);
-  const expandedStyle = !isSeries && detailStyle === "2";
   const [seasonNumber, setSeasonNumber] = useState(1);
   const episodeRail = useRef<HTMLDivElement>(null);
   const seasonRail = useRef<HTMLDivElement>(null);
