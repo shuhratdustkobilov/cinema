@@ -61,16 +61,7 @@ return <>
               {runtime && <span>{runtime}</span>}
               {item.genres.filter(g=>g!=="Anime").slice(0,3).length>0 && <span className="min-w-0" title={item.genres.join(", ")}>{item.genres.filter(g=>g!=="Anime").slice(0,3).map((g,i)=><span key={g}>{i>0?", ":""}<button type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="hover:underline focus-visible:underline">{g==="Science Fiction"?"Sci-Fi":g}</button></span>)}</span>}
               {item.certification && <span className="rounded-sm border border-white/35 px-1 leading-[17px]">{item.certification}</span>}
-            </div>
-            <div className="mt-6 flex flex-wrap items-start gap-x-9 gap-y-3">
-              {[
-                {name:"IMDb",value:ratings?.rating,max:10},
-                {name:"Letterboxd",value:ratings?.letterboxd,max:5},
-                {name:"Metacritic",value:ratings?.metacritic,max:100}
-              ].filter(score=>score.value!=null && Number.isFinite(score.value) && score.value>=0 && score.value<=score.max).map(score=><div key={score.name} className="flex flex-col gap-1">
-                <span className="whitespace-nowrap leading-none"><strong className="text-[20px] font-semibold text-white">{score.max===100?score.value:score.value?.toFixed(1)}</strong><span className="text-[13px] font-normal text-white/50">/{score.max}</span></span>
-                <span className="text-[13px] font-normal text-white/50">{score.name}</span>
-              </div>)}
+              {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10`}>IMDb <strong className="font-semibold text-white">{ratings.rating.toFixed(1)}</strong></span>}
             </div>
             </div>
             <div className="mt-5 flex w-full flex-wrap items-center gap-3">
