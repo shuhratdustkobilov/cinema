@@ -528,10 +528,10 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } ${HERO_ART_CSS} .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {!isSeries && item.id === 62 && <style>{`@import url('https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap');
 [data-film="2001"] :is(h2,h3) { font-family:Jost,sans-serif; text-transform:uppercase; letter-spacing:.18em; font-weight:500; }
-[data-film="2001"] .detail-hero-shell { height:calc(100svh - 140px) !important; min-height:560px !important; }
+[data-film="2001"] .detail-hero-shell { min-height:88vh !important; min-height:88svh !important; }
 [data-film="2001"] .cinematic-art { width:100% !important; left:0 !important; mask-image:none !important; -webkit-mask-image:none !important; }
-[data-film="2001"] .cinematic-art img { object-position:center top !important; }
-[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to top,var(--ambient-bg) 0%,var(--ambient-bg) 12%,transparent 24%),radial-gradient(ellipse 52% 85% at 0% 100%,var(--ambient-bg) 0%,color-mix(in srgb,var(--ambient-bg) 80%,transparent) 42%,transparent 100%),radial-gradient(ellipse 40% 55% at 100% 100%,color-mix(in srgb,var(--ambient-bg) 75%,transparent) 0%,color-mix(in srgb,var(--ambient-bg) 45%,transparent) 45%,transparent 100%) !important; }
+[data-film="2001"] .cinematic-art img { object-position:var(--hero-focus, center 20%) !important; }
+[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to right,color-mix(in srgb,var(--ambient-bg) 60%,transparent),transparent 50%),linear-gradient(to top,var(--ambient-bg) 0%,color-mix(in srgb,var(--ambient-bg) 75%,transparent) 30%,transparent 60%) !important; }
 [data-film="2001"] .detail-hero-shell .art-film-meta { color:#CDC1BA !important; }
 [data-film="2001"] .detail-hero-shell .art-film-description { color:#E6DDD7 !important; }
 [data-film="2001"] #film-collection button[aria-current="page"] > span { padding-inline:0; }
@@ -560,7 +560,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span > span { height:11px; width:11px; }
 [data-film="2001"] #film-collection > .grid { margin-left:-8px; }
 @media(min-width:1024px) { [data-film="2001"] .odyssey-ratings { margin-right:0; } }
-`}</style>}
+@media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:75svh !important; } }`}</style>}
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="detail-hero-shell cinematic-hero relative flex items-stretch" style={{minHeight:`calc(${HERO_HEIGHT} - 70px)`}}>
