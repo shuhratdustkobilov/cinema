@@ -312,6 +312,14 @@ export function App() {
   }, [detailModalItem]);
 
   // Search every catalogue currently displayed by the site, even when a remote shelf fails.
+  const dropdownCatalogue = useMemo(() => {
+    const unique = new Map<string, MediaItem>();
+    for (const item of [...nowShowingHero,...heroItems,...curatedPopularMovies,...topMoviesList,...topTvList,...topAnimeList,...moviesList,...tvList,...animeList,...customShelves.flatMap(shelf=>shelf.items)]) {
+      const key=(item.media_type || (item.type==="anime"?"tv":item.type))+":"+item.id;
+      if(!unique.has(key)) unique.set(key,item);
+    }
+    return Array.from(unique.values());
+  },[nowShowingHero,heroItems,curatedPopularMovies,topMoviesList,topTvList,topAnimeList,moviesList,tvList,animeList,customShelves]);
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
     const unique = new Map<string, MediaItem>();
@@ -722,6 +730,9 @@ export function App() {
         onSelectCategory={handleSelectCategory}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        catalogue={dropdownCatalogue}
+        scoreTitle={searchTitleScore}
+        onOpenDetails={handleOpenDetails}
       />
 
       <div ref={pageRef} className="flex flex-1 flex-col">
