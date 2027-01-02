@@ -542,20 +542,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] .detail-hero-shell .art-watch-minimal.art-watch-minimal { background:#D6321F !important; border-color:#D6321F !important; min-height:44px; padding:0 24px; font-weight:600; }
 [data-film="2001"] .detail-hero-shell .art-watch-minimal.art-watch-minimal:hover { background:#B82B1B !important; border-color:#B82B1B !important; }
 [data-film="2001"] .detail-hero-shell .art-film-meta button { color:inherit; }
-[data-film="2001"] .odyssey-ratings { align-self:flex-start; margin-top:20px; }
-@media(min-width:1024px) {
-  [data-film="2001"] .detail-hero-shell > .relative.z-10 { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:1fr auto; column-gap:24px; row-gap:20px; align-items:end; }
-  [data-film="2001"] .detail-hero-shell > .relative.z-10 > div:first-child { display:contents; }
-  [data-film="2001"] .detail-hero-shell > .relative.z-10 > div:first-child > div:not(:last-child) { grid-column:1; max-width:560px; }
-  [data-film="2001"] .detail-hero-shell > .relative.z-10 > div:first-child > div:first-of-type { align-self:end; }
-  [data-film="2001"] .detail-hero-shell > .relative.z-10 > div:first-child > div:last-child { grid-column:2; grid-row:3; width:auto; margin-top:0; justify-content:flex-end; align-self:end; }
-  [data-film="2001"] .odyssey-ratings { grid-column:1; grid-row:3; margin-top:0; align-self:end; }
-}
-@media(max-width:1023px) {
-  [data-film="2001"] .detail-hero-shell > .relative.z-10 > div:first-child { display:contents; }
-  [data-film="2001"] .detail-hero-shell > .relative.z-10 > div:first-child > div:last-child { order:2; margin-top:0; }
-  [data-film="2001"] .odyssey-ratings { order:1; margin-top:0; }
-}
 [data-film="2001"] .odyssey-ratings { display:flex; flex-wrap:wrap; gap:24px; max-width:100%; padding-bottom:0; }
 [data-film="2001"] .odyssey-rating-group + .odyssey-rating-group { border-left:1px solid #ffffff40; padding-left:24px; }
 [data-film="2001"] .odyssey-rating-label { font-family:Jost,sans-serif; font-size:12px; font-weight:600; letter-spacing:.22em; margin-bottom:8px; }
