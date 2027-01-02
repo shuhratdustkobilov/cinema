@@ -528,62 +528,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       </div>
     </div>
   );
-  const detailInformationCard = (
-          <div className={`grid isolate min-w-0 self-start items-stretch overflow-hidden rounded-xl [background-color:var(--detail-card-bg)] ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`} style={{"--detail-card-bg":"color-mix(in srgb, var(--ambient-bg) 95%, white 5%)"} as React.CSSProperties}>
-          {!detailBackdrop && item.poster_path && <div className="flex min-w-0 items-start p-3 sm:p-5"><img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+item.poster_path : item.poster_path} alt={item.title} loading="lazy" className="h-auto w-full max-w-[180px] rounded-md object-contain" /></div>}
-          <div className="flex min-w-0 flex-col self-stretch p-5 sm:p-6">
-          {expandedStyle && <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 self-start text-white" aria-label="Film ratings">
-            {[
-              {name:"Rotten Tomatoes",value:ratings?.critics,suffix:"%"},
-              {name:"Metacritic",value:ratings?.metacritic,suffix:"/100"},
-              {name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},
-              {name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"}
-            ].map(score=><div key={score.name} className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap" title={score.name}><span className="inline-flex h-6 items-center" aria-label={score.name}>{score.name === "Letterboxd" ? <span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span> : score.name === "TMDB" ? <svg aria-hidden="true" viewBox="0 0 32 18" className="h-6 w-10"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg> : score.name === "IMDb" ? <span className="rounded-[2px] bg-[#f5c518] px-1 text-[12px] font-black text-black">IMDb</span> : score.name === "Kinopoisk" ? <span className="text-[14px] font-bold text-[#ff6600]">КП</span> : score.name === "Metacritic" ? <img src="https://www.metacritic.com/a/img/favicon.svg" alt="Metacritic" className="h-6 w-6 object-contain"/> : <span aria-hidden="true" className="text-xl">{(ratings?.critics ?? 0)>=60?"🍅":"✳️"}</span>}</span><span className="text-[24px] font-semibold leading-none">{score.value ?? "—"}{score.value != null && <small className="text-[13px]">{score.suffix}</small>}</span></div>)}
-          </div>}
-            {(!expandedStyle) && <div aria-label="Details and ratings" className="mb-5 flex w-full flex-wrap items-center justify-start gap-x-6 gap-y-3 text-[20px] font-semibold text-white/95">
-              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
-              {kpRating != null ? <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk ${kpRating.rating.toFixed(1)}/10${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="text-[12px] leading-4 font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/70">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span> : <span className="inline-flex items-center gap-1 whitespace-nowrap" title="Kinopoisk rating unavailable"><span className="text-[12px] font-bold text-[#ff6600]">КП</span><span className="text-white/45">—</span></span>}
-              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-6 w-10"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
-              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Metacritic ${ratings.metacritic}/100`}><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-6 w-6 object-contain" />{ratings.metacritic}</span>}
-              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
-            </div>}
-
-
-
-
-            {item.tagline && (
-              <p className="break-words text-sm italic text-white/70">“{item.tagline}”</p>
-            )}
-
-
-
-            <div className={`${item.tagline ? "mt-4" : ""} grid grid-cols-2 gap-x-4 gap-y-4`}>
-              {[
-                ...((expandedStyle) ? [[t("Budget"), budget],[t("Revenue"), revenue],[t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language]] : [[t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],[t("Budget"), budget],[t("Revenue"), revenue]]),
-                [t("Countries"), item.production_countries?.join(" · ")],
-                [t("Release Date"), (() => {
-                  const raw = item.release_date || item.first_air_date;
-                  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
-                  const date = new Date(raw + "T00:00:00Z");
-                  return Number.isFinite(date.getTime()) ? date.toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric", timeZone:"UTC"}) : null;
-                })()],
-                [t("Production"), item.production_companies?.filter(Boolean).slice(0,2).join(" · ")],
-              ].filter(([,value]) => value && value !== "—").map(([label,value]) => (
-                <div key={label} className="min-w-0">
-                  <p className="text-[13px] text-white/70">{label}</p>
-                  <p className="mt-0.5 break-words text-sm leading-5 text-[#252529]">{citizenKane && label === t("Revenue") ? <a href="https://www.boxofficemojo.com/title/tt0033467/" target="_blank" rel="noopener noreferrer" title="Box Office Mojo: reported worldwide gross, all releases ($1,973,662)" className="hover:underline">{value}</a> : value || "—"}</p>
-                </div>
-
-              ))}
-            </div>
-
-          </div>
-          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden isolate [background-color:var(--detail-card-bg)] [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]" style={(expandedStyle) ? {minHeight:0} : undefined}>
-            <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%] mix-blend-lighten" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
-          </div>}
-          </div>
-  );
-
   return (
     <div data-godfather-hero={godfatherHero ? "true" : undefined} data-detail-style={expandedStyle ? "2" : "1"} data-film={expandedStyle ? "2001" : undefined} className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "var(--ambient-bg)", transition:"background-color 350ms ease"}}>
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } ${HERO_ART_CSS} .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
@@ -658,8 +602,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         </div>
       </section>
       </div>
-
-      {expandedStyle && <div className="movie-detail-information mx-auto pb-10 pt-4" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>{detailInformationCard}</div>}
 
       {(
         <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-visible pb-2 pt-4" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",background:"transparent",color:"#e5e9ed"}}>
@@ -748,7 +690,59 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
         {/* Poster, overview, cast and TMDB details at the bottom of the page. */}
         <section className="grid min-w-0 items-start gap-6">
-          {!expandedStyle && detailInformationCard}
+          <div className={`grid isolate min-w-0 self-start items-stretch overflow-hidden rounded-xl [background-color:var(--detail-card-bg)] ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`} style={{"--detail-card-bg":"color-mix(in srgb, var(--ambient-bg) 95%, white 5%)"} as React.CSSProperties}>
+          {!detailBackdrop && item.poster_path && <div className="flex min-w-0 items-start p-3 sm:p-5"><img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+item.poster_path : item.poster_path} alt={item.title} loading="lazy" className="h-auto w-full max-w-[180px] rounded-md object-contain" /></div>}
+          <div className="flex min-w-0 flex-col self-stretch p-5 sm:p-6">
+          {expandedStyle && <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 self-start text-white" aria-label="Film ratings">
+            {[
+              {name:"Rotten Tomatoes",value:ratings?.critics,suffix:"%"},
+              {name:"Metacritic",value:ratings?.metacritic,suffix:"/100"},
+              {name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},
+              {name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"}
+            ].map(score=><div key={score.name} className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap" title={score.name}><span className="inline-flex h-6 items-center" aria-label={score.name}>{score.name === "Letterboxd" ? <span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span> : score.name === "TMDB" ? <svg aria-hidden="true" viewBox="0 0 32 18" className="h-6 w-10"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg> : score.name === "IMDb" ? <span className="rounded-[2px] bg-[#f5c518] px-1 text-[12px] font-black text-black">IMDb</span> : score.name === "Kinopoisk" ? <span className="text-[14px] font-bold text-[#ff6600]">КП</span> : score.name === "Metacritic" ? <img src="https://www.metacritic.com/a/img/favicon.svg" alt="Metacritic" className="h-6 w-6 object-contain"/> : <span aria-hidden="true" className="text-xl">{(ratings?.critics ?? 0)>=60?"🍅":"✳️"}</span>}</span><span className="text-[24px] font-semibold leading-none">{score.value ?? "—"}{score.value != null && <small className="text-[13px]">{score.suffix}</small>}</span></div>)}
+          </div>}
+            {(!expandedStyle) && <div aria-label="Details and ratings" className="mb-5 flex w-full flex-wrap items-center justify-start gap-x-6 gap-y-3 text-[20px] font-semibold text-white/95">
+              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
+              {kpRating != null ? <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk ${kpRating.rating.toFixed(1)}/10${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="text-[12px] leading-4 font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/70">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span> : <span className="inline-flex items-center gap-1 whitespace-nowrap" title="Kinopoisk rating unavailable"><span className="text-[12px] font-bold text-[#ff6600]">КП</span><span className="text-white/45">—</span></span>}
+              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-6 w-10"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
+              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Metacritic ${ratings.metacritic}/100`}><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-6 w-6 object-contain" />{ratings.metacritic}</span>}
+              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
+            </div>}
+
+
+
+
+            {item.tagline && (
+              <p className="break-words text-sm italic text-white/70">“{item.tagline}”</p>
+            )}
+
+
+
+            <div className={`${item.tagline ? "mt-4" : ""} grid grid-cols-2 gap-x-4 gap-y-4`}>
+              {[
+                ...((expandedStyle) ? [[t("Budget"), budget],[t("Revenue"), revenue],[t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language]] : [[t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],[t("Budget"), budget],[t("Revenue"), revenue]]),
+                [t("Countries"), item.production_countries?.join(" · ")],
+                [t("Release Date"), (() => {
+                  const raw = item.release_date || item.first_air_date;
+                  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+                  const date = new Date(raw + "T00:00:00Z");
+                  return Number.isFinite(date.getTime()) ? date.toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric", timeZone:"UTC"}) : null;
+                })()],
+                [t("Production"), item.production_companies?.filter(Boolean).slice(0,2).join(" · ")],
+              ].filter(([,value]) => value && value !== "—").map(([label,value]) => (
+                <div key={label} className="min-w-0">
+                  <p className="text-[13px] text-white/70">{label}</p>
+                  <p className="mt-0.5 break-words text-sm leading-5 text-[#252529]">{citizenKane && label === t("Revenue") ? <a href="https://www.boxofficemojo.com/title/tt0033467/" target="_blank" rel="noopener noreferrer" title="Box Office Mojo: reported worldwide gross, all releases ($1,973,662)" className="hover:underline">{value}</a> : value || "—"}</p>
+                </div>
+
+              ))}
+            </div>
+
+          </div>
+          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden isolate [background-color:var(--detail-card-bg)] [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]" style={(expandedStyle) ? {minHeight:0} : undefined}>
+            <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%] mix-blend-lighten" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
+          </div>}
+          </div>
           {franchiseParts.length > 1 && (
             <aside id="film-collection" className="min-w-0 mt-14">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
