@@ -448,7 +448,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const runtime = formatRuntime(item.runtime);
   const year = item.release_date?.slice(0, 4) || item.year;
   const budget = Number(item.budget) >= 1000 ? (expandedStyle) ? "$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(Number(item.budget)) : formatMoney(item.budget) : null;
-  const revenue = Number(item.revenue) >= 1000 ? (expandedStyle) ? "$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(Number(item.revenue)) : formatMoney(item.revenue) : null;
+  const citizenKane = !isSeries && item.id === 15;
+  const revenue = citizenKane ? "$1.97M" : Number(item.revenue) >= 1000 ? (expandedStyle) ? "$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(Number(item.revenue)) : formatMoney(item.revenue) : null;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -533,7 +534,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {!expandedStyle && <style>{`[data-detail-style="1"] .art-watch-minimal.art-watch-minimal { background:transparent !important; border:1px solid white !important; width:auto !important; height:auto !important; min-height:32px; padding:6px 13px; font-size:12px; } [data-detail-style="1"] .art-watch-minimal.art-watch-minimal:hover { background:#ffffff20 !important; } [data-detail-style="1"] .detail-hero-shell [class*="bg-black/45"] { background:#ffffff1f; } [data-detail-style="1"] #film-collection button { padding:0; }`}</style>}
       {expandedStyle && <style>{`@import url('https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap');
 [data-film="2001"] :is(h2,h3) { font-family:Jost,sans-serif; text-transform:uppercase; letter-spacing:.18em; font-weight:500; }
-[data-film="2001"] .detail-hero-shell { min-height:100vh !important; min-height:100svh !important; }
+[data-film="2001"] .detail-hero-shell { min-height:calc(100vh - 70px) !important; min-height:calc(100svh - 70px) !important; }
 [data-film="2001"] .cinematic-art { width:70% !important; left:auto !important; right:0 !important; mask-image:linear-gradient(to right,transparent 0%,#000 38%) !important; -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 38%) !important; }
 [data-film="2001"] .cinematic-art img { object-position:var(--hero-focus, center 20%) !important; }
 [data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to top,var(--ambient-bg) 0%,color-mix(in srgb,var(--ambient-bg) 65%,transparent) 24%,transparent 60%),linear-gradient(to right,var(--ambient-bg) 0%,color-mix(in srgb,var(--ambient-bg) 80%,transparent) 25%,transparent 62%) !important; }
@@ -589,7 +590,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1]" style={{background:HERO_BOTTOM}} />
         <div className="relative z-10 mx-auto flex flex-col items-start gap-4 lg:flex-row lg:items-stretch lg:justify-between" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",paddingBottom:"28px",paddingTop:"calc(56px + 24px)"}}>
           <div className="flex w-full max-w-[720px] flex-col justify-end lg:w-[50%]">
-<HeroDetailCopy compactDetail {...{item,heroLogo,darkLogo,year,runtime,ratings: expandedStyle ? null : ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
+<HeroDetailCopy compactDetail {...{item,heroLogo,darkLogo,year,runtime,ratings: ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}} />
 
 
 
@@ -732,7 +733,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               ].filter(([,value]) => value && value !== "—").map(([label,value]) => (
                 <div key={label} className="min-w-0">
                   <p className="text-[13px] text-white/70">{label}</p>
-                  <p className="mt-0.5 break-words text-sm leading-5 text-[#252529]">{value || "—"}</p>
+                  <p className="mt-0.5 break-words text-sm leading-5 text-[#252529]">{citizenKane && label === t("Revenue") ? <a href="https://www.boxofficemojo.com/title/tt0033467/" target="_blank" rel="noopener noreferrer" title="Box Office Mojo: reported worldwide gross, all releases ($1,973,662)" className="hover:underline">{value}</a> : value || "—"}</p>
                 </div>
 
               ))}
