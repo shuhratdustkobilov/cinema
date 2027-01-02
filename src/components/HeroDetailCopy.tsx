@@ -6,11 +6,30 @@ import { useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 type Person = NonNullable<MediaItem["crew"]>[number];
 interface Props { compactDetail?:boolean; editorialHero?:boolean; item:MediaItem; heroLogo?:string|null; darkLogo?:string|null; year?:string|number|null; runtime?:string|null; ratings?:{rating?:number|null}|null; isSeries:boolean; overviewOpen:boolean; setOverviewOpen:Dispatch<SetStateAction<boolean>>; directors:Person[]; setPerson:(p:Person)=>void; t:(s:string)=>string; play:()=>void; signedIn:boolean|null; isWatchlisted:boolean; onToggleWatchlist:(id:number,item:MediaItem)=>void; watched:boolean; toggleWatched:()=>void; }
-export function HeroDetailCopy({compactDetail=false,editorialHero=false,item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}:Props){
+export function HeroDetailCopy({compactDetail=false,item,heroLogo,darkLogo,year,runtime,ratings,isSeries,overviewOpen,setOverviewOpen,directors,setPerson,t,play,signedIn,isWatchlisted,onToggleWatchlist,watched,toggleWatched}:Props){
 const navigate=useNavigate();
 const overviewRef=useRef<HTMLParagraphElement>(null);
-const [overflow,setOverflow]=useState(false);
-useEffect(()=>{const el=overviewRef.current;if(!el||overviewOpen)return;const measure=()=>setOverflow(el.scrollHeight>el.clientHeight+1);measure();const observer=new ResizeObserver(measure);observer.observe(el);void document.fonts.ready.then(measure);return ()=>observer.disconnect();},[item.overview,overviewOpen]);
+const [excerpt,setExcerpt]=useState<string|null>(null);
+useEffect(()=>{
+  const el=overviewRef.current;if(!el||overviewOpen)return;
+  let active=true;
+  const measure=()=>{
+    if(!active||!el.clientWidth)return;
+    const full=item.overview||"";
+    const probe=el.cloneNode(false) as HTMLParagraphElement;
+    Object.assign(probe.style,{position:"absolute",visibility:"hidden",pointerEvents:"none",width:el.clientWidth+"px",height:"auto",maxHeight:"none",display:"block"});
+    el.parentElement?.appendChild(probe);
+    const limit=parseFloat(getComputedStyle(el).lineHeight)*3+1;
+    probe.textContent=full;
+    if(probe.scrollHeight<=limit){setExcerpt(null);probe.remove();return;}
+    const words=full.split(/\s+/);let lo=0,hi=words.length;
+    while(lo<hi){const mid=Math.ceil((lo+hi)/2);probe.textContent=words.slice(0,mid).join(" ")+"… ";const more=document.createElement("span");more.textContent="More";more.style.fontWeight="600";more.style.whiteSpace="nowrap";probe.appendChild(more);if(probe.scrollHeight<=limit)lo=mid;else hi=mid-1;}
+    setExcerpt(words.slice(0,lo).join(" ")+"…");probe.remove();
+  };
+  measure();const observer=new ResizeObserver(measure);observer.observe(el);void document.fonts.ready.then(measure);return ()=>{active=false;observer.disconnect();};
+},[item.overview,overviewOpen]);
+const starring=(item.cast||[]).filter(p=>p.name).slice(0,3);
+
 return <>
 <style>{`.art-watch-minimal.art-watch-minimal { background: #B88A25 !important; color: #fff !important; border: 1px solid #B88A25 !important; width:180px !important; height:44px !important; transition: none !important; } .art-watch-minimal.art-watch-minimal:focus-visible { outline: 2px solid white; outline-offset: 3px; } @media (hover: hover) and (pointer: fine) { .art-watch-minimal.art-watch-minimal:hover { background: #A4781D !important; border-color: #A4781D !important; color: #fff !important; } }`}</style>
             <div className="w-fit max-w-full">
@@ -37,18 +56,21 @@ return <>
             )}
 
             {String(item.id) === "597" && item.type === "movie" && <h1 className={`hidden mb-5 text-5xl font-serif tracking-widest ${compactDetail ? "art-film-title" : "text-white"}`}>TITANIC</h1>}
-            <div className={`flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-normal ${compactDetail ? "art-film-meta" : "text-white/85"}`}>
-              {item.certification && <><span className="rounded-md border border-white/35 px-1.5 py-0.5">{item.certification}</span>{(year || runtime || item.genres.length > 0 || ratings?.rating != null) && <span aria-hidden="true">·</span>}</>}
+            <div className={`flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-normal ${compactDetail ? "art-film-meta" : "text-white/85"}`}>
               {year && <span>{year}</span>}
-              {runtime && <>{year && <span aria-hidden="true">·</span>}<span>{runtime}</span></>}
-              {item.genres.filter(g=>g!=="Anime").slice(0,3).length>0 && <>{(year || runtime) && <span aria-hidden="true">·</span>}<span className="min-w-0" title={item.genres.join(", ")}>{item.genres.filter(g=>g!=="Anime").slice(0,3).map((g,i)=><span key={g}>{i>0?", ":""}<button type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="hover:underline focus-visible:underline">{g==="Science Fiction"?"Sci-Fi":g}</button></span>)}</span></>}
-              {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <><span aria-hidden="true">·</span><span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10`}><span className="rounded-[2px] bg-[#f5c518] px-0.5 text-[10px] font-black leading-[16px] tracking-tight text-black">IMDb</span>{ratings.rating.toFixed(1)}</span></>}
+              {runtime && <span>{runtime}</span>}
+              {item.genres.filter(g=>g!=="Anime").slice(0,3).length>0 && <span className="min-w-0" title={item.genres.join(", ")}>{item.genres.filter(g=>g!=="Anime").slice(0,3).map((g,i)=><span key={g}>{i>0?", ":""}<button type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="hover:underline focus-visible:underline">{g==="Science Fiction"?"Sci-Fi":g}</button></span>)}</span>}
+              {item.certification && <span className="rounded-sm border border-white/35 px-1 leading-[17px]">{item.certification}</span>}
+              {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10`}>IMDb <strong className="font-semibold text-white">{ratings.rating.toFixed(1)}</strong></span>}
             </div>
             </div>
-          {(item.overview || directors.length > 0) && (
-            <div className={editorialHero ? "mt-5 w-full max-w-[500px] min-w-0" : compactDetail ? "mt-5 w-full max-w-[500px] min-w-0" : "mt-5 w-full max-w-[720px] min-w-0"}>
-              {item.overview && <><p ref={overviewRef} className={`[text-wrap:pretty] font-normal ${compactDetail ? "art-film-description text-[16px] leading-[1.45]" : "text-[16px] leading-[1.45] text-[#E5E3E0]"} ${overviewOpen ? "" : "line-clamp-3"}`}>{item.overview}</p>{(overflow || overviewOpen) && <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className={editorialHero || compactDetail ? "mt-2 rounded-md border border-white/25 bg-white/10 px-3 py-1 text-[13px] font-normal text-white hover:bg-white/20" : "mt-1 text-[13px] font-normal text-white/70 hover:text-white"}>{overviewOpen?"Less":"More"}</button>}</>}
-              {directors.length > 0 && <p className={`mt-2 flex flex-wrap items-baseline gap-x-1 text-left text-[14px] font-normal ${compactDetail ? "art-film-meta" : "text-[#E5E3E0]/85"}`}><span>{t("Directed by")}</span>{directors.map((p,i)=><button type="button" key={p.id} onClick={()=>setPerson(p)} className="whitespace-nowrap font-normal hover:text-white hover:underline">{p.name}{i<directors.length-1?",":""}</button>)}</p>}
+          {(item.overview || directors.length > 0 || starring.length > 0) && (
+            <div className="mt-5 w-full max-w-[500px] min-w-0">
+              {item.overview && <p ref={overviewRef} className={`[text-wrap:pretty] font-normal ${compactDetail ? "art-film-description text-[15px] leading-[1.5]" : "text-[15px] leading-[1.5] text-[#E5E3E0]"}`}>{overviewOpen ? item.overview : excerpt ?? item.overview}{(excerpt!==null || overviewOpen) && <> <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className="inline whitespace-nowrap font-semibold underline underline-offset-2 hover:text-white">{overviewOpen?"Less":"More"}</button></>}</p>}
+              {(directors.length>0 || starring.length>0) && <div className="mt-4 grid grid-cols-[64px_minmax(0,1fr)] gap-y-1 text-[12px] leading-[1.4] text-white/90">
+                {directors.length>0 && <><span className="text-white/55">{t("Directed by")==="Directed by"?"Director":t("Directed by")}</span><span>{directors.map((p,i)=><span key={p.id}>{i>0?", ":""}<button type="button" onClick={()=>setPerson(p)} className="hover:underline">{p.name}</button></span>)}</span></>}
+                {starring.length>0 && <><span className="text-white/55">Starring</span><span>{starring.map(p=>p.name).join(", ")}</span></>}
+              </div>}
             </div>
           )}
 
@@ -65,12 +87,12 @@ return <>
               </button>
 
               <button type="button" onClick={() => onToggleWatchlist(item.id, item)} aria-pressed={isWatchlisted} aria-label={isWatchlisted ? "Remove from watchlist" : "Add to watchlist"} className="group/action relative flex shrink-0 items-center text-white/85">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-black/45 hover:bg-black/65">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-transparent hover:bg-white/10">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
                 <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watchlist")}</span>
               </button>
               
               <button type="button" aria-pressed={watched} onClick={toggleWatched} aria-label={watched ? "Mark as unwatched" : "Mark as watched"} className="group/action relative flex shrink-0 items-center text-white/85">
-                <span className={"flex h-11 w-11 items-center justify-center rounded-full border border-white/10 backdrop-blur-md hover:bg-black/65 " + (watched ? "bg-black/70" : "bg-black/45")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watched")}</span>
+                <span className={"flex h-11 w-11 items-center justify-center rounded-full border border-white/25 hover:bg-white/10 " + (watched ? "bg-white/15" : "bg-transparent")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watched")}</span>
               </button>
             </div>
 
