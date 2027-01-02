@@ -442,8 +442,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const directors = [...(item.crew || []), ...(extraCredits?.key === creditsKey ? extraCredits.item.crew || [] : [])].filter(p=>p.job?.trim().toLowerCase()==="director" && p.id && p.name).filter((p,i,all)=>all.findIndex(q=>q.id===p.id)===i).slice(0,3);
   const runtime = formatRuntime(item.runtime);
   const year = item.release_date?.slice(0, 4) || item.year;
-  const budget = Number(item.budget) >= 1000 ? formatMoney(item.budget) : null;
-  const revenue = Number(item.revenue) >= 1000 ? formatMoney(item.revenue) : null;
+  const budget = Number(item.budget) >= 1000 ? (!isSeries && item.id === 62) ? "$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(Number(item.budget)) : formatMoney(item.budget) : null;
+  const revenue = Number(item.revenue) >= 1000 ? (!isSeries && item.id === 62) ? "$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(Number(item.revenue)) : formatMoney(item.revenue) : null;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -529,13 +529,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] :is(h2,h3) { font-family:Jost,sans-serif; text-transform:uppercase; letter-spacing:.18em; font-weight:500; }
 [data-film="2001"] .detail-hero-shell { min-height:88vh !important; min-height:88svh !important; }
 [data-film="2001"] .cinematic-art { width:100% !important; left:0 !important; mask-image:none !important; -webkit-mask-image:none !important; }
-[data-film="2001"] .cinematic-art img { object-position:center center !important; }
-[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:radial-gradient(ellipse at left bottom,color-mix(in srgb,var(--ambient-bg) 85%,transparent),transparent 65%),linear-gradient(to bottom,transparent 30%,color-mix(in srgb,var(--ambient-bg) 70%,transparent) 78%,var(--ambient-bg) 100%) !important; }
-[data-film="2001"] .detail-hero-shell .art-film-meta, [data-film="2001"] .detail-hero-shell .art-film-description { color:#fff !important; }
+[data-film="2001"] .cinematic-art img { object-position:center 20% !important; }
+[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to right,color-mix(in srgb,var(--ambient-bg) 65%,transparent),transparent 55%),linear-gradient(to bottom,transparent 30%,color-mix(in srgb,var(--ambient-bg) 70%,transparent) 78%,var(--ambient-bg) 100%) !important; }
+[data-film="2001"] .detail-hero-shell .art-film-meta { color:#CDC1BA !important; }
+[data-film="2001"] .detail-hero-shell .art-film-description { color:#E6DDD7 !important; }
+[data-film="2001"] #film-collection button[aria-current="page"] > span { padding-inline:9px; }
+[data-film="2001"] #film-collection button[aria-current="page"] > span:last-child { padding-bottom:9px; }
+[data-film="2001"] .odyssey-rating-name { filter:grayscale(1) brightness(0) invert(1); opacity:.7; width:44px; justify-content:center; }
+[data-film="2001"] .odyssey-rating-name img { width:20px; height:20px; }
+[data-film="2001"] .odyssey-rating-scores > div { min-width:64px; }
 [data-film="2001"] .detail-hero-shell .art-watch-minimal.art-watch-minimal { background:#D6321F !important; border-color:#D6321F !important; min-height:44px; padding:0 24px; font-weight:600; }
 [data-film="2001"] .detail-hero-shell .art-watch-minimal.art-watch-minimal:hover { background:#B82B1B !important; border-color:#B82B1B !important; }
 [data-film="2001"] .detail-hero-shell .art-film-meta button { color:inherit; }
-[data-film="2001"] .odyssey-ratings { display:flex; flex-wrap:wrap; gap:24px; max-width:100%; padding-bottom:4px; }
+[data-film="2001"] .odyssey-ratings { display:flex; flex-wrap:wrap; gap:24px; max-width:100%; padding-bottom:0; }
 [data-film="2001"] .odyssey-rating-group + .odyssey-rating-group { border-left:1px solid #ffffff40; padding-left:24px; }
 [data-film="2001"] .odyssey-rating-label { font-family:Jost,sans-serif; font-size:12px; font-weight:600; letter-spacing:.22em; margin-bottom:8px; }
 [data-film="2001"] .odyssey-rating-scores { display:flex; flex-wrap:wrap; gap:18px; }
@@ -573,7 +579,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           {!isSeries && item.id === 62 && <div className="odyssey-ratings self-end text-white" aria-label="Film ratings">
             {[
               {label:"CRITICS", scores:[{name:"Rotten Tomatoes",value:ratings?.critics,suffix:"%"},{name:"Metacritic",value:ratings?.metacritic,suffix:"/100"}]},
-              {label:"AUDIENCE", scores:[{name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},{name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"},{name:"Kinopoisk",value:kpRating?.rating.toFixed(1),suffix:"/10"},{name:"TMDB",value:Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 ? item.vote_average.toFixed(1) : undefined,suffix:"/10"}]}
+              {label:"AUDIENCE", scores:[{name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},{name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"}]}
             ].map(group=><div className="odyssey-rating-group" key={group.label}><div className="odyssey-rating-label">{group.label}</div><div className="odyssey-rating-scores">{group.scores.map(score=><div key={score.name}><div className="odyssey-rating-number">{score.value ?? "—"}{score.value != null && <small>{score.suffix}</small>}</div><div className="odyssey-rating-name flex h-6 items-center" title={score.name} aria-label={score.name}>{score.name === "Letterboxd" ? <span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span> : score.name === "TMDB" ? <svg aria-hidden="true" viewBox="0 0 32 18" className="h-6 w-10"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg> : score.name === "IMDb" ? <span className="rounded-[2px] bg-[#f5c518] px-1 text-[12px] font-black text-black">IMDb</span> : score.name === "Kinopoisk" ? <span className="text-[14px] font-bold text-[#ff6600]">КП</span> : score.name === "Metacritic" ? <img src="https://www.metacritic.com/a/img/favicon.svg" alt="Metacritic" className="h-6 w-6 object-contain"/> : <span aria-hidden="true" className="text-xl">{(ratings?.critics ?? 0)>=60?"🍅":"✳️"}</span>}</div></div>)}</div></div>)}
           </div>}
         </div>
@@ -610,6 +616,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <button type="button" key={p.id} onClick={() => setPerson(p)} data-cast-card className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
                 <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
                 <span data-cast-caption className="mt-2 line-clamp-2 break-words text-[16px] font-medium normal-case leading-5 text-white/95" title={p.name}>{p.name}</span>
+                {(!isSeries && item.id === 62) && p.role && <span data-cast-caption className="mt-1 block text-[13px] leading-4 text-white/70">{p.role}</span>}
               </button>
             ))}
           </div>
@@ -688,9 +695,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
             <div className={`${item.tagline ? "mt-4" : ""} grid grid-cols-2 gap-x-4 gap-y-4`}>
               {[
-                [t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],
-                [t("Budget"), budget],
-                [t("Revenue"), revenue],
+                ...((!isSeries && item.id === 62) ? [[t("Budget"), budget],[t("Revenue"), revenue],[t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language]] : [[t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],[t("Budget"), budget],[t("Revenue"), revenue]]),
                 [t("Countries"), item.production_countries?.join(" · ")],
                 [t("Release Date"), (() => {
                   const raw = item.release_date || item.first_air_date;
@@ -709,7 +714,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
             </div>
 
           </div>
-          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden isolate [background-color:var(--detail-card-bg)] [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]">
+          {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden isolate [background-color:var(--detail-card-bg)] [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]" style={(!isSeries && item.id === 62) ? {minHeight:0} : undefined}>
             <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%] mix-blend-lighten" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
           </div>}
           </div>
