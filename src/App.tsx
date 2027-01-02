@@ -996,7 +996,7 @@ export function App() {
       </div>
       <footer className="mt-auto bg-transparent text-[#a1a7b5]" style={{background:"transparent",color:lightPersonPage || lightGuestHome || lightGuestMovies ? "#55555a" : "rgba(255,255,255,.65)"}}>
         <div className="mx-auto flex min-h-[56px] flex-wrap items-center justify-between gap-3 py-3 text-[13px]" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",boxSizing:"border-box"}}>
-          <span>Copyright © 2026, ART.</span>
+          <span>Copyright © {new Date().getFullYear()}, ART.</span>
           <button type="button" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className={`flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors ${lightPersonPage || lightGuestHome || lightGuestMovies ? "bg-black/10 hover:bg-black/20 text-[#1d1d1f]" : "bg-white/10 hover:bg-white/20 text-white"}`}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 15 7-7 7 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
