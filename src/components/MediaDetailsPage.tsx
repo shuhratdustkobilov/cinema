@@ -204,8 +204,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const isSeries = item.media_type === "tv" || item.type === "tv";
   const [detailStyle,setDetailStyle] = useState(() => { try { return localStorage.getItem("art-detail-style") || "2"; } catch { return "2"; } });
   useEffect(() => { const sync = () => { try { setDetailStyle(localStorage.getItem("art-detail-style") || "2"); } catch {} }; window.addEventListener("art-detail-style",sync); window.addEventListener("storage",sync); return () => { window.removeEventListener("art-detail-style",sync); window.removeEventListener("storage",sync); }; }, []);
-  const expandedStyle = !isSeries && detailStyle === "2";
-  const godfatherHero = expandedStyle && franchiseType === "movie" && item.id === 238;
+  const expandedStyle = detailStyle === "2";
+  const godfatherHero = expandedStyle && (isSeries || (franchiseType === "movie" && item.id === 238));
   const heroBackdrop = (expandedStyle && franchiseType === "movie" && item.id === 238 ? customBackdrop : undefined) || item.backdrop_path || customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined);
   const [detailArtwork, setDetailArtwork] = useState<{key:string; urls:string[]; index:number} | null>(null);
   const detailArtworkKey = heroKey + ":" + (heroBackdrop || "");
