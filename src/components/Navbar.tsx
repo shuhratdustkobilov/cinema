@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search, X, Bookmark, UserRound, LogOut, Check, Clock, Plus, Home, ChevronRight } from "lucide-react";
+import { getMediaList } from "../services/tmdbApi.ts";
 import type { MediaItem, MediaType } from "../types/media.ts";
 import {
   getCurrentAccount,
@@ -68,7 +69,27 @@ export const Navbar: React.FC<NavbarProps> = ({
     document.addEventListener("pointerdown",close);
     return ()=>document.removeEventListener("pointerdown",close);
   },[searchOpen]);
-  const dropdownItems = (dropdownQuery.trim() ? catalogue.map(item=>({item,score:scoreTitle?.(item,dropdownQuery)||0})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.item) : catalogue).slice(0,8);
+  const query = dropdownQuery.trim();
+  const [remoteSearch,setRemoteSearch] = useState<{query:string;items:MediaItem[];failed:boolean}|null>(null);
+  useEffect(()=>{
+    if(!searchOpen || !query) {setRemoteSearch(null);return;}
+    let active=true;
+    setRemoteSearch(null);
+    const timer=window.setTimeout(()=>{
+      void getMediaList({category:"all",query,genre:"All"})
+        .then(items=>{if(active)setRemoteSearch({query,items,failed:false});})
+        .catch(()=>{if(active)setRemoteSearch({query,items:[],failed:true});});
+    },300);
+    return ()=>{active=false;window.clearTimeout(timer);};
+  },[query,searchOpen]);
+  const localMatches = query ? catalogue.filter(item=>(scoreTitle?.(item,query)||0)>0) : catalogue;
+  const merged = new Map<string,MediaItem>();
+  for(const item of [...localMatches,...(query && remoteSearch?.query===query?remoteSearch.items:[])]) {
+    const key=(item.media_type || (item.type==="anime"?"tv":item.type))+":"+item.id;
+    if(!merged.has(key))merged.set(key,item);
+  }
+  const dropdownItems = Array.from(merged.values()).sort((a,b)=>query?(scoreTitle?.(b,query)||0)-(scoreTitle?.(a,query)||0):0).slice(0,query?50:8);
+  const searchPending=Boolean(query && remoteSearch?.query!==query);
   const [signInOpen, setSignInOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -286,10 +307,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             {searchOpen && account && <div className="absolute right-0 top-full z-[60] w-full max-h-[70vh] overflow-y-auto bg-white p-3 text-[#222] shadow-lg">
               <p className="mb-2 text-xs text-[#888]">{dropdownQuery.trim()?"Results":"Suggested"}</p>
               {dropdownItems.map(item=><button key={item.type+":"+item.id} type="button" onClick={()=>{setSearchOpen(false);setDropdownQuery("");onOpenDetails?.(item);}} className="flex w-full items-center gap-3 py-0.5 text-left hover:bg-black/5">
-                {item.poster_path ? <img src={item.poster_path.startsWith("http")?item.poster_path:"https://image.tmdb.org/t/p/w185"+item.poster_path} alt="" className="h-[48px] w-[48px] shrink-0 object-cover"/> : <span className="h-[48px] w-[48px] shrink-0 bg-neutral-200"/>}
+                {item.poster_path ? <img src={item.poster_path.startsWith("http")?item.poster_path:"https://image.tmdb.org/t/p/w185"+item.poster_path} alt="" className="h-[60px] w-[40px] shrink-0 object-contain"/> : <span className="h-[60px] w-[40px] shrink-0 bg-neutral-200"/>}
                 <span className="min-w-0"><span className="block truncate text-sm font-medium">{item.title}</span><span className="block truncate text-sm text-[#888]">{item.crew?.filter(p=>p.job==="Director").map(p=>p.name).filter((name,i,all)=>all.indexOf(name)===i).join(", ") || item.release_date?.slice(0,4)}</span></span>
               </button>)}
-              {!dropdownItems.length && <p className="py-3 text-sm text-[#888]">No results</p>}
+              {searchPending && <p role="status" className="py-3 text-sm text-[#888]">Searching…</p>}
+              {!searchPending && remoteSearch?.query===query && remoteSearch.failed && <p role="status" className="py-3 text-sm text-[#888]">Search temporarily unavailable</p>}
+              {!searchPending && !dropdownItems.length && !remoteSearch?.failed && <p className="py-3 text-sm text-[#888]">No results</p>}
             </div>}
             </div>
 
