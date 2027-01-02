@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search, X, Bookmark, UserRound, LogOut, Check, Clock, Plus, Home, ChevronRight } from "lucide-react";
-import type { MediaType } from "../types/media.ts";
+import type { MediaItem, MediaType } from "../types/media.ts";
 import {
   getCurrentAccount,
   loginAccount,
@@ -28,6 +28,9 @@ interface NavbarProps {
   currentCategory: NavCategory;
   onSelectCategory: (cat: NavCategory) => void;
   searchQuery: string;
+  catalogue?: MediaItem[];
+  onOpenDetails?: (item: MediaItem) => void;
+  scoreTitle?: (item: MediaItem, query: string) => number;
   onSearchChange: (query: string) => void;
 }
 
@@ -38,6 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectCategory,
   searchQuery,
   onSearchChange,
+  catalogue = [], onOpenDetails, scoreTitle,
 }) => {
   const {t}=useUiLanguage();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -56,6 +60,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [profileOpen]);
   const [searchOpen, setSearchOpen] = useState(Boolean(searchQuery) || currentCategory === "browse");
   useEffect(() => { if (currentCategory === "browse") setSearchOpen(true); }, [currentCategory]);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const [dropdownQuery,setDropdownQuery] = useState("");
+  useEffect(()=>{
+    if (!searchOpen) return;
+    const close=(e:PointerEvent)=>{if(!searchRef.current?.contains(e.target as Node)){setSearchOpen(false);setDropdownQuery("");}};
+    document.addEventListener("pointerdown",close);
+    return ()=>document.removeEventListener("pointerdown",close);
+  },[searchOpen]);
+  const dropdownItems = (dropdownQuery.trim() ? catalogue.map(item=>({item,score:scoreTitle?.(item,dropdownQuery)||0})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.item) : catalogue).slice(0,8);
   const [signInOpen, setSignInOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -226,18 +239,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           <div className="ml-auto flex shrink-0 items-center">
+            <div ref={searchRef} className="relative">
             {searchOpen && account ? (
-              <div className={`flex h-8 w-[172px] max-w-[30vw] sm:max-w-[36vw] items-center gap-2 rounded-full border px-3 focus-within:ring-1 focus-within:ring-white/50 border-white/10 bg-white/5 backdrop-blur-sm`}>
+              <div className="flex h-11 w-[360px] max-w-[60vw] items-center gap-2 bg-white/60 px-3 backdrop-blur-md">
                 <Search className={`h-4 w-4 shrink-0 text-white/70`} aria-hidden="true" />
                 <input
                   autoFocus
                   type="search"
                   placeholder={t("Search...")}
-                  value={searchQuery}
-                  onChange={(event) => onSearchChange(event.target.value)}
+                  value={dropdownQuery}
+                  onChange={(event) => setDropdownQuery(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Escape") {
-                      onSearchChange("");
+                      setDropdownQuery("");
                       setSearchOpen(false);
                     }
                   }}
@@ -247,7 +261,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    onSearchChange("");
+                    setDropdownQuery("");
                     setSearchOpen(false);
                   }}
                   className="rounded-full p-1 text-white/70 transition hover:bg-white/[0.08] hover:text-white"
@@ -260,7 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : (
               <button
                 type="button"
-                onClick={() => { if (!account) { openSignIn(); return; } selectCategory("browse"); setSearchOpen(true); }}
+                onClick={() => { if (!account) { openSignIn(); return; } setSearchOpen(true); }}
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-white/[.08] backdrop-blur-md px-3.5 py-1.5 text-sm text-white/85 transition hover:bg-white/15 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
                 aria-label="Open search"
                 title="Search"
@@ -268,6 +282,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" /><span className="hidden sm:inline">{t("Search...")}</span>
               </button>
             )}
+
+            {searchOpen && account && <div className="absolute right-0 top-full z-[60] w-full max-h-[70vh] overflow-y-auto bg-white p-3 text-[#222] shadow-lg">
+              <p className="mb-2 text-xs text-[#888]">{dropdownQuery.trim()?"Results":"Suggested"}</p>
+              {dropdownItems.map(item=><button key={item.type+":"+item.id} type="button" onClick={()=>{setSearchOpen(false);setDropdownQuery("");onOpenDetails?.(item);}} className="flex w-full items-center gap-3 py-0.5 text-left hover:bg-black/5">
+                {item.poster_path ? <img src={item.poster_path.startsWith("http")?item.poster_path:"https://image.tmdb.org/t/p/w185"+item.poster_path} alt="" className="h-[48px] w-[48px] shrink-0 object-cover"/> : <span className="h-[48px] w-[48px] shrink-0 bg-neutral-200"/>}
+                <span className="min-w-0"><span className="block truncate text-sm font-medium">{item.title}</span><span className="block truncate text-sm text-[#888]">{item.crew?.filter(p=>p.job==="Director").map(p=>p.name).filter((name,i,all)=>all.indexOf(name)===i).join(", ") || item.release_date?.slice(0,4)}</span></span>
+              </button>)}
+              {!dropdownItems.length && <p className="py-3 text-sm text-[#888]">No results</p>}
+            </div>}
+            </div>
 
             <div ref={profileRef} className="relative ml-3 shrink-0">
               {account ? (
