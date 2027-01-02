@@ -61,9 +61,16 @@ return <>
               {runtime && <span>{runtime}</span>}
               {item.genres.filter(g=>g!=="Anime").slice(0,3).length>0 && <span className="min-w-0" title={item.genres.join(", ")}>{item.genres.filter(g=>g!=="Anime").slice(0,3).map((g,i)=><span key={g}>{i>0?", ":""}<button type="button" onClick={()=>navigate((isSeries?"/tv":"/movies")+"?genre="+encodeURIComponent(g))} className="hover:underline focus-visible:underline">{g==="Science Fiction"?"Sci-Fi":g}</button></span>)}</span>}
               {item.certification && <span className="rounded-sm border border-white/35 px-1 leading-[17px]">{item.certification}</span>}
-              {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap" title="IMDb"><img src="https://www.imdb.com/favicon.ico" alt="IMDb" className="h-4 w-4 object-contain"/><strong className="font-semibold text-white">{ratings.rating.toFixed(1).replace(/\.0$/,"")}/10</strong></span>}
-              {ratings?.letterboxd != null && ratings.letterboxd > 0 && ratings.letterboxd <= 5 && <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap" title="Letterboxd"><span aria-label="Letterboxd" className="inline-flex items-center gap-px"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8000]"/><span className="h-2.5 w-2.5 rounded-full bg-[#00e054]"/><span className="h-2.5 w-2.5 rounded-full bg-[#40bcf4]"/></span><strong className="font-semibold text-white">{ratings.letterboxd.toFixed(1).replace(/\.0$/,"")}/5</strong></span>}
-              {ratings?.metacritic != null && ratings.metacritic >= 0 && ratings.metacritic <= 100 && <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap" title="Metacritic"><img src="https://www.metacritic.com/a/img/favicon.svg" alt="Metacritic" className="h-4 w-4 object-contain"/><strong className="font-semibold text-white">{ratings.metacritic}/100</strong></span>}
+            </div>
+            <div className="mt-6 flex flex-wrap items-start gap-x-9 gap-y-3">
+              {[
+                {name:"IMDb",value:ratings?.rating,max:10},
+                {name:"Letterboxd",value:ratings?.letterboxd,max:5},
+                {name:"Metacritic",value:ratings?.metacritic,max:100}
+              ].filter(score=>score.value!=null && Number.isFinite(score.value) && score.value>=0 && score.value<=score.max).map(score=><div key={score.name} className="flex flex-col gap-1">
+                <span className="whitespace-nowrap leading-none"><strong className="text-[20px] font-semibold text-white">{score.max===100?score.value:score.value?.toFixed(1)}</strong><span className="text-[13px] font-normal text-white/50">/{score.max}</span></span>
+                <span className="text-[13px] font-normal text-white/50">{score.name}</span>
+              </div>)}
             </div>
             </div>
             <div className="mt-5 flex w-full flex-wrap items-center gap-3">
