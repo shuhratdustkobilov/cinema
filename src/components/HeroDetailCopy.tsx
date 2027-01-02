@@ -28,7 +28,6 @@ useEffect(()=>{
   };
   measure();const observer=new ResizeObserver(measure);observer.observe(el);void document.fonts.ready.then(measure);return ()=>{active=false;observer.disconnect();};
 },[item.overview,overviewOpen]);
-const starring=(item.cast||[]).filter(p=>p.name).slice(0,3);
 
 return <>
 <style>{`.art-watch-minimal.art-watch-minimal { background: #B88A25 !important; color: #fff !important; border: 1px solid #B88A25 !important; width:180px !important; height:44px !important; transition: none !important; } .art-watch-minimal.art-watch-minimal:focus-visible { outline: 2px solid white; outline-offset: 3px; } @media (hover: hover) and (pointer: fine) { .art-watch-minimal.art-watch-minimal:hover { background: #A4781D !important; border-color: #A4781D !important; color: #fff !important; } }`}</style>
@@ -87,12 +86,11 @@ return <>
               </button>
             </div>
 
-          {(item.overview || (isSeries && directors.length > 0) || starring.length > 0) && (
-            <div className="mt-5 w-full max-w-[500px] min-w-0">
+          {(item.overview || (isSeries && directors.length > 0)) && (
+            <div className="mt-10 w-full max-w-[500px] min-w-0">
               {item.overview && <p ref={overviewRef} className={`[text-wrap:pretty] font-normal ${compactDetail ? "art-film-description text-[15px] leading-[1.5]" : "text-[15px] leading-[1.5] text-[#E5E3E0]"}`}>{overviewOpen ? item.overview : excerpt ?? item.overview}{(excerpt!==null || overviewOpen) && <> <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className="inline whitespace-nowrap font-semibold underline underline-offset-2 hover:text-white">{overviewOpen?"Less":"More"}</button></>}</p>}
-              {((isSeries && directors.length>0) || starring.length>0) && <div className="mt-4 grid grid-cols-[64px_minmax(0,1fr)] gap-y-1 text-[12px] leading-[1.4] text-white/90">
+              {(isSeries && directors.length>0) && <div className="mt-4 grid grid-cols-[64px_minmax(0,1fr)] gap-y-1 text-[12px] leading-[1.4] text-white/90">
                 {isSeries && directors.length>0 && <><span className="text-white/55">{t("Directed by")==="Directed by"?"Director":t("Directed by")}</span><span>{directors.map((p,i)=><span key={p.id}>{i>0?", ":""}<button type="button" onClick={()=>setPerson(p)} className="hover:underline">{p.name}</button></span>)}</span></>}
-                {starring.length>0 && <><span className="text-white/55">Starring</span><span>{starring.map(p=>p.name).join(", ")}</span></>}
               </div>}
             </div>
           )}
