@@ -550,6 +550,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] .odyssey-rating-number small { font-size:14px; }
 [data-film="2001"] .odyssey-rating-name { font-size:12px; margin-top:5px; color:#fff; }
 @media(max-width:1023px) { [data-film="2001"] .odyssey-ratings { align-self:flex-start; gap:16px; } [data-film="2001"] .odyssey-rating-group + .odyssey-rating-group { border:0; padding-left:0; } [data-film="2001"] .odyssey-rating-scores { gap:16px; } }
+[data-film="2001"] .odyssey-rating-scores { gap:24px; }
+[data-film="2001"] .odyssey-rating-scores > div { min-width:0; width:max-content; }
+[data-film="2001"] .odyssey-rating-name { width:100%; height:15px; justify-content:flex-start; align-items:flex-start; margin-top:6px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="Rotten Tomatoes"] > span { font-size:15px; line-height:15px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="Metacritic"] img { height:15px; width:15px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="IMDb"] > span { height:14px; line-height:14px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span { height:11px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span > span { height:11px; width:11px; }
+[data-film="2001"] #film-collection > .grid { margin-left:-8px; }
+@media(min-width:1024px) { [data-film="2001"] .odyssey-ratings { margin-right:0; } }
 @media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:75svh !important; } }`}</style>}
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
