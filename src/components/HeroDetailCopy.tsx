@@ -12,7 +12,7 @@ const overviewRef=useRef<HTMLParagraphElement>(null);
 const [overflow,setOverflow]=useState(false);
 useEffect(()=>{const el=overviewRef.current;if(!el||overviewOpen)return;const measure=()=>setOverflow(el.scrollHeight>el.clientHeight+1);measure();const observer=new ResizeObserver(measure);observer.observe(el);void document.fonts.ready.then(measure);return ()=>observer.disconnect();},[item.overview,overviewOpen]);
 return <>
-<style>{`.art-watch-minimal.art-watch-minimal { background: transparent !important; color: #fff !important; border: 1px solid #fff !important; transition: none !important; } .art-watch-minimal.art-watch-minimal:focus-visible { outline: 2px solid white; outline-offset: 3px; } @media (hover: hover) and (pointer: fine) { .art-watch-minimal.art-watch-minimal:hover { background: #001489 !important; border-color: #001489 !important; color: #fff !important; } }`}</style>
+<style>{`.art-watch-minimal.art-watch-minimal { background: #B88A25 !important; color: #fff !important; border: 1px solid #B88A25 !important; width:180px !important; height:44px !important; transition: none !important; } .art-watch-minimal.art-watch-minimal:focus-visible { outline: 2px solid white; outline-offset: 3px; } @media (hover: hover) and (pointer: fine) { .art-watch-minimal.art-watch-minimal:hover { background: #A4781D !important; border-color: #A4781D !important; color: #fff !important; } }`}</style>
             <div className="w-fit max-w-full">
             {String(item.id) === "597" && item.type === "movie" ? (
               <img
@@ -58,19 +58,19 @@ return <>
                 onClick={play}
                 style={{ visibility: signedIn === null ? "hidden" : "visible" }}
               disabled={signedIn === null}
-              className="art-watch-minimal inline-flex h-11 shrink-0 items-center justify-center gap-[7px] rounded-full px-[13px] py-[6px] text-[12px] leading-[18px] font-medium uppercase active:scale-[0.98]"
+              className="art-watch-minimal inline-flex h-11 shrink-0 items-center justify-center gap-3 rounded-full px-[13px] py-[6px] text-[13px] leading-[18px] font-semibold uppercase active:scale-[0.98]"
               >
                 {signedIn ? <svg viewBox="0 0 16 16" className="h-[10px] w-[10px]" fill="#ffffff" aria-hidden="true"><path d="M2 1l13 7-13 7z"/></svg> : <LockKeyhole className="h-[10px] w-[10px]" aria-hidden="true" />}
                 {signedIn ? t("Watch") : t("Watch Now")}
               </button>
 
               <button type="button" onClick={() => onToggleWatchlist(item.id, item)} aria-pressed={isWatchlisted} aria-label={isWatchlisted ? "Remove from watchlist" : "Add to watchlist"} className="group/action relative flex shrink-0 items-center text-white/85">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-white/[0.12] hover:bg-white/20">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 backdrop-blur-md bg-black/45 hover:bg-black/65">{isWatchlisted ? <Check className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}</span>
                 <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watchlist")}</span>
               </button>
               
               <button type="button" aria-pressed={watched} onClick={toggleWatched} aria-label={watched ? "Mark as unwatched" : "Mark as watched"} className="group/action relative flex shrink-0 items-center text-white/85">
-                <span className={"flex h-11 w-11 items-center justify-center rounded-full border border-white/10 backdrop-blur-md hover:bg-white/20 " + (watched ? "bg-white/30" : "bg-white/[0.12]")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watched")}</span>
+                <span className={"flex h-11 w-11 items-center justify-center rounded-full border border-white/10 backdrop-blur-md hover:bg-black/65 " + (watched ? "bg-black/70" : "bg-black/45")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watched")}</span>
               </button>
             </div>
 
