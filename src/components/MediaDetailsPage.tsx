@@ -205,6 +205,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const [detailStyle,setDetailStyle] = useState(() => { try { return localStorage.getItem("art-detail-style") || "2"; } catch { return "2"; } });
   useEffect(() => { const sync = () => { try { setDetailStyle(localStorage.getItem("art-detail-style") || "2"); } catch {} }; window.addEventListener("art-detail-style",sync); window.addEventListener("storage",sync); return () => { window.removeEventListener("art-detail-style",sync); window.removeEventListener("storage",sync); }; }, []);
   const expandedStyle = !isSeries && detailStyle === "2";
+  const godfatherHero = expandedStyle && franchiseType === "movie" && item.id === 238;
   const heroBackdrop = (expandedStyle && franchiseType === "movie" && item.id === 238 ? customBackdrop : undefined) || item.backdrop_path || customBackdrop || (preferredArt?.key === heroKey ? preferredArt.backdrop : undefined);
   const [detailArtwork, setDetailArtwork] = useState<{key:string; urls:string[]; index:number} | null>(null);
   const detailArtworkKey = heroKey + ":" + (heroBackdrop || "");
@@ -527,7 +528,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     </div>
   );
   return (
-    <div data-detail-style={expandedStyle ? "2" : "1"} data-film={expandedStyle ? "2001" : undefined} className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "var(--ambient-bg)", transition:"background-color 350ms ease"}}>
+    <div data-godfather-hero={godfatherHero ? "true" : undefined} data-detail-style={expandedStyle ? "2" : "1"} data-film={expandedStyle ? "2001" : undefined} className="movie-detail-page w-full flex-1 text-[#e5e9ed]" style={{background: "var(--ambient-bg)", transition:"background-color 350ms ease"}}>
       <style>{`body:has(.movie-detail-page), #root:has(.movie-detail-page) { background: ${pageTone}; --film-header-tone: ${pageTone}; --page-bg: ${pageTone}; --ambient-bg: var(--page-bg); --film-accent: ${accentColor}; } ${HERO_ART_CSS} .movie-detail-page button:hover:not(:disabled) { color: var(--film-accent); } .movie-detail-page button[aria-pressed="true"] > span:first-child { color: var(--film-accent); border-color: var(--film-accent); } .movie-detail-page #film-collection button[aria-current="page"] { background: color-mix(in srgb, var(--film-accent) 14%, transparent); color: var(--film-accent); } .movie-detail-page #film-collection button:hover:not(:disabled) { background: color-mix(in srgb, var(--film-accent) 9%, transparent); } .movie-detail-information { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#171719]"], [class*="text-[#202024]"], [class*="text-[#252529]"], [class*="text-[#1d1d1f]"]) { color: #e5e9ed; } .movie-detail-information :is([class*="text-[#66666b]"], [class*="text-[#55555b]"], [class*="text-[#44444a]"], [class*="text-[#77777d]"], [class*="text-zinc-500"]) { color: #aabbcc; } .movie-detail-information [class*="border-[#e5e5ea]"] { border-color: rgba(255,255,255,.15); }`}</style>
       {!expandedStyle && <style>{`[data-detail-style="1"] .art-watch-minimal.art-watch-minimal { background:transparent !important; border:1px solid white !important; width:auto !important; height:auto !important; min-height:32px; padding:6px 13px; font-size:12px; } [data-detail-style="1"] .art-watch-minimal.art-watch-minimal:hover { background:#ffffff20 !important; } [data-detail-style="1"] .detail-hero-shell [class*="bg-black/45"] { background:#ffffff1f; } [data-detail-style="1"] #film-collection button { padding:0; }`}</style>}
       {expandedStyle && <style>{`@import url('https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap');
@@ -567,6 +568,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] #film-collection > .grid { margin-left:-8px; }
 @media(min-width:1024px) { [data-film="2001"] .odyssey-ratings { margin-right:0; } }
 @media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:100svh !important; } [data-film="2001"] .cinematic-art { width:100% !important; mask-image:none !important; -webkit-mask-image:none !important; } }`}</style>}
+      {godfatherHero && <style>{`@media(min-width:768px){[data-godfather-hero="true"] .cinematic-art {width:100% !important;left:0 !important;mask-image:none !important;-webkit-mask-image:none !important;} [data-godfather-hero="true"] .cinematic-art img {object-position:center center !important;} [data-godfather-hero="true"] .detail-hero-shell > div[aria-hidden="true"] {background:linear-gradient(to top,var(--ambient-bg),transparent 65%),linear-gradient(to right,var(--ambient-bg),transparent 62%) !important;}}`}</style>}
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="detail-hero-shell cinematic-hero relative flex items-stretch" style={{minHeight:`calc(${HERO_HEIGHT} - 70px)`}}>
@@ -593,7 +595,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
           </div>
-
+          {godfatherHero && <div className="odyssey-ratings self-start lg:self-end text-white" aria-label="Film ratings">
+            {[
+              {label:"CRITICS", scores:[{name:"Rotten Tomatoes",value:ratings?.critics,suffix:"%"},{name:"Metacritic",value:ratings?.metacritic,suffix:"/100"}]},
+              {label:"AUDIENCE", scores:[{name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},{name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"}]}
+            ].map(group=><div className="odyssey-rating-group" key={group.label}><div className="odyssey-rating-label">{group.label}</div><div className="odyssey-rating-scores">{group.scores.map(score=><div key={score.name}><div className="odyssey-rating-number">{score.value ?? "—"}{score.value != null && <small>{score.suffix}</small>}</div><div className="odyssey-rating-name flex h-6 items-center" title={score.name} aria-label={score.name}>{score.name === "Letterboxd" ? <span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span> : score.name === "TMDB" ? <svg aria-hidden="true" viewBox="0 0 32 18" className="h-6 w-10"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg> : score.name === "IMDb" ? <span className="rounded-[2px] bg-[#f5c518] px-1 text-[12px] font-black text-black">IMDb</span> : score.name === "Kinopoisk" ? <span className="text-[14px] font-bold text-[#ff6600]">КП</span> : score.name === "Metacritic" ? <img src="https://www.metacritic.com/a/img/favicon.svg" alt="Metacritic" className="h-6 w-6 object-contain"/> : <span aria-hidden="true" className="text-xl">{(ratings?.critics ?? 0)>=60?"🍅":"✳️"}</span>}</div></div>)}</div></div>)}
+          </div>}
         </div>
       </section>
       </div>
@@ -688,7 +695,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div className={`grid isolate min-w-0 self-start items-stretch overflow-hidden rounded-xl [background-color:var(--detail-card-bg)] ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`} style={{"--detail-card-bg":"color-mix(in srgb, var(--ambient-bg) 95%, white 5%)"} as React.CSSProperties}>
           {!detailBackdrop && item.poster_path && <div className="flex min-w-0 items-start p-3 sm:p-5"><img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+item.poster_path : item.poster_path} alt={item.title} loading="lazy" className="h-auto w-full max-w-[180px] rounded-md object-contain" /></div>}
           <div className="flex min-w-0 flex-col self-stretch p-5 sm:p-6">
-          {expandedStyle && <div className="odyssey-ratings self-start mb-5 text-white" aria-label="Film ratings">
+          {expandedStyle && !godfatherHero && <div className="odyssey-ratings self-start mb-5 text-white" aria-label="Film ratings">
             {[
               {label:"CRITICS", scores:[{name:"Rotten Tomatoes",value:ratings?.critics,suffix:"%"},{name:"Metacritic",value:ratings?.metacritic,suffix:"/100"}]},
               {label:"AUDIENCE", scores:[{name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},{name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"}]}
