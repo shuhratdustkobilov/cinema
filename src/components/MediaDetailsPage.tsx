@@ -607,7 +607,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
         <section aria-label="Cast and crew" className="group/cast relative z-10 mx-auto overflow-visible pb-2 pt-4" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)",background:"transparent",color:"#e5e9ed"}}>
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold text-white">{t("Cast & Crew")}</h2>
-            <button type="button" aria-haspopup="dialog" onClick={()=>setCastOpen(true)} className="text-xs font-normal text-white/70 hover:underline">Show all ({new Set([...(castMembers || []), ...(crewMembers || [])].map(p=>p.id)).size})</button>
           </div>
           {!(castMembers?.length || crewMembers?.length) && <div className="py-4 text-sm text-[#aabbcc]">{creditsLoading ? "Loading cast…" : <>Cast information is temporarily unavailable. <button type="button" className="underline" onClick={() => void loadCredits().catch(() => {})}>{t("Retry")}</button></>}</div>}
           {castOpen && createPortal(
