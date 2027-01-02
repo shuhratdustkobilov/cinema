@@ -202,6 +202,19 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
     return () => { active = false; };
   }, [heroKey]);
   const isSeries = item.media_type === "tv" || item.type === "tv";
+  const awardsMediaType = isSeries ? "tv" : "movie";
+  const awardsKey = awardsMediaType + ":" + item.id;
+  const [mediaAwards,setMediaAwards] = useState<{key:string;wins:number;nominations:number}|null>(null);
+  useEffect(()=>{
+    const controller = new AbortController();
+    setMediaAwards(null);
+    fetch(API_BASE_URL + "/api/media-awards?id=" + item.id + "&media_type=" + awardsMediaType,{signal:controller.signal})
+      .then(response=>{if(!response.ok) throw Error("Awards unavailable");return response.json();})
+      .then(data=>{if(!controller.signal.aborted && data.source==="TMDB" && data.id===item.id && data.mediaType===awardsMediaType && Number.isSafeInteger(data.wins) && data.wins>=0 && Number.isSafeInteger(data.nominations) && data.nominations>=0) setMediaAwards({key:awardsKey,wins:data.wins,nominations:data.nominations});})
+      .catch(()=>{});
+    return ()=>controller.abort();
+  },[item.id,awardsMediaType,awardsKey]);
+
   const [detailStyle,setDetailStyle] = useState(() => { try { return localStorage.getItem("art-detail-style") || "2"; } catch { return "2"; } });
   useEffect(() => { const sync = () => { try { setDetailStyle(localStorage.getItem("art-detail-style") || "2"); } catch {} }; window.addEventListener("art-detail-style",sync); window.addEventListener("storage",sync); return () => { window.removeEventListener("art-detail-style",sync); window.removeEventListener("storage",sync); }; }, []);
   const expandedStyle = detailStyle === "2";
@@ -738,6 +751,11 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               ))}
             </div>
 
+            {mediaAwards?.key===awardsKey && <a href={`https://www.themoviedb.org/${awardsMediaType}/${item.id}`} target="_blank" rel="noopener noreferrer" className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 pt-4 text-white" title="View awards on TMDB">
+              <span className="font-serif text-xl text-[#E8C477]">✦ AWARDS</span>
+              <span className="text-sm">{mediaAwards.wins} Wins · {mediaAwards.nominations} Nominations</span>
+              <ChevronRight size={18} className="ml-auto text-[#E8C477]" aria-hidden="true"/>
+            </a>}
           </div>
           {detailBackdrop && <div className="relative order-first aspect-video min-w-0 overflow-hidden isolate [background-color:var(--detail-card-bg)] [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] md:order-last md:aspect-auto md:min-h-[300px] md:[mask-image:linear-gradient(to_right,transparent,#000_20%)]" style={(expandedStyle) ? {minHeight:0} : undefined}>
             <img src={detailBackdrop} alt={item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[center_15%] mix-blend-lighten" onError={() => setDetailArtwork(current => current?.key === detailArtworkKey ? {...current, index:current.index+1} : current)} />
