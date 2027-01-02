@@ -326,6 +326,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   const castMembers = item.cast?.length ? item.cast : extraCredits?.key === creditsKey ? extraCredits.item.cast : undefined;
   useEffect(()=>{const el=castRail.current;if(!el)return;const sync=()=>syncCastEdges(el);sync();const observer=new ResizeObserver(sync);observer.observe(el);return()=>observer.disconnect();},[castMembers,person,item.id]);
   const crewMembers = item.crew?.length ? item.crew : extraCredits?.key === creditsKey ? extraCredits.item.crew : undefined;
+  const principalCredits = new Map<number,{id:number;name:string;profile_path?:string;jobs:string[]}>();
+  const principalJobs = ["Director","Creator","Screenplay","Story","Writer","Teleplay","Novel","Original Story","Characters"];
+  for (const credit of [...(item.crew || []), ...(extraCredits?.key === creditsKey ? extraCredits.item.crew || [] : [])]) {
+    const job = principalJobs.find(role=>role.toLowerCase()===credit.job?.trim().toLowerCase());
+    if (!job || !credit.id || !credit.name) continue;
+    const entry = principalCredits.get(credit.id) || {id:credit.id,name:credit.name,profile_path:credit.profile_path,jobs:[]};
+    if (!entry.jobs.includes(job)) entry.jobs.push(job);
+    principalCredits.set(credit.id,entry);
+  }
+  const principalPeople = Array.from(principalCredits.values()).map(entry=>({...entry,jobs:entry.jobs.sort((a,b)=>principalJobs.indexOf(a)-principalJobs.indexOf(b))})).sort((a,b)=>principalJobs.indexOf(a.jobs[0])-principalJobs.indexOf(b.jobs[0]));
   const [creditPortraits, setCreditPortraits] = useState<Record<number,string>>({});
   const missingPortraitIds = [...new Set([...(castMembers || []), ...(castOpen ? crewMembers || [] : [])].filter(p => p.id > 0 && !p.profile_path).map(p => p.id))].join(",");
   useEffect(() => {
@@ -751,6 +761,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               ))}
             </div>
 
+            {principalPeople.length > 0 && <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/15 pt-4">
+              {principalPeople.map(p=><div key={p.id} className="min-w-0">
+                <button type="button" onClick={()=>setPerson(p)} className="break-words text-left text-sm font-semibold text-white hover:underline">{p.name}</button>
+                <p className="mt-0.5 break-words text-[13px] leading-5 text-white/70">{p.jobs.join(", ")}</p>
+              </div>)}
+            </div>}
             {mediaAwards?.key===awardsKey && <a href={`https://www.themoviedb.org/${awardsMediaType}/${item.id}`} target="_blank" rel="noopener noreferrer" className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 pt-4 text-white" title="View awards on TMDB">
               <span className="font-serif text-xl text-[#E8C477]">✦ AWARDS</span>
               <span className="text-sm">{mediaAwards.wins} Wins · {mediaAwards.nominations} Nominations</span>
