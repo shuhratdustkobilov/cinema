@@ -572,6 +572,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 @media(min-width:1024px) { [data-film="2001"] .odyssey-ratings { margin-right:0; } }
 @media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:100svh !important; } [data-film="2001"] .cinematic-art { width:100% !important; mask-image:none !important; -webkit-mask-image:none !important; } }`}</style>}
       {godfatherHero && <style>{`@media(min-width:768px){[data-godfather-hero="true"] .cinematic-art {width:100% !important;left:0 !important;mask-image:none !important;-webkit-mask-image:none !important;} [data-godfather-hero="true"] .cinematic-art img {object-position:center center !important;} [data-godfather-hero="true"] .detail-hero-shell > div[aria-hidden="true"] {background:linear-gradient(to top,var(--ambient-bg),transparent 65%),linear-gradient(to right,var(--ambient-bg),transparent 62%) !important;}}`}</style>}
+      {expandedStyle && !isSeries && franchiseType === "movie" && item.id === 238 && <style>{`@media(min-width:768px){[data-godfather-hero="true"] .detail-hero-shell {min-height:100vh !important;min-height:100svh !important;} [data-godfather-hero="true"] .cinematic-art img {object-position:var(--hero-focus, center 20%) !important;}}`}</style>}
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="detail-hero-shell cinematic-hero relative flex items-stretch" style={{minHeight:`calc(${HERO_HEIGHT} - 70px)`}}>
