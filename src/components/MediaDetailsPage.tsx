@@ -445,15 +445,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
   }, [item.id,item.type,item.media_type,activeSeason,seasonKey,episodes.length,seasonRetry]);
   useEffect(() => { setSeasonNumber(1); }, [item.id]);
   useEffect(() => { episodeRail.current?.scrollTo({left:0}); }, [seasonNumber, item.id]);
-  const [kpRating, setKpRating] = useState<{rating:number;votes:number|null}|null>(null);
   const [heroRatings, setHeroRatings] = useState<{key:string;critics?:number;letterboxd?:number;metacritic?:number;rating?:number;votes?:number}>({key:""});
   const ratingsKey = (isSeries ? "tv" : "movie") + ":" + item.id;
   useEffect(() => {
     const controller = new AbortController();
     setHeroRatings({key:ratingsKey});
-    setKpRating(null);
     const query = "?id=" + encodeURIComponent(String(item.id)) + "&type=" + (isSeries ? "tv" : "movie");
-    fetch("/api/kinopoisk-rating"+query,{credentials:"same-origin",signal:controller.signal}).then(r=>r.ok?r.json():null).then(data=>{if(!controller.signal.aborted && typeof data?.rating==="number" && data.rating>0 && data.rating<=10) setKpRating({rating:data.rating,votes:Number.isSafeInteger(data.votes) && data.votes>=0 ? data.votes : null});}).catch(()=>{});
     for (const endpoint of ["rt-rating"]) {
       fetch("/api/" + endpoint + query,{signal:controller.signal,credentials:"same-origin"})
         .then(r=>r.ok?r.json():null).then(data=>{
@@ -716,30 +713,9 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div className={`grid isolate min-w-0 self-start items-stretch overflow-hidden rounded-xl [background-color:var(--detail-card-bg)] ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`} style={{"--detail-card-bg":"color-mix(in srgb, var(--ambient-bg) 95%, white 5%)"} as React.CSSProperties}>
           {!detailBackdrop && item.poster_path && <div className="flex min-w-0 items-start p-3 sm:p-5"><img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+item.poster_path : item.poster_path} alt={item.title} loading="lazy" className="h-auto w-full max-w-[180px] rounded-md object-contain" /></div>}
           <div className="flex min-w-0 flex-col self-stretch p-5 sm:p-6">
-          {expandedStyle && <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 self-start text-white" aria-label="Film ratings">
-            {[
-              {name:"Rotten Tomatoes",value:ratings?.critics,suffix:"%"},
-              {name:"Metacritic",value:ratings?.metacritic,suffix:"/100"},
-              {name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},
-              {name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"}
-            ].map(score=><div key={score.name} className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap" title={score.name}><span className="inline-flex h-6 items-center" aria-label={score.name}>{score.name === "Letterboxd" ? <span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span> : score.name === "TMDB" ? <svg aria-hidden="true" viewBox="0 0 32 18" className="h-6 w-10"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg> : score.name === "IMDb" ? <span className="rounded-[2px] bg-[#f5c518] px-1 text-[12px] font-black text-black">IMDb</span> : score.name === "Kinopoisk" ? <span className="text-[14px] font-bold text-[#ff6600]">КП</span> : score.name === "Metacritic" ? <img src="https://www.metacritic.com/a/img/favicon.svg" alt="Metacritic" className="h-6 w-6 object-contain"/> : <span aria-hidden="true" className="text-xl">{(ratings?.critics ?? 0)>=60?"🍅":"✳️"}</span>}</span><span className="text-[24px] font-semibold leading-none">{score.value ?? "—"}{score.value != null && <small className="text-[13px]">{score.suffix}</small>}</span></div>)}
-          </div>}
-            {(!expandedStyle) && <div aria-label="Details and ratings" className="mb-5 flex w-full flex-wrap items-center justify-start gap-x-6 gap-y-3 text-[20px] font-semibold text-white/95">
-              {ratings?.letterboxd != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Letterboxd ${ratings.letterboxd.toFixed(1)}/5`}><span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span>{ratings.letterboxd.toFixed(1)}/5</span>}
-              {kpRating != null ? <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap" title={`Kinopoisk ${kpRating.rating.toFixed(1)}/10${kpRating.votes != null ? ` · ${kpRating.votes.toLocaleString("en-US")} votes` : ""}`}><span className="text-[12px] leading-4 font-bold text-[#ff6600]">КП</span>{kpRating.rating.toFixed(1)}{kpRating.votes != null && <span className="font-normal text-white/70">({kpRating.votes >= 1000000 ? (Math.floor(kpRating.votes / 100000) / 10).toFixed(1).replace(/\.0$/, "") + "M" : kpRating.votes >= 1000 ? Math.floor(kpRating.votes / 1000) + "K" : kpRating.votes})</span>}</span> : <span className="inline-flex items-center gap-1 whitespace-nowrap" title="Kinopoisk rating unavailable"><span className="text-[12px] font-bold text-[#ff6600]">КП</span><span className="text-white/45">—</span></span>}
-              {Number.isFinite(item.vote_average) && item.vote_average > 0 && item.vote_average <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-inherit font-semibold" title="TMDB user rating"><svg aria-hidden="true" viewBox="0 0 32 18" className="h-6 w-10"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg>{item.vote_average.toFixed(1)}</span>}
-              {ratings?.metacritic != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`Metacritic ${ratings.metacritic}/100`}><img src="https://www.metacritic.com/a/img/favicon.svg" alt="" className="h-6 w-6 object-contain" />{ratings.metacritic}</span>}
-              {ratings?.critics != null && <span title="Rotten Tomatoes Tomatometer">{ratings.critics>=60?"🍅":"✳️"} {ratings.critics}%</span>}
-            </div>}
-
-
-
-
             {item.tagline && (
-              <p className="break-words text-sm italic text-white/70">“{item.tagline}”</p>
+              <p className="break-words text-lg italic font-medium text-white">“{item.tagline}”</p>
             )}
-
-
 
             <div className={`${item.tagline ? "mt-4" : ""} grid grid-cols-2 gap-x-4 gap-y-4`}>
               {[
