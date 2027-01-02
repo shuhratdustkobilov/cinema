@@ -33,6 +33,7 @@ const starring=(item.cast||[]).filter(p=>p.name).slice(0,3);
 return <>
 <style>{`.art-watch-minimal.art-watch-minimal { background: #B88A25 !important; color: #fff !important; border: 1px solid #B88A25 !important; width:180px !important; height:44px !important; transition: none !important; } .art-watch-minimal.art-watch-minimal:focus-visible { outline: 2px solid white; outline-offset: 3px; } @media (hover: hover) and (pointer: fine) { .art-watch-minimal.art-watch-minimal:hover { background: #A4781D !important; border-color: #A4781D !important; color: #fff !important; } }`}</style>
             <div className="w-fit max-w-full">
+              {!isSeries && directors.length>0 && <div className="mb-2 flex flex-wrap gap-x-1 text-[12px] font-semibold uppercase leading-4 tracking-[0.08em] text-[#B88A25]">{directors.map((p,i)=><span key={p.id}>{i>0?", ":""}<button type="button" onClick={()=>setPerson(p)} className="uppercase hover:underline focus-visible:underline">{p.name}</button></span>)}</div>}
             {String(item.id) === "597" && item.type === "movie" ? (
               <img
                 src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Titanic_%281997_film%29_logo.svg"
@@ -64,11 +65,11 @@ return <>
               {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10`}>IMDb <strong className="font-semibold text-white">{ratings.rating.toFixed(1)}</strong></span>}
             </div>
             </div>
-          {(item.overview || directors.length > 0 || starring.length > 0) && (
+          {(item.overview || (isSeries && directors.length > 0) || starring.length > 0) && (
             <div className="mt-5 w-full max-w-[500px] min-w-0">
               {item.overview && <p ref={overviewRef} className={`[text-wrap:pretty] font-normal ${compactDetail ? "art-film-description text-[15px] leading-[1.5]" : "text-[15px] leading-[1.5] text-[#E5E3E0]"}`}>{overviewOpen ? item.overview : excerpt ?? item.overview}{(excerpt!==null || overviewOpen) && <> <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className="inline whitespace-nowrap font-semibold underline underline-offset-2 hover:text-white">{overviewOpen?"Less":"More"}</button></>}</p>}
-              {(directors.length>0 || starring.length>0) && <div className="mt-4 grid grid-cols-[64px_minmax(0,1fr)] gap-y-1 text-[12px] leading-[1.4] text-white/90">
-                {directors.length>0 && <><span className="text-white/55">{t("Directed by")==="Directed by"?"Director":t("Directed by")}</span><span>{directors.map((p,i)=><span key={p.id}>{i>0?", ":""}<button type="button" onClick={()=>setPerson(p)} className="hover:underline">{p.name}</button></span>)}</span></>}
+              {((isSeries && directors.length>0) || starring.length>0) && <div className="mt-4 grid grid-cols-[64px_minmax(0,1fr)] gap-y-1 text-[12px] leading-[1.4] text-white/90">
+                {isSeries && directors.length>0 && <><span className="text-white/55">{t("Directed by")==="Directed by"?"Director":t("Directed by")}</span><span>{directors.map((p,i)=><span key={p.id}>{i>0?", ":""}<button type="button" onClick={()=>setPerson(p)} className="hover:underline">{p.name}</button></span>)}</span></>}
                 {starring.length>0 && <><span className="text-white/55">Starring</span><span>{starring.map(p=>p.name).join(", ")}</span></>}
               </div>}
             </div>
