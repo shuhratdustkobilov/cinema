@@ -717,6 +717,12 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               <p className="break-words text-lg italic font-medium text-white">“{item.tagline}”</p>
             )}
 
+            {principalPeople.length > 0 && <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-b border-white/15 pb-4">
+              {principalPeople.map(p=><div key={p.id} className="min-w-0">
+                <button type="button" onClick={()=>setPerson(p)} className="break-words text-left text-sm font-semibold text-white hover:underline">{p.name}</button>
+                <p className="mt-0.5 break-words text-[13px] leading-5 text-white/70">{p.jobs.join(", ")}</p>
+              </div>)}
+            </div>}
             <div className={`${item.tagline ? "mt-4" : ""} grid grid-cols-2 gap-x-4 gap-y-4`}>
               {[
                 ...((expandedStyle) ? [[t("Budget"), budget],[t("Revenue"), revenue],[t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language]] : [[t("Language"), item.spoken_languages?.length ? item.spoken_languages.join(" · ") : item.original_language],[t("Budget"), budget],[t("Revenue"), revenue]]),
@@ -737,12 +743,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
               ))}
             </div>
 
-            {principalPeople.length > 0 && <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/15 pt-4">
-              {principalPeople.map(p=><div key={p.id} className="min-w-0">
-                <button type="button" onClick={()=>setPerson(p)} className="break-words text-left text-sm font-semibold text-white hover:underline">{p.name}</button>
-                <p className="mt-0.5 break-words text-[13px] leading-5 text-white/70">{p.jobs.join(", ")}</p>
-              </div>)}
-            </div>}
             {mediaAwards?.key===awardsKey && <a href={`https://www.themoviedb.org/${awardsMediaType}/${item.id}`} target="_blank" rel="noopener noreferrer" className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 pt-4 text-white" title="View awards on TMDB">
               <span className="font-serif text-xl text-[#E8C477]">✦ AWARDS</span>
               <span className="text-sm">{mediaAwards.wins} Wins · {mediaAwards.nominations} Nominations</span>
