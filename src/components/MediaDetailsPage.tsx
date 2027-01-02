@@ -532,7 +532,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
       {!expandedStyle && <style>{`[data-detail-style="1"] .art-watch-minimal.art-watch-minimal { background:transparent !important; border:1px solid white !important; width:auto !important; height:auto !important; min-height:32px; padding:6px 13px; font-size:12px; } [data-detail-style="1"] .art-watch-minimal.art-watch-minimal:hover { background:#ffffff20 !important; } [data-detail-style="1"] .detail-hero-shell [class*="bg-black/45"] { background:#ffffff1f; } [data-detail-style="1"] #film-collection button { padding:0; }`}</style>}
       {expandedStyle && <style>{`@import url('https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap');
 [data-film="2001"] :is(h2,h3) { font-family:Jost,sans-serif; text-transform:uppercase; letter-spacing:.18em; font-weight:500; }
-[data-film="2001"] .detail-hero-shell { min-height:88vh !important; min-height:88svh !important; }
+[data-film="2001"] .detail-hero-shell { min-height:100vh !important; min-height:100svh !important; }
 [data-film="2001"] .cinematic-art { width:100% !important; left:0 !important; mask-image:none !important; -webkit-mask-image:none !important; }
 [data-film="2001"] .cinematic-art img { object-position:var(--hero-focus, center 20%) !important; }
 [data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to right,color-mix(in srgb,var(--ambient-bg) 60%,transparent),transparent 50%),linear-gradient(to top,var(--ambient-bg) 0%,color-mix(in srgb,var(--ambient-bg) 75%,transparent) 30%,transparent 60%) !important; }
@@ -564,7 +564,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span > span { height:11px; width:11px; }
 [data-film="2001"] #film-collection > .grid { margin-left:-8px; }
 @media(min-width:1024px) { [data-film="2001"] .odyssey-ratings { margin-right:0; } }
-@media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:75svh !important; } }`}</style>}
+@media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:100svh !important; } }`}</style>}
       {/* Cinematic title hero: only this area uses a dark image overlay. */}
       <div className="relative w-full overflow-hidden" style={{width:"100%"}}>
       <section className="detail-hero-shell cinematic-hero relative flex items-stretch" style={{minHeight:`calc(${HERO_HEIGHT} - 70px)`}}>
