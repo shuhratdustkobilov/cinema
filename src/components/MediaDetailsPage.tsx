@@ -535,7 +535,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] .detail-hero-shell { min-height:100vh !important; min-height:100svh !important; }
 [data-film="2001"] .cinematic-art { width:100% !important; left:0 !important; mask-image:none !important; -webkit-mask-image:none !important; }
 [data-film="2001"] .cinematic-art img { object-position:var(--hero-focus, center 20%) !important; }
-[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to right,color-mix(in srgb,var(--ambient-bg) 60%,transparent),transparent 50%),linear-gradient(to top,var(--ambient-bg) 0%,color-mix(in srgb,var(--ambient-bg) 75%,transparent) 30%,transparent 60%) !important; }
+[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to top,var(--ambient-bg) 0%,transparent 16%),radial-gradient(ellipse 58% 75% at 0% 85%,rgba(0,0,0,.48),transparent 100%),linear-gradient(to right,color-mix(in srgb,var(--ambient-bg) 60%,transparent),transparent 50%),linear-gradient(to top,var(--ambient-bg) 0%,color-mix(in srgb,var(--ambient-bg) 75%,transparent) 30%,transparent 60%) !important; }
 [data-film="2001"] .detail-hero-shell .art-film-meta { color:#CDC1BA !important; }
 [data-film="2001"] .detail-hero-shell .art-film-description { color:#E6DDD7 !important; }
 [data-film="2001"] #film-collection button[aria-current="page"] > span { padding-inline:0; }
@@ -554,14 +554,16 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] .odyssey-rating-number small { font-size:14px; }
 [data-film="2001"] .odyssey-rating-name { font-size:12px; margin-top:5px; color:#fff; }
 @media(max-width:1023px) { [data-film="2001"] .odyssey-ratings { align-self:flex-start; gap:16px; } [data-film="2001"] .odyssey-rating-group + .odyssey-rating-group { border:0; padding-left:0; } [data-film="2001"] .odyssey-rating-scores { gap:16px; } }
+[data-film="2001"] .detail-hero-shell button[aria-expanded] { border-radius:9999px !important; }
+[data-film="2001"] .odyssey-rating-name { cursor:help; }
 [data-film="2001"] .odyssey-rating-scores { gap:24px; }
 [data-film="2001"] .odyssey-rating-scores > div { min-width:0; width:max-content; }
-[data-film="2001"] .odyssey-rating-name { width:100%; height:15px; justify-content:flex-start; align-items:flex-start; margin-top:6px; }
-[data-film="2001"] .odyssey-rating-name[aria-label="Rotten Tomatoes"] > span { font-size:15px; line-height:15px; }
-[data-film="2001"] .odyssey-rating-name[aria-label="Metacritic"] img { height:15px; width:15px; }
-[data-film="2001"] .odyssey-rating-name[aria-label="IMDb"] > span { height:14px; line-height:14px; }
-[data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span { height:11px; }
-[data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span > span { height:11px; width:11px; }
+[data-film="2001"] .odyssey-rating-name { width:100%; height:18px; justify-content:flex-start; align-items:flex-start; margin-top:6px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="Rotten Tomatoes"] > span { font-size:18px; line-height:18px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="Metacritic"] img { height:18px; width:18px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="IMDb"] > span { height:17px; line-height:17px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span { height:14px; }
+[data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span > span { height:14px; width:14px; }
 [data-film="2001"] #film-collection > .grid { margin-left:-8px; }
 @media(min-width:1024px) { [data-film="2001"] .odyssey-ratings { margin-right:0; } }
 @media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:100svh !important; } }`}</style>}
