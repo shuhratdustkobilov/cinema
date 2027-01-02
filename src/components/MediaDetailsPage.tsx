@@ -17,6 +17,7 @@ import { accountStorageKey, isAccountResolved } from "../services/accountAuth.ts
 import type { MediaItem } from "../types/media.ts";
 
 const BACKDROP_FOCUS: Record<string, string> = {
+  "movie:62": "50% 20%",
   "movie:28": "50% 65%", // Apocalypse Now
 };
 
@@ -529,13 +530,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] :is(h2,h3) { font-family:Jost,sans-serif; text-transform:uppercase; letter-spacing:.18em; font-weight:500; }
 [data-film="2001"] .detail-hero-shell { min-height:88vh !important; min-height:88svh !important; }
 [data-film="2001"] .cinematic-art { width:100% !important; left:0 !important; mask-image:none !important; -webkit-mask-image:none !important; }
-[data-film="2001"] .cinematic-art img { object-position:center 20% !important; }
-[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to right,color-mix(in srgb,var(--ambient-bg) 65%,transparent),transparent 55%),linear-gradient(to bottom,transparent 30%,color-mix(in srgb,var(--ambient-bg) 70%,transparent) 78%,var(--ambient-bg) 100%) !important; }
+[data-film="2001"] .cinematic-art img { object-position:var(--hero-focus, center 20%) !important; }
+[data-film="2001"] .detail-hero-shell > div[aria-hidden="true"] { background:linear-gradient(to right,color-mix(in srgb,var(--ambient-bg) 60%,transparent),transparent 50%),linear-gradient(to top,var(--ambient-bg) 0%,color-mix(in srgb,var(--ambient-bg) 75%,transparent) 30%,transparent 60%) !important; }
 [data-film="2001"] .detail-hero-shell .art-film-meta { color:#CDC1BA !important; }
 [data-film="2001"] .detail-hero-shell .art-film-description { color:#E6DDD7 !important; }
-[data-film="2001"] #film-collection button[aria-current="page"] > span { padding-inline:9px; }
-[data-film="2001"] #film-collection button[aria-current="page"] > span:last-child { padding-bottom:9px; }
-[data-film="2001"] .odyssey-rating-name { filter:grayscale(1) brightness(0) invert(1); opacity:.7; width:44px; justify-content:center; }
+[data-film="2001"] #film-collection button[aria-current="page"] > span { padding-inline:0; }
+[data-film="2001"] #film-collection button[aria-current="page"] > span:last-child { padding-bottom:0; }
+[data-film="2001"] .odyssey-rating-name { color:#CDC1BA; width:44px; justify-content:center; }
 [data-film="2001"] .odyssey-rating-name img { width:20px; height:20px; }
 [data-film="2001"] .odyssey-rating-scores > div { min-width:64px; }
 [data-film="2001"] .detail-hero-shell .art-watch-minimal.art-watch-minimal { background:#D6321F !important; border-color:#D6321F !important; min-height:44px; padding:0 24px; font-weight:600; }
@@ -728,7 +729,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 {franchiseParts.map((part,index) => {
                   const current=part.id===item.id && (part.type || "movie")===(isSeries?"tv":"movie");
                   const seen=isPartWatched(part.type || "movie",part.id);
-                  return <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={current?"page":undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : part.title} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className="group/card relative flex min-w-0 flex-col items-stretch self-start rounded-xl text-left transition">
+                  return <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={current?"page":undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : part.title} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className="group/card relative flex min-w-0 flex-col items-stretch self-start rounded-xl p-2 text-left transition">
                     <div className="relative aspect-[2/3] w-full shrink-0 art-portrait-frame overflow-hidden bg-white/[.05]">
                       {part.poster_path && <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w500"+part.poster_path:part.poster_path} alt={part.title} className="h-full w-full object-cover brightness-[.85] transition-[filter] group-hover/card:brightness-100" loading="lazy"/>}
                       <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white">{index+1}</span>
