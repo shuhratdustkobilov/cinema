@@ -535,7 +535,6 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] .detail-hero-shell .art-watch-minimal.art-watch-minimal { background:#D6321F !important; border-color:#D6321F !important; min-height:44px; padding:0 24px; font-weight:600; }
 [data-film="2001"] .detail-hero-shell .art-watch-minimal.art-watch-minimal:hover { background:#B82B1B !important; border-color:#B82B1B !important; }
 [data-film="2001"] .detail-hero-shell .art-film-meta button { color:inherit; }
-[data-film="2001"] #film-collection button[aria-current="page"] { background:transparent !important; color:inherit !important; }
 [data-film="2001"] .odyssey-ratings { display:flex; flex-wrap:wrap; gap:24px; max-width:100%; padding-bottom:4px; }
 [data-film="2001"] .odyssey-rating-group + .odyssey-rating-group { border-left:1px solid #ffffff40; padding-left:24px; }
 [data-film="2001"] .odyssey-rating-label { font-family:Jost,sans-serif; font-size:12px; font-weight:600; letter-spacing:.22em; margin-bottom:8px; }
@@ -598,8 +597,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                 <div className="grid grid-cols-3 gap-x-5 gap-y-5 sm:grid-cols-4 lg:grid-cols-8">
                   {group.members.filter((p,i,a)=>a.findIndex(q=>q.id===p.id && q.role===p.role)===i).map(p => (
                     <button key={`${p.id}:${p.role}`} type="button" onClick={() => {setCastOpen(false);setPerson(p);}} className="mx-auto w-full max-w-[136px] min-w-0 text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04]">
-                      <div className="relative mx-auto aspect-[2/3] w-full max-w-[136px] overflow-hidden rounded-[6px] bg-transparent">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : (!isSeries && item.id === 62) ? <span className="flex h-full w-full items-center justify-center bg-white/5 text-3xl font-semibold tracking-widest text-white/60">{p.name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join("").toUpperCase()}</span> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
-                      <span className="mt-2 line-clamp-2 break-words text-[15px] font-semibold leading-5" title={p.name}>{p.name}</span>{(group.title===t("Crew") || (!isSeries && item.id === 62)) && p.role && <span className="block text-[13px] text-white/70">{p.role}</span>}
+                      <div className="relative mx-auto aspect-[2/3] w-full max-w-[136px] overflow-hidden rounded-[6px] bg-transparent">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
+                      <span className="mt-2 line-clamp-2 break-words text-[15px] font-semibold leading-5" title={p.name}>{p.name}</span>{group.title===t("Crew") && p.role && <span className="block text-[13px] text-white/70">{p.role}</span>}
                     </button>
                   ))}
                 </div>
@@ -609,22 +608,13 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div className="group/cast relative [container-type:inline-size]"><div ref={castRail} onScroll={e=>syncCastEdges(e.currentTarget)} className="flex gap-5 overflow-x-auto py-2 scrollbar-none snap-x snap-mandatory" style={{WebkitMaskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none",maskImage:castEdges.right?"linear-gradient(to right, black 92%, transparent 99%)":"none"}}>
             {(castMembers || []).map(p => ({...p,profile_path:p.profile_path || creditPortraits[p.id],role:p.character})).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i).map(p => (
               <button type="button" key={p.id} onClick={() => setPerson(p)} data-cast-card className="w-[calc((100%_-_40px)/3.3)] max-w-[136px] shrink-0 snap-start self-start text-left transition-transform duration-200 hover:scale-[1.04] focus-visible:scale-[1.04] sm:w-[calc((100%_-_80px)/5.3)] lg:w-[calc((100%_-_140px)/8.3)]">
-                <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : (!isSeries && item.id === 62) ? <span className="flex h-full w-full items-center justify-center bg-white/5 text-3xl font-semibold tracking-widest text-white/60">{p.name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join("").toUpperCase()}</span> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
+                <div className="mx-auto flex aspect-[2/3] w-full max-w-[136px] items-center justify-center overflow-hidden rounded-[6px] bg-transparent text-3xl text-white/60">{p.profile_path ? <img src={p.profile_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+p.profile_path : p.profile_path.replace(/(image\.tmdb\.org\/t\/p\/)w(?:185|342)\//, "$1w500/")} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain object-center [filter:grayscale(1)_sepia(.12)_brightness(.92)] transition-[filter] duration-300 hover:[filter:none]"/> : <svg viewBox="0 0 64 64" className="h-full w-full bg-white/5 p-[22%] text-white/35" fill="currentColor" aria-hidden="true"><circle cx="32" cy="20" r="12"/><path d="M8 60v-7a24 24 0 0 1 48 0v7z"/></svg>}</div>
                 <span data-cast-caption className="mt-2 line-clamp-2 break-words text-[16px] font-medium normal-case leading-5 text-white/95" title={p.name}>{p.name}</span>
-                {(!isSeries && item.id === 62) && p.role && <span data-cast-caption className="mt-1 block text-[13px] leading-4 text-white/65">{p.role}</span>}
               </button>
             ))}
           </div>
         {<>{castEdges.left && <button type="button" aria-label="Previous cast" onClick={()=>castRail.current?.scrollBy({left:-(castRail.current?.clientWidth||0),behavior:"smooth"})} className="absolute left-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronLeft size={24}/></button>}{castEdges.right && <button type="button" aria-label="Next cast" onClick={()=>castRail.current?.scrollBy({left:castRail.current?.clientWidth||0,behavior:"smooth"})} className="absolute right-2 top-[calc(8px+min(102px,(100cqw_-_40px)/4.4))] sm:top-[calc(8px+min(102px,(100cqw_-_80px)/7.0667))] lg:top-[calc(8px+min(102px,(100cqw_-_140px)/11.0667))] z-10 hidden h-14 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-black/55 text-white/90 opacity-80 transition-opacity hover:bg-white/25 hover:opacity-100 focus-visible:opacity-100 group-hover/cast:opacity-100 lg:flex"><ChevronRight size={24}/></button>}</>}
-        </div>
-        {(!isSeries && item.id === 62) && <div className="mt-5 flex flex-wrap gap-x-10 gap-y-4 border-t border-white/15 pt-5">{[
-          {label:"DIRECTOR",jobs:["Director"],fallback:"Stanley Kubrick"},
-          {label:"SCREENPLAY",jobs:["Screenplay","Writer"],fallback:"Stanley Kubrick, Arthur C. Clarke"},
-          {label:"CINEMATOGRAPHY",jobs:["Director of Photography"],fallback:"Geoffrey Unsworth"},
-          {label:"EDITING",jobs:["Editor"],fallback:"Ray Lovejoy"},
-          {label:"SPECIAL EFFECTS",jobs:["Special Effects Supervisor","Visual Effects Supervisor","Special Effects"],fallback:"Douglas Trumbull, Wally Veevers, Con Pederson, Tom Howard"}
-        ].map(group=>{const names=[...new Set((crewMembers || []).filter(p=>group.jobs.some(job=>job.toLowerCase()===p.job?.trim().toLowerCase())).map(p=>p.name).filter(Boolean))];return <div key={group.label}><div className="mb-1 text-[11px] font-semibold tracking-[.2em] text-white/65">{group.label}</div><div className="text-sm text-white/95">{names.length?names.join(", "):group.fallback}</div></div>})}</div>}
-        </section>
+        </div></section>
       )}
 
       <div className="movie-detail-information mx-auto space-y-12 pb-20 pt-10" style={{width:"var(--catalog-width)",maxWidth:"calc(100vw - 32px)"}}>
@@ -734,15 +724,14 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
                   const current=part.id===item.id && (part.type || "movie")===(isSeries?"tv":"movie");
                   const seen=isPartWatched(part.type || "movie",part.id);
                   return <button key={(part.type || "movie")+":"+part.id} type="button" aria-current={current?"page":undefined} disabled={!!part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0} title={part.externalUrl || part.id<=0 ? "Film page not yet available" : part.title} onClick={() => { if (part.externalUrl || !Number.isSafeInteger(part.id) || part.id<=0) return; if (part.id !== item.id || (part.type || "movie") !== (item.type === "tv" || item.media_type === "tv" ? "tv" : "movie")) navigate(buildMediaPath(part.type || "movie",part.id,part.title)); }} className="group/card relative flex min-w-0 flex-col items-stretch self-start rounded-xl text-left transition">
-                    <div className={`relative aspect-[2/3] w-full shrink-0 art-portrait-frame overflow-hidden bg-white/[.05] ${(!isSeries && item.id === 62) && current?"ring-2 ring-[#D6321F]":""}`}>
+                    <div className="relative aspect-[2/3] w-full shrink-0 art-portrait-frame overflow-hidden bg-white/[.05]">
                       {part.poster_path && <img src={part.poster_path.startsWith("/")?"https://image.tmdb.org/t/p/w500"+part.poster_path:part.poster_path} alt={part.title} className="h-full w-full object-cover brightness-[.85] transition-[filter] group-hover/card:brightness-100" loading="lazy"/>}
                       <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white">{index+1}</span>
-                      {(!isSeries && item.id === 62) && current && <span className="absolute right-1 top-1 rounded-sm bg-[#D6321F] px-2 py-1 text-[10px] font-bold tracking-wide text-white">NOW VIEWING</span>}
-                      {seen && !((!isSeries && item.id === 62) && current) && <span aria-label={t("Watched")} className="absolute right-1 top-1 rounded-full bg-black/80 px-1.5 text-white">✓</span>}
+                      {seen && <span aria-label={t("Watched")} className="absolute right-1 top-1 rounded-full bg-black/80 px-1.5 text-white">✓</span>}
                     </div>
-                    <span className={`mt-2 block text-[13px] font-semibold leading-4 ${current && !(!isSeries && item.id === 62)?"text-[#D4AF37]":"text-white"}`}>{part.title}</span>
-                    <span className="mt-1 block text-[13px] text-white/70">{part.release_date?.slice(0,4) || "—"}{part.type==="tv"?" · TV":""}{(!isSeries && item.id === 62) && part.vote_average>0 ? " · TMDB "+part.vote_average.toFixed(1):""}</span>
-                    {!(!isSeries && item.id === 62) && part.vote_average>0 && <span className="block text-[13px] text-white/70">TMDB {part.vote_average.toFixed(1)}</span>}
+                    <span className={`mt-2 block text-[13px] font-semibold leading-4 ${current?"text-[#D4AF37]":"text-white"}`}>{part.title}</span>
+                    <span className="mt-1 block text-[13px] text-white/70">{part.release_date?.slice(0,4) || "—"}{part.type==="tv"?" · TV":""}</span>
+                    {part.vote_average>0 && <span className="block text-[13px] text-white/70">TMDB {part.vote_average.toFixed(1)}</span>}
                   </button>;
                 })}
               </div>
