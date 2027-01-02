@@ -566,6 +566,8 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 [data-film="2001"] .odyssey-rating-name[aria-label="IMDb"] > span { height:17px; line-height:17px; }
 [data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span { height:14px; }
 [data-film="2001"] .odyssey-rating-name[aria-label="Letterboxd"] > span > span { height:14px; width:14px; }
+[data-film="2001"] .odyssey-rating-scores > div { display:flex; flex-direction:row-reverse; align-items:center; gap:8px; }
+[data-film="2001"] .odyssey-rating-scores .odyssey-rating-name { width:auto; flex:none; margin-top:0; align-items:center; }
 [data-film="2001"] #film-collection > .grid { margin-left:-8px; }
 @media(min-width:1024px) { [data-film="2001"] .odyssey-ratings { margin-right:0; } }
 @media(max-width:767px) { [data-film="2001"] .detail-hero-shell { min-height:100svh !important; } [data-film="2001"] .cinematic-art { width:100% !important; mask-image:none !important; -webkit-mask-image:none !important; } }`}</style>}
@@ -596,12 +598,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
 
 
           </div>
-          {godfatherHero && <div className="odyssey-ratings self-start lg:self-end text-white" aria-label="Film ratings">
-            {[
-              {label:"CRITICS", scores:[{name:"Rotten Tomatoes",value:ratings?.critics,suffix:"%"},{name:"Metacritic",value:ratings?.metacritic,suffix:"/100"}]},
-              {label:"AUDIENCE", scores:[{name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},{name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"}]}
-            ].map(group=><div className="odyssey-rating-group" key={group.label}><div className="odyssey-rating-label">{group.label}</div><div className="odyssey-rating-scores">{group.scores.map(score=><div key={score.name}><div className="odyssey-rating-number">{score.value ?? "—"}{score.value != null && <small>{score.suffix}</small>}</div><div className="odyssey-rating-name flex h-6 items-center" title={score.name} aria-label={score.name}>{score.name === "Letterboxd" ? <span aria-hidden="true" className="inline-flex h-4 items-center gap-[1px]"><span className="h-3.5 w-3.5 rounded-full bg-[#ff8000]"/><span className="h-3.5 w-3.5 rounded-full bg-[#00e054]"/><span className="h-3.5 w-3.5 rounded-full bg-[#40bcf4]"/></span> : score.name === "TMDB" ? <svg aria-hidden="true" viewBox="0 0 32 18" className="h-6 w-10"><text x="0" y="8" fill="#90cea1" fontSize="8" fontWeight="800">TM</text><rect x="15" y="2" width="16" height="5" rx="2.5" fill="#01b4e4"/><rect x="0" y="10" width="16" height="5" rx="2.5" fill="#90cea1"/><text x="18" y="16" fill="#01b4e4" fontSize="8" fontWeight="800">DB</text></svg> : score.name === "IMDb" ? <span className="rounded-[2px] bg-[#f5c518] px-1 text-[12px] font-black text-black">IMDb</span> : score.name === "Kinopoisk" ? <span className="text-[14px] font-bold text-[#ff6600]">КП</span> : score.name === "Metacritic" ? <img src="https://www.metacritic.com/a/img/favicon.svg" alt="Metacritic" className="h-6 w-6 object-contain"/> : <span aria-hidden="true" className="text-xl">{(ratings?.critics ?? 0)>=60?"🍅":"✳️"}</span>}</div></div>)}</div></div>)}
-          </div>}
+          
         </div>
       </section>
       </div>
@@ -696,7 +693,7 @@ export const MediaDetailsPage: FC<MediaDetailsPageProps> = ({
           <div className={`grid isolate min-w-0 self-start items-stretch overflow-hidden rounded-xl [background-color:var(--detail-card-bg)] ${detailBackdrop ? "md:grid-cols-2" : item.poster_path ? "grid-cols-[minmax(0,1fr)_minmax(0,3fr)]" : ""}`} style={{"--detail-card-bg":"color-mix(in srgb, var(--ambient-bg) 95%, white 5%)"} as React.CSSProperties}>
           {!detailBackdrop && item.poster_path && <div className="flex min-w-0 items-start p-3 sm:p-5"><img src={item.poster_path.startsWith("/") ? "https://image.tmdb.org/t/p/w500"+item.poster_path : item.poster_path} alt={item.title} loading="lazy" className="h-auto w-full max-w-[180px] rounded-md object-contain" /></div>}
           <div className="flex min-w-0 flex-col self-stretch p-5 sm:p-6">
-          {expandedStyle && !godfatherHero && <div className="odyssey-ratings self-start mb-5 text-white" aria-label="Film ratings">
+          {expandedStyle && <div className="odyssey-ratings self-start mb-5 text-white" aria-label="Film ratings">
             {[
               {label:"CRITICS", scores:[{name:"Rotten Tomatoes",value:ratings?.critics,suffix:"%"},{name:"Metacritic",value:ratings?.metacritic,suffix:"/100"}]},
               {label:"AUDIENCE", scores:[{name:"IMDb",value:ratings?.rating?.toFixed(1),suffix:"/10"},{name:"Letterboxd",value:ratings?.letterboxd?.toFixed(1),suffix:"/5"}]}
