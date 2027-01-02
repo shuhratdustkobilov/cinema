@@ -65,16 +65,6 @@ return <>
               {ratings?.rating != null && ratings.rating > 0 && ratings.rating <= 10 && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap" title={`IMDb ${ratings.rating.toFixed(1)}/10`}>IMDb <strong className="font-semibold text-white">{ratings.rating.toFixed(1)}</strong></span>}
             </div>
             </div>
-          {(item.overview || (isSeries && directors.length > 0) || starring.length > 0) && (
-            <div className="mt-5 w-full max-w-[500px] min-w-0">
-              {item.overview && <p ref={overviewRef} className={`[text-wrap:pretty] font-normal ${compactDetail ? "art-film-description text-[15px] leading-[1.5]" : "text-[15px] leading-[1.5] text-[#E5E3E0]"}`}>{overviewOpen ? item.overview : excerpt ?? item.overview}{(excerpt!==null || overviewOpen) && <> <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className="inline whitespace-nowrap font-semibold underline underline-offset-2 hover:text-white">{overviewOpen?"Less":"More"}</button></>}</p>}
-              {((isSeries && directors.length>0) || starring.length>0) && <div className="mt-4 grid grid-cols-[64px_minmax(0,1fr)] gap-y-1 text-[12px] leading-[1.4] text-white/90">
-                {isSeries && directors.length>0 && <><span className="text-white/55">{t("Directed by")==="Directed by"?"Director":t("Directed by")}</span><span>{directors.map((p,i)=><span key={p.id}>{i>0?", ":""}<button type="button" onClick={()=>setPerson(p)} className="hover:underline">{p.name}</button></span>)}</span></>}
-                {starring.length>0 && <><span className="text-white/55">Starring</span><span>{starring.map(p=>p.name).join(", ")}</span></>}
-              </div>}
-            </div>
-          )}
-
             <div className="mt-5 flex w-full flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -96,6 +86,17 @@ return <>
                 <span className={"flex h-11 w-11 items-center justify-center rounded-full border border-white/25 hover:bg-white/10 " + (watched ? "bg-white/15" : "bg-transparent")}><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></span><span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/90 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover/action:opacity-100 group-focus-visible/action:opacity-100">{t("Watched")}</span>
               </button>
             </div>
+
+          {(item.overview || (isSeries && directors.length > 0) || starring.length > 0) && (
+            <div className="mt-5 w-full max-w-[500px] min-w-0">
+              {item.overview && <p ref={overviewRef} className={`[text-wrap:pretty] font-normal ${compactDetail ? "art-film-description text-[15px] leading-[1.5]" : "text-[15px] leading-[1.5] text-[#E5E3E0]"}`}>{overviewOpen ? item.overview : excerpt ?? item.overview}{(excerpt!==null || overviewOpen) && <> <button type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(v=>!v)} className="inline whitespace-nowrap font-semibold underline underline-offset-2 hover:text-white">{overviewOpen?"Less":"More"}</button></>}</p>}
+              {((isSeries && directors.length>0) || starring.length>0) && <div className="mt-4 grid grid-cols-[64px_minmax(0,1fr)] gap-y-1 text-[12px] leading-[1.4] text-white/90">
+                {isSeries && directors.length>0 && <><span className="text-white/55">{t("Directed by")==="Directed by"?"Director":t("Directed by")}</span><span>{directors.map((p,i)=><span key={p.id}>{i>0?", ":""}<button type="button" onClick={()=>setPerson(p)} className="hover:underline">{p.name}</button></span>)}</span></>}
+                {starring.length>0 && <><span className="text-white/55">Starring</span><span>{starring.map(p=>p.name).join(", ")}</span></>}
+              </div>}
+            </div>
+          )}
+
 
 </>;
 }
